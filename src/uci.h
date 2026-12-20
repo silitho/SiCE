@@ -1,0 +1,158 @@
+// SiCE – layer 1: control (UCI protocol, options, console mode).
+#pragma once
+
+#include <mutex>
+
+#include <atomic>
+
+#include <string>
+#include <vector>
+
+#include "book.h"
+#include "booklearn.h"
+#include "poslearn.h"
+#include "position.h"
+#include "profile_parser.h"
+#include "search.h"
+
+namespace sice {
+
+class Engine {
+   public:
+    Engine();
+    ~Engine();
+
+    // Runs the input loop. `firstLine` is the already read first input line.
+    // Returns the exit code.
+    int loop(const std::string& firstLine);
+
+    // Handles one UCI command line. Returns false on "quit".
+    bool uciCommand(const std::string& line);
+
+    // Command line calls: "sice bench [depth]" and "sice perft <depth> [FEN]".
+    // Command line parameters (SPEC ARG-01 to ARG-10). Returns the exit code, or -1 if no
+    // command was given and SiCE should start normally.
+    int commandLine(int argc, char** argv);
+    // FR-128: reads sice.ini next to the program or ~/.sice.ini (first found) before the command
+    // line is applied; its values become the reported defaults. Returns the file read or "".
+    std::string loadStartupFile();
+
+    Position& position() { return pos_; }
+    SearchManager& search() { return search_; }
+    SearchSettings currentSettings() const;
+    void newGame();
+
+    // Shared commands (UCI and console mode)
+    void cmdPerft(const std::vector<std::string>& tok, bool divide);
+    void cmdPrint(bool flipped, bool unicode);
+    void cmdEval();
+    void cmdBench(int depth);
+    // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.
+    bool cmdEpd(const std::vector<std::string>& tok);
+    int cmdMakeBook(const std::vector<std::string>& tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments
+    int cmdAnnotate(const std::vector<std::string>& tok);  // FR-112: 0 ok, 1 failed, 2 bad arguments
+    int cmdDatagen(const std::vector<std::string>& tok);   // FR-74: 0 ok, 1 failed, 2 bad arguments
+    void cmdTune();  // FR-109: tunable search constants for SPSA
+    int cmdCheckProfile(const std::vector<std::string>& tok);
+    int cmdFingerprint(const std::vector<std::string>& tok);  // FR-131: style fingerprint
+    int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
+    int trainingLoss(Move m);  // FR-133: console training mode
+    void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
+
+   private:
+    void registerOptions();
+    void cmdUci();
+    void cmdPosition(const std::vector<std::string>& tok);
+    void cmdGo(const std::vector<std::string>& tok);
+    void cmdSetOption(const std::string& line);
+    void applyProfile(const std::string& file);
+    void setStartupOption(const std::string& name, const std::string& value, bool hasValue);
+    bool consoleCommand(const std::string& line);  // console mode (ME-10)
+
+    // XBoard/CECP protocol (FR-110, SPEC EXT-23), src/xboard.cpp. Returns false on "quit".
+    bool xboardCommand(const std::string& line);
+    void xbThink();                // starts the search for the engine's move (or analysis)
+    void xbStop(bool discard);     // stops a running search; discard: no "move" output
+    void xbAfterPositionChange();  // restarts analysis or lets the engine move
+    void xbFeatures();
+    struct XBoardState {
+        bool force = false;
+        int engineSide = 1;        // 0 White, 1 Black, -1 none
+        int mps = 0;               // moves per time control (0 = whole game)
+        std::int64_t baseMs = 0, incMs = 0, moveTimeMs = 0;
+        int depth = 0;             // "sd"
+        std::int64_t timeMs = -1, otimMs = -1;  // engine's / opponent's clock ("time", "otim")
+        bool post = true;
+        bool analyze = false;
+    };
+    XBoardState xb_;
+    bool xboardMode_ = false;
+    std::atomic<bool> xbDiscard_{false};
+    std::mutex xbMutex_;  // guards pos_ between the input thread and the search callback
+
+    Position pos_;
+    SearchManager search_;
+    bool uciMode_ = false;
+    bool pendingHash_ = false;
+    std::uint64_t gameSeed_ = 0;
+
+    // Effective strength (SPEC section 11). With UCI_LimitStrength the values follow UCI_Elo
+    // (Rodent IV formulas); otherwise NpsLimit and EvalBlur come from their options.
+    struct Strength {
+        bool limited = false;
+        int elo = 2800;        // Elo after the random scatter of +-25
+        std::int64_t nps = 0;  // 0 = no limit
+        int blur = 0;
+        int bookDepth = 256;   // plies; 256 = unlimited
+        int knowledge = 100;   // FR-121: percentage of the positional evaluation terms
+        int moveError = 0, blunderError = 0, blunderPercent = 0;  // FR-121 root error window
+    };
+    Strength strength_;
+    void updateStrength(bool report);
+
+    // FR-103 Adaptive Strength: Elo offset to UCI_Elo, changed after each of SiCE's own moves
+    // from the score of its last search; reset by ucinewgame.
+    int adaptiveOffset_ = 0;
+    bool lastWasGameSearch_ = false;  // last search played a move in a game (not analysis)
+    int lastSearchSide_ = 0;          // side to move of that search (0 white, 1 black)
+    void adaptStrength();
+
+    // Opening books (ME-16): GuideBookFile first, then MainBookFile (alias BookFile).
+    PolyglotBook guideBook_, mainBook_;
+    void openBook(PolyglotBook& book, const std::string& name, bool quiet = false);
+    bool loadingProfile_ = false;
+
+   public:
+    // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book
+    // depth of a limited strength, or no usable entry).
+    Move bookMove() const;
+    // Online book / online tablebase move (ME-54); true if "bestmove" was printed.
+    bool onlineMove(const SearchLimits& lim);
+    bool onlineBookOut_ = false;  // the online book had no move in this game
+    // Opponent-dependent contempt (FR-100)
+    int ratingAdvantage(bool* known = nullptr) const;
+    int opponentContempt() const;
+    void reportOpponent();
+    bool ratingAdvSet_ = false;
+    // Book learning (FR-63): loaded on first use and after BookLearnFile changes.
+    BookLearning learning_;
+    bool learnLoaded_ = false;
+    // FR-120 position learning
+    PositionLearning posLearning_;
+    bool posLearnLoaded_ = false;
+    Key posLearnRoot_ = 0;       // root of the last own game search
+    int posLearnPrev_ = 0;       // score of the own game search before it
+    bool posLearnHavePrev_ = false;
+    void positionLearningBeforeSearch(bool gameSearch);
+    void ensureLearning();
+    // Personality sets from profiles/basic.ini (FR-56); empty without the file.
+    PersonalitySets personalitySets_;
+    void fillPersonalityList();
+
+   public:
+    const Strength& strength() const { return strength_; }
+};
+
+std::vector<std::string> tokenize(const std::string& s);
+
+}  // namespace sice

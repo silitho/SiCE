@@ -1,0 +1,189 @@
+# SiCE – lokale Build- und Testausführung der QA
+# Aufruf: make -f Makefile.qa <Ziel>   (make -f Makefile.qa help listet alle Ziele)
+# Die Datei heißt nicht "Makefile", weil ein Build im Hauptordner (cmake . && make) dort sein
+# eigenes Makefile erzeugt und eine gleichnamige Datei überschreiben würde.
+
+.PHONY: help build test clean bench perft
+
+# Standard Build-Konfiguration
+BUILD_TYPE ?= Release
+BUILD_DIR ?= build
+SICE_ARCH ?= native
+
+# Engine Pfad
+ENGINE = $(BUILD_DIR)/sice
+
+help: ## Zeige diese Hilfe
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+# ============================================================================
+# BUILD TARGETS
+# ============================================================================
+
+build: ## Bauen Sie SiCE (Standard: Release, native Arch)
+	@echo "Building SiCE..."
+	@mkdir -p $(BUILD_DIR)
+	cd $(BUILD_DIR) && cmake -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DSICE_ARCH=$(SICE_ARCH) ..
+	cmake --build $(BUILD_DIR) --config $(BUILD_TYPE) --parallel $$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
+
+build-debug: ## Bauen Sie SiCE im Debug-Modus
+	$(MAKE) -f $(firstword $(MAKEFILE_LIST)) build BUILD_TYPE=Debug
+
+build-generic: ## Bauen Sie SiCE mit generischer Architektur
+	$(MAKE) -f $(firstword $(MAKEFILE_LIST)) build SICE_ARCH=generic
+
+build-x86-64-avx2: ## Bauen Sie SiCE für x86-64 mit AVX2
+	$(MAKE) -f $(firstword $(MAKEFILE_LIST)) build SICE_ARCH=x86-64-avx2
+
+build-apple-silicon: ## Bauen Sie SiCE für Apple Silicon
+	$(MAKE) -f $(firstword $(MAKEFILE_LIST)) build SICE_ARCH=apple-silicon
+
+build-tuner: ## Bauen Sie den Tuner
+	@echo "Building tuner..."
+	cmake --build $(BUILD_DIR) --target tuner --config $(BUILD_TYPE)
+
+# ============================================================================
+# CLEAN TARGETS
+# ============================================================================
+
+clean: ## Bereinige Build-Verzeichnis
+	-rm -rf $(BUILD_DIR)
+
+clean-all: clean ## Bereinige alles (inkl. Build- und Test-Verzeichnisse)
+	-rm -rf $(BUILD_DIR) tests/results tests/sessions
+
+# ============================================================================
+# TEST TARGETS
+# ============================================================================
+
+# Umgebungsvariablen für Tests
+SICE_ENGINE ?= $(ENGINE)
+SICE_PROJECT_DIR ?= $(shell pwd)
+export SICE_ENGINE
+export SICE_PROJECT_DIR
+
+test: test-functional ## Führe alle Tests aus (schnell)
+
+test-functional: ## Führe funktionelle Tests aus
+	@echo "\n=========================================="
+	@echo "Running Functional Tests"
+	@echo "==========================================\n"
+	
+	@echo "--- Build Tests ---"
+	@cmake -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DSICE_ARCH=$(SICE_ARCH) >/dev/null 2>&1 && \
+		cmake --build $(BUILD_DIR) --config $(BUILD_TYPE) >/dev/null 2>&1 && \
+		echo "✅ Build successful" || echo "❌ Build failed"
+	
+	@echo ""
+	@echo "--- Perft Tests ---"
+	@(cd tests/perft && ./run_perft_tests.sh) || echo "⚠️  Perft tests skipped/failed"
+	
+	@echo ""
+	@echo "--- UCI Tests ---"
+	@(cd tests/uci && ./test_uci_basic.sh) || echo "⚠️  UCI basic tests skipped/failed"
+	@(cd tests/uci && ./test_uci_complete.sh) || echo "⚠️  UCI complete tests skipped/failed"
+	
+	@echo ""
+	@echo "--- Search Tests ---"
+	@(cd tests/search && ./run_all_src_tests.sh) || echo "⚠️  Search tests skipped/failed"
+	
+	@echo ""
+	@echo "--- CLI Tests ---"
+	@(cd tests/cli && ./run_all_cli_tests.sh) || echo "⚠️  CLI tests skipped/failed"
+	
+	@echo ""
+	@echo "--- Profile Tests ---"
+	@(cd tests/profile && ./run_all_profile_tests.sh) || echo "⚠️  Profile tests skipped/failed"
+	
+	@echo ""
+	@echo "--- Book Tests ---"
+	@(cd tests/book && ./run_all_book_tests.sh) || echo "⚠️  Book tests skipped/failed"
+	
+	@echo ""
+	@echo "--- Syzygy Tests ---"
+	@(cd tests/syzygy && ./run_all_syzygy_tests.sh) || echo "⚠️  Syzygy tests skipped/failed"
+	
+	@echo ""
+	@echo "--- Timing Tests ---"
+	@(cd tests/timing && ./run_all_timing_tests.sh) || echo "⚠️  Timing tests skipped/failed"
+
+test-performance: ## Führe Performance-Tests aus
+	@echo "\n=========================================="
+	@echo "Running Performance Tests"
+	@echo "==========================================\n"
+	
+	@echo "--- NPS Test (NFR-02) ---"
+	@(cd tests/performance && ./test_nfr02_nps.sh) || echo "⚠️  NPS test skipped/failed"
+	
+	@echo ""
+	@echo "--- Determinism Test (SRC-06) ---"
+	@(cd tests/performance && ./test_src06_determinism.sh) || echo "⚠️  Determinism test skipped/failed"
+	
+	@echo ""
+	@echo "--- Memory Test (NFR-06) ---"
+	@(cd tests/performance && ./test_nfr06_memory.sh) || echo "⚠️  Memory test skipped/failed"
+
+test-long: ## Führe Langläufer-Tests aus (dauert länger)
+	@echo "\n=========================================="
+	@echo "Running Long-Running Tests"
+	@echo "==========================================\n"
+	
+	@echo "--- WAC Taktik Test (NFR-04) ---"
+	@(cd tests/performance && ./test_nfr04_wac.sh) || echo "⚠️  WAC test skipped/failed"
+	
+	@echo ""
+	@echo "--- SMP Test (EXT-03) ---"
+	@(cd tests/performance && ./test_ext03_smp.sh) || echo "⚠️  SMP test skipped/failed"
+
+test-security: ## Führe Security-Tests aus
+	@echo "\n=========================================="
+	@echo "Running Security Tests"
+	@echo "==========================================\n"
+	@(cd tests/security && ./run_security_tests.sh) || echo "⚠️  Security tests skipped/failed"
+
+test-all: test test-performance test-long test-security ## Führe ALLE Tests aus
+
+# ============================================================================
+# TOOL TARGETS
+# ============================================================================
+
+bench: ## Führe Benchmark aus
+	@echo "Running benchmark..."
+	@$(ENGINE) bench
+
+perft: ## Führe Perft-Test aus (Tiefe 5)
+	@echo "Running perft..."
+	@$(ENGINE) perft 5
+
+perft-%: ## Führe Perft-Test mit spezieller Tiefe aus
+	@echo "Running perft $(*)..."
+	@$(ENGINE) perft $(*)
+
+# ============================================================================
+# INSTALL TARGETS
+# ============================================================================
+
+install: build ## Installiere SiCE systemweit
+	@echo "Installing SiCE..."
+	@sudo cp $(ENGINE) /usr/local/bin/sice
+	@echo "SiCE installed to /usr/local/bin/sice"
+
+uninstall: ## Deinstalliere SiCE
+	@echo "Uninstalling SiCE..."
+	@sudo rm -f /usr/local/bin/sice
+	@echo "SiCE uninstalled"
+
+# ============================================================================
+# CLEANUP TARGETS
+# ============================================================================
+
+clean-sessions: ## Bereinige Test-Sessions
+	@echo "Cleaning up test sessions..."
+	@rm -rf /tmp/sice_sessions /tmp/sice_test_*
+	@echo "Test sessions cleaned"
+
+# ============================================================================
+# DEFAULT TARGET
+# ============================================================================
+
+.DEFAULT_GOAL := help

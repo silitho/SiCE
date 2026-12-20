@@ -1,0 +1,33 @@
+// SiCE – entry point (layer 1).
+// Without arguments SiCE waits silently for the first input line: "uci" starts the UCI
+// protocol, any other command starts the console mode (SPEC MOD-01 to MOD-04).
+// Command line parameters and commands: see Engine::commandLine (SPEC ARG-01 to ARG-10).
+#include <iostream>
+#include <string>
+
+#include "profile_parser.h"
+#include "uci.h"
+
+int main(int argc, char** argv) {
+    std::ios::sync_with_stdio(false);
+    sice::setExecutablePath(argc > 0 ? argv[0] : nullptr);
+    sice::Engine engine;
+    bool readIni = true;  // FR-128: sice.ini unless --no-ini (--help and --version never need it)
+    for (int i = 1; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a.empty() || a[0] != '-') break;  // a command: its arguments are not options
+        if (a == "--no-ini" || a == "-h" || a == "--help" || a == "-v" || a == "--version") readIni = false;
+        if (a == "--hash" || a == "--threads" || a == "--profile" || a == "--book" || a == "--syzygy" ||
+            a == "--option")
+            ++i;  // skip the value
+    }
+    if (readIni) engine.loadStartupFile();
+    if (argc > 1) {
+        const int rc = engine.commandLine(argc, argv);
+        if (rc >= 0) return rc;
+    }
+
+    std::string first;
+    if (!std::getline(std::cin, first)) return 0;
+    return engine.loop(first);
+}

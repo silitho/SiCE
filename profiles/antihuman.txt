@@ -1,0 +1,17 @@
+; SiCE anti-human profile (FR-122)
+; Steers towards positions that engines handle better than humans: open, tactical positions
+; with many pieces on the board. It avoids early trades and repetitions (contempt) and keeps
+; the queen and rooks. Values not listed keep their defaults.
+;
+; Best together with full strength against human opponents. Against other engines it is
+; about as strong as the defaults, but not stronger.
+
+setoption name Contempt value 15
+setoption name KeepQueen value 15
+setoption name KeepRook value 6
+setoption name OwnAttack value 125
+setoption name OwnMobility value 55
+setoption name OppMobility value 55
+setoption name PiecePressure value 120
+setoption name Lines value 115
+setoption name KingTropism value 30

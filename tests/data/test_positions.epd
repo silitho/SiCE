@@ -1,0 +1,45 @@
+# SiCE Test Positions - Anhang B aus SPEC.md
+# Version 1.0 - 19.12.2026
+# Diese Stellungen dienen zum Testen von Verhalten und Remiserkennung
+
+# B1 - Matt in 1 (Weiß am Zug)
+bm a1a8; id "B1";
+6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1
+
+# B2 - Einziger legaler Zug, dann Matt (Weiß am Zug)
+bm h1g1; id "B2";
+8/8/8/8/8/5k2/q7/7K w - - 0 1
+
+# B3 - Schwarz ist matt (Schwarz am Zug)
+id "B3";
+R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1
+
+# B4 - Patt (Schwarz am Zug)
+id "B4";
+7k/5Q2/6K1/8/8/8/8/8 b - - 0 1
+
+# B6 - Matt in 2 (Weiß am Zug)
+id "B6";
+7k/8/5K2/8/8/8/8/R7 w - - 0 1
+
+# B7 - Dreifache Wiederholung (Schwarz am Zug)
+id "B7";
+# Nach den Zügen: g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1
+# Position: Startstellung mit Zugwiederholung
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+
+# B8 - 50-Züge-Regel (Weiß am Zug, Halbzugzähler 99)
+id "B8";
+8/8/8/8/3k4/8/8/K6R w - - 99 120
+
+# B9 - Ungenügendes Material: K+S vs K (Weiß am Zug)
+id "B9";
+8/8/8/4k3/8/8/8/4K2N w - - 0 1
+
+# B10 - KQ vs K mit Tablebases (Weiß am Zug)
+id "B10";
+8/8/8/8/8/8/k7/4K2Q w - - 0 1
+
+# B11 - KR vs K, Halbzugzähler 80 (Weiß am Zug)
+id "B11";
+8/8/8/8/8/8/k7/4K2R w - - 80 100

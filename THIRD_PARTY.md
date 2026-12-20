@@ -1,0 +1,41 @@
+# Third-party code
+
+SiCE (GPL-3) vendors the following MIT-licensed libraries. Both are pinned to a fixed commit;
+update only deliberately and record the new commit here and in `docs/CHANGELOG.md`.
+
+| Library | Path | Upstream | Pinned commit | Commit date | License |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| chess-library (Disservin) | `include/chess-library/chess.hpp` | https://github.com/Disservin/chess-library | `e6ef6b7a54a38534864f4cdafe8354162cd3e23e` | 2026-11-25 | MIT (`include/chess-library/LICENSE`) |
+| Fathom (Jon Dart) | `external/fathom/` (`tbprobe.c`, `tbprobe.h`, `tbchess.c`, `tbconfig.h`, `stdendian.h`) | https://github.com/jdart1/Fathom | `c9c6fef0dddc05d2e242c183acf5833149ab676d` | 2025-12-23 | MIT (`external/fathom/LICENSE`) |
+
+Files are copied unchanged from the upstream commit. Fathom is compiled as C++ (supported upstream)
+so that the same sources build with Clang, GCC and MSVC.
+
+## Optional: libcurl (system library)
+
+Builds with `-DSICE_ONLINE=ON` link the system libcurl (curl license, MIT-style,
+https://curl.se/docs/copyright.html) for the optional online services. libcurl is not vendored
+and not part of the standard build.
+
+## Online services (optional, not bundled)
+
+The optional online services query chessdb.cn (https://www.chessdb.cn/cloudbookc_api_en.html) and
+the Lichess tablebase API (https://tablebase.lichess.ovh, Lichess terms of service
+https://lichess.org/terms-of-service). No data of these services is shipped with SiCE.
+
+## Rodent IV (GPL-3)
+
+SiCE takes evaluation data and personality files from Rodent IV. Rodent IV is licensed under the
+GNU General Public License v3, the same license as SiCE (full text in [`LICENSE`](LICENSE)).
+
+| Source | Used in | Upstream | Pinned commit | License |
+| :-- | :-- | :-- | :-- | :-- |
+| Rodent IV (Copyright (C) 2009-2011 Pablo Vazquez, 2011-2019 Pawel Koziol, 2020 Bernhard C. Maerz) | `src/rodent_tables.h` (tables from `sources/src/eval.h`), `src/params.h`/`src/params.cpp` (parameter names, defaults and ranges), `src/evaluate.cpp` (evaluation terms from `eval.cpp`, `eval_pawn.cpp`, `eval_patterns.cpp` and `eval_draw.cpp`), `profiles/` (personality files from `personalities/`, unchanged; `basic.ini` without the alias `Classicist`, whose file is missing in Rodent IV) | https://github.com/nescitus/rodent-iv | `5760f47` | GPL-3 |
+
+Deviations from the Rodent IV code are listed in `docs/CHANGELOG.md` (ME-13) and at the top of `src/evaluate.cpp`.
+
+## Test data
+
+| Data | Path | Upstream | Pinned commit | License |
+| :-- | :-- | :-- | :-- | :-- |
+| Win At Chess (Fred Reinfeld, 1958), revised EPD `wacnew.epd` | `tests/data/wac.epd` (unchanged, SHA-256 `9bfb7b42…7071d4d46`) | https://github.com/jdart1/arasan-chess (`tests/wacnew.epd`) | `376d4741e12bf292fe1fcedeac56986a867ba728` | MIT (Arasan, Jon Dart) |
