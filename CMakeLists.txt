@@ -45,6 +45,15 @@ else()
   set(SICE_RELEASE_FLAGS -O3)
 endif()
 
+# Windows: <windows.h> must not define min/max macros (they break std::min/std::max), and
+# MSVC reads the sources as UTF-8 (chess symbols in the console board).
+if(WIN32)
+  add_compile_definitions(NOMINMAX)
+endif()
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
 # Profile-guided optimisation (FR-106): GENERATE builds an instrumented binary whose `bench`
 # run writes the profile to SICE_PGO_DIR, USE builds with that profile. tools/pgo-build.sh
 # (target `profile-build`) runs all steps. GCC and Clang/AppleClang only.
