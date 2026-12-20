@@ -253,8 +253,8 @@ int checkProfile(const Options& opts, const std::string& file) {
         }
         const Option* o = opts.find(name);
         if (!o) {
-            const std::string near = closestOption(opts, name);
-            report(lineNo, "unknown option " + name + (near.empty() ? "" : " (did you mean " + near + "?)"));
+            const std::string suggestion = closestOption(opts, name);
+            report(lineNo, "unknown option " + name + (suggestion.empty() ? "" : " (did you mean " + suggestion + "?)"));
             continue;
         }
         const std::string key = toLower(o->name);
