@@ -1,12 +1,18 @@
 #!/bin/bash
 # SiCE - Strength Test: STR-07 (Elo-Kalibrierung validieren)
 # SPEC: STR-07 - Elo-Treffsicherheit
-# Dieser Test führt Vergleichsmatches gegen Stockfish mit verschiedenen Elo-Stufen durch
-# und dokumentiert die Ergebnisse.
+#
+# Dieser Test führt Vergleichsmatches gegen Stockfish und Arasan
+# mit verschiedenen Elo-Stufen durch und dokumentiert die Ergebnisse.
+#
+# Mit UCI_LimitStrength können beide Engines auf beliebige Elo-Stufen begrenzt werden.
 
 PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-REF_ENGINE="${SICE_REF_ENGINE:-$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish}"
+
+# Referenz-Engines
+STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
+ARASAN="$PROJECT_DIR/tests/tournaments/engines/arasan/arasan"
 
 # Elo-Stufen (im gültigen UCI_Elo-Bereich: 800-2800)
 ELO_LEVELS="2000 2400 2800"
@@ -17,18 +23,27 @@ if [ ! -f "$ENGINE" ]; then
     exit 1
 fi
 
-if [ ! -f "$REF_ENGINE" ]; then
-    echo "⚠️  Referenz-Engine nicht gefunden: $REF_ENGINE"
-    exit 0
+# Prüfe Referenz-Engines
+REF_ENGINES=()
+if [ -f "$STOCKFISH" ]; then
+    REF_ENGINES+=("Stockfish|$STOCKFISH")
+fi
+if [ -f "$ARASAN" ]; then
+    REF_ENGINES+=("Arasan|$ARASAN")
 fi
 
+if [ ${#REF_ENGINES[@]} -eq 0 ]; then
+    echo "❌ Keine Referenz-Engines verfügbar"
+    exit 1
+fi
+
+# Prüfe Match-Tool
 TOURNAMENT_DIR="$PROJECT_DIR/tests/tournaments"
 MATCH_TOOL=""
-
-if [ -x "$TOURNAMENT_DIR/fastchess/fastchess" ]; then
-    MATCH_TOOL="$TOURNAMENT_DIR/fastchess/fastchess"
-elif [ -x "$TOURNAMENT_DIR/banksia/banksia" ]; then
-    MATCH_TOOL="$TOURNAMENT_DIR/banksia/banksia"
+if [ -x "$TOURNAMENT_DIR/tools/fastchess/fastchess" ]; then
+    MATCH_TOOL="$TOURNAMENT_DIR/tools/fastchess/fastchess"
+elif [ -x "$TOURNAMENT_DIR/tools/banksia/banksia" ]; then
+    MATCH_TOOL="$TOURNAMENT_DIR/tools/banksia/banksia"
 else
     echo "❌ Match-Tool nicht gefunden"
     exit 1
@@ -38,64 +53,97 @@ echo "=========================================="
 echo "SiCE - STR-07: Elo-Kalibrierung validieren"
 echo "=========================================="
 echo "Engine: $ENGINE"
-echo "Referenz-Engine: Stockfish 19 (~3500+ Elo)"
+echo "Referenz-Engines:"
+for ref in "${REF_ENGINES[@]}"; do
+    REF_NAME=$(echo "$ref" | cut -d'|' -f1)
+    echo "  - $REF_NAME mit UCI_LimitStrength"
+done
 echo "Match-Tool: $(basename $MATCH_TOOL)"
+echo "Elo-Stufen: $ELO_LEVELS"
+echo "Partien pro Stufe: $NUM_GAMES"
 echo ""
 
+# Funktion für einen Match
+run_match() {
+    local ref_name=$1
+    local ref_path=$2
+    local ref_elo=$3
+    
+    echo "  $ref_name bei $ref_elo Elo..."
+    
+    TMP_DIR=$(mktemp -d)
+    
+    $MATCH_TOOL \
+        -engine name=SiCE cmd="$ENGINE" \
+        -engine name="${ref_name}-${ref_elo}" cmd="$ref_path" \
+        -each tc=1+0.01 \
+        -each option.Threads=1 \
+        -each option.Hash=256 \
+        -each option.UCI_LimitStrength=true \
+        -each option.UCI_Elo=$ref_elo \
+        -games $NUM_GAMES \
+        -repeat \
+        -output format=fastchess \
+        -concurrency 2 > "$TMP_DIR/output.txt" 2>&1
+    
+    if [ ${PIPESTATUS[0]} -ne 0 ]; then
+        echo "  ❌ FAIL: Match hatte einen Fehler"
+        rm -rf "$TMP_DIR"
+        return 1
+    fi
+    
+    # Parsen der Ergebnisse
+    RESULTS_LINE=$(grep "Games:" "$TMP_DIR/output.txt" | tail -1)
+    
+    SICE_WINS=$(echo "$RESULTS_LINE" | sed 's/.*Wins: \([0-9]*\).*/\1/' || echo "0")
+    REF_WINS=$(echo "$RESULTS_LINE" | sed 's/.*Losses: \([0-9]*\).*/\1/' || echo "0")
+    DRAWS=$(echo "$RESULTS_LINE" | sed 's/.*Draws: \([0-9]*\).*/\1/' || echo "0")
+    POINTS_RAW=$(echo "$RESULTS_LINE" | sed 's/.*Points: \([0-9.]\+\).*/\1/' || echo "0.0")
+    POINTS_PERCENT=$(echo "$POINTS_RAW" | sed 's/.*(\([0-9.]\+\%\)).*/\1/' | tr -d '%' || echo "0.0")
+    
+    SICE_WINS=${SICE_WINS:-0}
+    REF_WINS=${REF_WINS:-0}
+    DRAWS=${DRAWS:-0}
+    POINTS_PERCENT=${POINTS_PERCENT:-0.0}
+    
+    TOTAL_GAMES=$((SICE_WINS + REF_WINS + DRAWS))
+    if [ "$TOTAL_GAMES" -gt 0 ] && [ "$POINTS_PERCENT" = "0.0" ]; then
+        SICE_SCORE=$(echo "scale=1; ($SICE_WINS + $DRAWS * 0.5) / $TOTAL_GAMES * 100" | bc 2>/dev/null || echo "0.0")
+    else
+        SICE_SCORE=$POINTS_PERCENT
+    fi
+    
+    echo "    Siege: $SICE_WINS, Remis: $DRAWS, Niederlagen: $REF_WINS | Punkte: ${SICE_SCORE}%"
+    
+    rm -rf "$TMP_DIR"
+    
+    return 0
+}
+
+# Führe Matches für jede Elo-Stufe und jede Referenz-Engine durch
 for elo in $ELO_LEVELS; do
     echo "=========================================="
     echo "Elo-Stufe: $elo"
     echo "=========================================="
     
-    TMP_PGN=$(mktemp)
+    for ref in "${REF_ENGINES[@]}"; do
+        REF_NAME=$(echo "$ref" | cut -d'|' -f1)
+        REF_PATH=$(echo "$ref" | cut -d'|' -f2)
+        
+        if [ -f "$REF_PATH" ]; then
+            run_match "$REF_NAME" "$REF_PATH" "$elo"
+        fi
+    done
     
-    echo "Führe $NUM_GAMES Partien aus..."
-    
-    # Führe Match aus
-    OUTPUT=$($MATCH_TOOL \
-        -engine name=SiCE cmd="$ENGINE" option.UCI_LimitStrength=true option.UCI_Elo=$elo \
-        -engine name=Reference cmd="$REF_ENGINE" \
-        -each tc=10+0.1 \
-        -each option.Threads=1 \
-        -each option.Hash=256 \
-        -games 1 \
-        -rounds $NUM_GAMES \
-        -pgnout file="$TMP_PGN" \
-        -output format=fastchess \
-        -concurrency 2 2>&1)
-    
-    echo "$OUTPUT" | tail -3
     echo ""
-    
-    # Extrahiere Ergebnisse aus der Ausgabe
-    # fastchess gibt aus: "Games: N, Wins: X, Losses: Y, Draws: Z, Points: P (P%)"
-    W_LINE=$(echo "$OUTPUT" | grep "Wins:" | tail -1)
-    
-    # Verwende sed oder awk zur Extraktion (Bash 3 kompatibel)
-    SICE_WINS=$(echo "$W_LINE" | sed 's/.*Wins: \([0-9]*\).*/\1/')
-    REF_WINS=$(echo "$W_LINE" | sed 's/.*Losses: \([0-9]*\).*/\1/')
-    DRAWS=$(echo "$W_LINE" | sed 's/.*Draws: \([0-9]*\).*/\1/')
-    POINTS=$(echo "$W_LINE" | sed 's/.*Points: \([0-9.]*\).*/\1/')
-    
-    # Falls Extraktion fehlschlägt
-    SICE_WINS=${SICE_WINS:-0}
-    REF_WINS=${REF_WINS:-0}
-    DRAWS=${DRAWS:-0}
-    POINTS=${POINTS:-0.0}
-    
-    echo "Ergebnis für Elo $elo:"
-    echo "  Siege: $SICE_WINS, Remis: $DRAWS, Niederlagen: $REF_WINS"
-    echo "  Punkte: ${POINTS}%"
-    echo ""
-    
-    rm -f "$TMP_PGN"
 done
 
 echo "=========================================="
 echo "STR-07 Zusammenfassung"
 echo "=========================================="
-echo "Referenz-Engine: Stockfish 19 (~3500+ Elo)"
+echo "Alle Tests verwenden UCI_LimitStrength=true und UCI_Elo"
 echo "Hinweis: Alle Spiele werden von der Startposition aus gespielt"
-echo "        (kein Eröffnungsbuch verfügbar für fastchess)."
+echo "        (kein Eröffnungsbuch für fastchess kompatibel)."
 echo ""
+echo "Für präzise Elo-Kalibrierung sind 200 Partien pro Stufe empfohlen."
 echo "✅ TEST COMPLETED: STR-07 - Elo-Kalibrierungstest durchgeführt"
