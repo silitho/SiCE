@@ -12,7 +12,7 @@ own search and evaluation.
 
 | Layer | Component | Basis | Purpose |
 | :-- | :-- | :-- | :-- |
-| 1. Control | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `profile_parser.cpp` | own code | UCI and XBoard protocol, console mode, opening book probe, iterative deepening, Lazy SMP, Rodent personality profiles |
+| 1. Control | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `pgngame.cpp`, `profile_parser.cpp` | own code | UCI and XBoard protocol, console mode, opening book probe, iterative deepening, Lazy SMP, Rodent personality profiles |
 | 2. Board | `chess-library` | open source (MIT), C++17 | 64-bit bitboards, Zobrist hashing, make/unmake, Chess960 |
 | 3. Move generation | `chess-library` + own move ordering | open source | Legal moves only; staged move picker: TT move, good captures (SEE, capture history), killer moves, counter move, quiet moves by history and continuation history, bad captures |
 | 4. Search | `search.cpp` | own code | Principal Variation Search, shared lock-free transposition table, LMR, null move pruning with verification, futility pruning, razoring, extra extensions, singular extensions with multi-cut, ProbCut, internal iterative reduction, correction history, upcoming-repetition detection (cuckoo tables), ttPv, thread voting in Lazy SMP, Syzygy DTZ at the root |
@@ -191,7 +191,9 @@ SiCE waits silently for input: `uci` starts the UCI protocol, `xboard` the XBoar
 (e.g. `new`) starts the console mode for playing without a GUI, with moves in SAN or UCI,
 move hints (`hint`), an endless analysis (`analyze`), odds games (`new odds queen`), a
 training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
-terms make the best move better than another one.
+terms make the best move better than another one. Games can be saved to and loaded from PGN
+(`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
+`Can resign`, resign lost games (also in XBoard mode, which now ponders after `hard`).
 See [help.md](help.md) for UCI options and details. To play public games on Lichess with a
 chosen profile and Elo level, run SiCE through lichess-bot (see help.md, *Playing on Lichess*).
 

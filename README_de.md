@@ -10,7 +10,7 @@ Suche und Bewertung.
 
 | Schicht | Komponente | Basis | Aufgabe |
 | :-- | :-- | :-- | :-- |
-| 1. Steuerung | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `profile_parser.cpp` | Eigenbau | UCI- und XBoard-Protokoll, Konsolenmodus, Eröffnungsbuch, Iterative Deepening, Lazy SMP, Rodent-Persönlichkeitsprofile |
+| 1. Steuerung | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `pgngame.cpp`, `profile_parser.cpp` | Eigenbau | UCI- und XBoard-Protokoll, Konsolenmodus, Eröffnungsbuch, Iterative Deepening, Lazy SMP, Rodent-Persönlichkeitsprofile |
 | 2. Brett | `chess-library` | Open Source (MIT), C++17 | 64-Bit-Bitboards, Zobrist-Hash, Make/Unmake, Chess960 |
 | 3. Zuggenerator | `chess-library` + eigene Zugsortierung | Open Source | Nur legale Züge; gestufte Zugauswahl: TT-Zug, gute Schläge (SEE, Capture History), Killer-Züge, Counter Move, ruhige Züge nach History und Continuation History, schlechte Schläge |
 | 4. Suche | `search.cpp` | Eigenbau | Principal Variation Search, geteilte lock-freie Transposition Table, LMR, Null Move Pruning mit Verifikation, Futility Pruning, Razoring, zusätzliche Erweiterungen, Singular Extensions mit Multi-Cut, ProbCut, Internal Iterative Reduction, Correction History, Erkennung kommender Wiederholungen (Cuckoo-Tabellen), ttPv, Abstimmung der Threads in Lazy SMP, Syzygy DTZ an der Wurzel |
@@ -191,7 +191,10 @@ XBoard-Protokoll (WinBoard, XBoard), jeder
 andere Befehl (z. B. `new`) den Kommandozeilenmodus zum Spielen ohne GUI, mit Zügen in SAN
 oder UCI, Zugvorschlag (`hint`), Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`),
 einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
-Bewertungsterme den besten Zug besser machen als einen anderen. UCI-Optionen und Details stehen in [help.md](help.md) (Englisch). Für öffentliche Partien auf
+Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
+speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
+oder lehnt ab und gibt mit `Can resign` verlorene Partien auf (auch im XBoard-Modus, der nach
+`hard` jetzt pondert). UCI-Optionen und Details stehen in [help.md](help.md) (Englisch). Für öffentliche Partien auf
 Lichess mit gewähltem Profil und Elo-Stufe läuft SiCE über lichess-bot (siehe help.md,
 *Playing on Lichess*).
 

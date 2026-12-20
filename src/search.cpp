@@ -55,6 +55,15 @@ constexpr bool CheckExtensionSeeSafe = false;  // ME-119: only checks that do no
 constexpr bool CaptureLmr = false;            // ME-119: late losing or poor captures are reduced
 constexpr bool TtCaptureReduction = false;    // ME-119: quiets reduced more after a capture TT move
 constexpr bool HistoryPruning = false;        // ME-119: quiets with a very bad history are pruned at low depth
+// ME-129..ME-131: further techniques from the third competitor comparison; each is measured in
+// self-play and only switched on if it gains.
+constexpr bool RootFailHighReduction = true;  // ME-129: re-search a root fail high with less depth
+constexpr bool DoubleExtension = false;       // ME-130: clearly singular TT move outside the PV, +2
+constexpr bool HistoryExtension = false;      // ME-130: TT move with a very high history at depth >= 8
+constexpr bool RecaptureExtension = false;    // ME-130: recapture on the same square in PV nodes
+constexpr bool FallingEvalTime = false;       // ME-131: more time when the score falls
+constexpr bool FiftyMoveDamping = false;      // ME-127: scale the evaluation down as the 50-move counter grows
+constexpr bool DynamicContempt = false;       // ME-128: contempt follows the score of the last iteration
 }  // namespace feature
 
 namespace {
@@ -254,13 +263,19 @@ int Worker::drawValue() const {
     }
     // Contempt: a draw is worth -Contempt from SiCE's point of view (SPEC DRW-05).
     // White Contempt (FR-119): from White's point of view instead of SiCE's.
-    const int c = mgr_.settings.contempt;
+    const int c = mgr_.settings.contempt + dynContempt_;
     const Color own = mgr_.settings.whiteContempt ? Color::WHITE : rootColor_;
     return pos_.sideToMove() == own ? -c : c;
 }
 
 int Worker::evaluateNode() {
     int v = evaluate(pos_, &evalCache_);
+    // ME-127 (Stockfish 11 scale factor): after 12 reversible plies the score shrinks by 1/64 per
+    // 4 further plies, so SiCE prefers progress (pawn move, capture) over shuffling.
+    if (feature::FiftyMoveDamping) {
+        const int hmc = pos_.halfmoveClock();
+        if (hmc > 12) v = v * std::max(0, 64 - (hmc - 12) / 4) / 64;
+    }
     // Built-in bitbases (FR-105): a known draw scores as a draw; a known win or loss moves the
     // score by KNOWN_WIN, and the evaluation still guides the way to it.
     if (mgr_.settings.useBitbases && !mgr_.swindleActive() && pos_.pieceCount() <= bitbase::MAX_PIECES) {
@@ -421,6 +436,15 @@ void Worker::iterativeDeepening() {
         if (!mainThread && rootDepth_ > 1 && (rootDepth_ + id_) % 4 == 0) continue;
 
         for (auto& rm : rootMoves) rm.previousScore = rm.score;
+        // ME-128 (Stockfish 11): contempt grows when SiCE stands better and shrinks when it stands
+        // worse, from the score of the last iteration; not in analysis and not with White Contempt.
+        dynContempt_ = 0;
+        if (feature::DynamicContempt && !mgr_.settings.analyseMode && !mgr_.settings.whiteContempt && rootDepth_ > 4) {
+            const int ps = rootMoves[0].previousScore;
+            const int ct = mgr_.settings.contempt;
+            if (ps != -VALUE_INF && std::abs(ps) < VALUE_TB_WIN_IN_MAX_PLY)
+                dynContempt_ = (48 - ct / 2) * ps / (std::abs(ps) + 74);
+        }
 
         for (pvIdx_ = 0; pvIdx_ < multiPV && !stopped(); ++pvIdx_) {
             seldepth = 0;
@@ -431,17 +455,21 @@ void Worker::iterativeDeepening() {
                 alpha = std::max(prev - delta, -VALUE_INF);
                 beta = std::min(prev + delta, VALUE_INF);
             }
+            int failedHigh = 0;  // ME-129
             while (true) {
-                const int score = search<true>(alpha, beta, rootDepth_, 0, false);
+                const int depth = feature::RootFailHighReduction ? std::max(1, rootDepth_ - failedHigh) : rootDepth_;
+                const int score = search<true>(alpha, beta, depth, 0, false);
                 std::stable_sort(rootMoves.begin() + pvIdx_, rootMoves.end());
                 if (stopped()) break;
                 if (score <= alpha) {
-                    if (mainThread) reportPv(rootDepth_, alpha, beta, pvIdx_);
+                    if (mainThread && multiPV == 1) reportPv(rootDepth_, alpha, beta, pvIdx_);
                     beta = (alpha + beta) / 2;
                     alpha = std::max(score - delta, -VALUE_INF);
+                    failedHigh = 0;
                 } else if (score >= beta) {
-                    if (mainThread) reportPv(rootDepth_, alpha, beta, pvIdx_);
+                    if (mainThread && multiPV == 1) reportPv(rootDepth_, alpha, beta, pvIdx_);
                     beta = std::min(score + delta, VALUE_INF);
+                    ++failedHigh;
                 } else {
                     break;
                 }
@@ -603,6 +631,8 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             (ply >= nmpMinPly_ || pos_.sideToMove() != nmpColor_)) {
             const int R = tune::NmpBase + depth / tune::NmpDepthDiv + std::min(3, (estimate - beta) / tune::NmpEvalDiv);
             setContRow(ply, Move(Move::NULL_MOVE));
+            capturedAt_[ply] = false;
+            doubleExt_[ply + 1] = doubleExt_[ply];
             pos_.makeNullMove();
             currentMove_[ply] = Move(Move::NULL_MOVE);
             int v = -search<false>(-beta, -beta + 1, depth - R, ply + 1, !cutNode);
@@ -638,6 +668,8 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                     if (!pos_.isTactical(m) || !pos_.seeGe(m, rBeta - eval)) continue;
                     ++tried;
                     setContRow(ply, m);
+                    capturedAt_[ply] = pos_.isCapture(m) && m.typeOf() != Move::CASTLING;
+                    doubleExt_[ply + 1] = doubleExt_[ply];
                     pos_.makeMove(m);
                     currentMove_[ply] = m;
                     int v = -qsearch<false>(-rBeta, -rBeta + 1, ply + 1, 0);
@@ -746,9 +778,22 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                 const int sv = search<false>(sBeta - 1, sBeta, depth / 2, ply, cutNode);
                 excludedMove_[ply] = Move(Move::NO_MOVE);
                 if (stopped()) return 0;
-                if (sv < sBeta) extension = 1;
-                else if (sBeta >= beta) return sBeta;
+                if (sv < sBeta) {
+                    extension = 1;
+                    // ME-130 (Berserk 4.5.1): a TT move far above all others is extended twice,
+                    // at most 6 times on one path.
+                    if (feature::DoubleExtension && !PV && sv < sBeta - 50 && doubleExt_[ply] < 6) extension = 2;
+                } else if (sBeta >= beta) return sBeta;
             }
+            // ME-130 (Berserk 4.5.1): a quiet TT move with a very high history.
+            if (extension == 0 && feature::HistoryExtension && !root && depth >= 8 && m == ttMove && quiet &&
+                histScore >= 12000)
+                extension = 1;
+            // ME-130: recapture on the square of the previous capture in a PV node.
+            if (extension == 0 && feature::RecaptureExtension && PV && !root && pos_.isCapture(m) &&
+                m.typeOf() != Move::CASTLING && capturedAt_[ply - 1] && currentMove_[ply - 1] != Move::NULL_MOVE &&
+                m.to() == currentMove_[ply - 1].to())
+                extension = 1;
             if (extension == 0 && feature::CheckExtension && givesCheck &&
                 (!feature::CheckExtensionSeeSafe || pos_.seeGe(m, 0))) {
                 extension = 1;
@@ -778,6 +823,8 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         const int wa = std::max(alpha - vb, -VALUE_INF), wb = std::max(beta - vb, -VALUE_INF + 1);
 
         setContRow(ply, m);
+        capturedAt_[ply] = pos_.isCapture(m) && m.typeOf() != Move::CASTLING;
+        doubleExt_[ply + 1] = doubleExt_[ply] + (extension >= 2 ? 1 : 0);
         pos_.makeMove(m);
         currentMove_[ply] = m;
         TT.prefetch(pos_.key());
@@ -991,6 +1038,7 @@ void SearchManager::setThreads(int n) {
 void SearchManager::clear() {
     for (auto& w : workers_) w->clear();
     tauntPrev_ = TAUNT_NO_PREVIOUS;
+    prevSearchScore_ = VALUE_NONE;
 }
 
 std::uint64_t SearchManager::totalNodes() const {
@@ -1068,6 +1116,15 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
     if (bestStableCount_ == 0) factor = 1.5;
     else if (bestStableCount_ >= 6) factor = 0.6;
     else if (bestStableCount_ >= 3) factor = 0.8;
+    // ME-131 (Stockfish 11 fallingEval): a score that drops against the previous search and the
+    // previous iteration earns more time, a rising one a little less (factor 0.5 to 1.5).
+    if (feature::FallingEvalTime && std::abs(score) < VALUE_TB_WIN_IN_MAX_PLY) {
+        const int ps = prevSearchScore_ != VALUE_NONE ? prevSearchScore_ : score;
+        const int pi = prevIterScore_ != VALUE_NONE ? prevIterScore_ : score;
+        const double falling = std::clamp((332.0 + 6.0 * (ps - score) + 6.0 * (pi - score)) / 332.0 * 0.5 + 0.5, 0.75, 1.5);
+        factor *= falling;
+    }
+    prevIterScore_ = score;
     const TimePoint limit = std::min<TimePoint>(timeLimits.maximum, static_cast<TimePoint>(timeLimits.optimum * factor));
     return tmElapsed() >= limit;
 }
@@ -1093,6 +1150,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
                                    settings.minThinkingTime);
     lastBest_ = Move(Move::NO_MOVE);
     bestStableCount_ = mateStableCount_ = lastMateScore_ = 0;
+    prevIterScore_ = VALUE_NONE;
 
     Move best(Move::NO_MOVE), ponder(Move::NO_MOVE);
     if (moves.empty()) {
@@ -1270,6 +1328,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
             }
         }
         lastRootMoves_ = rms;
+        if (!rms.empty() && std::abs(rms[0].score) < VALUE_TB_WIN_IN_MAX_PLY) prevSearchScore_ = rms[0].score;
         lastDepth_ = workers_[bestIdx]->completedDepth;
     }
 

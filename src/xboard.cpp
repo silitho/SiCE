@@ -2,6 +2,7 @@
 // "xboard" as input switches to this protocol. The search and the options are the same as in
 // UCI mode; only the commands and the output differ.
 #include <algorithm>
+#include <cstdlib>
 #include <sstream>
 
 #include "bitbase.h"
@@ -55,7 +56,7 @@ std::int64_t parseBase(const std::string& s) {
 }  // namespace
 
 void Engine::xbFeatures() {
-    std::string f = "feature ping=1 setboard=1 usermove=1 time=1 draw=0 sigint=0 sigterm=0 reuse=1 analyze=1 "
+    std::string f = "feature ping=1 setboard=1 usermove=1 time=1 draw=1 sigint=0 sigterm=0 reuse=1 analyze=1 "
                     "colors=0 name=0 nps=0 debug=1 memory=1 smp=1 egt=\"syzygy\" exclude=0 pause=0 "
                     "variants=\"normal,fischerandom\" myname=\"SiCE " SICE_VERSION "\"";
     out::line(f);
@@ -85,6 +86,8 @@ void Engine::xbFeatures() {
 }
 
 void Engine::xbStop(bool discard) {
+    if (xb_.pondering) discard = true;  // a ponder search never plays its move after a stop
+    xb_.pondering = false;
     if (!search_.searching()) return;
     xbDiscard_.store(discard);
     search_.stop();
@@ -92,18 +95,21 @@ void Engine::xbStop(bool discard) {
     xbDiscard_.store(false);
 }
 
-void Engine::xbThink() {
+void Engine::xbThink(Move ponderMove) {
     if (pendingHash_) {
         TT.resize(static_cast<std::size_t>(options.getInt("Hash")));
         pendingHash_ = false;
     }
+    const bool pondering = ponderMove != Move::NO_MOVE;
+    Position root = pos_;
+    if (pondering) root.makeMove(ponderMove);
     SearchLimits lim;
     if (xb_.analyze) {
         lim.infinite = true;
     } else {
-        if (!xbResult(pos_).empty()) return;
-        // Book move first (BOK-02), as in UCI mode.
-        const Move bm = bookMove();
+        if (!xbResult(root).empty()) return;
+        // Book move first (BOK-02), as in UCI mode; not while pondering.
+        const Move bm = pondering ? Move(Move::NO_MOVE) : bookMove();
         if (bm != Move::NO_MOVE) {
             std::lock_guard<std::mutex> lk(xbMutex_);
             const std::string text = "move " + xbMove(pos_, bm);
@@ -113,7 +119,8 @@ void Engine::xbThink() {
             if (!r.empty()) out::line(r);
             return;
         }
-        const int us = pos_.sideToMove() == Color::BLACK ? 1 : 0;
+        const int us = root.sideToMove() == Color::BLACK ? 1 : 0;
+        lim.ponder = pondering;
         if (xb_.depth > 0) lim.depth = std::min(xb_.depth, MAX_PLY - 1);
         if (xb_.moveTimeMs > 0) {
             lim.movetime = xb_.moveTimeMs;
@@ -121,25 +128,72 @@ void Engine::xbThink() {
             lim.time[us] = std::max<std::int64_t>(1, xb_.timeMs);
             lim.time[us ^ 1] = std::max<std::int64_t>(1, xb_.otimMs >= 0 ? xb_.otimMs : xb_.timeMs);
             lim.inc[0] = lim.inc[1] = xb_.incMs;
-            if (xb_.mps > 0) lim.movestogo = xb_.mps - (pos_.fullmoveNumber() - 1) % xb_.mps;
+            if (xb_.mps > 0) lim.movestogo = xb_.mps - (root.fullmoveNumber() - 1) % xb_.mps;
             lim.clockGiven = true;
         } else if (xb_.depth == 0) {
             lim.movetime = 5000;  // no time information at all
         }
     }
-    if (options.getBool("Bitbases")) bitbase::prepare(pos_);
+    if (options.getBool("Bitbases")) bitbase::prepare(root);
     search_.setXboard(true, xb_.post);
     const bool analysis = xb_.analyze;
-    search_.start(pos_, lim, currentSettings(), [this, analysis](Move best, Move) {
+    xb_.pondering = pondering;
+    xb_.ponderMove = ponderMove;
+    search_.start(root, lim, currentSettings(), [this, analysis](Move best, Move ponder) {
         if (analysis || xbDiscard_.load() || best == Move::NO_MOVE) return;
-        // The position is updated before "move" is sent: the GUI may answer at once.
         std::lock_guard<std::mutex> lk(xbMutex_);
+        const auto& rms = search_.lastRootMoves();
+        if (!rms.empty()) recordOwnScore(rms[0].score);
+        // FR-141: resign instead of moving when the game is lost for a while ("Can resign").
+        if (wantsResign()) {
+            out::line("resign");
+            return;
+        }
+        // The position is updated before "move" is sent: the GUI may answer at once.
         const std::string text = "move " + xbMove(pos_, best);
         pos_.makeMove(best);
         out::line(text);
         const std::string r = xbResult(pos_);
-        if (!r.empty()) out::line(r);
+        if (!r.empty()) {
+            out::line(r);
+            return;
+        }
+        if (wantsDrawOffer()) out::line("offer draw");
+        // FR-141: ponder on the expected reply ("hard").
+        if (xb_.ponder && ponder != Move::NO_MOVE) {
+            {
+                std::lock_guard<std::mutex> pl(xbPonderMtx_);
+                xbPonderReq_ = true;
+                xbPonderReqMove_ = ponder;
+                xbPonderReqHist_ = pos_.history().size();
+            }
+            xbPonderCv_.notify_all();
+        }
     });
+}
+
+void Engine::xbPonderLoop() {
+    std::unique_lock<std::mutex> lk(xbPonderMtx_);
+    while (true) {
+        xbPonderCv_.wait(lk, [this] { return xbPonderReq_ || xbPonderQuit_; });
+        if (xbPonderQuit_) return;
+        xbPonderReq_ = false;
+        const Move pm = xbPonderReqMove_;
+        const std::size_t hist = xbPonderReqHist_;
+        lk.unlock();
+        {
+            std::lock_guard<std::mutex> cmd(xbCmdMutex_);
+            search_.wait();  // the search that played the move ends right after its callback
+            if (xb_.ponder && !xb_.force && !xb_.analyze && pos_.history().size() == hist && pos_.isLegal(pm))
+                xbThink(pm);
+        }
+        lk.lock();
+    }
+}
+
+bool Engine::xboardCommand(const std::string& line) {
+    std::lock_guard<std::mutex> cmd(xbCmdMutex_);
+    return xboardCommandLocked(line);
 }
 
 void Engine::xbAfterPositionChange() {
@@ -152,7 +206,7 @@ void Engine::xbAfterPositionChange() {
     if (!xb_.force && xb_.engineSide == stm && !search_.searching()) xbThink();
 }
 
-bool Engine::xboardCommand(const std::string& line) {
+bool Engine::xboardCommandLocked(const std::string& line) {
     const auto tok = split(line);
     if (tok.empty()) return true;
     const std::string cmd = lower(tok[0]);
@@ -180,9 +234,42 @@ bool Engine::xboardCommand(const std::string& line) {
         return false;
     }
     if (cmd == "xboard" || cmd == "accepted" || cmd == "rejected" || cmd == "computer" || cmd == "name" ||
-        cmd == "rating" || cmd == "random" || cmd == "ics" || cmd == "hard" || cmd == "easy" || cmd == "draw" ||
-        cmd == "." || cmd == "bk" || cmd == "hint" || cmd == "nps")
+        cmd == "rating" || cmd == "random" || cmd == "ics" || cmd == "." || cmd == "nps")
         return true;
+    // FR-141 (ME-132): pondering, draw offers, hint and book moves.
+    if (cmd == "hard") {
+        xb_.ponder = true;
+        if (!xbPonderThread_.joinable()) xbPonderThread_ = std::thread([this] { xbPonderLoop(); });
+        return true;
+    }
+    if (cmd == "easy") {
+        xb_.ponder = false;
+        if (xb_.pondering) xbStop(true);
+        return true;
+    }
+    if (cmd == "draw") {
+        if (acceptsDraw()) out::line("offer draw");  // accepts the opponent's offer
+        return true;
+    }
+    if (cmd == "hint") {
+        Move h = xb_.pondering ? xb_.ponderMove : Move(Move::NO_MOVE);
+        if (h == Move::NO_MOVE) h = bookMove();
+        if (h == Move::NO_MOVE && !search_.searching()) {
+            const auto& rms = search_.lastRootMoves();
+            if (!rms.empty() && rms[0].pv.size() > 1 && pos_.history().size() >= 1 &&
+                pos_.history().back() == rms[0].move && pos_.isLegal(rms[0].pv[1]))
+                h = rms[0].pv[1];
+        }
+        if (h != Move::NO_MOVE) out::line("Hint: " + xbMove(pos_, h));
+        return true;
+    }
+    if (cmd == "bk") {
+        const auto lines = bookLines();
+        if (lines.empty()) out::line(" no book moves");
+        for (const auto& l : lines) out::line(" " + l);
+        out::line("");
+        return true;
+    }
     if (cmd == "protover") {
         xbFeatures();
         return true;
@@ -236,7 +323,7 @@ bool Engine::xboardCommand(const std::string& line) {
         return true;
     }
     if (cmd == "?") {
-        if (!xb_.analyze) search_.stop();  // move now; the callback prints the move
+        if (!xb_.analyze && !xb_.pondering) search_.stop();  // move now; the callback prints the move
         return true;
     }
     if (cmd == "level" && tok.size() >= 4) {
@@ -332,6 +419,21 @@ bool Engine::xboardCommand(const std::string& line) {
     }
     if (cmd == "usermove" || (tok.size() == 1 && pos_.parseMove(tok[0]) != Move::NO_MOVE)) {
         const std::string mv = cmd == "usermove" ? arg(1) : tok[0];
+        // FR-141: the expected move turns the ponder search into the normal search; any other
+        // move stops it.
+        if (xb_.pondering) {
+            const Move pm = pos_.parseMove(mv);
+            if (pm != Move::NO_MOVE && pm == xb_.ponderMove && search_.ponderMode.load()) {
+                {
+                    std::lock_guard<std::mutex> lk(xbMutex_);
+                    pos_.makeMove(pm);
+                    xb_.pondering = false;
+                }
+                search_.ponderhit();
+                return true;
+            }
+            xbStop(true);
+        }
         if (search_.searching() && !xb_.analyze) {
             out::line("Error (engine is thinking): " + line);
             return true;

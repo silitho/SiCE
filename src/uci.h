@@ -1,7 +1,9 @@
 // SiCE – layer 1: control (UCI protocol, options, console mode).
 #pragma once
 
+#include <condition_variable>
 #include <mutex>
+#include <thread>
 
 #include <atomic>
 
@@ -58,6 +60,9 @@ class Engine {
     int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
+    // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
+    bool saveGame(const std::string& file, Color engineColor, bool force);
+    bool loadGame(const std::string& file, int number);
 
    private:
     void registerOptions();
@@ -71,7 +76,11 @@ class Engine {
 
     // XBoard/CECP protocol (FR-110, SPEC EXT-23), src/xboard.cpp. Returns false on "quit".
     bool xboardCommand(const std::string& line);
-    void xbThink();                // starts the search for the engine's move (or analysis)
+    bool xboardCommandLocked(const std::string& line);
+    // Starts the search for the engine's move (or analysis); with a ponder move (FR-141) a
+    // ponder search on the position after that move.
+    void xbThink(Move ponderMove = Move(Move::NO_MOVE));
+    void xbPonderLoop();           // FR-141: starts ponder searches requested by the move callback
     void xbStop(bool discard);     // stops a running search; discard: no "move" output
     void xbAfterPositionChange();  // restarts analysis or lets the engine move
     void xbFeatures();
@@ -84,7 +93,26 @@ class Engine {
         std::int64_t timeMs = -1, otimMs = -1;  // engine's / opponent's clock ("time", "otim")
         bool post = true;
         bool analyze = false;
+        bool ponder = false;     // FR-141: "hard" / "easy"
+        bool pondering = false;  // a ponder search on ponderMove runs
+        Move ponderMove{Move::NO_MOVE};
     };
+    // FR-141 (ME-132): ponder starter thread and its request
+    std::thread xbPonderThread_;
+    std::mutex xbCmdMutex_;    // one XBoard command or ponder start at a time
+    std::mutex xbPonderMtx_;
+    std::condition_variable xbPonderCv_;
+    bool xbPonderReq_ = false, xbPonderQuit_ = false;
+    Move xbPonderReqMove_{Move::NO_MOVE};
+    std::size_t xbPonderReqHist_ = 0;
+    // FR-141: draw offers and resignation (XBoard and console)
+    std::vector<int> ownScores_;  // scores of SiCE's own game searches, oldest first
+    int lastDrawOfferPly_ = -1000;
+    bool drawOffered_ = false;    // SiCE offered a draw after its last move
+    void recordOwnScore(int score) { ownScores_.push_back(score); }
+    bool wantsResign() const;
+    bool wantsDrawOffer();
+    bool acceptsDraw() const;
     XBoardState xb_;
     bool xboardMode_ = false;
     std::atomic<bool> xbDiscard_{false};
@@ -126,6 +154,7 @@ class Engine {
     // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book
     // depth of a limited strength, or no usable entry).
     Move bookMove() const;
+    std::vector<std::string> bookLines() const;  // FR-141: book moves of pos_ as "e2e4 45%"
     // Online book / online tablebase move (ME-54); true if "bestmove" was printed.
     bool onlineMove(const SearchLimits& lim);
     bool onlineBookOut_ = false;  // the online book had no move in this game

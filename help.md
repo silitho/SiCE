@@ -107,6 +107,10 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `profile <file>` | Loads a Rodent personality profile (like `PersonalityFile`). |
 | `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
+| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, `SiCEProfile`, `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
+| `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
+| `autosave <file>` / `autosave off` | Appends every finished game to the PGN file. `autosave` alone shows the setting. |
+| `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
 | `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
@@ -117,6 +121,9 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 The board uses `KQRBNP` for White, `kqrbnp` for Black and `.` for empty squares, ranks 8 to 1
 from top to bottom. The end of the game is reported as `Result: 1-0`, `0-1` or `1/2-1/2`
 with the reason (mate, stalemate, 50-move rule, insufficient material, threefold repetition).
+With `Can resign` SiCE resigns lost games (`SiCE resigns. Result: 0-1`). It offers a draw
+(`SiCE offers a draw (type draw to accept)`) when the tablebases show a draw, or from move 40
+when its last five scores were all within ±0.10; at most once every 20 half moves.
 
 ### Analysis and annotation
 
@@ -209,6 +216,8 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `FiftyMoveDistance` | spin | 50 | 5–50 | For analysis: the search treats a position as drawn after this many moves without capture or pawn move (50 = the normal rule). Shows early which advantages cannot be converted. |
 | `White Contempt` | check | false | – | `Contempt` counts from White's point of view instead of SiCE's side, so the evaluation does not jump between the moves of an analysis. It then also applies with `UCI_AnalyseMode`. |
 | `Ponder` | check | false | – | Tells the GUI that SiCE can ponder. |
+| `Can resign` | check | false | – | In console and XBoard mode SiCE resigns when its last three searches all scored at or below −`Resign threshold`. In UCI mode the GUI decides. |
+| `Resign threshold` | spin | 700 | 100–10000 cp | Score for `Can resign`. |
 | `Move Overhead` | spin | 50 | 0–5000 ms | Safety margin per move for GUI and network delays. |
 | `Minimum Thinking Time` | spin | 20 | 0–5000 ms | With a clock (`wtime`/`btime`) SiCE plans at least this long per move, if the remaining time allows. A single legal move is still played at once. |
 | `nodestime` | spin | 0 | 0–10000 | Nodes per millisecond. If > 0, the time management with a clock counts searched nodes instead of real time (nodes / `nodestime` = milliseconds), so test runs are reproducible regardless of machine load. 0 = real time. |
@@ -879,15 +888,22 @@ For WinBoard, XBoard and other GUIs without UCI, SiCE speaks the XBoard/CECP pro
 (version 2). It starts when the first input is `xboard`. Search, options and strength are the
 same as in UCI mode.
 
-- `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`,
+- `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`, `draw`,
   `analyze`, `memory`, `smp`, `egt="syzygy"`, variants `normal` and `fischerandom`) and one
   `feature option=…` per UCI option, so the GUI can show the engine settings.
 - Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
   moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
   `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`
-  (`Threads`), `egtpath syzygy <path>` (`SyzygyPath`), `option <name>=<value>`, `quit`. `hard`,
-  `easy`, `draw`, `computer`, `name`, `rating`, `random` are accepted and ignored (no pondering
-  in XBoard mode).
+  (`Threads`), `egtpath syzygy <path>` (`SyzygyPath`), `option <name>=<value>`, `quit`.
+  `computer`, `name`, `rating`, `random` are accepted and ignored.
+- `hard` switches pondering on, `easy` off. While the opponent thinks, SiCE searches the
+  expected reply; if it comes, the search simply continues (ponder hit), otherwise it stops
+  and SiCE searches the new position.
+- `draw` (draw offer): SiCE answers `offer draw` to accept if its last score is not better than
+  a draw for it (−`Contempt`). It offers a draw itself (`offer draw`) under the same rules as
+  in console mode, and with `Can resign` it sends `resign` in lost games.
+- `hint` answers `Hint: <move>` (the expected reply, or a book move), `bk` lists the book moves
+  of the position with their share in percent.
 - SiCE answers its moves with `move <move>` (coordinates; Chess960 castling as `O-O`/`O-O-O`)
   and announces a finished game, e.g. `1-0 {White mates}`. Illegal input moves are answered
   with `Illegal move: <move>`, unknown commands with `Error (unknown command): <command>`.
@@ -899,7 +915,7 @@ same as in UCI mode.
 After each completed iteration SiCE prints
 `info depth … seldepth … multipv … score cp|mate … nodes … nps … hashfull … tbhits … time … pv …`.
 `score cp` is in centipawns from the side to move, `score mate n` counts moves (negative:
-SiCE gets mated). Scores outside an aspiration window carry `lowerbound` or `upperbound`.
+SiCE gets mated). Scores outside an aspiration window carry `lowerbound` or `upperbound`. With `MultiPV` above 1 these intermediate lines are left out, so every depth shows exactly one line per `multipv` number.
 With `UCI_ShowWDL` on, `wdl <w> <d> <l>` follows the score: the expected win, draw and loss
 rates in per mille from the side to move, estimated from the score and the game move number
 (a mate score gives `1000 0 0` or `0 0 1000`). The estimate comes from SiCE's own win-rate
