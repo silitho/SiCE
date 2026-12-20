@@ -696,6 +696,8 @@ Your `Hash` setting is restored afterwards. The number is the depth, not the thr
 `bench 4` searches to depth 4. To measure the speed with several threads, use a normal search,
 e.g. `setoption name Threads value 4`, `position startpos`, `go movetime 10000`, and read the
 `nps` value of the last `info` line (on an otherwise idle computer).
+If `Threads` is set above 1, `bench` prints a line `Note: bench always searches with 1 thread …`
+before the positions as a reminder; the `Nodes:` and `NPS:` lines are unchanged.
 
 ```
 Position 1/34: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1  bestmove e2e4

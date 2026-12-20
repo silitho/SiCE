@@ -847,6 +847,11 @@ void Engine::cmdBench(int depth) {
     }
     depth = std::clamp(depth, 1, MAX_PLY - 1);
     SearchSettings set = currentSettings();
+    // bench is a single-thread signature; a Threads setting is ignored on purpose. Say so,
+    // because bench with Threads = 4 is easily mistaken for a Lazy SMP measurement (ME-118).
+    if (set.threads > 1)
+        out::line("Note: bench always searches with 1 thread (Threads = " + std::to_string(set.threads) +
+                  " is ignored). To measure Lazy SMP use: position startpos, go movetime 10000 (SPEC NFR-08).");
     set.threads = 1;
     set.multiPV = 1;
     set.npsLimit = 0;

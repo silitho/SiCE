@@ -274,7 +274,7 @@ Die Befehle `perft`, `bench` und `eval` (Abschnitt 16) stehen in beiden Modi zur
 
 | ID | Anforderung | AK |
 | :-- | :-- | :-- |
-| TOOL-01 | `bench [Tiefe]` (FR-70): sucht eine feste Liste von mindestens 30 Stellungen mit fester Tiefe (Standard 13) und Threads = 1, Hash = 16, ohne Buch und Tablebases. Letzte Zeilen: `Nodes: <n>`, `NPS: <n>`, `Time: <ms>`. | Zwei Läufe liefern dieselbe Knotenzahl. Die Knotenzahl hängt nicht von Plattform oder `SICE_ARCH` ab (BLD-05). Jeder Commit, der die Suche ändert, nennt die neue Knotenzahl im Commit-Text. |
+| TOOL-01 | `bench [Tiefe]` (FR-70): sucht eine feste Liste von mindestens 30 Stellungen mit fester Tiefe (Standard 13) und Threads = 1, Hash = 16, ohne Buch und Tablebases. Letzte Zeilen: `Nodes: <n>`, `NPS: <n>`, `Time: <ms>`. Ist `Threads` größer als 1, steht vor den Stellungen ein Hinweis `Note: bench always searches with 1 thread …`, weil `bench` keine Lazy-SMP-Messung ist (dafür NFR-08). | Zwei Läufe liefern dieselbe Knotenzahl. Die Knotenzahl hängt nicht von Plattform oder `SICE_ARCH` ab (BLD-05). Jeder Commit, der die Suche ändert, nennt die neue Knotenzahl im Commit-Text. |
 | TOOL-02 | `perft <Tiefe> [FEN]` und `divide <Tiefe>` (FR-71): Zahl der Blattknoten; `divide` zusätzlich pro Wurzelzug. Ausgabe endet mit `Nodes: <n>`. | Alle Werte aus Anhang A stimmen exakt. |
 | TOOL-03 | `eval` (FR-72): Aufschlüsselung der statischen Bewertung je Term (Mg, Eg, gemischt), Spielphase und Summe aus Sicht von Weiß und der Seite am Zug. | Siehe EVL-01, EVL-02. |
 
