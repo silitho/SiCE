@@ -11,6 +11,8 @@
 #
 # Dieser Test führt eine verkürzte Version durch (50 Partien) und dokumentiert die Ergebnisse.
 
+# Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
 PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/tournaments/engines"

@@ -104,6 +104,7 @@ tests/results/uci_test_summary_*.txt
 /config.json
 # fastchess config files
 config.json
+tests/tournaments/config.json
 
 # Personal startup file (FR-128)
 sice.ini
