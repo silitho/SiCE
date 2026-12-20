@@ -5,6 +5,8 @@
 # Dieser Test führt je 100 Partien gegen Stockfish 19 und Arasan durch.
 # Gesamt: 200 Partien
 
+# Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
 PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 

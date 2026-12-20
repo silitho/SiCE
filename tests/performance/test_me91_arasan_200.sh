@@ -5,6 +5,8 @@
 # Dieser Test führt 200 Partien gegen Arasan durch, um die Spielstärke zu validieren.
 # Arasan wird ohne Elo-Begrenzung gespielt (volle Stärke, ~2700-2800 Elo).
 
+# Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
 PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 REF_ENGINE="$PROJECT_DIR/tests/tournaments/engines/arasan/arasan"
