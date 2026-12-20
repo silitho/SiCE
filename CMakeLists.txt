@@ -162,6 +162,14 @@ if(WIN32)
   target_link_libraries(sice PRIVATE advapi32)  # large pages: token privilege (FR-107)
 endif()
 
+# SiCE looks for its personality profiles in profiles/ next to the program. A build outside the
+# source folder gets a copy there after every build, so that build/sice finds them too.
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+  add_custom_command(TARGET sice POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/profiles $<TARGET_FILE_DIR:sice>/profiles
+    COMMENT "Copying the personality profiles next to the program")
+endif()
+
 # Optional online services (ME-54): chessdb.cn opening database and Lichess tablebase API.
 # Needs libcurl with TLS. Default OFF: the standard build has no network code.
 option(SICE_ONLINE "Build the optional online book and online tablebase (needs libcurl)" OFF)
