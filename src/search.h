@@ -192,6 +192,9 @@ class Worker {
     int staticEval_[MAX_PLY + 4];
     Move currentMove_[MAX_PLY + 4];
     Move excludedMove_[MAX_PLY + 4];  // FR-10: move left out by the singular extension search
+    int dynContempt_ = 0;  // ME-128: added to the contempt of this search iteration
+    bool capturedAt_[MAX_PLY + 4] = {};  // ME-130: the move made at ply was a capture
+    int doubleExt_[MAX_PLY + 4] = {};     // ME-130: double extensions on the path up to ply
     int reductions_[64][64];
     EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
     std::vector<MctsNode> mctsTree_;
@@ -279,6 +282,9 @@ class SearchManager {
     int bestStableCount_ = 0;
     int lastMateScore_ = 0;
     int mateStableCount_ = 0;
+    // ME-131: score of the last iteration and of the previous search (VALUE_NONE = unknown)
+    int prevIterScore_ = VALUE_NONE;
+    int prevSearchScore_ = VALUE_NONE;
 };
 
 // Formats a score for UCI: "cp <n>" or "mate <n>".

@@ -41,8 +41,46 @@ Engine::Engine() {
 }
 
 Engine::~Engine() {
+    {
+        std::lock_guard<std::mutex> lk(xbPonderMtx_);
+        xbPonderQuit_ = true;
+    }
+    xbPonderCv_.notify_all();
+    if (xbPonderThread_.joinable()) xbPonderThread_.join();
     search_.stop();
     search_.wait();
+}
+
+// FR-141 (ME-132): SiCE resigns when its last three game searches all scored at or below
+// -Resign threshold (only with "Can resign").
+bool Engine::wantsResign() const {
+    if (!options.getBool("Can resign") || ownScores_.size() < 3) return false;
+    const int limit = -static_cast<int>(options.getInt("Resign threshold"));
+    for (std::size_t i = ownScores_.size() - 3; i < ownScores_.size(); ++i)
+        if (ownScores_[i] > limit) return false;
+    return true;
+}
+
+// FR-141: SiCE offers a draw in a dead position: tablebase draw at the root, or from move 40 on
+// five own searches in a row within +-0.10; at most once every 20 plies.
+bool Engine::wantsDrawOffer() {
+    const int ply = 2 * (pos_.fullmoveNumber() - 1) + (pos_.sideToMove() == Color::BLACK ? 1 : 0);
+    if (ply - lastDrawOfferPly_ < 20 || ownScores_.empty()) return false;
+    bool dead = search_.rootTbWdl() == 0;
+    if (!dead && pos_.fullmoveNumber() >= 40 && ownScores_.size() >= 5) {
+        dead = true;
+        for (std::size_t i = ownScores_.size() - 5; i < ownScores_.size(); ++i)
+            if (std::abs(ownScores_[i]) > 10) dead = false;
+    }
+    if (dead) lastDrawOfferPly_ = ply;
+    return dead;
+}
+
+// FR-141: a draw offer is accepted if the last own score is not better than the value of a draw
+// for SiCE (-Contempt).
+bool Engine::acceptsDraw() const {
+    if (ownScores_.empty()) return false;
+    return ownScores_.back() <= -static_cast<int>(options.getInt("Contempt"));
 }
 
 void Engine::registerOptions() {
@@ -230,6 +268,9 @@ void Engine::registerOptions() {
     // Rodent options (FR-56, FR-82, SPEC EXT-42)
     options.add("PrintPv", OptionType::Check, "true");
     options.add("Taunting", OptionType::Check, "false");
+    // FR-141 (ME-132): resignation in XBoard and console games (not used in UCI mode).
+    options.add("Can resign", OptionType::Check, "false");
+    options.add("Resign threshold", OptionType::Spin, "700", 100, 10000);
     Option& castle = options.add("CastleNotation", OptionType::Combo, "move", 0, 0, [](const Option& o) {
         setCastleNotation(o.value == "O-O" ? CastleNotation::OO
                           : o.value == "take" ? CastleNotation::TakeRook
@@ -366,6 +407,9 @@ void Engine::newGame() {
     // Book learning: a game that ended early still rates its book moves (at least 2 scores).
     if (learnLoaded_ && options.getBool("BookLearning")) learning_.finishGame();
     learning_.newGame();
+    ownScores_.clear();
+    lastDrawOfferPly_ = -1000;
+    drawOffered_ = false;
     posLearnHavePrev_ = false;
     onlineBookOut_ = false;
     adaptiveOffset_ = 0;
@@ -393,6 +437,21 @@ void Engine::applyProfile(const std::string& file) {
 void Engine::openBook(PolyglotBook& book, const std::string& name, bool quiet) {
     // Profiles name Rodent's own book paths; a missing book there is not an error (PRF-03).
     if (!book.open(name) && !quiet && !loadingProfile_) out::line("info string error: book not found: " + name);
+}
+
+std::vector<std::string> Engine::bookLines() const {
+    std::vector<std::string> lines;
+    for (const PolyglotBook* b : {&guideBook_, &mainBook_}) {
+        if (!b->isOpen()) continue;
+        const auto entries = b->probe(pos_);
+        long total = 0;
+        for (const auto& e : entries) total += e.weight;
+        for (const auto& e : entries)
+            lines.push_back(pos_.toUci(e.move) + " " +
+                            std::to_string(total > 0 ? (e.weight * 100 + total / 2) / total : 0) + "%");
+        if (!lines.empty()) break;
+    }
+    return lines;
 }
 
 Move Engine::bookMove() const {

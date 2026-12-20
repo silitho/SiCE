@@ -40,6 +40,7 @@ constexpr bool PieceTerms = true;   // FR-24: outposts, lines, bishop terms, pat
 constexpr bool DrawScaling = true;  // FR-23, FR-42: draw factor and mating help
 constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the endgame value
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
+constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -1056,10 +1057,6 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         e.add(T_MATERIAL, 0, d * P.mgMat[0] / (32 * 128), d * P.egMat[0] / (32 * 213));  // half weight
     }
 
-    // Pieces (mobility, king attack units, tropism).
-    evalPieces(pos, b, e, 0, sideMob);
-    evalPieces(pos, b, e, 1, sideMob);
-
     // Pawn structure and shelter (pawn hash).
     {
         EvalCache::PawnEntry* pe = nullptr;
@@ -1089,26 +1086,9 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         }
     }
 
-    evalPassers(b, e, 0);
-    evalPassers(b, e, 1);
-    evalUnstoppable(b, e);
-    if (feature::Threats) {
-        evalThreats(b, e, 0);
-        evalThreats(b, e, 1);
-    }
-    if (feature::PieceTerms) evalPatterns(b, e);
-    e.add(T_TEMPO, b.stm, P.tempoMg, P.tempoEg);
-    evalKingAttack(b, e, 0, sideAtt);
-    evalKingAttack(b, e, 1, sideAtt);
-
     const int rawPhase = b.cnt[0][1] + b.cnt[1][1] + b.cnt[0][2] + b.cnt[1][2] + 2 * (b.cnt[0][3] + b.cnt[1][3]) +
                          4 * (b.cnt[0][4] + b.cnt[1][4]);
     const int phase = std::min(24, rawPhase);
-    if (feature::DrawScaling) {
-        const int mh = matingHelp(b, rawPhase);
-        e.add(T_MATING, 0, mh, mh);
-    }
-
     // Piece-square tables: primary and secondary style, weights shifted towards the table that
     // currently likes the position more (Rodent's "piece/square table magic interpolation").
     int pstMg = 0, pstEg = 0;
@@ -1137,6 +1117,48 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         if (delta < 0) wPrim -= shift, wSec += shift;
         pstMg = percent(primMg, wPrim) + percent(secMg, wSec);
         pstEg = percent(primEg, wPrim) + percent(secEg, wSec);
+    }
+
+    // Lazy evaluation (ME-126, Stockfish 11 LazyThreshold): if material, pawn structure and
+    // piece-square tables alone are far from equal, the expensive terms (mobility, king attack,
+    // threats, patterns) cannot change the outcome; return the partial score with draw scaling.
+    // The threshold grows with the attack and mobility weights of a profile.
+    if (feature::LazyEval && !trace && gKnowledge.load(std::memory_order_relaxed) == 100) {
+        int mg = pstMg, eg = pstEg;
+        for (int t : {T_MATERIAL, T_PAWNS, T_KING}) {
+            mg += e.mg[t][0] - e.mg[t][1];
+            eg += e.eg[t][0] - e.eg[t][1];
+        }
+        int v = taper(mg, eg, phase);
+        const int npm = 300 * (b.cnt[0][1] + b.cnt[1][1] + b.cnt[0][2] + b.cnt[1][2]) +
+                        500 * (b.cnt[0][3] + b.cnt[1][3]) + 900 * (b.cnt[0][4] + b.cnt[1][4]);
+        const int weight = std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]});
+        const int threshold = (700 + npm / 30) * weight / 100;
+        if (std::abs(v) > threshold) {
+            const int scale = !feature::DrawScaling ? 64 : drawFactor(b, v > 0 ? 0 : 1, rawPhase);
+            return std::clamp(v * scale / 64, -10000, 10000);
+        }
+    }
+
+    // Pieces (mobility, king attack units, tropism).
+    evalPieces(pos, b, e, 0, sideMob);
+    evalPieces(pos, b, e, 1, sideMob);
+
+    evalPassers(b, e, 0);
+    evalPassers(b, e, 1);
+    evalUnstoppable(b, e);
+    if (feature::Threats) {
+        evalThreats(b, e, 0);
+        evalThreats(b, e, 1);
+    }
+    if (feature::PieceTerms) evalPatterns(b, e);
+    e.add(T_TEMPO, b.stm, P.tempoMg, P.tempoEg);
+    evalKingAttack(b, e, 0, sideAtt);
+    evalKingAttack(b, e, 1, sideAtt);
+
+    if (feature::DrawScaling) {
+        const int mh = matingHelp(b, rawPhase);
+        e.add(T_MATING, 0, mh, mh);
     }
 
     int total = 0;

@@ -117,6 +117,8 @@ class Position {
     // Draw detection used by the search: one earlier occurrence counts as repetition.
     bool isRepetition(int count = 1) const { return board_.isRepetition(count); }
     bool isFiftyMoveDraw() const { return board_.isHalfMoveDraw(); }
+    // Dead positions (SPEC DRW-03), from chess-library: K vs K, K+B or K+N vs K, K+B vs K+B with
+    // same-coloured bishops, K+B+B vs K with same-coloured bishops. K+N+N vs K can still be mated.
     bool isInsufficientMaterial() const { return board_.isInsufficientMaterial(); }
     // Upcoming repetition (FR-16, SPEC EXT-37): true if the side to move has a legal-looking
     // reversible move that leads back to a position already on the search path (within the

@@ -3,7 +3,7 @@
 #   include/chess-library/  chess-library (Disservin, MIT), header-only
 #   external/fathom/        Fathom (MIT), Syzygy probing, compiled as C++
 cmake_minimum_required(VERSION 3.16)
-project(SiCE VERSION 0.3.20 LANGUAGES CXX)
+project(SiCE VERSION 0.3.21 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -138,6 +138,7 @@ add_executable(sice
   src/xboard.cpp
   src/taunt.cpp
   src/cli.cpp
+  src/pgngame.cpp
   src/movepick.cpp
   src/search.cpp
   src/nativethread.cpp
@@ -164,7 +165,7 @@ endif()
 
 # SiCE looks for its personality profiles in profiles/ next to the program. A build outside the
 # source folder gets a copy there after every build, so that build/sice finds them too.
-if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND EXISTS ${CMAKE_SOURCE_DIR}/profiles)
   add_custom_command(TARGET sice POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/profiles $<TARGET_FILE_DIR:sice>/profiles
     COMMENT "Copying the personality profiles next to the program")

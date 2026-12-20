@@ -74,6 +74,8 @@ bool training = false;     // FR-133: report clearly weaker moves of the human
 TimePoint trainMs = 1000;  // search time per check
 int trainMargin = 100;     // loss in cp that counts as a mistake
 bool trainPending = false; // a mistake was reported: "undo" or "continue"
+std::string autosave;      // FR-142: every finished game is appended to this PGN file
+bool autosaved = false;    // the current game was already written by autosave
 }  // namespace console
 
 static void showHelp() {
@@ -85,6 +87,10 @@ static void showHelp() {
         "  <move>               your move in SAN (Nf3, exd5, O-O, e8=Q) or UCI (g1f3); SiCE answers",
         "  undo                 take back the last half move",
         "  fen [<FEN>]          show the FEN or set a position",
+        "  savegame <file>      append the game to a PGN file",
+        "  loadgame <file> [n]  set up game n (default 1) of a PGN file; undo steps back",
+        "  autosave <file>|off  append every finished game to a PGN file",
+        "  draw                 offer a draw (or accept SiCE's offer)",
         "  go                   SiCE plays the side to move (and keeps playing that side)",
         "  level <seconds>      thinking time per move",
         "  level depth <n>      fixed search depth per move",
@@ -292,7 +298,12 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         startAnalysis();
         return true;
     }
-    auto engineMove = [&]() {
+    // FR-142: append a finished game once to the autosave file.
+    auto autoSave = [&] {
+        if (console::autosave.empty() || console::autosaved) return;
+        console::autosaved = saveGame(console::autosave, console::engineColor, console::force);
+    };
+        auto engineMove = [&]() {
         const std::string over = gameResult(pos_);
         if (!over.empty()) {
             out::line(over);
@@ -315,13 +326,65 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         search_.wait();
         search_.setSilent(false);
         if (best == Move::NO_MOVE) return;
+        // FR-141 (ME-132): resignation ("Can resign") and draw offers, as in XBoard mode.
+        if (!search_.lastRootMoves().empty()) recordOwnScore(search_.lastRootMoves()[0].score);
+        if (wantsResign()) {
+            out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
+                                                        : "SiCE resigns. Result: 1-0 (Black resigns)");
+            return;
+        }
         out::line("SiCE plays: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")");
         pos_.makeMove(best);
         show();
         const std::string res = gameResult(pos_);
-        if (!res.empty()) out::line(res);
+        if (!res.empty()) {
+            out::line(res);
+            autoSave();
+        } else if (wantsDrawOffer()) {
+            drawOffered_ = true;
+            out::line("SiCE offers a draw (type draw to accept)");
+        }
     };
 
+    if (cmd == "draw") {
+        // FR-141: the player offers (or accepts) a draw.
+        if (drawOffered_ || acceptsDraw()) out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
+        else out::line("SiCE declines the draw");
+        drawOffered_ = false;
+        return true;
+    }
+    if (cmd == "savegame") {
+        if (tok.size() < 2) out::line("Usage: savegame <file>");
+        else saveGame(tok[1], console::engineColor, console::force);
+        return true;
+    }
+    if (cmd == "loadgame") {
+        if (tok.size() < 2) out::line("Usage: loadgame <file> [n]");
+        else {
+            const int n = tok.size() > 2 ? std::atoi(tok[2].c_str()) : 1;
+            if (n < 1) out::line("Usage: loadgame <file> [n], n >= 1");
+            else if (loadGame(tok[1], n)) {
+                console::force = true;
+                console::autosaved = false;
+                out::line("Force mode: enter moves for both sides, or go to let SiCE play the side to move");
+                show();
+                const std::string res = gameResult(pos_);
+                if (!res.empty()) out::line(res);
+            }
+        }
+        return true;
+    }
+    if (cmd == "autosave") {
+        if (tok.size() < 2) out::line(console::autosave.empty() ? "autosave is off" : "autosave to " + console::autosave);
+        else if (toLower(tok[1]) == "off") {
+            console::autosave.clear();
+            out::line("autosave off");
+        } else {
+            console::autosave = tok[1];
+            out::line("Finished games are appended to " + console::autosave);
+        }
+        return true;
+    }
     if (cmd == "quit" || cmd == "exit") return false;
     if (cmd == "uci") {
         uciMode_ = true;
@@ -343,6 +406,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         }
         if (cmd == "new") console::trainPending = false;
     }
+    if (cmd == "new" || cmd == "undo" || cmd == "fen") console::autosaved = false;
     if (cmd == "new") {
         // FR-123: "new odds <piece>": SiCE plays Black without the named piece.
         int contempt = 0;
@@ -505,11 +569,14 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         int lossCp = 0;
         if (console::training && !console::force && pos_.sideToMove() != console::engineColor)
             lossCp = trainingLoss(m);
+        drawOffered_ = false;  // FR-141: an offer is valid for one move
         pos_.makeMove(m);
         show();
         const std::string res = gameResult(pos_);
-        if (!res.empty()) out::line(res);
-        else if (console::training && lossCp >= console::trainMargin) {
+        if (!res.empty()) {
+            out::line(res);
+            autoSave();
+        } else if (console::training && lossCp >= console::trainMargin) {
             char buf[32];
             std::snprintf(buf, sizeof(buf), "%.2f", lossCp / 100.0);
             out::line(std::string("Training: this move loses about ") + buf +
