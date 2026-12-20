@@ -1,0 +1,292 @@
+// SiCE – layer 4: search (iterative deepening, PVS, quiescence, Lazy SMP).
+#pragma once
+
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "nativethread.h"
+#include "movepick.h"
+#include "evaluate.h"
+#include "position.h"
+#include "timeman.h"
+
+namespace sice {
+
+constexpr int VALUE_DRAW = 0;
+constexpr int VALUE_MATE = 32000;
+constexpr int VALUE_INF = 32001;
+constexpr int VALUE_NONE = 32002;
+constexpr int VALUE_MATE_IN_MAX_PLY = VALUE_MATE - MAX_PLY;
+constexpr int VALUE_TB_WIN = 20000;  // Syzygy win (shown as cp >= 10000)
+constexpr int VALUE_TB_WIN_IN_MAX_PLY = VALUE_TB_WIN - MAX_PLY;
+constexpr int ARMAGEDDON_DRAW = 3000;  // value of a draw in Armageddon mode (FR-101)
+
+inline int mateIn(int ply) { return VALUE_MATE - ply; }
+inline int matedIn(int ply) { return -VALUE_MATE + ply; }
+
+// Human-readable score from the side to move's view: "+0.35", "-1.20", "#3" (mate in 3),
+// "-#2" (mated in 2). Used by the console mode (FR-112).
+std::string formatScore(int v);
+
+// Parameters of "go" (SPEC UCI-05, section 6).
+struct SearchLimits {
+    TimePoint time[2] = {0, 0};  // wtime, btime
+    TimePoint inc[2] = {0, 0};   // winc, binc
+    bool clockGiven = false;
+    int movestogo = 0;
+    TimePoint movetime = 0;
+    int depth = 0;
+    std::uint64_t nodes = 0;
+    int mate = 0;
+    bool infinite = false;
+    bool ponder = false;
+    std::vector<Move> searchmoves;
+};
+
+// Settings taken from UCI options / profile at the start of a search.
+struct SearchSettings {
+    int threads = 1;
+    int multiPV = 1;
+    TimePoint moveOverhead = 50;
+    int slowMover = 100;
+    int contempt = 0;
+    bool whiteContempt = false;  // White Contempt (FR-119): contempt from White's point of view
+    int fiftyPlies = 100;        // FiftyMoveDistance (FR-115) in plies
+    int multiPvCp = 0;           // MultiPV_cp (FR-116): hide MultiPV lines this much worse; 0 = off
+    bool swindle = false;        // Swindle (FR-113): in TB draws and losses search without TB below the root
+    bool analyseMode = false;    // UCI_AnalyseMode: Swindle stays off in analysis
+    bool showWdl = false;  // UCI_ShowWDL (FR-54)
+    bool normalizeEval = false;  // NormalizeEval (FR-117): +1.00 = 50 % win chance in the output
+    bool printPv = true;   // PrintPv (Rodent, FR-56): info lines with the PV
+    bool taunting = false; // Taunting (FR-82)
+    // Strength and style (SPEC section 11)
+    std::int64_t npsLimit = 0;
+    int evalBlur = 0;
+    int searchSkill = 10;
+    int selectivity = 175;
+    int maxDepth = 0;  // 0 = unlimited (Elo limitation)
+    int skillLevel = 20;  // Skill Level (FR-81): below 20 a weaker move is picked from MultiPV lines
+    int knowledge = 100;     // FR-121: percentage of the positional evaluation terms
+    int moveError = 0;       // FR-121 MoveError: random error window in cp for the root move choice
+    int blunderError = 0;    // FR-121 BlunderError: the window with probability blunderPercent
+    int blunderPercent = 0;  // FR-121 BlunderPercent
+    std::uint64_t randomSeed = 0;
+    bool useSyzygy = false;
+    int tbProbeDepth = 1;    // FR-53 SyzygyProbeDepth: minimum depth for probes in the search
+    int tbProbeLimit = 7;    // FR-53 SyzygyProbeLimit: maximum number of pieces
+    bool tbRule50 = true;    // FR-53 Syzygy50MoveRule
+    bool useBitbases = false;  // FR-105: built-in bitbases (up to 4 pieces) where Syzygy does not answer
+    // Analysis switches (FR-95, SPEC EXT-06)
+    bool tactical = false;     // Tactical Mode
+    bool useLmr = true;        // Use LMR
+    bool useNullMove = true;   // Null Move Pruning
+    int reduction = 100;       // Reduction: LMR strength in percent
+    // Monte Carlo tree search (FR-96, SPEC EXT-09)
+    bool useMcts = false;      // Use MCTS
+    int mctsExplore = 4;       // MCTS Explore: UCT exploration constant in hundredths
+    int mctsHashMb = 64;       // MCTS Hash: size of the tree in MB
+    // Time management (FR-97, SPEC EXT-10)
+    TimePoint minThinkingTime = 20;  // Minimum Thinking Time in ms
+    int nodestime = 0;               // nodes per millisecond instead of the clock (0 = off)
+    bool simulateThinking = false;   // FR-98: limited strength uses part of the clock time
+    int armageddon = 0;              // FR-101: 0 off, 1 White must win, 2 Black must win
+    int variety = 0;                 // FR-102: max. random root bonus in cp (0 = off)
+    int minimalReporting = 0;        // FR-104: no info lines below this depth (0 = all)
+};
+
+// One node of the MCTS tree (mcts.cpp).
+struct MctsNode {
+    Move move{Move::NO_MOVE};
+    std::uint32_t firstChild = 0;
+    std::uint32_t visits = 0;
+    double valueSum = 0.0;          // sum of results from the view of the side that made move
+    std::uint16_t numChildren = 0;
+    std::int16_t provenDist = 0;    // plies to mate if proven
+    std::int8_t proven = 0;         // side to move at this node: 1 wins, -1 loses (mate), 0 open
+    bool expanded = false;
+    bool terminal = false;
+};
+
+struct RootMove {
+    explicit RootMove(Move m) : move(m) { pv.push_back(m); }
+    Move move;
+    int score = -VALUE_INF;
+    int previousScore = -VALUE_INF;
+    int seldepth = 0;
+    int varietyBonus = 0;  // FR-102: random bonus added to this root move's score in the search
+    std::vector<Move> pv;
+    bool operator<(const RootMove& o) const {
+        return score != o.score ? score > o.score : previousScore > o.previousScore;
+    }
+};
+
+class SearchManager;
+
+// One Lazy SMP search thread. All threads share only the transposition table.
+class Worker {
+   public:
+    Worker(SearchManager& mgr, int id);
+    void clear();  // history and killers (ucinewgame)
+    void startSearch(const Position& root, const std::vector<Move>& rootMoves);
+    void iterativeDeepening();
+    void mcts();  // alternative search mode (FR-96), main thread only
+    // Prints the line of rootMoves[0] (used when another thread's move is played, FR-92).
+    void reportBestLine();
+
+    std::atomic<std::uint64_t> nodes{0};
+    std::atomic<std::uint64_t> tbHits{0};
+    std::vector<RootMove> rootMoves;
+    int completedDepth = 0;
+    int seldepth = 0;
+
+   private:
+    template <bool PV>
+    int search(int alpha, int beta, int depth, int ply, bool cutNode);
+    template <bool PV>
+    int qsearch(int alpha, int beta, int ply, int qply);
+    int evaluateNode();
+    int drawValue() const;
+    void updatePv(int ply, Move m);
+    void checkTime();
+    bool stopped() const;
+    // Lines with depth below Minimal Reporting (FR-104) are skipped unless force is set.
+    void reportPv(int depth, int alpha, int beta, int pvIdx, bool force = false);
+    void reportXboard(int depth, int alpha, int beta, int onlyIdx);
+    void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
+
+    SearchManager& mgr_;
+    int id_;
+    Position pos_;
+    Color rootColor_ = Color::WHITE;
+    int nmpMinPly_ = 0;              // null move verification (FR-90): no null move for
+    Color nmpColor_ = Color::WHITE;  // nmpColor_ before this ply
+    int rootDepth_ = 0;
+    int pvIdx_ = 0;
+
+    KillerTable killers_;
+    HistoryTable history_;
+    // FR-09, FR-13: continuation history (about 1.3 MB, on the heap), counter moves, capture
+    // history. contRow_[ply + 2] is the continuation row of the move made at ply (ply -2 and
+    // -1 are the "no move" row).
+    std::unique_ptr<ContinuationHistory> contHist_;
+    CounterMoveTable counterMoves_;
+    CaptureHistory captureHistory_;
+    // FR-15: correction history by side to move and pawn structure, in 1/256 centipawns.
+    static constexpr int CORR_SIZE = 16384, CORR_GRAIN = 256, CORR_MAX = 64 * CORR_GRAIN;
+    std::unique_ptr<int[]> corrHist_;
+    int& corrEntry();
+    int correctedEval(int raw);
+    void updateCorrection(int raw, int best, int depth);
+    ContinuationHistory::Row* contRow_[MAX_PLY + 6];
+    int movedPiece_[MAX_PLY + 6];  // piece (0-11, 12 = none) of the move made at ply, at [ply + 2]
+    void setContRow(int ply, Move m);
+    Move pv_[MAX_PLY + 2][MAX_PLY + 2];
+    int pvLen_[MAX_PLY + 2];
+    int staticEval_[MAX_PLY + 4];
+    Move currentMove_[MAX_PLY + 4];
+    Move excludedMove_[MAX_PLY + 4];  // FR-10: move left out by the singular extension search
+    int reductions_[64][64];
+    EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
+    std::vector<MctsNode> mctsTree_;
+    std::string lastMateLine_;  // console analysis: a known mate line is printed once
+};
+
+class SearchManager {
+   public:
+    SearchManager();
+    ~SearchManager();
+
+    // Starts a search asynchronously. When it ends, "bestmove" is printed and onDone is called
+    // with the best move (NO_MOVE if there is no legal move).
+    void start(const Position& pos, const SearchLimits& limits, const SearchSettings& settings,
+               std::function<void(Move best, Move ponder)> onDone = nullptr);
+    void stop();
+    void ponderhit();
+    void wait();
+    bool searching() const { return searching_.load(); }
+    void clear();                 // ucinewgame: history, killers (the TT is cleared by the caller)
+    void setThreads(int n);       // only while not searching
+    std::uint64_t totalNodes() const;
+    std::uint64_t totalTbHits() const;
+    // Silent mode: no info/bestmove output (bench, console mode with own output).
+    void setSilent(bool s) { silent_ = s; }
+    // XBoard output (FR-110): thinking lines "<depth> <score> <cs> <nodes> <pv>" only when
+    // post is on, no currmove, no bestmove (the caller prints "move" in onDone).
+    // With console set (FR-112, console "analyze"), the same lines are printed readable:
+    // "<depth>  <score in pawns or #n>  <seconds>s  <nodes>  <pv>".
+    void setXboard(bool on, bool post, bool console = false) {
+        xboard_ = on;
+        xboardPost_ = post;
+        consoleStyle_ = console;
+    }
+    bool consoleStyle() const { return consoleStyle_; }
+    bool xboard() const { return xboard_; }
+    bool xboardPost() const { return xboardPost_; }
+    const std::vector<RootMove>& lastRootMoves() const { return lastRootMoves_; }
+    // Syzygy result at the root (-2..2) of the running search, or NO_TB.
+    static constexpr int NO_TB = 99;
+    int rootTbWdl() const { return rootTbWdl_; }
+    bool swindleActive() const { return swindleActive_; }
+    int lastDepth() const { return lastDepth_; }
+
+    // Shared state read by workers
+    SearchLimits limits;
+    SearchSettings settings;
+    TimeLimits timeLimits;
+    TimePoint startTime = 0;
+    std::atomic<bool> stopFlag{false};
+    std::atomic<bool> ponderMode{false};
+    bool silent() const { return silent_; }
+    TimePoint elapsed() const { return nowMs() - startTime; }
+    // Elapsed time for the time management: with nodestime (FR-97) and a clock, searched nodes
+    // divided by nodestime, otherwise the real time.
+    TimePoint tmElapsed() const {
+        if (settings.nodestime > 0 && timeLimits.fromClock)
+            return static_cast<TimePoint>(totalNodes() / static_cast<std::uint64_t>(settings.nodestime));
+        return elapsed();
+    }
+    // Called by the main worker after each iteration; returns true if the search should stop.
+    bool shouldStopAfterIteration(int depth, Move best, int score);
+    void onIterationBestMove(Move best) { (void)best; }
+
+   private:
+    void run(Position pos, std::function<void(Move, Move)> onDone);
+
+    std::vector<std::unique_ptr<Worker>> workers_;
+    NativeThread mainThread_;  // large stack (deep searches), see nativethread.h
+    std::atomic<bool> searching_{false};
+    std::mutex mtx_;
+    std::condition_variable cv_;
+    bool silent_ = false;
+    bool xboard_ = false;
+    bool xboardPost_ = true;
+    bool consoleStyle_ = false;
+    std::vector<RootMove> lastRootMoves_;
+    int tauntPrev_ = 1 << 30;  // TAUNT_NO_PREVIOUS; score of the previous search in this game (Taunting, FR-82)
+    int rootTbWdl_ = NO_TB;
+    bool swindleActive_ = false;  // FR-113: no tablebases or bitbases below the root in this search
+    int lastDepth_ = 0;
+
+    // Iteration statistics for the soft time limit
+    Move lastBest_{Move::NO_MOVE};
+    int bestStableCount_ = 0;
+    int lastMateScore_ = 0;
+    int mateStableCount_ = 0;
+};
+
+// Formats a score for UCI: "cp <n>" or "mate <n>".
+std::string scoreToUci(int score);
+// FR-117: score in cp scaled so that 100 means a 50 % win chance at this game ply (SiCE's own
+// win-rate model); mate and tablebase scores stay as they are.
+int normalizedScore(int score, int ply);
+// "w d l" in per mille for a score at the given game ply (UCI_ShowWDL, FR-54).
+std::string wdlToUci(int score, int ply);
+
+}  // namespace sice

@@ -1,0 +1,918 @@
+# SiCE – Help
+
+SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess GUI
+(Arena, Cute Chess, BanksiaGUI, …). This file describes how to start SiCE, the UCI
+options, the extra commands and the command line tools. It grows with every layer.
+
+## Starting SiCE
+
+```
+sice [options] [command [arguments]]
+```
+
+Without a command SiCE waits silently for the first input line: `uci` starts the UCI protocol
+(for GUIs), `xboard` the XBoard protocol (see [XBoard protocol](#xboard-protocol)); any other
+command starts the console mode.
+
+| Option | Effect |
+| :-- | :-- |
+| `-h`, `--help` | Prints the usage and exits (code 0). |
+| `-v`, `--version` | Prints `SiCE <version>` and exits (code 0). |
+| `--hash <MB>` | Sets `Hash`. |
+| `--threads <n>` | Sets `Threads`. |
+| `--profile <file>` | Loads a personality profile, like `PersonalityFile`. |
+| `--book <file>` | Sets `MainBookFile` and `OwnBook` = true. |
+| `--syzygy <path>` | Sets `SyzygyPath`. |
+| `--option "<name>=<value>"` | Sets any UCI option (name case-insensitive, may contain spaces, e.g. `--option "Move Overhead=100"`). Repeatable. For a button: `--option "Clear Hash"`. |
+| `--no-ini` | Does not read the startup file (see [Startup file](#startup-file-siceini)). |
+
+| Command | Effect |
+| :-- | :-- |
+| `sice bench [depth]` | Benchmark: searches 34 fixed positions to the given depth (default 13), prints `Nodes:`, `NPS:`, `Time:` and exits. |
+| `sice perft <depth> [FEN]` | Counts the leaf nodes of the legal move tree (move generator check). Ends with `Nodes: <n>`. |
+| `sice divide <depth> [FEN]` | Like `perft`, plus one line `<move>: <n>` per root move. |
+| `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
+| `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
+| `sice annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). Exit code 1 if nothing could be annotated, 2 for invalid arguments. |
+| `sice datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
+| `sice checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). Exit code 0 if it has no problems, 1 otherwise. |
+| `sice fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). Exit code 0, 1 if the profile is missing, 2 for wrong arguments. |
+| `sice tune` | Prints the tunable search constants in the OpenBench SPSA format, see [Tuning the search](#tuning-the-search-spsa). |
+| `sice epd <file> [ms]` | EPD test suite: searches every position for `ms` milliseconds (default 1000), prints one line per position and `Solved: <n>/<total> (<p> %)`, see [EPD test suites](#epd-test-suites). Exit code 1 if the file cannot be read or has no usable position. |
+
+Rules:
+
+- Options are applied from left to right; a later value overrides an earlier one. Then the
+  command runs and SiCE exits.
+- Values set with `--hash`, `--threads`, `--book`, `--syzygy` and `--option` become the defaults
+  that `uci` reports. A GUI that sends its own `setoption` still overrides them.
+- Problems with a value (unknown option, file not found, value clamped) are reported like
+  `setoption` does (`info string …`) and SiCE goes on.
+- A FEN may be given as one quoted argument or as several arguments:
+  `sice eval "8/8/8/8/8/8/k7/4K2Q w - - 0 1"`.
+- Exit codes: 0 success, 1 command failed (e.g. `info string error: invalid FEN`), 2 invalid call.
+  An invalid call (unknown argument, missing value, number expected, unknown command) prints
+  `error: <reason>` and `try 'sice --help'` on stderr and reads no input.
+
+Examples:
+
+```sh
+sice --hash 256 --threads 4 --profile aggressive.txt          # start for a GUI with these settings
+sice --book books/performance.bin --syzygy /data/syzygy       # with book and tablebases
+sice --profile aggressive.txt eval "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+sice bench 10
+```
+
+A FEN whose castling field uses file letters (Shredder-FEN, e.g. `HFhf`) is read as Chess960.
+
+### Startup file sice.ini
+
+When SiCE starts it reads the first file it finds of `sice.ini` next to the program and
+`~/.sice.ini` (Windows: `%USERPROFILE%\sice.ini`). Each line is `<Name> = <Value>` or
+`setoption name <Name> value <Value>`; empty lines and lines starting with `;` or `#` are
+ignored. Example:
+
+```ini
+; my SiCE defaults
+Hash = 256
+Threads = 4
+SyzygyPath = /Users/me/syzygy
+MainBookFile = books/main.bin
+```
+
+The values become the defaults that `uci` reports, like command line parameters. Command line
+parameters are applied afterwards and win, and a `setoption` from the GUI wins over both.
+Unknown options and unreadable lines give `info string warning: <file> line <n>: …`.
+`--no-ini` skips the file (useful for tests and benchmarks); `--help` and `--version` never read it.
+
+## Console mode
+
+If the first input line is not `uci`, SiCE starts in console mode for playing without a GUI.
+After every move the board is shown; SiCE answers automatically (it plays Black after `new`).
+
+| Command | Effect |
+| :-- | :-- |
+| `new` | New game from the start position, SiCE plays Black. |
+| `new odds queen\|rook\|knight\|pawn` | Odds game: SiCE plays Black without its queen, the rook on a8, the knight on b8 or the pawn on f7 (short forms `q`, `r`, `n`, `p`). It plays for a win with extra contempt (+150, +100, +60, +20 cp) for this game; a plain `new` ends it. |
+| `train on\|off [ms <n>] [margin <cp>]` | Training mode: after each of your moves SiCE checks it at full strength (`ms` search time, default 1000) and, if it is at least `margin` cp (default 100) worse than the best move, reports `Training: this move loses about 1.25 pawns …` without telling the better move. Then `undo` takes the move back and `continue` lets SiCE answer. `train` alone shows the settings. |
+| `why [<move>]` | Explains a move: SiCE searches the position before the move (the last played move if none is given, otherwise `<move>` in the current position), compares it with its best move and lists the evaluation terms that differ most at the end of both lines, e.g. `Best: Nc6 +0.71, Nf6: +0.10 (side to move's view)` and `Difference at the end of both lines: Material +1.02, Piece-square tables -0.64, …` (positive values favour the best move). Search depth or time as set with `level` (half the time). If no term differs by 0.05 or more, the difference comes from tactics. |
+| `<move>` | Your move in SAN (`Nf3`, `exd5`, `O-O`, `e8=Q`) or UCI (`g1f3`). An illegal move is rejected with `Illegal move: <input>`. |
+| `undo` | Takes back the last half move (twice to take back your move and SiCE's answer). |
+| `fen [<FEN>]` | Shows the current FEN or sets a new position. |
+| `go` | SiCE plays the side to move and keeps playing that side. |
+| `level <seconds>` / `level depth <n>` | Thinking time per move (default 3 s) or fixed depth. |
+| `d` / `print` | Board, `Fen: …`, `Key: …` (Polyglot key) and side to move. |
+| `flip` | Shows the board from the other side (rank 1 on top). |
+| `unicode on` / `unicode off` | Unicode chess symbols instead of letters. |
+| `profile <file>` | Loads a Rodent personality profile (like `PersonalityFile`). |
+| `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
+| `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
+| `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
+| `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
+| `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
+| `uci` | Switches to the UCI protocol. |
+| `help` | Lists all commands. |
+| `quit` | Exits. |
+
+The board uses `KQRBNP` for White, `kqrbnp` for Black and `.` for empty squares, ranks 8 to 1
+from top to bottom. The end of the game is reported as `Result: 1-0`, `0-1` or `1/2-1/2`
+with the reason (mate, stalemate, 50-move rule, insufficient material, threefold repetition).
+
+### Analysis and annotation
+
+**`analyze`** searches the current position without end and prints one line per iteration:
+depth, score, time, nodes and the best line in SAN, e.g.
+`14  +0.34  0.2s  335560  e4 e5 Nf3 Nc6 Bc4`. The score is from the view of the side to
+move, in pawns; `#3` means mate in 3, `-#2` mated in 2. While the analysis runs, a move,
+`undo` or `new` changes the position and the analysis goes on there. `exit` (or `analyze`
+again) ends it; any other command ends it as well and is then carried out.
+
+**`annotate <pgn> <out> [time <ms>] [margin <cp>]`** (console mode, UCI mode or
+`sice annotate …` on the command line) searches every main-line move of every game in the
+PGN file and writes the games to `<out>`:
+
+- after each move its evaluation from White's view with the depth, e.g. `{+0.35/14}`
+  (mates without depth: `{#3}`);
+- if the move was worse than SiCE's choice by at least `margin` centipawns (default 50), the
+  mark `$2` (`?`), from three times the margin `$4` (`??`), and SiCE's better line (up to 8
+  half-moves) as a variation with its evaluation;
+- the original headers, plus `[Annotator "SiCE <version>"]`. Original comments and variations
+  are not copied.
+
+`time` is the search time per move in milliseconds (default 1000). A move that is not the
+best one is searched a second time on its own, so a game of 80 half-moves takes up to about
+`2 × 80 × time`. Chess960 games (`Variant "Chess960"`) are supported; games with another
+variant or an invalid FEN are skipped. An illegal move ends the game there with a comment.
+SiCE reports `info string annotate: game <n> plies <n> marked <n>` for every game and finally
+`info string annotate: wrote <out> games <n> marked <n> time <ms> ms`. An existing file is
+overwritten.
+
+```
+sice annotate mygames.pgn mygames-annotated.pgn time 2000 margin 70
+```
+
+## UCI commands
+
+SiCE implements the UCI protocol (April 2006): `uci`, `isready`, `ucinewgame`,
+`position startpos|fen <FEN> [moves …]`, `go`, `stop`, `ponderhit`, `setoption`, `quit`.
+
+`go` understands `wtime`, `btime`, `winc`, `binc`, `movestogo`, `movetime`, `depth`, `nodes`,
+`mate`, `infinite`, `ponder` and `searchmoves`.
+
+When the input ends (end of file on stdin, e.g. `printf "uci\nposition startpos\ngo depth 5\n" | sice`),
+a running search with a natural end (`depth`, `nodes`, `mate`, `movetime`, clock) is finished and
+its `bestmove` printed before SiCE exits; a trailing `quit` is not needed. `go infinite` and
+`go ponder` are stopped at end of input.
+
+Extra commands, also in UCI mode:
+
+| Command | Effect |
+| :-- | :-- |
+| `d` / `print` | Board, `Fen: …`, `Key: …` (Polyglot key, 16 hex digits), side to move. |
+| `eval` | Static evaluation of the current position, broken down by term (see below). |
+| `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check on the current (or given) position. |
+| `bench [depth]` | Benchmark, see [Benchmark](#benchmark). |
+| `epd <file> [ms]` | EPD test suite, see [EPD test suites](#epd-test-suites). |
+| `makebook <pgn> <bin> […]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). |
+| `annotate <pgn> <out> […]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
+| `datagen <out> <games> […]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
+| `checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). |
+| `fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). |
+| `montecarlo [games <n>] [depth <n>] [seed <n>]` | Monte Carlo analysis of the current position: SiCE plays `games` fast self-play games (default 100) at fixed `depth` (default 6) from it, choosing at random among moves within 0.25 pawns of the best one during the first 16 plies, and reports the win, draw and loss rates for the side to move and the eight most frequent continuations (three plies) with their results, e.g. `3...Nf6 4.Nc3 Bc5  5 games  +1 =3 -1  score 50.0 %`. Full strength, no book; `seed` (default 1) makes runs repeatable. A second opinion for unclear positions and opening lines, not a search mode (compare the option `Use MCTS`). |
+
+Errors are reported as `info string …` and never stop the engine: unknown commands
+(`info string unknown command: …`), unknown options (`info string unknown option: …`),
+invalid values (`info string error: invalid value for …`), invalid FEN
+(`info string error: invalid FEN`, the previous position stays; this includes FENs longer than
+128 characters, a halfmove clock above 150, castling rights that do not match the position and an
+en passant square on the wrong rank) and illegal moves in
+`position … moves` (`info string error: illegal move …`, the moves before it are played).
+
+## UCI options
+
+Option names are case-insensitive. Spin values outside the range are clamped to the
+nearest valid value (with an `info string warning`). `<empty>` means an empty string.
+
+| Option | Type | Default | Range | Effect |
+| :-- | :-- | :-- | :-- | :-- |
+| `Hash` | spin | 64 | 1–65536 MB | Size of the transposition table. |
+| `Threads` | spin | 1 | 1–256 | Number of search threads (Lazy SMP). |
+| `NumaPolicy` | combo | `auto` | auto, none | `auto` binds the search threads to the NUMA nodes of large multi-processor machines (only with more than one node); `none` leaves it to the system (see *Large machines*). |
+| `Large Pages` | check | true | – | Hash table in large pages where the system offers them (see *Large machines*). |
+| `Clear Hash` | button | – | – | Clears the transposition table. |
+| `Hash File` | string | `sice.hash` | path | File for `Save Hash to File` and `Load Hash from File`. |
+| `Save Hash to File` | button | – | – | Writes the whole hash table to `Hash File` (not during a search). |
+| `Load Hash from File` | button | – | – | Reads the hash table from `Hash File`; the table takes the size stored in the file. |
+| `Never Clear Hash` | check | false | – | `ucinewgame` keeps the hash table (for long analyses). |
+| `MultiPV` | spin | 1 | 1–256 | Number of principal variations shown. |
+| `MultiPV_cp` | spin | 0 | 0–10000 | With `MultiPV` > 1: lines more than this many centipawns worse than the best line are not shown. 0 = show all. |
+| `FiftyMoveDistance` | spin | 50 | 5–50 | For analysis: the search treats a position as drawn after this many moves without capture or pawn move (50 = the normal rule). Shows early which advantages cannot be converted. |
+| `White Contempt` | check | false | – | `Contempt` counts from White's point of view instead of SiCE's side, so the evaluation does not jump between the moves of an analysis. It then also applies with `UCI_AnalyseMode`. |
+| `Ponder` | check | false | – | Tells the GUI that SiCE can ponder. |
+| `Move Overhead` | spin | 50 | 0–5000 ms | Safety margin per move for GUI and network delays. |
+| `Minimum Thinking Time` | spin | 20 | 0–5000 ms | With a clock (`wtime`/`btime`) SiCE plans at least this long per move, if the remaining time allows. A single legal move is still played at once. |
+| `nodestime` | spin | 0 | 0–10000 | Nodes per millisecond. If > 0, the time management with a clock counts searched nodes instead of real time (nodes / `nodestime` = milliseconds), so test runs are reproducible regardless of machine load. 0 = real time. |
+| `UCI_Chess960` | check | false | – | Chess960 mode (X-FEN and Shredder-FEN, castling as "king takes rook"). |
+| `UCI_LimitStrength` | check | false | – | Limit the playing strength to `UCI_Elo`. |
+| `UCI_Elo` | spin | 2800 | 800–2800 | Target Elo when the strength is limited. |
+| `HumanErrors` | check | false | – | With limited strength: human-like errors by `UCI_Elo` (knowledge loss and an error window for the move choice, see *Playing strength and style*). |
+| `MoveError` | spin | 0 | 0–1000 | Error window in cp for the move choice; 0 = by `HumanErrors` (or off). |
+| `BlunderError` | spin | 0 | 0–2000 | Larger error window in cp, used with probability `BlunderPercent`; 0 = by `HumanErrors` (or off). |
+| `BlunderPercent` | spin | 0 | 0–100 | Probability in % of using `BlunderError` instead of `MoveError`; 0 = by `HumanErrors` (or off). |
+| `SimulateThinkingTime` | check | true | – | With limited strength and a clock, SiCE does not move instantly but uses part of its planned time (see *Playing strength and style*). |
+| `Adaptive Strength` | check | false | – | With limited strength, `UCI_Elo` adapts during the game: weaker when SiCE is clearly better, stronger when it is clearly worse (see *Playing strength and style*). |
+| `OwnBook` | check | false | – | Use the opening book. |
+| `MainBookFile` | string | `<empty>` | path | Main book (Polyglot). `BookFile` is an alias. |
+| `GuideBookFile` | string | `<empty>` | path | Guide book (Polyglot), asked before the main book. |
+| `BookFilter` | spin | 20 | 0–100 % | Drops book moves below this share of the total weight. |
+| `BookBestMove` | check | false | – | Always play the book move with the highest weight. |
+| `UseBook` | check | true | – | Rodent option: false switches the book off even with `OwnBook` (a profile may set it). |
+| `VerboseBook` | check | false | – | Prints all book moves of the position with weight and share (`info string book …`). |
+| `BookDepth` | spin | 0 | 0–500 | Use the book only up to this many plies of the game (0 = no limit). |
+| `BookLearning` | check | false | – | Book learning: later games prefer book moves that led to good positions (see *Opening book*). |
+| `BookLearnFile` | string | `sice.lrn` | path | File with the learned book data (created when needed). |
+| `PositionLearning` | check | false | – | Position learning: remembers positions where its score fell and avoids them later (see *Position learning*). |
+| `PositionLearnFile` | string | `sice-positions.lrn` | path | File with the learned positions (created when needed). |
+| `PositionLearnMargin` | spin | 50 | 10–1000 cp | Score drop between two own moves from which a position is learned. |
+| `SyzygyPath` | string | `<empty>` | path(s) | Syzygy folders, separated by `:` (macOS/Linux) or `;` (Windows). |
+| `SyzygyProbeDepth` | spin | 1 | 1–100 | Minimum remaining depth for probes in the search with as many pieces as the largest usable table. |
+| `SyzygyProbeLimit` | spin | 7 | 0–7 | Largest number of pieces that is probed; 0 switches the tablebases off without unloading them. |
+| `Syzygy50MoveRule` | check | true | | Respect the 50-move rule; off: cursed wins and blessed losses count as wins and losses. |
+| `Swindle` | check | false | | In a tablebase draw or loss, pick among the moves that hold the result (or resist longest) the one with the most practical chances. Games only, not in analysis. See [Endgame tablebases](#endgame-tablebases-syzygy). |
+| `Bitbases` | check | true | – | Built-in win/draw/loss tables for up to 4 pieces, computed in memory (see *Endgame tablebases*). |
+| `PersonalityFile` | string | `<empty>` | path | Loads a Rodent IV personality profile. |
+| `OnlineBook` | check | false | – | Only in builds with `SICE_ONLINE`: ask the chessdb.cn opening database when the local book has no move (see *Online services*). |
+| `OnlineBookLimit` | spin | 20 | 0–500 | Only with `SICE_ONLINE`: ask the online book up to this move number (0 = no limit). |
+| `OnlineSyzygy` | check | false | – | Only with `SICE_ONLINE`: ask the Lichess tablebase for positions with up to 7 pieces that the local tables do not cover. |
+| `Personality` | combo | `<none>` | profiles | Drop-down list of the profiles in `profiles/` next to the program (file names without `.txt`); the chosen one is loaded like `PersonalityFile`. `<none>` changes nothing. |
+| `NpsLimit` | spin | 0 | 0–5000000 | Limits the nodes per second (0 = off). |
+| `EvalBlur` | spin | 0 | 0–5000000 | Random noise added to the evaluation (0 = off). |
+| `SearchSkill` | spin | 10 | 0–10 | Search quality (10 = full). |
+| `Selectivity` | spin | 175 | 10–500 | Strength of the search reductions (Rodent default 175). |
+| `SlowMover` | spin | 100 | 10–500 % | Scales the thinking time. |
+| `Contempt` | spin | 0 | −500–500 cp | Value of a draw from SiCE's point of view is −Contempt. |
+| `UCI_AnalyseMode` | check | false | – | Set by the GUI during analysis: no opening book (local or online) and no contempt (`Contempt`, `UCI_Opponent`, `UCI_RatingAdv` are ignored). |
+| `PrintPv` | check | true | – | Rodent option: false suppresses the `info depth … pv` and `currmove` lines (only `bestmove` is sent). |
+| `Taunting` | check | false | – | After each search a short comment on the game as `info string` (see *Playing strength and style*). |
+| `CastleNotation` | combo | `move` | move, O-O, take | How castling is sent in standard chess: `e1g1` (move), `O-O`/`O-O-O`, or king takes rook (`e1h1`, take). Input accepts all three. Chess960 always uses king takes rook. |
+| `UCI_ShowWDL` | check | false | – | Adds `wdl <win> <draw> <loss>` (per mille) to the `info` lines (see *Search output*). |
+| `NormalizeEval` | check | false | – | Calibrated scores: the shown `score cp` is scaled so that +1.00 means a 50 % chance to win at this point of the game (see *Search output*). The search itself is unchanged. |
+| `Armageddon` | combo | `Off` | Off, White Must Win, Black Must Win | A draw counts as a loss for the side that must win (Armageddon tie-breaks). |
+| `Skill Level` | spin | 20 | 0–20 | Weaker play by choosing among several lines (20 = full strength; see *Playing strength and style*). |
+| `Variety` | spin | 0 | 0–100 cp | Chooses randomly among nearly equal moves at full strength (0 = off). |
+| `UCI_Opponent` | string | `<empty>` | text | Sent by the GUI: `<title> <Elo or none> <computer or human> <name>`. With an Elo, SiCE adjusts its contempt (see *Playing strength and style*). |
+| `UCI_RatingAdv` | spin | 0 | −10000–10000 | Elo advantage of SiCE over the opponent; once set, it is used instead of the Elo in `UCI_Opponent`. |
+| `RandomSeed` | spin | 0 | 0–2147483647 | 0 = new random seed per game; otherwise fixed seed for all random decisions (reproducible tests). |
+| `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
+| `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
+| `Tactical Mode` | check | false | – | Analysis mode that finds combinations faster: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
+| `Use LMR` | check | true | – | Late move reductions on/off. |
+| `Null Move Pruning` | check | true | – | Null move pruning on/off (off helps in zugzwang-heavy endgame analysis). |
+| `Reduction` | spin | 100 | 0–200 | Strength of the late move reductions in percent (0 = none, 200 = double). |
+| `Use MCTS` | check | false | – | Search with Monte Carlo tree search instead of alpha-beta (see *Monte Carlo tree search*). |
+| `MCTS Explore` | spin | 4 | 0–1000 | Exploration of the tree search in hundredths (higher = wider, lower = deeper). |
+| `MCTS Hash` | spin | 64 | 1–4096 MB | Memory for the search tree. |
+
+Changes to `Hash` and `Threads` during a search take effect with the next search.
+
+## Playing strength and style
+
+Without a profile and with `UCI_LimitStrength` = false SiCE plays at full strength.
+
+- **`UCI_LimitStrength` + `UCI_Elo`:** the Elo sets `NpsLimit`, `EvalBlur` and the book depth
+  together, with the formulas of Rodent IV:
+  nodes = 128 · 1.0069555500567^((⌊Elo/1200⌋ − 1) + (Elo − 1200)),
+  NpsLimit = nodes / 7 + Elo / 60, EvalBlur = (1500 − Elo) / 3 below 1500 (else 0),
+  book depth = NpsLimit · 256 / 100000 plies (unlimited above 100000 nps).
+  Before the speed is computed, the Elo is scattered randomly by up to ±25 (reproducible with
+  `RandomSeed`). While the limit is on, the `NpsLimit` and `EvalBlur` options are not used.
+  Setting `UCI_Elo` or `UCI_LimitStrength` prints the effective values:
+  `info string strength: elo <e> nps <n> blur <b> bookdepth <d>` (`elo full` without limit).
+- **`SimulateThinkingTime`** (default on): with `UCI_LimitStrength` and a clock (`wtime`/`btime`)
+  SiCE waits before `bestmove` until 50–100 % of its planned time has passed, also for book moves
+  and forced moves, so that it feels more like a human opponent. `stop` ends the wait at once.
+  No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`.
+- **Human errors** (`HumanErrors`, default off; `MoveError`, `BlunderError`, `BlunderPercent`):
+  weaker levels should miss positional ideas and blunder now and then instead of playing
+  randomly. With `UCI_LimitStrength` and `HumanErrors`, below 2200 Elo (b = 2200 − Elo):
+  - *Knowledge loss:* all evaluation terms except material and piece-square tables are scaled
+    to 100 − b · 60 / 1400 % (at least 40 %, e.g. 58 % at 1200 Elo).
+  - *Error window:* `MoveError` = min(b / 14, 100) cp, `BlunderError` = min(b / 3, 450) cp,
+    `BlunderPercent` = min(b / 100, 14) %. For each move SiCE searches at least 4 lines; each
+    line gets a random error between 0 and the window (`BlunderError` with probability
+    `BlunderPercent`, else `MoveError`), and the line with the highest sum is played. So a
+    weaker move is only played if it lies within the window; never when a mate is on the
+    board. The choice is reproducible with `RandomSeed`.
+  `MoveError`, `BlunderError` and `BlunderPercent` above 0 replace the values from the Elo and
+  also work without `UCI_LimitStrength` (e.g. in a profile). The strength line then also shows
+  `knowledge <k> moveerror <m> blundererror <b> blunderpercent <p>`. `eval`, `bench`, `hint`,
+  `why`, `train` and `montecarlo` always use the full evaluation. The calibration of the Elo levels
+  holds without `HumanErrors`; with it the levels play somewhat weaker.
+- **`Adaptive Strength`** (default off): with `UCI_LimitStrength`, the strength follows the game.
+  After each of SiCE's own searched moves with a clock or `movetime`, a score above +150 cp
+  lowers the Elo by 50, a score below −150 cp raises it by 50, and otherwise the Elo moves 25
+  back towards `UCI_Elo`. The change stays within ±600 Elo (and 800–2800) and is reported as
+  `info string adaptive strength: score <cp> elo <elo> (offset <±n>)`. `ucinewgame` starts again
+  at `UCI_Elo`. Book moves, analysis (`infinite`) and `depth`/`nodes` searches do not count.
+- **`NpsLimit`:** limits the nodes per second (from root depth 2 on; the search then runs on one
+  thread). **`EvalBlur`:** adds a reproducible offset between −EvalBlur/2 and +EvalBlur/2 to
+  the evaluation, depending on the position and the game seed (`RandomSeed`); `eval` shows it.
+- **`SearchSkill`** (0–10) switches search techniques off from the top, as in Rodent IV:
+  below 8 no reverse futility pruning, below 7 no aspiration windows, below 6 no late move
+  pruning, below 5 no futility and SEE pruning, below 4 no razoring, below 3 no late move
+  reductions, below 2 no null move, 0 also no transposition table cutoffs.
+- **`Selectivity`** (Rodent default 175) scales the late move reductions; quiet moves whose
+  history score is at least (Selectivity − 100) % of the maximum are never pruned or reduced.
+- **`SlowMover`** scales the thinking time, **`Contempt`** the value of a draw. With less than
+  1.5 seconds left SiCE plans shorter moves (down to half the normal time) and keeps a reserve,
+  so that it does not lose on time in bullet games.
+- **`Skill Level`** (0–20, default 20 = off) weakens SiCE in another way than `UCI_Elo`: it
+  searches at least 4 lines to depth 1 + level and then picks one at random, preferring the
+  better ones the higher the level (formula of Stockfish 11). The mistakes look more natural
+  than with `EvalBlur`; mates are never given away. It can be combined with `UCI_LimitStrength`.
+  Rough guide from self-play at 6 s + 0.06 s: level 18 is about 380 Elo weaker than full
+  strength, level 10 loses almost every game against it.
+- **`Taunting`** (default false): after each search SiCE comments on the game with an
+  `info string` line, depending on its score, the change since its last move (a big jump reads
+  as a blunder) and whether it captures. Pure entertainment, it does not change the play.
+- **Repetitions:** the search recognises early when a single move can repeat a position, so a
+  forced repetition is scored as a draw a few plies sooner.
+- **`Variety`** (0–100 cp, default 0): each root move gets a random bonus of up to `Variety` cp
+  for the search, so SiCE varies its play among nearly equal moves, also after the book. Moves
+  that lose material are not chosen; the shown score excludes the bonus. Reproducible with
+  `RandomSeed`. Only with `MultiPV` 1 and not in MCTS mode. 10–20 is a good range.
+- **`Armageddon`:** `White Must Win` or `Black Must Win` makes every draw (repetition, 50-move
+  rule, insufficient material, stalemate) worth −3000 cp for the side that must win and +3000 cp
+  for the other side; `Contempt` is ignored then. `Off` (default) plays normal chess.
+- **Opponent:** with `UCI_RatingAdv`, or an Elo in `UCI_Opponent` (compared with `UCI_Elo` when
+  the strength is limited, else 2800), SiCE adds 1 cp contempt per 10 Elo advantage, at most
+  ±50 cp: it avoids draws against weaker opponents and accepts them more readily against
+  stronger ones. It reports `info string opponent: rating advantage <a> contempt <±c>`.
+
+Calibration (without the random scatter):
+
+| Elo | NpsLimit | EvalBlur | Book depth (plies) |
+| --: | --: | --: | --: |
+| 800 | 14 | 233 | 0 |
+| 900 | 17 | 200 | 0 |
+| 1000 | 20 | 166 | 0 |
+| 1100 | 27 | 133 | 0 |
+| 1200 | 38 | 100 | 0 |
+| 1300 | 57 | 66 | 0 |
+| 1400 | 96 | 33 | 0 |
+| 1500 | 171 | 0 | 0 |
+| 1600 | 318 | 0 | 0 |
+| 1700 | 613 | 0 | 1 |
+| 1800 | 1 200 | 0 | 3 |
+| 1900 | 2 371 | 0 | 6 |
+| 2000 | 4 714 | 0 | 12 |
+| 2100 | 9 397 | 0 | 24 |
+| 2200 | 18 760 | 0 | 48 |
+| 2300 | 37 487 | 0 | 95 |
+| 2400 | 75 459 | 0 | 193 |
+| 2500 | 150 879 | 0 | unlimited |
+| 2600 | 301 719 | 0 | unlimited |
+| 2700 | 603 398 | 0 | unlimited |
+| 2800 | 1 206 753 | 0 | unlimited |
+
+### Calibrating the Elo levels
+
+`tools/elo-calibration/elo_calibrate.py` measures how strong the `UCI_Elo` levels really play.
+It needs Python 3 and fastchess or cutechess-cli in `PATH` and plays SiCE at each level against
+reference engines with a known rating (for example CCRL values from the competitor list):
+
+```sh
+python3 tools/elo-calibration/elo_calibrate.py --sice build/sice \
+    --opponent "Laser 1.7=/opt/engines/laser:3337" \
+    --opponent "Texel 1.07=/opt/engines/texel:3186" \
+    --levels 1200,1600,2000 --games 200 --tc 10+0.1 \
+    --openings openings.epd --concurrency 4 --out calibration.md
+```
+
+- `--opponent "name=command:elo"` (repeatable): reference engine and its rating. Choose
+  opponents close to the measured levels; a score of 0 % or 100 % gives only a bound.
+- `--levels`, `--games` (per level and opponent), `--tc`, `--openings` (`.epd` or `.pgn`, each
+  opening with both colours), `--concurrency`, `--threads`, `--sice-option name=value`.
+- `--runner auto|fastchess|cutechess`, `--workdir` (PGN files and logs, default
+  `elo-calibration/`), `--reuse` (keep finished matches), `--dry-run` (print the commands only),
+  `--max-deviation` (tolerance, default 200 as in the specification).
+
+The report lists per level the games, score, measured performance (maximum likelihood over all
+opponents) with a 95 % error, the deviation from the requested Elo and whether it is within the
+tolerance; then the results per opponent and a linear fit `measured = a · UCI_Elo + b` with a
+table of the `UCI_Elo` setting for a wanted strength. SiCE itself is not changed.
+
+## Opening book
+
+SiCE reads Polyglot books (`.bin`). With `OwnBook` = true it asks `GuideBookFile` first and
+then `MainBookFile` (alias `BookFile`) before every search; on a hit it answers `bestmove`
+at once, without a search. Not used for `go infinite`, `go ponder` and in Chess960 mode.
+
+- **Choice:** random, weighted by the book weights. `BookFilter` drops moves whose weight is
+  below that percentage of the total weight; `BookBestMove` = true always plays the heaviest
+  move. The same `RandomSeed` gives the same choice.
+- **Book depth:** with a limited strength (or an `NpsLimit`) the book is only used up to the
+  book depth from the calibration table above. `BookDepth` (plies, 0 = no limit) limits it in
+  any case; the smaller limit wins.
+- **Book learning:** with `BookLearning` = true SiCE remembers the book moves it played in a
+  game. The average score of its first 6 searches after the book (at least 2, if the game ends
+  earlier) rates these moves and is stored in `BookLearnFile` (default `sice.lrn` in the working
+  directory). In later games the weight of a rated move is multiplied by (100 + average) / 100,
+  between 10 % and 300 %: openings that went well are played more often, bad ones less often.
+  Delete the file to forget everything.
+- **Rodent options:** `UseBook` = false switches the book off as well (profiles may set it);
+  `VerboseBook` = true prints all book moves of the position with weight and share as
+  `info string book main: e2e4 120 (60%) d2d4 80 (40%)`. `UCI_AnalyseMode` also switches the
+  book off.
+- **Search path:** the name as given (absolute or relative to the working directory), then
+  `books/<name>` and `<name>` next to the SiCE program.
+- **Missing file:** `info string error: book not found: <name>`; SiCE plays without that book.
+  Book paths from personality profiles that do not exist are skipped silently.
+
+### Building a book from PGN
+
+`makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]` (UCI mode, console mode
+or `sice makebook …` on the command line) builds a Polyglot book from the main lines of the
+games in a PGN file, for example your own personality book:
+
+```
+sice makebook games.pgn books/mybook.bin plies 24 min 5 side white
+```
+
+- `plies` (default 30): how many half-moves of each game go into the book.
+- `min` (default 3): a move needs at least this many games to be kept.
+- `side` (default `both`): only White's or only Black's moves, e.g. for a repertoire book.
+- **Weights:** every game gives the move that was played 2 points for a win and 1 for a draw
+  of the side that played it, nothing for a loss. Moves that never scored are left out. If a
+  weight is larger than 65535, all weights are scaled down in proportion.
+- Games without a result (`*`), Chess960 games and games with a Chess960 start position are
+  skipped. An illegal or unreadable move ends the game at that point; the moves before it count.
+- SiCE reports `info string makebook: games … used … skipped … bad moves … positions …` and
+  `info string makebook: wrote <bin> entries … positions … time … ms`, or
+  `info string error: makebook: …`. An existing file is overwritten.
+
+## Endgame tablebases (Syzygy)
+
+`setoption name SyzygyPath value <folders>` loads Syzygy tables (`.rtbw` WDL and `.rtbz` DTZ,
+up to 7 pieces) via Fathom. Several folders are separated by `:` (macOS, Linux) or `;`
+(Windows). SiCE answers `info string syzygy: <n> tables, max <k> pieces`, or
+`info string error: no Syzygy tables found in <folders>` (tablebases off).
+`<empty>` switches the tablebases off.
+
+- **In the search** the WDL tables replace the evaluation of positions with at most k pieces,
+  right after a capture or pawn move and without castling rights.
+- **At the root** the DTZ tables keep only the moves that preserve the best result under the
+  50-move rule; the search then chooses among them. A won root position is shown as
+  `score cp 19999` (lost: `-19999`) unless the search finds a mate.
+- `tbhits` counts the tablebase probes, including the built-in bitbases.
+- **Controlling the probes** (useful on slow drives): `SyzygyProbeLimit` caps the number of
+  pieces (e.g. 5 to use only the 5-piece tables of a 6-piece set). `SyzygyProbeDepth` lets the
+  search probe positions with as many pieces as the largest usable table only at that remaining
+  depth or more; smaller endgames are always probed. `Syzygy50MoveRule` off treats wins that
+  need more than 50 moves (cursed wins) as wins, for games without the 50-move rule.
+- **Swindle mode** (`Swindle` = true): if the root position is a tablebase draw, SiCE still
+  plays only moves that keep the draw, but chooses among them by a normal search without
+  tablebases and bitbases below the root, so it keeps the position that is hardest for the
+  opponent instead of the first drawing move. In a lost position it plays only the moves with the
+  longest way to the loss (largest DTZ) and chooses among them the same way. The reported score
+  stays the tablebase result. Not active with `go infinite` or `UCI_AnalyseMode`.
+
+### Built-in bitbases
+
+Without Syzygy files SiCE still knows the result of every position with up to 4 pieces
+(kings included), for example KPK, KRKP, KQKR or KPKP. Option `Bitbases` (default on):
+
+- The tables are not shipped as files. When a game reaches at most 6 pieces, SiCE computes
+  the tables that captures and promotions can reach, in a background thread (about 0.1 s for
+  3 pieces, a few seconds to about a minute for 4 pieces with pawns, 2 to 4 MB each). The
+  search uses each table as soon as it is ready; the first moves of such an endgame can
+  therefore differ between runs. `Bitbases` off makes the search fully reproducible.
+- **In the search** a known draw ends the line with the draw score. A known win or loss adds
+  ±1000 cp to the evaluation, so the evaluation still leads to the mate or conversion.
+- Syzygy tables take precedence where they answer. The bitbases ignore the 50-move rule
+  (no 4-piece win needs more than 50 moves) and positions with castling rights or an en
+  passant square. `bench` does not use them.
+
+## Large machines: large pages and NUMA
+
+- **`Large Pages`** (default on): the hash table asks for large memory pages, which saves
+  address translation and makes big tables faster (about 15–20 % more nodes per second with
+  1 GB hash in a test on Linux). Linux uses transparent huge pages (unless they are set to
+  `never`); Windows needs the right "Lock pages in memory" for the user (Local Security
+  Policy), otherwise normal pages are used; macOS uses normal pages. After setting the option
+  SiCE reports `info string large pages: on|off`.
+- **`NumaPolicy`** (default `auto`): on machines with several NUMA nodes (multi-socket servers,
+  some large AMD processors) each search thread is bound to a node in turn, and the hash table
+  is cleared by the bound threads, so that its memory is spread over the nodes. With one node
+  (normal desktops, all Macs) nothing changes. `none` switches the binding off. SiCE reports
+  `info string numa: <n> node(s), binding on|off`.
+
+## Position learning
+
+With `PositionLearning` = true SiCE learns from its own mistakes across games, like Crafty's
+position learning. After each of its own game searches (with a clock or `movetime`, at full
+strength, not in analysis) it compares the score with that of its previous own search. If the
+score fell by at least `PositionLearnMargin` cp (default 50), the new search found a problem
+that the earlier one missed: SiCE saves that position with the search result (best move,
+score, depth) in `PositionLearnFile` (default `sice-positions.lrn` in the working directory)
+and reports `info string position learning: score fell from <a> to <b>, position saved (<n> learned)`.
+
+Before every search the learned positions are loaded into the hash table. When SiCE later
+reaches a position from which the learned one can be reached, the search already knows the
+deeper result and avoids walking into the same line again, which helps above all against
+opponents with a fixed repertoire. The file holds at most 100 000 positions, one per line
+(`<key> <move> <score> <depth>`); delete it to forget everything. Mate and tablebase scores
+are not learned.
+
+## Persistent hash
+
+For long analyses and correspondence games the hash table can be kept on disk:
+`setoption name Hash File value <file>`, then `setoption name Save Hash to File` after the
+analysis, and later `setoption name Load Hash from File` to continue where you stopped. The
+file has the size of the hash table (`Hash` MB); loading takes that size over. SiCE answers
+`info string hash saved: …` / `info string hash loaded: …` or an `info string error: …`.
+`Never Clear Hash` keeps the table across `ucinewgame`. A hash file only fits SiCE builds on
+machines with the same byte order; other files are rejected.
+
+## Monte Carlo tree search
+
+`setoption name Use MCTS value true` replaces the alpha-beta search by a Monte Carlo tree search
+(UCT). It plays differently and gives cheap additional lines with `MultiPV`, but it is clearly
+weaker than the normal search; use it for analysis or variety, not for maximum strength.
+
+- Only the main thread searches; `Threads` has no effect in this mode.
+- Every new position in the tree is valued by a quiescence search. Mates found in the tree are
+  proven and shown as `score mate`. The move played is the one visited most often.
+- `MCTS Explore` sets how wide the tree grows (default 4 = 0.04, best in games). Low values may
+  miss sacrifices; for tactical analysis try 25 to 50. `MCTS Hash` is the tree memory;
+  when it is full, the search continues without growing the tree.
+- `go depth N` ends when the main line is N half moves long. `info depth` is the length of the
+  main line, `seldepth` the deepest point of the tree. Output comes about once per second.
+
+## Online services (optional)
+
+Only in builds made with `cmake -DSICE_ONLINE=ON` (needs libcurl; the standard build has no
+network code and does not show these options). All three options are off by default; with them
+off SiCE never opens a network connection.
+
+- **When SiCE asks:** only for a game move (`go` with a clock or `movetime`), not for `go depth`,
+  `nodes`, `mate`, `searchmoves`, `infinite` or `ponder`, not with `MultiPV` > 1, not in Chess960
+  and not with less than 5 s on its own clock.
+- **Order:** local book, then `OnlineSyzygy`, then `OnlineBook`, then the normal search.
+- **`OnlineSyzygy`** asks `tablebase.lichess.ovh` for positions with at most 7 pieces, no castling
+  rights, and more pieces than the local Syzygy tables cover. SiCE plays the best move and reports
+  `info string online syzygy: <result> dtz <n>`.
+- **`OnlineBook`** asks chessdb.cn (`querybest`) up to move number `OnlineBookLimit` and reports
+  `info string online book: <move>`. After the first position without an answer SiCE stops asking
+  until the next `ucinewgame`.
+- **Failures:** each request waits at most 1 s. On any error, timeout or illegal answer SiCE
+  searches normally; the waiting time is taken from its clock. Requests are sent one at a time;
+  after an HTTP 429 answer (too many requests) the service is not asked for 60 s.
+- **Testing:** the environment variables `SICE_CHESSDB_URL` and `SICE_LICHESS_TB_URL` replace the
+  service addresses, for example with a local test server.
+- **Terms of use:** Lichess allows API use in own applications within reasonable limits (one
+  request at a time, one minute pause after HTTP 429). chessdb.cn publishes no terms; please use
+  it considerately.
+
+## Personality profiles
+
+`setoption name PersonalityFile value <file>` loads a Rodent IV personality profile unchanged.
+A profile is a text file with one `setoption name <Name> value <Value>` per line; empty lines
+and lines starting with `;` or `#` are ignored. In console mode use `profile <file>`.
+
+- **Search path:** an absolute path; otherwise relative to the working directory; otherwise in
+  the folder `profiles/` next to the SiCE program.
+- **Reset first:** before a profile is loaded, all profile options go back to their defaults:
+  the evaluation parameters and `UCI_LimitStrength`, `UCI_Elo`, `NpsLimit`, `EvalBlur`,
+  `SearchSkill`, `Selectivity`, `SlowMover`, `Contempt`, `BookFilter`, `MainBookFile`,
+  `GuideBookFile`, `UseBook`, `HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`. Later lines win; a `setoption` after the profile overrides the profile value.
+- **Drop-down list:** the option `Personality` lists the profiles, read when SiCE starts. Choosing
+  one loads it like `PersonalityFile`; `<none>` changes nothing. If `profiles/basic.ini` exists
+  (Rodent's list of personality sets, shipped with SiCE), the list shows the names of the active
+  set (`USE_PERSONALITY_SET_NO`, counted from 0; sets `all`, `distinct`, `famous`); without it,
+  all `*.txt` files in `profiles/` by file name. Remove the `;` before `GUI_PERSONALITYSET` in
+  `basic.ini` to get the option `PersonalitySet`, which switches the set; the GUI must read the
+  options again (restart the engine) to show the new list. Other Rodent directives in
+  `basic.ini` are ignored.
+- **Anti-human profile:** `profiles/antihuman.txt` (`Personality` = `Antihuman`) is SiCE's own
+  profile for games against people. It steers towards open, tactical positions with many pieces:
+  contempt 15, it keeps the queen and rooks (`KeepQueen` 15, `KeepRook` 6) and values attack,
+  mobility, piece pressure and open lines a little higher. In self-play at depth 6
+  (`fingerprint antihuman games 40`) it draws half as often as the defaults (10 % instead of
+  20 %), trades less and sacrifices more. Against engines it is not stronger: 300 games
+  against the defaults gave −21 ± 30 Elo.
+- **Unknown options** (for example `RiskyDepth`) are ignored silently; `Personality` and
+  `PersonalityFile` inside a profile are ignored too (no nested profiles).
+- **Faulty lines** are skipped with `info string warning: <file> line <n>: …` (for example a
+  line without a value). The rest of the profile is still loaded.
+- **Missing file:** `info string error: personality file not found: <file>`; nothing changes.
+- `setoption name PersonalityFile value <empty>` resets all profile options to their defaults
+  (full strength).
+- **Checking a profile:** `checkprofile <file>` (UCI, console or `sice checkprofile <file>`)
+  reads a profile without loading it and reports each problem as
+  `info string checkprofile: line <n>: …`: unknown options with the closest valid name
+  (`unknown option PawnShieldd (did you mean PawnShield?)`), values out of range or invalid,
+  missing values, options set twice and unreadable lines. It ends with
+  `info string checkprofile: no problems` or `… <n> problems`. Loading a profile still
+  works as described above; unknown options such as Rodent's `RiskyDepth` are reported here
+  but stay harmless.
+- **Style fingerprint:** `fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` (UCI,
+  console or `sice fingerprint <profile>`) shows whether a profile really plays differently.
+  SiCE plays `games` self-play games (default 20) at fixed `depth` (default 6) from random
+  six-ply openings (`seed`, default 1), once with the default settings and once with the
+  profile on both sides, and prints the numbers side by side: average game length, draw rate,
+  captures, exchanges (recaptures), checks, pawn storm moves (pawn advances into the enemy
+  half next to the enemy king) and sacrifices (moves that lose material by static exchange)
+  per 100 plies, how often and on which move the sides castled. `<profile>` is a file or a
+  name from `profiles/` with or without `.txt`. The profile that was active before is
+  restored afterwards. Progress lines `info string fingerprint: <profile> game <n>/<games>`.
+  Example: `sice fingerprint tal games 40`.
+
+## Evaluation parameters (Rodent IV names)
+
+Besides the options above, `uci` lists the evaluation parameters of Rodent IV under their
+original names, with Rodent's default values. They can be set with `setoption` and by personality profiles. Names are case-insensitive.
+
+| Group | Options |
+| :-- | :-- |
+| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 90/110, 380/360, 390/370, 530/650, 1160/1190) |
+| Material adjustments | `BishopPairMg`, `BishopPairEg`, `KnightPair`, `RookPair`, `MinorVsQueen`, `ExchangeImbalance`, `KnightLikesClosed`, `RookLikesOpen`, `Material` (weight in %) |
+| Keeping pieces (own side only) | `KeepPawn`, `KeepKnight`, `KeepBishop`, `KeepRook`, `KeepQueen` |
+| Piece-square tables | `PrimaryPstStyle`, `SecondaryPstStyle` (0–4), `PrimaryPstWeight`, `SecondaryPstWeight` |
+| King safety and mobility | `OwnAttack`, `OppAttack`, `OwnMobility`, `OppMobility`, `FlatMobility`, `KingTropism`, `PawnShield`, `PawnStorm`, `PawnChains` |
+| Pawns | `DoubledPawnMg`, `DoubledPawnEg`, `IsolatedPawnMg`, `IsolatedPawnEg`, `IsolatedOnOpenMg`, `BackwardPawnMg`, `BackwardPawnEg`, `BackwardOnOpenMg`, `PawnMass`, `PassedPawns` |
+| Threats and space | `PiecePressure` (hanging and attacked pieces), `Space` (central squares, default 0) |
+| Pieces and patterns | `Lines` (rooks on open files and the 7th rank), `Outposts`, `FianchBase`, `FianchKing`, `ReturningB`, `blockedcpawn` |
+| Stored, no effect | `PawnStructure` (unused in Rodent IV as well) |
+
+"Own" and "Opp" refer to the side SiCE plays (the side to move when the search starts; for
+`eval`, the side to move). The short forms `PawnValue`, `KnightValue`, `BishopValue`,
+`RookValue` and `QueenValue` set the Mg and the Eg value at once; they are accepted but not
+listed. The internal Rodent names (for example `N_ATT1`, `PMG5`, `P_SH_2`) are accepted as
+well, for tuning.
+
+### The `eval` command
+
+`eval` prints one line per term with the middlegame value (Mg), the endgame value (Eg) and
+the value blended by game phase, then the total, the phase (24 = all pieces on the board,
+0 = pawn endgame), the piece values in use and the score from White's point of view and
+from the side to move's point of view. All term values are from White's point of view.
+With `EvalBlur` (or a limited strength) an extra line `EvalBlur offset: <n>` shows the noise
+included in the two scores. In drawish endgames (opposite-coloured bishops, rook endgames
+without pawns, wrong bishop and similar) the sum of the terms is scaled down; a line
+`Draw scale: <n>/64` before the total shows the factor. The line `Complexity` corrects the
+endgame value by how winnable the position is: many pawns, passed pawns, pawns on both wings,
+advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
+position reduces it. The correction never changes the sign of the endgame value.
+
+```
+Term                        Mg      Eg   Blended
+Material                     0       0         0
+Piece-square tables          0       0         0
+Mobility                     0       0         0
+King safety                  0       0         0
+Pawn structure               0       0         0
+Passed pawns                 0       0         0
+Tempo                       14       7        14
+Threats                      0       0         0
+Space                        0       0         0
+Pieces                       0       0         0
+Mating help                  0       0         0
+Complexity                   0       6         0
+Total                                         14
+Phase: 24/24 (24 = opening, 0 = endgame)
+Piece values Mg/Eg: P 90/110  N 380/360  B 390/370  R 530/650  Q 1160/1190  (Material 100%)
+Eval (White): 14
+Eval (side to move): 14
+```
+
+## Benchmark
+
+`bench [depth]` (UCI mode, console mode or `sice bench [depth]` on the command line) searches
+34 fixed positions to a fixed depth (default 13) with `Threads` = 1 and `Hash` = 16 MB, without
+book and tablebases. The transposition table and the history are cleared before every position,
+so the node count is the same on every run, platform and `SICE_ARCH` build.
+Your `Hash` setting is restored afterwards. The number is the depth, not the thread count:
+`bench 4` searches to depth 4. To measure the speed with several threads, use a normal search,
+e.g. `setoption name Threads value 4`, `position startpos`, `go movetime 10000`, and read the
+`nps` value of the last `info` line (on an otherwise idle computer).
+
+```
+Position 1/34: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1  bestmove e2e4
+...
+Nodes: 4118123
+NPS: 1580000
+Time: 2606
+```
+
+`Nodes` is a fingerprint of the search: every change to search or evaluation changes it.
+`bench` is also the training run of the profile-guided build (`tools/pgo-build.sh`, see README).
+
+## EPD test suites
+
+`epd <file> [ms]` (UCI mode, console mode or `sice epd <file> [ms]` on the command line) reads
+EPD positions with the operations `bm` (best move) and/or `am` (move to avoid), searches each
+for `ms` milliseconds (default 1000) and counts a position as solved when the bestmove is one of
+the `bm` moves and none of the `am` moves. Moves are given in SAN (`Qg6`, `Rxb2`, `O-O`, `+`,
+`#`, `!`, `?` are ignored) or UCI notation; `id "…"` names the position. Lines starting with
+`#` are skipped; lines with an invalid position, an illegal move or neither `bm` nor `am` are
+reported as `info string error: epd line <n>: …` and skipped.
+
+The search uses the current settings (`Threads`, `Hash`, profile, strength options) with
+`MultiPV` 1 and clears the hash table and the history before each position. No book is used.
+
+```
+sice epd tests/data/wac.epd 100
+1/300 WAC.001: bm Qg6  played Qg6  ok
+...
+300/300 WAC.300: bm g6  played g6  ok
+Solved: 266/300 (88.7 %)
+Nodes: 57621444
+Time: 27883
+```
+
+## Tuner
+
+`tuner` is a separate program (build target `tuner`, not part of `sice`). It tunes the
+evaluation parameters with the Texel method on positions with known game results and writes the
+result as a personality profile that `PersonalityFile` can load.
+
+```
+tuner --data <file> --out <file> [--method local|adagrad] [--iterations <n>] [--epochs <n>]
+      [--rate <x>] [--params <list>] [--threads <n>]
+```
+
+| Argument | Effect |
+| :-- | :-- |
+| `--data <file>` | Training data, one position per line: `<FEN> c9 "1-0";`, `"0-1";` or `"1/2-1/2";`. Invalid lines are counted and skipped. |
+| `--out <file>` | Result file, lines `setoption name <Parameter> value <n>` (Rodent names). |
+| `--method <m>` | `local` (default): local search, each parameter ±step. `adagrad`: gradient descent (see below), much faster on large data. |
+| `--iterations <n>` | `local`: passes over all parameters; `adagrad`: linearisations (default 10). |
+| `--epochs <n>` | `adagrad` only: gradient steps per linearisation (default 200). |
+| `--rate <x>` | `adagrad` only: learning rate in parameter units (default 2.0); halved when an iteration does not lower the error. |
+| `--params <list>` | Comma separated parameter names (profile names such as `PawnValueMg` or internal names such as `N_ATT1`). Default: all evaluated parameters except the weights. |
+| `--threads <n>` | Threads for the error computation (default: all cores). |
+| `--help` | Usage. |
+
+Without `--data` or `--out` the tuner prints an error and the usage and exits with code 2.
+It first fits the scaling constant K, then prints `Error before`, one line per iteration and
+`Error after`.
+
+**Adagrad:** each iteration takes the quiet end positions of the quiescence search of all
+training positions, measures how much each parameter changes their evaluation, runs
+`--epochs` Adagrad steps on this linear model and then checks the rounded parameters with the
+real error. A change is kept only if the real error goes down. Example on 20 000 positions
+with one thread: one `local` pass took 10 s and lowered the error from 0.0912 to 0.0900, one
+`adagrad` iteration took 3 s and reached 0.0858.
+
+### Training data from self-play
+
+`datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` (UCI mode, console mode or
+`sice datagen …`) plays self-play games and writes training data for the tuner:
+
+- Each game starts with `random` (default 8) random legal moves, then both sides search to
+  `depth` (default 6). `seed` (default 1) makes the openings reproducible.
+- From ply 16 on, every quiet position (not in check, best move neither capture nor
+  promotion, score below 20 pawns) is written as `<FEN> c9 "<result>";` with the game result.
+- A game ends by the rules (mate, stalemate, 50 moves, repetition, insufficient material),
+  after 400 plies (draw) or by adjudication: 4 plies with a score of at least 15 pawns for one
+  side (win), or from ply 80 on 12 plies within ±0.10 (draw).
+- The current options apply (`Hash`, `Threads`, evaluation parameters, profile); the built-in
+  bitbases are not used, so that the data is reproducible with `Threads` 1.
+- Progress every 10 games: `info string datagen: games <n> positions <n> (+w =d -l)`, at the end
+  `info string datagen: wrote <out> games <n> positions <n> time <ms> ms`. Exit code 1 if the
+  file cannot be written, 2 for invalid arguments.
+
+```
+sice datagen data.epd 2000 depth 8
+tuner --data data.epd --out tuned.txt --method adagrad
+```
+
+## Tuning the search (SPSA)
+
+The search constants (pruning margins, reductions, depth limits, aspiration window) are UCI
+options of their own, so that SPSA tuners can change them:
+
+| Option | Default | Range | Used for |
+| :-- | --: | :-- | :-- |
+| `RazorBase`, `RazorDepth` | 198, 145 | 0–600, 0–400 | razoring margin = base + depth × value |
+| `RfpMargin`, `RfpMaxDepth` | 84, 8 | 20–200, 3–12 | reverse futility pruning |
+| `NmpBase`, `NmpDepthDiv`, `NmpEvalDiv`, `NmpVerifyDepth` | 4, 4, 208, 13 | 1–6, 2–8, 50–600, 6–20 | null move reduction and verification depth |
+| `LmpBase`, `LmpMaxDepth` | 3, 8 | 0–10, 3–12 | late move pruning |
+| `FutilityBase`, `FutilityDepth`, `FutilityMaxDepth` | 99, 102, 6 | 0–300, 30–250, 2–10 | futility pruning |
+| `SeeQuietMargin`, `SeeNoisyMargin` | 59, 98 | 10–150, 30–250 | SEE pruning (per depth) |
+| `LmrBase`, `LmrDivisor`, `LmrHistoryDiv` | 756, 2251, 5819 | 0–1500, 1000–4000, 2000–20000 | late move reductions (base and divisor in thousandths) |
+| `AspDelta`, `AspDivisor` | 15, 53 | 5–50, 10–200 | aspiration window = delta + abs(score) / divisor |
+| `ProbCutMargin`, `ProbCutImproving` | 192, 45 | 50–400, 0–150 | ProbCut: beta + margin, minus the second value when the eval is improving |
+
+They are not listed by `uci` in the normal build (`setoption` still accepts them); a build with
+`cmake -DSICE_TUNE=ON` lists them. `tune` (UCI, console or `sice tune`) prints them in the
+OpenBench SPSA format `name, int, value, min, max, c_end, r_end`, which can be pasted into an
+OpenBench SPSA test.
+
+Without OpenBench, `tools/spsa/spsa.py` (Python 3 with `pip install chess`) runs SPSA itself
+with a `SICE_TUNE` build:
+
+```
+python3 tools/spsa/spsa.py --engine build-tune/sice --iterations 2000 --pairs 4 --tc 5+0.05 \
+    --concurrency 4 [--params RazorBase,LmrBase] [--state spsa_state.json]
+```
+
+Each iteration plays `--pairs` game pairs (both colours, random short openings) between two
+copies whose constants are shifted in opposite directions, then moves the constants towards the
+better copy. The state file is written after every iteration; starting again with it continues
+the run. At the end the script prints `setoption name … value …` lines. A useful run needs many
+thousand games (several hours to days); confirm the result with a match before using it.
+The defaults above come from such a run with 1000 iterations, confirmed by 600 games against
+the previous values.
+
+## Playing on Lichess (lichess-bot)
+
+SiCE can play public games on Lichess through
+[lichess-bot](https://github.com/lichess-bot-devs/lichess-bot) (Python, runs on macOS, Linux and
+Windows). lichess-bot talks UCI to SiCE; profile and strength are set as UCI options.
+
+1. Create a Lichess account for the bot and turn it into a bot account (an API token with the
+   scope `bot:play`, then the upgrade described in the lichess-bot wiki; the upgrade cannot be
+   undone and the account must not have played games before).
+2. Install lichess-bot as described in its README and copy `config.yml.default` to `config.yml`.
+3. Copy the `sice` program and the folder `profiles/` into `lichess-bot/engines/` (or point
+   `engine.dir` to the SiCE folder).
+4. Set the engine part of `config.yml`, for example a "human" profile at about 1800 Elo:
+
+```yaml
+token: "<your bot token>"
+engine:
+  dir: "./engines/"
+  name: "sice"
+  protocol: "uci"
+  ponder: true
+  uci_options:
+    Threads: 2
+    Hash: 256
+    Personality: "Tal"          # a name from the Personality list (uci shows it)
+    UCI_LimitStrength: true
+    UCI_Elo: 1800
+    Move Overhead: 300          # network delay on Lichess
+    SyzygyPath: "/path/to/syzygy"   # optional
+```
+
+5. Start it with `python3 lichess-bot.py`. The `challenge` part of `config.yml` decides which
+   time controls and variants are accepted; SiCE plays `standard` and `chess960`
+   (`UCI_Chess960` is set by lichess-bot).
+
+Hints:
+
+- Use `Move Overhead` 200–500 ms for Lichess; without it SiCE may lose on time in bullet.
+- For full strength leave out `Personality`, `UCI_LimitStrength` and `UCI_Elo`.
+- lichess-bot has its own book and tablebase settings (`polyglot`, `online_moves`,
+  `lichess_bot_tbs`). Use either those or SiCE's own (`OwnBook`, `MainBookFile`, `SyzygyPath`),
+  not both, so that it is clear which one chose a move.
+- A startup file `sice.ini` next to the program is read as well (see
+  [Startup file](#startup-file-siceini)); options in `config.yml` win.
+
+## XBoard protocol
+
+For WinBoard, XBoard and other GUIs without UCI, SiCE speaks the XBoard/CECP protocol
+(version 2). It starts when the first input is `xboard`. Search, options and strength are the
+same as in UCI mode.
+
+- `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`,
+  `analyze`, `memory`, `smp`, `egt="syzygy"`, variants `normal` and `fischerandom`) and one
+  `feature option=…` per UCI option, so the GUI can show the engine settings.
+- Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
+  moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
+  `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`
+  (`Threads`), `egtpath syzygy <path>` (`SyzygyPath`), `option <name>=<value>`, `quit`. `hard`,
+  `easy`, `draw`, `computer`, `name`, `rating`, `random` are accepted and ignored (no pondering
+  in XBoard mode).
+- SiCE answers its moves with `move <move>` (coordinates; Chess960 castling as `O-O`/`O-O-O`)
+  and announces a finished game, e.g. `1-0 {White mates}`. Illegal input moves are answered
+  with `Illegal move: <move>`, unknown commands with `Error (unknown command): <command>`.
+- With `post`, each iteration prints `<depth> <score> <time in centiseconds> <nodes> <pv>`,
+  the score in centipawns, mates as 100000 + moves (negative when SiCE is mated), the PV in SAN.
+
+## Search output
+
+After each completed iteration SiCE prints
+`info depth … seldepth … multipv … score cp|mate … nodes … nps … hashfull … tbhits … time … pv …`.
+`score cp` is in centipawns from the side to move, `score mate n` counts moves (negative:
+SiCE gets mated). Scores outside an aspiration window carry `lowerbound` or `upperbound`.
+With `UCI_ShowWDL` on, `wdl <w> <d> <l>` follows the score: the expected win, draw and loss
+rates in per mille from the side to move, estimated from the score and the game move number
+(a mate score gives `1000 0 0` or `0 0 1000`). The estimate comes from SiCE's own win-rate
+model, fitted on about 2 600 self-play games (depth 9): early in the game a lead of about
+0.85 pawns wins half of the games, at move 40 about 1.3 pawns, because longer games are drawn
+more often.
+With `NormalizeEval` on, `score cp` (and the score in XBoard and console thinking output) is
+divided by that 50 % value, so +1.00 always means a 50 % chance to win, whatever the move
+number, and scores of different versions and profiles become comparable. Mate and
+tablebase scores stay as they are; `wdl` still uses the raw score.
+After one second `info currmove … currmovenumber …` is shown. Without a legal move SiCE
+answers `info depth 0 score mate 0` (checkmate) or `info depth 0 score cp 0` (stalemate)
+and `bestmove 0000`.
+
+**`Minimal Reporting`** (default 0) reduces the output for slow GUIs and tournament servers:
+`info` lines (including `currmove`) for depths below the value are not printed. Before
+`bestmove` SiCE always prints at least one line, the last completed one, so that the final
+`pv` starts with the bestmove. Example: with 10, `go depth 12` prints only depths 10 to 12.

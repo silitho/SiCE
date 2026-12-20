@@ -1,0 +1,109 @@
+{
+  "tournament": {
+    "name": "SiCE vs All - Vergleichstest mit Stockfish und Arasan",
+    "directory": "./results/fastchess",
+    "num_workers": 1
+  },
+  
+  "engines": [
+    {
+      "name": "SiCE",
+      "path": "./engines/sice/sice",
+      "protocol": "uci",
+      "options": {
+        "Hash": 256,
+        "Threads": 1,
+        "SyzygyPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
+      }
+    },
+    {
+      "name": "Stockfish",
+      "path": "./engines/stockfish/stockfish",
+      "protocol": "uci",
+      "options": {
+        "Hash": 256,
+        "Threads": 1,
+        "SyzygyPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
+      }
+    },
+    {
+      "name": "Arasan",
+      "path": "./engines/arasan/arasan",
+      "protocol": "uci",
+      "options": {
+        "Hash": 256,
+        "Threads": 1,
+        "Use NNUE": false,
+        "SyzygyTbPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
+      }
+    }
+  ],
+  
+  "matches": [
+    {
+      "engine1": "SiCE",
+      "engine2": "Stockfish",
+      "num_games": 10,
+      "color_assign": "alternate"
+    },
+    {
+      "engine1": "SiCE",
+      "engine2": "Arasan",
+      "num_games": 10,
+      "color_assign": "alternate"
+    },
+    {
+      "engine1": "Stockfish",
+      "engine2": "Arasan",
+      "num_games": 10,
+      "color_assign": "alternate"
+    }
+  ],
+  
+  "time_control": {
+    "type": "movetime",
+    "movetime": 1000,
+    "increment": 100
+  },
+  
+  "opening": {
+    "pgn_file": "./openings/diverse_openings.pgn",
+    "random_mode": "sequential"
+  },
+  
+  "output": {
+    "pgn": true,
+    "html": true,
+    "json": true,
+    "verbose": 2
+  },
+  
+  "adjudication": {
+    "threefold_repetition": true,
+    "fifty_move_rule": true,
+    "material_draw": 100,
+    "max_moves": 200,
+    "max_time": 300
+  },
+  
+  "resign": {
+    "enabled": true,
+    "material": -500,
+    "score": -1000,
+    "min_moves": 20
+  },
+  
+  "tb": {
+    "enabled": true,
+    "paths": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6",
+    "max_pieces": 6
+  },
+  
+  "concurrency": {
+    "num_games": 1
+  },
+  
+  "book": {
+    "enabled": false
+  }
+}

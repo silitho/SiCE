@@ -1,0 +1,111 @@
+# Local planning documents (guidelines, spec, architecture, changelog, backups docs/_backup_*) – not versioned, except docs/SPEC.md
+docs/*
+!docs/SPEC.md
+
+# Build output
+build/
+build-*/
+cmake-build-*/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+Makefile
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.dSYM/
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+pgo/
+/sice
+/tuner
+
+# Large external data: opening books, endgame tablebases, NNUE/net files
+books/*
+!books/README.md
+*.bin
+# small Polyglot test books for the acceptance tests (BOK-02 to BOK-07) stay versioned
+!tests/data/*.bin
+*.abk
+*.ctg
+*.cto
+*.ctb
+*.rtbw
+*.rtbz
+syzygy/
+tablebases/
+# Third-party engines and tournament managers for the comparison matches (binaries)
+tests/tournaments/engines/
+tests/tournaments/tools/
+*.nnue
+# Saved hash tables (Save Hash to File)
+*.hash
+# Book learning data (BookLearning)
+*.lrn
+
+# Tuner: training data (large, often unclear licence) and generated result profiles
+tools/tuner/data/
+tuned*.txt
+spsa_state*.json
+
+# Logs, temporary files, local backups, test status notes
+*.log
+*.tmp
+*.bak
+*.orig
+*~
+_backup_*/
+tests/TESTING_UPDATE_*.md
+
+# Editor / OS
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+.cache/
+.clangd/
+*.swp
+*.swo
+
+# Local tool settings, working notes and secrets
+AGENTS.md
+CLAUDE.md
+Claude-Prompt.txt
+.claude/
+.vibe/
+.env
+.env.*
+*.pem
+*.key
+
+# Generated test run outputs and test reports (local only)
+tests/results/*.csv
+tests/results/*.md
+tests/results/uci_test_summary_*.txt
+
+# Elo calibration work folder (PGN files and logs)
+/elo-calibration/
+
+# Tournament manager settings written into the project root
+/config.json
+
+# Personal startup file (FR-128)
+sice.ini
+.sice.ini
+# Generated test output (tournament engine logs, clang-tidy report)
+tests/tournaments/results/**/logs/
+tests/security/results/

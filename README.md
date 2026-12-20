@@ -1,0 +1,253 @@
+# SiCE
+
+SiCE is a classical UCI chess engine written in C++17 for macOS, Linux and Windows,
+aiming at 2500+ Elo. It plays at full strength by default and can be tuned
+to a more human-like style with Rodent personality profiles.
+It combines proven open-source building blocks with its
+own search and evaluation.
+
+*Deutsche Fassung: [README_de.md](README_de.md)*
+
+## Architecture
+
+| Layer | Component | Basis | Purpose |
+| :-- | :-- | :-- | :-- |
+| 1. Control | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `profile_parser.cpp` | own code | UCI and XBoard protocol, console mode, opening book probe, iterative deepening, Lazy SMP, Rodent personality profiles |
+| 2. Board | `chess-library` | open source (MIT), C++17 | 64-bit bitboards, Zobrist hashing, make/unmake, Chess960 |
+| 3. Move generation | `chess-library` + own move ordering | open source | Legal moves only; staged move picker: TT move, good captures (SEE, capture history), killer moves, counter move, quiet moves by history and continuation history, bad captures |
+| 4. Search | `search.cpp` | own code | Principal Variation Search, shared lock-free transposition table, LMR, null move pruning with verification, futility pruning, razoring, extra extensions, singular extensions with multi-cut, ProbCut, internal iterative reduction, correction history, upcoming-repetition detection (cuckoo tables), ttPv, thread voting in Lazy SMP, Syzygy DTZ at the root |
+| 5. Evaluation | `evaluate.cpp` | own code | Syzygy WDL, quiescence search, material, piece-square tables, mobility, king safety, pawn structure, passed pawns, threats, space, outposts, open files, piece patterns, endgame complexity and draw scaling with Rodent-compatible names |
+| Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels |
+
+## Features
+
+- UCI engine for GUIs such as Arena or Cute Chess
+- Chess960 (UCI option `UCI_Chess960`)
+- Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
+  `makebook` builds your own book from PGN games
+- PGN annotation (`annotate`): evaluation per move, mistakes with a better line
+- Multi-threaded search (Lazy SMP)
+- Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
+  `SyzygyProbeDepth`, `SyzygyProbeLimit` and `Syzygy50MoveRule`
+- Built-in bitbases for all endgames with up to 4 pieces, computed in memory without files (`Bitbases`)
+- Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
+- Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
+- Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names and defaults; `eval` shows the score per term (see `help.md`)
+- Analysis switches as UCI options: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
+- Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`) with simulated thinking time (`SimulateThinkingTime`) and optional human-like errors (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
+- Adaptive strength during the game (`Adaptive Strength`: weaker when clearly ahead, stronger when behind)
+- Variety at full strength (`Variety`: random choice among nearly equal moves)
+- Weakening by choosing among several lines (`Skill Level`)
+- Book learning (`BookLearning`): openings that went well are played more often
+- Position learning (`PositionLearning`): positions where SiCE's score fell are remembered and avoided in later games
+- Armageddon mode (`Armageddon`: a draw counts as a loss for White or Black)
+- Opponent-dependent contempt (`UCI_Opponent`, `UCI_RatingAdv`)
+- Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`
+- Time management with a bullet reserve for very short time controls
+- Large pages for the hash table and NUMA binding of the search threads on large machines (`Large Pages`, `NumaPolicy`)
+- Persistent hash: save and load the hash table (`Hash File`, `Save Hash to File`, `Load Hash from File`, `Never Clear Hash`)
+- Reproducible timed tests with `nodestime` (nodes instead of real time); `Minimum Thinking Time`
+- XBoard/CECP protocol (version 2) in addition to UCI, for WinBoard, XBoard and older GUIs
+- Reduced search output for slow GUIs (`Minimal Reporting`)
+- Optional Monte Carlo tree search (`Use MCTS`, `MCTS Explore`, `MCTS Hash`) as an alternative search mode
+- Optional online services (build option `SICE_ONLINE`, off by default): opening moves from chessdb.cn and 7-piece tablebase moves from the Lichess tablebase API
+
+## Compiling SiCE
+
+Requirements: a C++17 compiler and CMake 3.16 or newer. All third-party code
+(chess-library, Fathom) is included in the source tree; nothing is downloaded during the build.
+
+| System | Install the tools |
+| :-- | :-- |
+| macOS | `xcode-select --install` (Clang), then `brew install cmake` ([Homebrew](https://brew.sh)) |
+| Linux (Debian/Ubuntu) | `sudo apt install build-essential cmake` |
+| Linux (Fedora) | `sudo dnf install gcc-c++ cmake make` |
+| Windows | Visual Studio 2022 with "Desktop development with C++" (contains MSVC and CMake), or MSYS2/MinGW with `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake` |
+
+Build in the SiCE folder:
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+The program is `build/sice` (Windows with Visual Studio: `build\Release\sice.exe`).
+The separate tuning tool `tuner` is built next to it. Check the build with
+`build/sice bench`: it ends with `Nodes: <n>`, the same number on every computer.
+
+By default SiCE is optimised for the machine it is built on (`-march=native`).
+Such a binary may not run on other computers. For a portable build, choose a
+CPU target with `-DSICE_ARCH=<value>`:
+
+| Value | Runs on |
+| :-- | :-- |
+| `native` (default) | the build machine only (fastest) |
+| `apple-silicon` | all Macs with Apple Silicon |
+| `x86-64-avx2` | x86-64 computers with AVX2 (Intel Haswell or newer, AMD Zen or newer) |
+| `generic` | any 64-bit computer (slowest) |
+
+Example: `cmake -B build-generic -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=generic`.
+
+Release builds use link-time optimisation where the compiler supports it (about +4 % nodes
+per second on Apple Silicon, same `bench` node count). `-DSICE_LTO=OFF` switches it off;
+sanitizer builds never use it.
+
+### Profile-guided build (PGO)
+
+A profile-guided build is a little faster. `bench` serves as the training run. GCC and
+Clang/AppleClang only (not MSVC); Clang needs `llvm-profdata`, which comes with Xcode on macOS.
+
+```sh
+tools/pgo-build.sh            # builds build-pgo/sice
+```
+
+With an existing build folder, `cmake --build build --target profile-build` (or
+`make profile-build` in the SiCE folder) does the same in `<build>/build-pgo`. Extra CMake
+arguments are passed on, e.g. `tools/pgo-build.sh build-pgo -DSICE_ARCH=apple-silicon`. The
+steps can also be run by hand with `-DSICE_PGO=GENERATE`, `sice bench` and `-DSICE_PGO=USE`
+(profile folder `-DSICE_PGO_DIR`, default `<build>/pgo`). The gain depends on compiler and
+CPU; `bench` shows the same `Nodes` as the normal build. Measured: Apple Clang 21 on an iMac
+about +9 % nodes per second, GCC on Linux about +1 %.
+
+### Tuning build
+
+`-DSICE_TUNE=ON` lists the tunable search constants as UCI options, for SPSA tuning with
+OpenBench or `tools/spsa/spsa.py` (see `help.md`, *Tuning the search*). Play with the normal
+build.
+
+### Sanitizer build
+
+`-DSICE_SANITIZE=address,undefined` builds SiCE with AddressSanitizer and
+UndefinedBehaviorSanitizer (any `-fsanitize=` list works, e.g. `thread`). The switches
+`USE_ADDRESS_SANITIZER`, `USE_UNDEFINED_SANITIZER`, `USE_THREAD_SANITIZER` and
+`USE_MEMORY_SANITIZER` (`=ON`) do the same. All engine code is instrumented (core library,
+Fathom and the program). MemorySanitizer needs clang on Linux; elsewhere CMake stops with a
+clear message (Apple clang has no MemorySanitizer). Use a separate build folder and configure it from the
+project root:
+
+```sh
+cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DSICE_ARCH=generic -DSICE_SANITIZE=address,undefined
+cmake --build build-asan -j
+```
+
+For static analysis with clang-tidy, `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` writes
+`compile_commands.json`. On macOS clang-tidy comes with `brew install llvm`. Homebrew does
+not link it into `/opt/homebrew/bin` (llvm is "keg-only"), so add
+`/opt/homebrew/opt/llvm/bin` to `PATH`. Put the line
+`export PATH="/opt/homebrew/opt/llvm/bin:$PATH"` into `~/.zshenv` rather than `~/.zshrc`, so
+that scripts and tools started without an interactive shell find it too. Alternatively, link
+it once: `ln -s /opt/homebrew/opt/llvm/bin/clang-tidy /opt/homebrew/bin/clang-tidy`.
+
+### Optional online services
+
+`-DSICE_ONLINE=ON` adds the UCI options `OnlineBook`, `OnlineBookLimit` and `OnlineSyzygy`
+(opening database chessdb.cn and Lichess tablebase API, all off by default; see `help.md`).
+This build needs libcurl with TLS: on macOS it is part of the system, on Debian/Ubuntu install
+`libcurl4-openssl-dev`. The standard build (`SICE_ONLINE=OFF`) contains no network code.
+
+```sh
+cmake -B build-online -DCMAKE_BUILD_TYPE=Release -DSICE_ONLINE=ON
+cmake --build build-online -j
+```
+
+## Installing SiCE
+
+SiCE needs no installer. Put the program and its data folders into one folder, for example:
+
+```
+SiCE/
+  sice            (Windows: sice.exe)
+  profiles/       Rodent personality profiles (*.txt) and basic.ini
+  books/          Polyglot opening books (*.bin)
+```
+
+- **Profiles:** a file name given in `PersonalityFile` is looked up as given, then relative to
+  the working directory, then in `profiles/` next to the program. Rodent IV profiles work unchanged.
+  All `*.txt` files in `profiles/` also appear in the drop-down option `Personality`.
+  Besides the Rodent IV profiles, `antihuman.txt` is SiCE's own profile for games against
+  people (open, tactical positions, few early trades and draws).
+- **Books:** `MainBookFile` and `GuideBookFile` are looked up as given, then in `books/` and
+  next to the program. Set `OwnBook` to true to use them.
+- **Endgame tablebases:** keep the Syzygy files (`*.rtbw`, `*.rtbz`) in any folder and set
+  `SyzygyPath` to it (several folders separated by `:`, on Windows by `;`).
+
+Add SiCE to a chess GUI as a UCI engine:
+
+- **Arena:** Engines → Install New Engine → choose `sice`, type UCI.
+- **Cute Chess:** Tools → Settings → Engines → `+`, command `sice`, protocol UCI.
+- **BanksiaGUI:** Engines → Add engine → choose `sice`.
+- **WinBoard / XBoard:** add `sice` as an engine with protocol version 2 (XBoard protocol); in XBoard e.g. `xboard -fcp sice`.
+
+Then set the UCI options in the GUI's engine settings (`Hash`, `Threads`, `PersonalityFile`,
+`OwnBook`, `MainBookFile`, `SyzygyPath`, …). On macOS a self-built program runs without
+further steps; a copied one may need `xattr -d com.apple.quarantine sice`.
+
+## Usage
+
+Add the `sice` binary as a UCI engine in your chess GUI. Started without arguments,
+SiCE waits silently for input: `uci` starts the UCI protocol, `xboard` the XBoard protocol
+(WinBoard, XBoard), any other command
+(e.g. `new`) starts the console mode for playing without a GUI, with moves in SAN or UCI,
+move hints (`hint`), an endless analysis (`analyze`), odds games (`new odds queen`), a
+training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
+terms make the best move better than another one.
+See [help.md](help.md) for UCI options and details. To play public games on Lichess with a
+chosen profile and Elo level, run SiCE through lichess-bot (see help.md, *Playing on Lichess*).
+
+### Command line
+
+```
+sice [options] [command [arguments]]
+```
+
+| Option | Effect |
+| :-- | :-- |
+| `-h`, `--help` | Show the usage and exit. |
+| `-v`, `--version` | Show `SiCE <version>` and exit. |
+| `--hash <MB>` | Transposition table size (`Hash`). |
+| `--threads <n>` | Search threads (`Threads`). |
+| `--profile <file>` | Load a personality profile (`PersonalityFile`). |
+| `--book <file>` | Opening book (`MainBookFile`, sets `OwnBook` = true). |
+| `--syzygy <path>` | Syzygy tablebase folder(s) (`SyzygyPath`). |
+| `--option "<name>=<value>"` | Set any UCI option; repeatable. |
+| `--no-ini` | Do not read the startup file `sice.ini` (next to the program) or `~/.sice.ini`. |
+
+| Command | Effect |
+| :-- | :-- |
+| `bench [depth]` | Benchmark (default depth 13), ends with `Nodes:`, `NPS:`, `Time:`. |
+| `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
+| `eval [FEN]` | Static evaluation by term (default: start position). |
+| `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
+| `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Build a Polyglot book from PGN games, weighted by result. |
+| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line. |
+| `datagen <out> <games> [depth n] [random n] [seed n]` | Self-play training data for the tuner (EPD with result). |
+| `tune` | Tunable search constants in the OpenBench SPSA format. |
+| `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
+| `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
+| `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) next to the defaults. |
+
+Options are applied from left to right, then the command runs and SiCE exits. Without a
+command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,
+e.g. `sice --hash 256 --threads 4 --profile aggressive.txt`. Exit codes: 0 success,
+1 command failed, 2 invalid arguments.
+
+## Development
+
+Tickets are tracked in Linear.
+
+### Automatic builds
+
+The GitHub Actions workflow `.github/workflows/ci.yml` builds SiCE for every push and pull
+request on
+Linux (`x86-64-avx2` and `generic`), macOS (`apple-silicon`) and Windows (`x86-64-avx2`), runs
+`perft 5` and `bench` and checks that the bench signature is the same on all platforms. Each build
+is kept as a download (program, profiles and documentation). For a tag `v*` the four packages
+are attached to a GitHub release as zip files. The same workflow then runs the test suites from
+`tests/` against the built programs.
+
+Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
+(for example `make -f Makefile.qa test`).
+
+## License
+
+GPL-3, see [LICENSE](LICENSE). Third-party code: chess-library and Fathom (both MIT, pinned commits) and evaluation tables and default values from Rodent IV (GPL-3); details in [THIRD_PARTY.md](THIRD_PARTY.md).
