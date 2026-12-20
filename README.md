@@ -72,7 +72,8 @@ cmake --build build --config Release
 ```
 
 The program is `build/sice` (Windows with Visual Studio: `build\Release\sice.exe`).
-The separate tuning tool `tuner` is built next to it. Check the build with
+The separate tuning tool `tuner` is built next to it, and the build copies the
+personality profiles to `build/profiles/`, so the drop-down option `Personality` works at once. Check the build with
 `build/sice bench`: it ends with `Nodes: <n>`, the same number on every computer.
 
 By default SiCE is optimised for the machine it is built on (`-march=native`).

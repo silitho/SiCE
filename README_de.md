@@ -70,7 +70,8 @@ cmake --build build --config Release
 ```
 
 Das Programm liegt in `build/sice` (Windows mit Visual Studio: `build\Release\sice.exe`),
-daneben das eigene Tuning-Werkzeug `tuner`. Prüfen lässt sich der Build mit `build/sice bench`:
+daneben das eigene Tuning-Werkzeug `tuner`. Der Build kopiert die Persönlichkeitsprofile nach
+`build/profiles/`, sodass die Auswahlliste `Personality` sofort funktioniert. Prüfen lässt sich der Build mit `build/sice bench`:
 die letzte Zeile `Nodes: <n>` ist auf jedem Rechner gleich.
 
 Standardmäßig wird SiCE für den Rechner optimiert, auf dem gebaut wird
