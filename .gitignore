@@ -102,6 +102,8 @@ tests/results/uci_test_summary_*.txt
 
 # Tournament manager settings written into the project root
 /config.json
+# fastchess config files
+config.json
 
 # Personal startup file (FR-128)
 sice.ini
