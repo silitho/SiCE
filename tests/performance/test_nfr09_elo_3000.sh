@@ -2,22 +2,22 @@
 # SiCE - Performance Test: NFR-09 (Spielstärke auf 3000 Elo)
 # SPEC: NFR-09 - SiCE muss in CCRL-Blitz mindestens 3000 Elo erreichen
 #
-# Dieser Test validiert, dass SiCE gegen Referenz-Engines mit 3000 Elo
-# eine angemessene Performance zeigt.
+# Dieser Test validiert, dass SiCE gegen die Referenz-Engine Stockfish
+# mit 3000 Elo (über UCI_LimitStrength) eine angemessene Performance zeigt.
 #
-# Mit UCI_LimitStrength können Stockfish und Arasan auf 3000 Elo begrenzt werden.
+# Referenz-Engine: Nur Stockfish (mit UCI_Elo=3000)
+# Hinweis: Arasan kann nicht auf 3000 Elo begrenzt werden (keine UCI_LimitStrength-Unterstützung)
+#         und hat eine native Elo von ~2750, daher wird nur Stockfish für NFR-09 verwendet.
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+cd "$PROJECT_DIR/tests/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
-# Referenz-Engines mit Elo-Begrenzung
-REF_ENGINES=(
-    "Stockfish-3000|$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish|3000"
-    "Arasan-3000|$PROJECT_DIR/tests/tournaments/engines/arasan/arasan|3000"
-)
-
+# Referenz-Engine mit Elo-Begrenzung
+STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
+STOCKFISH_ELO=3000
 NUM_GAMES=10
 
 if [ ! -f "$ENGINE" ]; then
@@ -25,14 +25,11 @@ if [ ! -f "$ENGINE" ]; then
     exit 1
 fi
 
-# Prüfe Referenz-Engines
-for ref in "${REF_ENGINES[@]}"; do
-    REF_NAME=$(echo "$ref" | cut -d'|' -f1)
-    REF_PATH=$(echo "$ref" | cut -d'|' -f2)
-    if [ ! -f "$REF_PATH" ]; then
-        echo "⚠️  Referenz-Engine nicht gefunden: $REF_PATH"
-    fi
-done
+# Prüfe Referenz-Engine
+if [ ! -f "$STOCKFISH" ]; then
+    echo "❌ Referenz-Engine nicht gefunden: $STOCKFISH"
+    exit 1
+fi
 
 # Prüfe Match-Tool
 TOURNAMENT_DIR="$PROJECT_DIR/tests/tournaments"
@@ -50,8 +47,8 @@ echo "=========================================="
 echo "SiCE - NFR-09: Spielstärke auf 3000 Elo"
 echo "=========================================="
 echo "Engine: $ENGINE"
-echo "Referenz-Engines: Stockfish-3000, Arasan-3000 (beide mit UCI_Elo=3000)"
-echo "Anzahl Partien pro Referenz: $NUM_GAMES"
+echo "Referenz-Engine: Stockfish mit UCI_Elo=3000"
+echo "Anzahl Partien: $NUM_GAMES"
 echo "Bedenkzeit: 1s + 0.01s pro Zug"
 echo ""
 
@@ -125,24 +122,14 @@ run_match() {
     return 0
 }
 
-# Führe Matches gegen alle Referenz-Engines aus
-for ref in "${REF_ENGINES[@]}"; do
-    REF_NAME=$(echo "$ref" | cut -d'|' -f1)
-    REF_PATH=$(echo "$ref" | cut -d'|' -f2)
-    REF_ELO=$(echo "$ref" | cut -d'|' -f3)
-    
-    if [ -f "$REF_PATH" ]; then
-        run_match "$REF_NAME" "$REF_PATH" "$REF_ELO"
-    else
-        echo "⚠️  $REF_NAME übersprungen (nicht verfügbar)"
-    fi
-done
+# Führe Match gegen Stockfish aus
+run_match "Stockfish-3000" "$STOCKFISH" "$STOCKFISH_ELO"
 
 echo "=========================================="
 echo "NFR-09 Zusammenfassung"
 echo "=========================================="
-echo "Alle Tests verwenden UCI_LimitStrength=true und UCI_Elo=3000"
+echo "Test verwendet UCI_LimitStrength=true und UCI_Elo=3000"
 echo "Hinweis: NFR-09 erfordert 1000+ Partien für eine präzise Elo-Berechnung."
-echo "Dieser Test führte nur $NUM_GAMES Partien pro Referenz durch."
+echo "Dieser Test führte nur $NUM_GAMES Partien durch."
 echo ""
-echo "✅ TEST COMPLETED: NFR-09 - Vergleichsmatches durchgefuehrt"
+echo "✅ TEST COMPLETED: NFR-09 - Vergleichsmatch durchgefuehrt"

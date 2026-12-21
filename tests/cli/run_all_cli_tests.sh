@@ -9,7 +9,7 @@ elif [[ -n "$SICE_PROJECT_DIR" ]]; then
     PROJECT_DIR="$SICE_PROJECT_DIR"
 else
     # Versuche relativ zum Skript (normaler Fall)
-    PROJECT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." 2>/dev/null && pwd)
+    PROJECT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)
     # Falls das nicht funktioniert, verwende den aktuellen Pfad
     if [[ -z "$PROJECT_DIR" || ! -d "$PROJECT_DIR" ]]; then
         PROJECT_DIR=$(pwd)
@@ -47,16 +47,17 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "CLI Arguments Tests (ARG-01 to ARG-10)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-if [[ -f "$PROJECT_DIR/tests/cli/test_cli_args.sh" ]]; then
-    if SICE_PROJECT_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/tests/cli/test_cli_args.sh"; then
-        echo "✅ CLI Arguments Tests: PASSED"
+# Neue ARG-Tests (ARG-01 bis ARG-10) mit individuellen Skripten
+if [[ -f "$PROJECT_DIR/tests/cli/run_all_arg_tests.sh" ]]; then
+    if SICE_PROJECT_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/tests/cli/run_all_arg_tests.sh"; then
+        echo "✅ ARG Tests (ARG-01 to ARG-10): PASSED"
         TOTAL_PASSED=$((TOTAL_PASSED + 1))
     else
-        echo "❌ CLI Arguments Tests: FAILED"
+        echo "❌ ARG Tests (ARG-01 to ARG-10): FAILED"
         TOTAL_FAILED=$((TOTAL_FAILED + 1))
     fi
 else
-    echo "⚠️  CLI Arguments Tests: SKIPPED (test file not found)"
+    echo "⚠️  ARG Tests: SKIPPED (run_all_arg_tests.sh not found)"
     TOTAL_SKIPPED=$((TOTAL_SKIPPED + 1))
 fi
 
@@ -80,7 +81,26 @@ fi
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "CLI Error Handling Tests"
+echo "Error Handling Tests (ERR-01 to ERR-07)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# Neue ERR-Tests (ERR-01 bis ERR-07) mit individuellen Skripten
+if [[ -f "$PROJECT_DIR/tests/cli/run_all_err_tests.sh" ]]; then
+    if SICE_PROJECT_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/tests/cli/run_all_err_tests.sh"; then
+        echo "✅ ERR Tests (ERR-01 to ERR-07): PASSED"
+        TOTAL_PASSED=$((TOTAL_PASSED + 1))
+    else
+        echo "❌ ERR Tests (ERR-01 to ERR-07): FAILED"
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
+    fi
+else
+    echo "⚠️  ERR Tests: SKIPPED (run_all_err_tests.sh not found)"
+    TOTAL_SKIPPED=$((TOTAL_SKIPPED + 1))
+fi
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "CLI Error Handling Tests (Legacy)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 if [[ -f "$PROJECT_DIR/tests/cli/test_cli_errors.sh" ]]; then

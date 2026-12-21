@@ -2,7 +2,7 @@
   "base": {
     "concurrency": 1,
     "concurrencyThreads": false,
-    "event": "SiCE vs Stockfish - Vergleichstest",
+    "event": "SiCE vs Stockfish vs Arasan - Volles Tournament",
     "games per pair": 10,
     "guide": "type: roundrobin, knockout, swiss; event, site for PGN tags; shuffle: random players for roundrobin or swiss",
     "ponder": false,
@@ -75,12 +75,12 @@
         "type": "pgn"
       },
       {
-        "guide": "maxply: ply to play; top100: percents of top moves (for a given position) to select ranndomly an opening move, 0 is always the best",
+        "guide": "maxply: ply to play; top100: percents of top moves (for a given position) to select ranndomly an opening move, 0 is always the best. TESTED: EPD format works with fastchess.epd",
         "maxply": 12,
         "mode": true,
         "path": "./openings/fastchess.epd",
         "top100": 20,
-        "type": "polyglot"
+        "type": "epd"
       }
     ]
   },
@@ -94,7 +94,17 @@
     },
     "options": [
       {
+        "name": "Use NNUE",
+        "type": "check",
+        "value": false
+      },
+      {
         "name": "SyzygyPath",
+        "type": "string",
+        "value": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
+      },
+      {
+        "name": "SyzygyTbPath",
         "type": "string",
         "value": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
       },
@@ -123,15 +133,15 @@
     ]
   },
   "players": [
-    "SiCE 0.3.16",
+    "Arasan v24.2.2",
+    "SiCE 0.3.21",
     "Stockfish 19"
   ],
   "time control": {
-    "guide": "unit's second; time: could be a real number (e.g. 6.5 for 6.5s) or a string (e.g. '2:10:30' for 2h 20m 30s); mode: standard, infinite, depth, movetime; margin: an extra delay time before checking if time's over",
-    "increment": 0.1,
+    "guide": "unit's second; time: could be a real number (e.g. 6.5 for 6.5s) or a string (e.g. '2:10:30' for 2h 20m 30s); mode: standard, movetime, infinite, depth; margin: an extra delay time before checking if time's over. TESTED: movetime mode with 0.01s works. NOTE: Always runs ALL 3 engines (SiCE, Stockfish, Arasan)",
+    "increment": 0,
     "margin": 0.8,
-    "mode": "standard",
-    "moves": 40,
-    "time": 1.0
+    "mode": "movetime",
+    "time": 0.01
   }
 }

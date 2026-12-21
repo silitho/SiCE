@@ -32,13 +32,13 @@ TOTAL=$((TOTAL + 1))
 # Teste, dass bench ohne Optionen = bench mit leeren Profil
 BENCH_DEFAULT=$(
     cd "$PROJECT_DIR" && \
-    timeout $TIMEOUT "$ENGINE" bench 2>&1 | grep -oP 'Nodes.*?\K\d+' | head -1
+    timeout $TIMEOUT "$ENGINE" bench 2>&1 | grep -oE 'Nodes[[:space:]]+[0-9]+' | grep -oE '[0-9]+' | head -1
 )
 
 BENCH_NO_PROFILE=$(
     cd "$PROJECT_DIR" && \
     echo -e "setoption name PersonalityFile value <empty>\nbench" | \
-    timeout $TIMEOUT "$ENGINE" 2>&1 | grep -oP 'Nodes.*?\K\d+' | head -1
+    timeout $TIMEOUT "$ENGINE" 2>&1 | grep -oE 'Nodes[[:space:]]+[0-9]+' | grep -oE '[0-9]+' | head -1
 )
 
 if [ "$BENCH_DEFAULT" = "$BENCH_NO_PROFILE" ] && [ ! -z "$BENCH_DEFAULT" ]; then
@@ -117,14 +117,14 @@ for elo in 800 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 1900 2000 2100 2
     )
     
     # Extrahiere nps und blur
-    if echo "$OUTPUT" | grep -qP "nps\s+\K\d+"; then
-        CURR_NPS=$(echo "$OUTPUT" | grep -oP "nps\s+\K\d+" | head -1)
+    if echo "$OUTPUT" | grep -qE "nps[[:space:]]+[0-9]+"; then
+        CURR_NPS=$(echo "$OUTPUT" | grep -oE "nps[[:space:]]+[0-9]+" | grep -oE '[0-9]+' | head -1)
     else
         CURR_NPS=0
     fi
     
-    if echo "$OUTPUT" | grep -qP "blur\s+\K\d+"; then
-        CURR_BLUR=$(echo "$OUTPUT" | grep -oP "blur\s+\K\d+" | head -1)
+    if echo "$OUTPUT" | grep -qE "blur[[:space:]]+[0-9]+"; then
+        CURR_BLUR=$(echo "$OUTPUT" | grep -oE "blur[[:space:]]+[0-9]+" | grep -oE '[0-9]+' | head -1)
     else
         CURR_BLUR=0
     fi
@@ -186,7 +186,7 @@ TOTAL=$((TOTAL + 1))
 OUTPUT_NPS=$(
     cd "$PROJECT_DIR" && \
     echo -e "setoption name NpsLimit value 5000\nposition startpos\ngo movetime 1000" | \
-    timeout $TIMEOUT "$ENGINE" 2>&1 | grep -oP 'nps\s+\K\d+' | head -1
+    timeout $TIMEOUT "$ENGINE" 2>&1 | grep -oE "nps[[:space:]]+[0-9]+" | grep -oE '[0-9]+' | head -1
 )
 
 if [ ! -z "$OUTPUT_NPS" ] && [ "$OUTPUT_NPS" -le 5500 ] 2>/dev/null; then

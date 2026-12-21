@@ -74,6 +74,7 @@ run_match() {
         -each tc=1+0.01 \
         -each option.Threads=1 \
         -each option.Hash=256 \
+        -openings file="$PROJECT_DIR/tests/data/wac.epd" format=epd order=sequential \
         -games 1 \
         -rounds $NUM_GAMES_PER_ENGINE \
         -output format=fastchess \
