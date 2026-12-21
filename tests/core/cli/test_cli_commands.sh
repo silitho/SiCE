@@ -2,7 +2,7 @@
 # SiCE - CLI Commands Tests (SPEC CLI-01 to CLI-13)
 # Testet alle Konsolenbefehle
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="$PROJECT_DIR/build/sice"
 PASSED=0
 FAILED=0

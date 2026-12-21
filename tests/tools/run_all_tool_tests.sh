@@ -4,7 +4,7 @@
 
 cd "$(dirname "$0")"
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
 echo "=========================================="
 echo "SiCE - Werkzeugtests (TOOL-01 bis TOOL-03, ARG-09)"

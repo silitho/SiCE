@@ -5,7 +5,7 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-CLI_DIR="$PROJECT_DIR/tests/cli"
+CLI_DIR="$PROJECT_DIR/tests/core/cli"
 PASS=0
 FAIL=0
 TOTAL=0
