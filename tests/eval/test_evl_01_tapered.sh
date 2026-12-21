@@ -94,11 +94,11 @@ output=$(printf "eval\n" | timeout 5 "$ENGINE" 2>&1)
 
 # Prüfe auf verschiedene Terme
 terms_found=0
-echo "$output" | grep -qi "Material" && ((terms_found++))
-echo "$output" | grep -qi "Piece.*Square" && ((terms_found++))
-echo "$output" | grep -qi "Mobility" && ((terms_found++))
-echo "$output" | grep -qi "King.*Safety" && ((terms_found++))
-echo "$output" | grep -qi "Pawn.*Structure" && ((terms_found++))
+echo "$output" | grep -qi "Material" && terms_found=$((terms_found + 1))
+echo "$output" | grep -qi "Piece.*Square" && terms_found=$((terms_found + 1))
+echo "$output" | grep -qi "Mobility" && terms_found=$((terms_found + 1))
+echo "$output" | grep -qi "King.*Safety" && terms_found=$((terms_found + 1))
+echo "$output" | grep -qi "Pawn.*Structure" && terms_found=$((terms_found + 1))
 
 if [ $terms_found -ge 3 ]; then
     pass "eval zeigt mehrere Terme ($terms_found/5 gefunden)"

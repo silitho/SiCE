@@ -1,7 +1,7 @@
 # SiCE Tournament Einstellungen - Referenz
 
 **Letzte Aktualisierung**: 2025-01-XX  
-**Version**: SiCE 0.3.21  
+**Version**: SiCE 0.3.23  
 **Zweck**: Dokumentation aller Tournament-Konfigurationen für zukünftige Tests
 
 ---
@@ -108,7 +108,7 @@ CONCURRENCY=1
     "increment": 0,
     "margin": 0.8
   },
-  "players": ["Arasan v24.2.2", "SiCE 0.3.21", "Stockfish 19"],
+  "players": ["Arasan v24.2.2", "SiCE 0.3.23", "Stockfish 19"],
   "endgames": {
     "syzygypath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
   },
@@ -125,7 +125,7 @@ CONCURRENCY=1
 ### Engines (aus engines.json)
 | Engine | idName | Pfad | Hash | Threads | SyzygyPath |
 |--------|--------|------|------|---------|-----------|
-| **SiCE** | `SiCE 0.3.21` | `./engines/sice/sice` | 64 MB | 1 | `/Users/michael_erdmann/.../syzygy/3-4-5-6` |
+| **SiCE** | `SiCE 0.3.23` | `./engines/sice/sice` | 64 MB | 1 | `/Users/michael_erdmann/.../syzygy/3-4-5-6` |
 | **Stockfish** | `Stockfish 19` | `./engines/stockfish/stockfish` | 16 MB | 1 | `/Users/michael_erdmann/.../syzygy/3-4-5-6` |
 | **Arasan** | `Arasan v24.2.2` | `./engines/arasan/arasan` | 32 MB | 1 | `/Users/michael_erdmann/.../syzygy/3-4-5-6` |
 
@@ -141,7 +141,7 @@ CONCURRENCY=1
 ```
   #  name            games    wins   draws  losses   score    elo
   1. Stockfish 19       20      20       0       0      20    579
-  2. SiCE 0.3.21        20      10       0      10      10      0
+  2. SiCE 0.3.23        20      10       0      10      10      0
   3. Arasan v24.2.2     20       0       0      20       0   -579
 ```
 
