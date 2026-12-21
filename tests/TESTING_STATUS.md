@@ -100,7 +100,7 @@
 |-----------|-------------|-------|---------|
 | **Performance (Kategorie A)** | 5 | **~1-2 Min.** | Schnelle Performance-Tests (run_performance_tests.sh) |
 | **Performance (Kategorie B)** | 4 | **~10-15 Min.** | Mittellange Performance-Tests |
-| **Performance (Kategorie C)** | 4 | **~7-8 Stunden** | Langlaufende Performance-Tests (200+ Partien) |
+| **Performance (Kategorie C)** | 4 | **~7-8 Stunden** | Long-running Performance Tests (200+ games) |
 | **Tournaments** | 2 | **~8-10 Min.** | Fastchess + Banksia |
 
 **Runner**: `./tests/run_longrunning_tests.sh` (für Kategorie C)
@@ -128,7 +128,7 @@
 
 **Gesamt Performance (A+B)**: **9/9 PASS** (100%)
 
-### 🔹 Kategorie C: Langlaufende Performance-Tests
+### 🔹 Kategorie C: Long-running Performance Tests
 
 | Test | SPEC | Dauer | Partien | Status | Ergebnis |
 |------|------|-------|---------|--------|----------|
@@ -410,7 +410,7 @@ Result:
 - **Tournament-Tests**: 
   - Fastchess: `./tests/tournaments/tools/run_fastchess_all.sh` (tc=10+0)
   - Banksia: `./tests/tournaments/tools/run_banksia_all.sh` (movetime 0.01)
-- **Langlaufende Tests**: `./tests/run_longrunning_tests.sh` (Performance Kategorie C + Timing)
+- **Long-running Tests**: `./tests/run_longrunning_tests.sh` (Performance Category C + Timing)
 
 ---
 
