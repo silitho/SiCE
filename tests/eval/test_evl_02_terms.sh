@@ -44,7 +44,7 @@ output=$(printf "eval\n" | timeout 5 "$ENGINE" 2>&1)
 found_terms=0
 for term in "${EXPECTED_TERMS[@]}"; do
     if echo "$output" | grep -qi "$term"; then
-        ((found_terms++))
+        found_terms=$((found_terms + 1))
         echo "  ✓ $term gefunden"
     else
         echo "  ✗ $term NICHT gefunden"

@@ -65,7 +65,7 @@ output=$(printf "uci\n" | timeout 5 "$ENGINE" 2>&1)
 params_found=0
 for param in "${RODENT_PARAMS[@]}"; do
     if echo "$output" | grep -q "$param"; then
-        ((params_found++))
+        params_found=$((params_found + 1))
     fi
 done
 
