@@ -202,32 +202,56 @@ jobs:
 
       - name: Run Evaluation Tests
         run: |
-          cd tests/eval && ./run_all_eval_tests.sh 2>/dev/null || echo "Eval tests not found"
+          if [ -x tests/eval/run_all_eval_tests.sh ]; then
+            cd tests/eval && ./run_all_eval_tests.sh
+          else
+            echo "Eval tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Run Book Tests
         run: |
-          cd tests/book && ./run_all_book_tests.sh 2>/dev/null || echo "Book tests not found"
+          if [ -x tests/book/run_all_book_tests.sh ]; then
+            cd tests/book && ./run_all_book_tests.sh
+          else
+            echo "Book tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Run Syzygy Tests
         run: |
-          cd tests/syzygy && ./run_all_syzygy_tests.sh 2>/dev/null || echo "Syzygy tests not found"
+          if [ -x tests/syzygy/run_all_syzygy_tests.sh ]; then
+            cd tests/syzygy && ./run_all_syzygy_tests.sh
+          else
+            echo "Syzygy tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Run CLI Tests
         run: |
-          cd tests/cli && ./run_all_cli_tests.sh 2>/dev/null || echo "CLI tests not found"
+          if [ -x tests/cli/run_all_cli_tests.sh ]; then
+            cd tests/cli && ./run_all_cli_tests.sh
+          else
+            echo "CLI tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Run Profile Tests
         run: |
-          cd tests/profile && ./run_all_profile_tests.sh 2>/dev/null || echo "Profile tests not found"
+          if [ -x tests/profile/run_all_profile_tests.sh ]; then
+            cd tests/profile && ./run_all_profile_tests.sh
+          else
+            echo "Profile tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Run Timing Tests
         run: |
-          cd tests/timing && ./run_all_timing_tests.sh 2>/dev/null || echo "Timing tests not found"
+          if [ -x tests/timing/run_all_timing_tests.sh ]; then
+            cd tests/timing && ./run_all_timing_tests.sh
+          else
+            echo "Timing tests not found"
+          fi
         timeout-minutes: 5
 
       - name: Upload test results
