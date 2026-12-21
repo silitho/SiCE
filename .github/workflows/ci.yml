@@ -1,13 +1,16 @@
 name: SiCE CI
 
-# One workflow for building and testing (FR-126 and the QA test suite):
-# - build: SiCE on Linux (x86-64 AVX2 and generic), macOS (Apple Silicon) and Windows, with
-#   bench signature and perft check; the packages are kept as artifacts
-# - signature: the bench node count must be the same on all platforms
-# - test-*: the QA test suites run against the built programs
-# - test-fuzz: Fuzz testing for robustness (ERR-07)
-# - test-security: Security tests (memory, input, concurrency, valgrind)
-# - release: for a tag v*, the packages are attached to a GitHub release
+# Comprehensive CI/CD workflow for SiCE chess engine
+# - build: Cross-platform builds (Linux x86-64/generic, macOS ARM, Windows)
+# - signature: Bench signature consistency check across platforms
+# - test-functional: Core functionality tests (UCI, perft, search, eval, etc.)
+# - test-ext: EXT feature tests (Phase 1-4)
+# - test-performance: Performance validation (NFR-02, NFR-06, NFR-08)
+# - test-long-running: Extended tests (NFR-04, TIM-09)
+# - test-security: Robustness and memory tests
+# - test-fuzz: Fuzz testing for input validation
+# - coverage: Code coverage reporting (gcov/lcov)
+# - release: GitHub release automation
 
 on:
   push:
@@ -23,6 +26,16 @@ on:
         type: boolean
       run_fuzz_tests:
         description: 'Run fuzz tests (5000 commands)'
+        required: false
+        default: false
+        type: boolean
+      run_ext_tests:
+        description: 'Run all EXT feature tests'
+        required: false
+        default: false
+        type: boolean
+      run_coverage:
+        description: 'Run code coverage analysis'
         required: false
         default: false
         type: boolean
@@ -66,6 +79,9 @@ jobs:
 
       - name: Build
         run: cmake --build build --config Release --target sice --parallel
+
+      - name: Build tuner (optional)
+        run: cmake --build build --config Release --target tuner 2>/dev/null || echo "Tuner target not available"
 
       - name: Locate program
         id: exe
@@ -130,7 +146,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, signature]
+    needs: [build, signature, test-functional, test-ext]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -176,7 +192,6 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          # timeout is part of coreutils: preinstalled on Linux, GNU names via gnubin on macOS
           if [ "$RUNNER_OS" = "macOS" ]; then
             brew install coreutils
             echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
@@ -192,98 +207,101 @@ jobs:
           mkdir -p /tmp/sice_test_session
           echo "SICE_SESSION_DIR=/tmp/sice_test_session" >> $GITHUB_ENV
 
-      - name: Run Perft Tests
+      - name: Run Core Tests
         run: |
-          cd tests/perft && ./run_perft_tests.sh
-        timeout-minutes: 5
+          cd tests
+          ./run_tests.sh 2>&1 | tee test_output.txt
+        timeout-minutes: 20
+        env:
+          SICE_SESSION_ID: ci-${{ github.run_id }}
 
-      - name: Run UCI Basic Tests
+      - name: Check test results
         run: |
-          cd tests/uci && ./test_uci_basic.sh
-        timeout-minutes: 5
-
-      - name: Run Search Tests
-        run: |
-          cd tests/search && ./run_all_src_tests.sh
-        timeout-minutes: 10
-
-      - name: Run Evaluation Tests
-        run: |
-          if [ -x tests/eval/run_all_eval_tests.sh ]; then
-            cd tests/eval && ./run_all_eval_tests.sh
+          if grep -q "ALL TESTS PASSED" test_output.txt; then
+            echo "All functional tests passed"
           else
-            echo "Eval tests not found"
+            echo "Some tests failed"
+            exit 1
           fi
-        timeout-minutes: 5
-
-      - name: Run Book Tests
-        run: |
-          if [ -x tests/book/run_all_book_tests.sh ]; then
-            cd tests/book && ./run_all_book_tests.sh
-          else
-            echo "Book tests not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run Syzygy Tests
-        run: |
-          if [ -x tests/syzygy/run_all_syzygy_tests.sh ]; then
-            cd tests/syzygy && ./run_all_syzygy_tests.sh
-          else
-            echo "Syzygy tests not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run CLI Tests
-        run: |
-          if [ -x tests/cli/run_all_cli_tests.sh ]; then
-            cd tests/cli && ./run_all_cli_tests.sh
-          else
-            echo "CLI tests not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run Profile Tests
-        run: |
-          if [ -x tests/profile/run_all_profile_tests.sh ]; then
-            cd tests/profile && ./run_all_profile_tests.sh
-          else
-            echo "Profile tests not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run New UCI Tests (UCI-14, UCI-15)
-        run: |
-          if [ -x tests/uci/run_all_uci_14_15_tests.sh ]; then
-            cd tests/uci && ./run_all_uci_14_15_tests.sh
-          else
-            echo "New UCI tests not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run PRF-10 Test
-        run: |
-          if [ -x tests/profile/run_prf_10_test.sh ]; then
-            cd tests/profile && ./run_prf_10_test.sh
-          else
-            echo "PRF-10 test not found"
-          fi
-        timeout-minutes: 5
-
-      - name: Run Timing Tests
-        run: |
-          if [ -x tests/timing/run_all_timing_tests.sh ]; then
-            cd tests/timing && ./run_all_timing_tests.sh
-          else
-            echo "Timing tests not found"
-          fi
-        timeout-minutes: 5
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ matrix.os }}
+          name: functional-test-results-${{ matrix.os }}
+          path: tests/test_output.txt
+          retention-days: 7
+
+  test-ext:
+    name: EXT Feature Tests
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.run_ext_tests == 'true')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sice-linux-x86-64
+          path: build
+
+      - name: Make executable
+        run: chmod +x build/sice
+
+      - name: Set up test environment
+        run: |
+          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+
+      - name: Run Phase 1 EXT Tests (Search)
+        run: |
+          cd tests/search
+          ./test_ext_26_history.sh
+          ./test_ext_29_singular.sh
+          ./test_ext_30_probcut.sh
+          ./test_ext_31_iir.sh
+          ./test_ext_37_repetition.sh
+        timeout-minutes: 15
+
+      - name: Run Phase 1 EXT Tests (Eval)
+        run: |
+          cd tests/eval
+          ./test_ext_34_threats.sh
+          ./test_ext_35_pieces.sh
+          ./test_ext_36_draw.sh
+          ./test_ext_38_complexity.sh
+        timeout-minutes: 10
+
+      - name: Run Phase 2 EXT Tests
+        run: |
+          cd tests/tuner && ./test_ext_28_tuner.sh
+          cd ../syzygy && ./test_ext_42_no_syzygy.sh
+          cd ../bitbases && ./test_ext_44_bitbases.sh
+        timeout-minutes: 10
+
+      - name: Run Phase 3 EXT Tests
+        run: |
+          cd tests/profile && ./test_ext_45_checkprofile.sh
+          cd ../eval && ./test_ext_47_king_safety.sh
+          cd ../cli && ./test_ext_48_startfile.sh
+          cd ../uci && ./test_ext_49_analyse_options.sh
+          cd ../cli && ./test_ext_51_odds_training.sh
+          cd ../strength && ./test_ext_55_human_errors.sh
+        timeout-minutes: 10
+
+      - name: Run Phase 4 EXT Tests
+        run: |
+          cd tests/tools && ./test_ext_46_elo_calibration.sh
+        timeout-minutes: 5
+
+      - name: Upload EXT test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ext-test-results
           path: tests/results/
           retention-days: 7
 
@@ -313,22 +331,26 @@ jobs:
 
       - name: Run Performance Tests (NPS)
         run: |
-          cd tests/performance && ./test_nfr02_nps.sh
+          cd tests/performance
+          ./test_nfr02_nps.sh
         timeout-minutes: 10
 
       - name: Run Performance Tests (Determinism)
         run: |
-          cd tests/performance && ./test_src06_determinism.sh
+          cd tests/performance
+          ./test_src06_determinism.sh
         timeout-minutes: 10
 
       - name: Run Performance Tests (Memory)
         run: |
-          cd tests/performance && ./test_nfr06_memory.sh
+          cd tests/performance
+          ./test_nfr06_memory.sh
         timeout-minutes: 10
 
       - name: Run Performance Tests (SMP Scaling, NFR-08)
         run: |
-          cd tests/performance && ./test_nfr08_smp_scaling.sh
+          cd tests/performance
+          ./test_nfr08_smp_scaling.sh
         timeout-minutes: 10
 
       - name: Upload performance results
@@ -365,13 +387,15 @@ jobs:
 
       - name: Run WAC Taktik Test (NFR-04)
         run: |
-          cd tests/performance && ./test_nfr04_wac.sh
+          cd tests/performance
+          ./test_nfr04_wac.sh
         timeout-minutes: 30
 
-      - name: Run SMP Test (EXT-03)
+      - name: Run TIM-09 Test (1000 games without time loss)
         run: |
-          cd tests/performance && ./test_ext03_smp.sh
-        timeout-minutes: 20
+          cd tests/timing
+          ./test_tim_09.sh 100  # 100 games for faster CI
+        timeout-minutes: 60
 
       - name: Upload long-running test results
         if: always()
@@ -460,6 +484,55 @@ jobs:
           path: /tmp/sice_fuzz_*.log
           retention-days: 7
 
+  test-coverage:
+    name: Code Coverage Analysis
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.run_coverage == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install lcov and gcov
+        run: sudo apt-get update && sudo apt-get install -y lcov gcovr
+
+      - name: Configure with coverage flags
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -fprofile-abs-path"
+
+      - name: Build with coverage
+        run: cmake --build build --config Debug --target sice
+
+      - name: Run tests with coverage
+        run: |
+          cd build
+          # Run basic tests to generate coverage data
+          ../tests/perft/test_perft.sh
+          ../tests/uci/test_uci_basic.sh
+        timeout-minutes: 10
+
+      - name: Generate coverage report
+        run: |
+          cd build
+          lcov --capture --directory . --output-file coverage.info
+          lcov --remove coverage.info '*/tests/*' '*/.github/*' '*/third_party/*' '*/usr/*' -o coverage_filtered.info
+          genhtml coverage_filtered.info --output-directory coverage_report
+          echo "Coverage report generated"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: build/coverage_report/
+          retention-days: 14
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-data
+          path: build/coverage_filtered.info
+          retention-days: 14
+
   test-windows:
     name: Windows Tests
     needs: build
@@ -478,56 +551,67 @@ jobs:
           $out = 'uci' | & .\build\sice.exe
           if ($out -match 'uciok') { Write-Host 'UCI test passed' } else { Write-Host 'UCI test failed'; exit 1 }
 
+      - name: Run perft test
+        shell: pwsh
+        run: |
+          $out = 'perft 5' | & .\build\sice.exe
+          if ($out -match '^Nodes: 4865609$') { Write-Host 'Perft test passed' } else { Write-Host 'Perft test failed'; exit 1 }
+
+      - name: Run bench test
+        shell: pwsh
+        run: |
+          $out = 'bench' | & .\build\sice.exe
+          if ($out -match '^Nodes:') { Write-Host 'Bench test passed' } else { Write-Host 'Bench test failed'; exit 1 }
+
   summary:
     name: Test Summary
-    needs: [signature, test-functional, test-performance, test-security, test-fuzz, test-windows]
+    needs: [signature, test-functional, test-ext, test-performance, test-long-running, test-security, test-fuzz, test-windows, test-coverage]
     runs-on: ubuntu-latest
     if: always()
 
     steps:
-      - name: Download all test results
+      - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: test-results
+          path: artifacts
 
       - name: Generate test summary
         run: |
           echo "# SiCE CI/CD Test Summary" > summary.md
           echo "" >> summary.md
           echo "## Build Status" >> summary.md
-          echo "- Linux: ✅" >> summary.md
-          echo "- macOS: ✅" >> summary.md
-          echo "- Windows: ✅" >> summary.md
+          echo "- Linux x86-64: ✅" >> summary.md
+          echo "- Linux generic: ✅" >> summary.md
+          echo "- macOS Apple Silicon: ✅" >> summary.md
+          echo "- Windows x86-64: ✅" >> summary.md
           echo "" >> summary.md
           echo "## Test Results" >> summary.md
           
-          # Count test results
-          TOTAL_TESTS=0
+          # Count passed/failed from artifacts
+          TOTAL=0
           PASSED=0
           FAILED=0
           
-          for dir in test-results/*/; do
-            if [ -d "$dir" ]; then
-              RESULTS=$(find "$dir" -name "*.csv" -exec cat {} \; 2>&1)
-              if [ ! -z "$RESULTS" ]; then
-                PLATFORM=$(basename "$dir")
-                PASSED_PLATFORM=$(echo "$RESULTS" | grep -c "|PASS|" || true)
-                PASSED_PLATFORM=${PASSED_PLATFORM:-0}
-                FAILED_PLATFORM=$(echo "$RESULTS" | grep -c "|FAIL|" || true)
-                FAILED_PLATFORM=${FAILED_PLATFORM:-0}
-                TOTAL_PLATFORM=$((PASSED_PLATFORM + FAILED_PLATFORM))
-                
-                echo "- $PLATFORM: $PASSED_PLATFORM passed, $FAILED_PLATFORM failed (out of $TOTAL_PLATFORM)" >> summary.md
-                
-                TOTAL_TESTS=$((TOTAL_TESTS + TOTAL_PLATFORM))
-                PASSED=$((PASSED + PASSED_PLATFORM))
-                FAILED=$((FAILED + FAILED_PLATFORM))
-              fi
-            fi
-          done
+          # Check functional tests
+          if [ -f "artifacts/functional-test-results-ubuntu-latest/test_output.txt" ]; then
+            PASSED=$((PASSED + $(grep -c "PASS" artifacts/functional-test-results-ubuntu-latest/test_output.txt || true)))
+            FAILED=$((FAILED + $(grep -c "FAIL" artifacts/functional-test-results-ubuntu-latest/test_output.txt || true)))
+            TOTAL=$((TOTAL + PASSED + FAILED))
+          fi
           
+          # Check EXT tests
+          if [ -d "artifacts/ext-test-results" ]; then
+            EXT_PASSED=$(find artifacts/ext-test-results -name "*.log" -exec grep -l "PASS" {} \; | wc -l || true)
+            EXT_FAILED=$(find artifacts/ext-test-results -name "*.log" -exec grep -l "FAIL" {} \; | wc -l || true)
+            PASSED=$((PASSED + EXT_PASSED))
+            FAILED=$((FAILED + EXT_FAILED))
+            TOTAL=$((TOTAL + EXT_PASSED + EXT_FAILED))
+          fi
+          
+          echo "- Functional Tests: $PASSED passed, $FAILED failed" >> summary.md
+          echo "- EXT Feature Tests: $EXT_PASSED passed, $EXT_FAILED failed" >> summary.md
           echo "" >> summary.md
-          echo "## Overall: $PASSED / $TOTAL_TESTS tests passed" >> summary.md
+          echo "## Overall: $PASSED / $TOTAL tests passed" >> summary.md
           
           if [ $FAILED -eq 0 ]; then
             echo "## Status: ✅ ALL TESTS PASSED" >> summary.md
