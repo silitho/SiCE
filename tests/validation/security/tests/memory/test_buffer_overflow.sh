@@ -8,8 +8,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="${1:-$(dirname "$SCRIPT_DIR")/../..}"
-ENGINE_PATH="${2:-}"
+source "$SCRIPT_DIR/../common.sh"
+PROJECT_ROOT="$PROJECT_DIR"
 
 # Colors
 RED='\033[0;31m'
@@ -25,13 +25,7 @@ echo "Test: Buffer Overflow Detection (MEM-001)"
 echo "Standard: CWE-125, CWE-119, CERT EXP34-C"
 echo ""
 
-# Check if engine exists
-if [ ! -x "$ENGINE_PATH" ] && [ -z "$ENGINE_PATH" ]; then
-    echo -e "${YELLOW}[WARN] Engine not specified, running source code analysis only${NC}"
-    ENGINE_MODE=false
-else
-    ENGINE_MODE=true
-fi
+require_engine
 
 # Function to log issues
 log_issue() {
@@ -78,25 +72,15 @@ test_fen_parsing() {
             echo "  Test $((i+1)): FEN length $len bytes"
         fi
         
-        if [ "$ENGINE_MODE" = true ] && [ -n "$ENGINE_PATH" ]; then
-            # Test with engine
-            if echo "position fen $fen" | timeout 5 "$ENGINE_PATH" 2>&1 | grep -q "readyok\|uciok\|Illegal"; then
-                echo "    Result: Engine handled correctly"
-                passed=$((passed + 1))
-            else
-                echo "    Result: Engine may have crashed or hung"
-                failed=$((failed + 1))
-                log_issue "HIGH" "FEN parsing: Engine failed on test case $((i+1))"
-            fi
+        # The engine must survive every FEN and still answer isready
+        local out
+        if out=$(uci_run "position fen $fen" isready) && grep -q "readyok" <<< "$out"; then
+            echo "    Result: Engine handled correctly"
+            passed=$((passed + 1))
         else
-            # Just check if it's a valid FEN structure
-            if [[ "$fen" =~ ^[rnbqkpRNBQKP1-8/]+[wb WB]{1} [KQkq-]+ [a-h1-8-]{1,2} [0-9]+ [0-9]+$ ]] || [[ "$fen" =~ ^[rnbqkpRNBQKP1-8/]+[wb WB]{1} [KQkq-]+ - [0-9]+ [0-9]+$ ]]; then
-                echo "    Result: FEN structure valid"
-                passed=$((passed + 1))
-            else
-                echo "    Result: FEN structure invalid (expected to be rejected)"
-                passed=$((passed + 1))  # Invalid FEN should be rejected, not crash
-            fi
+            echo "    Result: Engine crashed or hung"
+            failed=$((failed + 1))
+            log_issue "HIGH" "FEN parsing: Engine failed on test case $((i+1))"
         fi
     done
     
@@ -140,7 +124,7 @@ test_source_code() {
     local found_safe=0
     
     for func in "${unsafe_functions[@]}"; do
-        if grep -r --include="*.cpp" --include="*.h" -w "$func" "$src_dir" "$include_dir" 2>/dev/null | grep -v "//" | grep -v "noqa" | head -1 >/dev/null; then
+        if grep -r --include="*.cpp" --include="*.h" -w "$func" "$src_dir" "$include_dir" 2>/dev/null | grep -v "//" | grep -v "noqa" | grep -c . >/dev/null; then
             echo "  Found unsafe function: $func"
             found_unsafe=$((found_unsafe + 1))
             log_issue "CRITICAL" "Source code uses unsafe function: $func"
@@ -149,7 +133,7 @@ test_source_code() {
     
     for alt in "${safe_alternatives[@]}"; do
         IFS=':' read -r safe_func unsafe_func <<< "$alt"
-        if grep -r --include="*.cpp" --include="*.h" -w "$safe_func" "$src_dir" "$include_dir" 2>/dev/null | grep -v "//" | head -1 >/dev/null; then
+        if grep -r --include="*.cpp" --include="*.h" -w "$safe_func" "$src_dir" "$include_dir" 2>/dev/null | grep -v "//" | grep -c . >/dev/null; then
             echo "  Found safe alternative: $safe_func (replaces $unsafe_func)"
             found_safe=$((found_safe + 1))
         fi
@@ -246,8 +230,9 @@ test_bitboard_safety() {
     echo "  Unsigned bitboard usage: $unsigned_bitboards"
     
     if [ $signed_bitwise -gt 0 ]; then
-        log_issue "CRITICAL" "Signed integers used in bitwise operations"
-        FAILED=$((FAILED + 1))
+        # The pattern also matches comparisons and "||", so this is a hint and no verdict.
+        # clang-tidy (STAT-001, bugprone-signed-bitwise) lists the real places.
+        echo "  Hint only, not counted"
     else
         PASSED=$((PASSED + 1))
     fi

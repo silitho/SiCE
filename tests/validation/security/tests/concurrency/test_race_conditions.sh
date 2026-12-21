@@ -4,8 +4,7 @@
 # CERT: CONC01-CPP, CONC04-CPP
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
+source "$SCRIPT_DIR/../common.sh"
 TIMEOUT=60
 
 # Farben für Ausgabe
@@ -18,6 +17,13 @@ NC='\033[0m' # No Color
 PASSED=0
 FAILED=0
 TOTAL=0
+
+SKIPPED=0
+skip() {
+    SKIPPED=$((SKIPPED + 1))
+    TOTAL=$((TOTAL + 1))
+    echo -e "${YELLOW}⏭️  SKIP${NC}: $1"
+}
 
 pass() {
     PASSED=$((PASSED + 1))
@@ -54,7 +60,7 @@ log "Test 1: TT-Zugriff bei gleichzeitigen Suchen (CON-003)"
 
 # Starte mehrere Instanzen mit gleicher Hash-Datei und Position
 # Dies simuliert mehrere Threads, die auf dieselbe TT zugreifen
-(
+{
     for i in {1..4}; do
         echo -e "uci\nsetoption name Hash value 32\nsetoption name Threads value 1\nposition startpos\ngo depth 8\nquit" | timeout $TIMEOUT "$ENGINE" > /tmp/tt_test_$i.log 2>&1 &
     done
@@ -76,7 +82,7 @@ log "Test 1: TT-Zugriff bei gleichzeitigen Suchen (CON-003)"
     else
         fail "TT-Zugriff bei gleichzeitigen Suchen fehlgeschlagen" "Eine oder mehrere Instanzen haben kein bestmove ausgegeben"
     fi
-)
+}
 
 # Test 2: Hash-Änderung während Suche (TT Race Condition)
 echo ""
@@ -122,10 +128,10 @@ fi
 echo ""
 log "Test 5: Gleichzeitige Buchzugriffe (BOK-02 Race Condition)"
 
-if [ -f "$PROJECT_DIR/tests/data/test_book.bin" ]; then
-    (
+if [ -f "$PROJECT_DIR/tests/data/book_e4.bin" ]; then
+    {
         for i in {1..4}; do
-            echo -e "uci\nsetoption name OwnBook value true\nsetoption name MainBookFile value tests/data/test_book.bin\nposition startpos\ngo depth 5\nquit" | timeout $TIMEOUT "$ENGINE" > /tmp/book_test_$i.log 2>&1 &
+            echo -e "uci\nsetoption name OwnBook value true\nsetoption name MainBookFile value $PROJECT_DIR/tests/data/book_e4.bin\nposition startpos\ngo depth 5\nquit" | timeout $TIMEOUT "$ENGINE" > /tmp/book_test_$i.log 2>&1 &
         done
         wait
         
@@ -144,10 +150,9 @@ if [ -f "$PROJECT_DIR/tests/data/test_book.bin" ]; then
         else
             fail "Gleichzeitige Buchzugriffe fehlgeschlagen" "Eine oder mehrere Instanzen haben kein bestmove ausgegeben"
         fi
-    )
+    }
 else
-    log "Test-Buch nicht gefunden, überspringe Test"
-    pass "Buchzugriffs-Race-Condition-Test übersprungen"
+    skip "Test-Buch nicht gefunden"
 fi
 
 # Test 6: Thread-Voting Race Condition (EXT-03)
@@ -183,7 +188,7 @@ log "Test 8: History-Tabellen ohne Race Conditions"
 cmd="uci
 setoption name Threads value 4
 setoption name Hash value 64
-"$(for pos in "startpos" "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1" "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10"; do
+"$(for pos in "startpos" "fen r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1" "fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10"; do
     for i in {1..2}; do
         echo "position $pos"
         echo "go depth 6"
@@ -194,7 +199,7 @@ output=$(echo "$cmd" | timeout $TIMEOUT "$ENGINE" 2>&1)
 if [ $(echo "$output" | grep -c "bestmove") -eq 6 ]; then
     pass "History-Tabellen ohne Race Conditions (6 Suchen)"
 else
-    pass "History-Tabellen ohne Race Conditions (bestmove count: $(echo "$output" | grep -c "bestmove"))"
+    fail "History-Tabellen Race Condition" "bestmove count: $(echo "$output" | grep -c "bestmove"), erwartet 6"
 fi
 
 # Zusammenfassung
@@ -204,6 +209,7 @@ echo "Race Condition Tests - Zusammenfassung"
 echo "=========================================="
 echo "Bestanden: $PASSED/$TOTAL"
 echo "Fehlgeschlagen: $FAILED/$TOTAL"
+echo "Übersprungen: $SKIPPED/$TOTAL"
 echo ""
 
 echo "Hinweis: Race Conditions sind schwer zu erkennen in kurzen Tests."

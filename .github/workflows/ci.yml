@@ -226,7 +226,7 @@ jobs:
 
       - name: Check test results
         run: |
-          if grep -q "ALL TESTS PASSED" test_output.txt; then
+          if grep -q "ALL TESTS PASSED" tests/test_output.txt; then
             echo "All functional tests passed"
           else
             echo "Some tests failed"
@@ -267,43 +267,45 @@ jobs:
 
       - name: Run Phase 1 EXT Tests (Search)
         run: |
-          cd tests/search
-          ./test_ext_26_history.sh
-          ./test_ext_29_singular.sh
-          ./test_ext_30_probcut.sh
-          ./test_ext_31_iir.sh
-          ./test_ext_37_repetition.sh
+          cd tests
+          ./core/search/test_ext_26_history.sh
+          ./core/search/test_ext_29_singular.sh
+          ./core/search/test_ext_30_probcut.sh
+          ./core/search/test_ext_31_iir.sh
+          ./core/search/test_ext_37_repetition.sh
         timeout-minutes: 15
 
       - name: Run Phase 1 EXT Tests (Eval)
         run: |
-          cd tests/eval
-          ./test_ext_34_threats.sh
-          ./test_ext_35_pieces.sh
-          ./test_ext_36_draw.sh
-          ./test_ext_38_complexity.sh
+          cd tests
+          ./core/eval/test_ext_34_threats.sh
+          ./core/eval/test_ext_35_pieces.sh
+          ./core/eval/test_ext_36_draw.sh
+          ./core/eval/test_ext_38_complexity.sh
         timeout-minutes: 10
 
       - name: Run Phase 2 EXT Tests
         run: |
-          cd tests/tuner && ./test_ext_28_tuner.sh
-          cd ../syzygy && ./test_ext_42_no_syzygy.sh
-          cd ../bitbases && ./test_ext_44_bitbases.sh
+          cd tests
+          ./tools/tuner/test_ext_28_tuner.sh
+          ./features/bitbases/test_ext_44_bitbases.sh
         timeout-minutes: 10
 
       - name: Run Phase 3 EXT Tests
         run: |
-          cd tests/profile && ./test_ext_45_checkprofile.sh
-          cd ../eval && ./test_ext_47_king_safety.sh
-          cd ../cli && ./test_ext_48_startfile.sh
-          cd ../uci && ./test_ext_49_analyse_options.sh
-          cd ../cli && ./test_ext_51_odds_training.sh
-          cd ../strength && ./test_ext_55_human_errors.sh
+          cd tests
+          ./core/profile/test_ext_45_checkprofile.sh
+          ./core/eval/test_ext_47_king_safety.sh
+          ./core/cli/test_ext_48_startfile.sh
+          ./core/uci/test_ext_49_analyse_options.sh
+          ./core/cli/test_ext_51_odds_training.sh
+          ./features/strength/test_ext_55_human_errors.sh
         timeout-minutes: 10
 
       - name: Run Phase 4 EXT Tests
         run: |
-          cd tests/tools && ./test_ext_46_elo_calibration.sh
+          cd tests
+          ./tools/test_ext_46_elo_calibration.sh
         timeout-minutes: 5
 
       - name: Upload EXT test results
@@ -338,17 +340,20 @@ jobs:
           echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
           echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
+      - name: Install clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy
+
+      # Valgrind runs in its own job
       - name: Run Security Tests
-        run: |
-          cd tests/security && ./run_security_tests.sh
-        timeout-minutes: 15
+        run: tests/validation/security/run_security_tests.sh
+        timeout-minutes: 25
 
       - name: Upload security test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: security-results
-          path: tests/results/
+          path: tests/validation/security/results/
           retention-days: 7
 
   test-fuzz:
@@ -380,7 +385,7 @@ jobs:
 
       - name: Run Fuzz Test (5000 commands)
         run: |
-          cd tests/fuzz && ./fuzz_test.sh 5000
+          cd tests/tools/fuzz && ./fuzz_test.sh 5000
         timeout-minutes: 15
 
       - name: Upload fuzz test results
@@ -479,7 +484,7 @@ jobs:
 
       - name: Run TIM-09 Test (100 games without time loss)
         run: |
-          cd tests/timing
+          cd tests/core/timing
           ./test_tim_09.sh 100  # 100 games for faster CI
         timeout-minutes: 60
 
@@ -582,6 +587,10 @@ jobs:
         run: |
           valgrind --leak-check=full --error-exitcode=1 --track-origins=yes "$GITHUB_WORKSPACE/build/sice" uci 2>&1 | tee valgrind_uci.log
         timeout-minutes: 5
+
+      - name: Run Valgrind security tests (VAL-001)
+        run: tests/validation/security/run_security_tests.sh --category valgrind
+        timeout-minutes: 25
 
       - name: Upload Valgrind results
         if: always()

@@ -152,7 +152,7 @@ generate_random_command() {
             ;;
         4)  # Zufällige Zeichenketten
             local len=$((RANDOM % 20 + 1))
-            local str=""
+            local str="" i  # local: the main loop uses i, too
             for ((i=0; i<len; i++)); do
                 local char=$((RANDOM % 26))
                 str="${str}${CHARS[$char]}"

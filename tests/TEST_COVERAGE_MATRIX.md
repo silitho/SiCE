@@ -241,7 +241,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | ERR-04 | Ungültiger Wert | cli/test_err_04_invalid_option.sh | ✅ | tests/core/cli/ |
 | ERR-05 | Fehlende Datei | profile/test_prf_09_errors.sh | ✅ | tests/core/profile/ |
 | ERR-06 | Leere Zeilen | cli/test_cli_errors.sh | ✅ | tests/core/cli/ |
-| ERR-07 | Robustheit (10.000 zufällige Befehle) | security/fuzz_test.sh | ✅ | tests/validation/security/ |
+| ERR-07 | Robustheit (10.000 zufällige Befehle) | tools/fuzz/fuzz_test.sh | ✅ | tests/tools/fuzz/ |
 
 ### ⚡ Nichtfunktionale Anforderungen (§18, NFR-01 bis NFR-10)
 
@@ -256,7 +256,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | **NFR-07** | **NPS ≥ 3.000.000** | **performance/test_nfr02_nps.sh** | **❌ FAIL** | **~1.9M** | **Nicht erreicht** (Optimierungspriorität #1) |
 | NFR-08 | Lazy-SMP Skalierung ≥ 1.5x | performance/test_nfr08_smp_scaling.sh | ✅ | tests/performance/ | **Aktuell: 4.09x** |
 | NFR-09 | Elo ≥ 3.000 | tournaments/test_nfr09_elo_3000.sh | ⚠️ | tests/validation/tournaments/ | **Zukünftiges Ziel** |
-| NFR-10 | Vergleichsmatches | tournaments/test_nfr10.sh | ✅ | tests/validation/tournaments/ | |
+| NFR-10 | Vergleichsmatches | performance/test_nfr10_top5_engines.sh | ✅ | tests/performance/ | |
 
 ### 🆕 Erweiterungen nach Version 1 (EXT-01 bis EXT-56+)
 
@@ -273,7 +273,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-09 | MCTS | montecarlo/test_ext_09.sh | ✅ | tests/features/montecarlo/ |
 | EXT-10 | Zeitoptionen | timing/test_ext_10.sh | ✅ | tests/core/timing/ |
 | EXT-11 | Simulierte Bedenkzeit | strength/test_ext_11.sh | ✅ | tests/features/strength/ |
-| EXT-12 | Persistenter Hash | hash/test_ext_12.sh | ✅ | tests/validation/hash/ |
+| EXT-12 | Persistenter Hash | (kein Test vorhanden) | ❌ | tests/validation/hash/ |
 | EXT-13 | Gegnerabhängiger Contempt | strength/test_ext_13.sh | ✅ | tests/features/strength/ |
 | EXT-14 | Armageddon | strength/test_ext_14.sh | ✅ | tests/features/strength/ |
 | EXT-15 | Variety | strength/test_ext_15.sh | ✅ | tests/features/strength/ |

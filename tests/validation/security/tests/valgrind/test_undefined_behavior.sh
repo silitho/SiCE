@@ -5,9 +5,8 @@
 # CERT: EXP30-C, EXP33-C, EXP34-C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-TIMEOUT=60
+source "$SCRIPT_DIR/../common.sh"
+TIMEOUT=120
 
 # Farben für Ausgabe
 RED='\033[0;31m'
@@ -20,7 +19,22 @@ PASSED=0
 FAILED=0
 TOTAL=0
 
+# Run the engine under Valgrind. A timeout or crash must never count as "no leak found".
+VG_BROKEN=""
+vg() {
+    timeout "$TIMEOUT" valgrind "$@"
+    local rc=$?
+    VG_BROKEN=""
+    if [ $rc -ne 0 ] && [ $rc -ne 1 ]; then VG_BROKEN="Exit-Code $rc (124 = Zeitüberschreitung)"; fi
+    return $rc
+}
+
 pass() {
+    if [ -n "$VG_BROKEN" ]; then
+        fail "$1" "Lauf nicht verwertbar: $VG_BROKEN"
+        VG_BROKEN=""
+        return
+    fi
     PASSED=$((PASSED + 1))
     TOTAL=$((TOTAL + 1))
     echo -e "${GREEN}✅ PASS${NC}: $1"
@@ -45,7 +59,7 @@ echo ""
 # Prüfe ob Valgrind installiert ist
 if ! command -v valgrind &> /dev/null; then
     echo "Valgrind ist nicht installiert."
-    exit 1
+    exit $SKIP_CODE
 fi
 
 # Prüfe ob Engine existiert
@@ -62,7 +76,7 @@ echo ""
 log "Test 1: Keine Invalid Reads/Writes"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 10\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 10\nquit' 2>&1
 
 # Prüfe auf Invalid reads/writes
 if grep -q "Invalid read" "$VALGRIND_LOG" || grep -q "Invalid write" "$VALGRIND_LOG"; then
@@ -78,7 +92,7 @@ echo ""
 log "Test 2: Keine Verwendung von nicht initialisierten Werten"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 10\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 10\nquit' 2>&1
 
 if grep -q "Conditional jump or move depends on uninitialised value" "$VALGRIND_LOG"; then
     fail "Verwendung von nicht initialisierten Werten gefunden" "$(grep "uninitialised value" "$VALGRIND_LOG" | head -3)"
@@ -93,7 +107,7 @@ echo ""
 log "Test 3: Keine überlappenden memcpy-Operationen"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 8\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 8\nquit' 2>&1
 
 if grep -q "Source and destination overlap" "$VALGRIND_LOG"; then
     fail "Überlappende memcpy-Operation gefunden" "$(grep "overlap" "$VALGRIND_LOG")"
@@ -108,7 +122,7 @@ echo ""
 log "Test 4: Keine inkonsistenten free/delete-Operationen"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 6\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 6\nquit' 2>&1
 
 if grep -q "Mismatched free()" "$VALGRIND_LOG" || grep -q "Invalid free()" "$VALGRIND_LOG"; then
     fail "Inkonsistente free/delete-Operation gefunden" "$(grep -E "Mismatched free|Invalid free" "$VALGRIND_LOG")"
@@ -123,7 +137,7 @@ echo ""
 log "Test 5: Kein Zugriff auf freigegebenen Speicher"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 7\nucinewgame\nposition startpos\ngo depth 7\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 7\nucinewgame\nposition startpos\ngo depth 7\nquit' 2>&1
 
 if grep -q "Invalid read of size" "$VALGRIND_LOG" || grep -q "Use-after-free" "$VALGRIND_LOG"; then
     fail "Zugriff auf freigegebenen Speicher gefunden" "$(grep -E "Invalid read|Use-after-free" "$VALGRIND_LOG" | head -3)"
@@ -138,7 +152,7 @@ echo ""
 log "Test 6: Keine Speicherzugriffsverletzungen"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 8\nposition fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\ngo depth 8\nquit' 2>&1
+vg --tool=memcheck --leak-check=summary --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 8\nposition fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\ngo depth 8\nquit' 2>&1
 
 if grep -q "segmentation fault" "$VALGRIND_LOG" || grep -q "invalid memory access" "$VALGRIND_LOG"; then
     fail "Speicherzugriffsverletzung gefunden" "$(grep -E "segmentation|invalid memory" "$VALGRIND_LOG")"

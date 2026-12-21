@@ -15,6 +15,7 @@ CTestTestfile.cmake
 Testing/
 compile_commands.json
 Makefile
+!tests/validation/security/Makefile
 *.o
 *.obj
 *.a
@@ -47,9 +48,6 @@ books/*
 *.rtbz
 syzygy/
 tablebases/
-# Third-party engines and tournament managers for the comparison matches (binaries)
-tests/tournaments/engines/
-tests/tournaments/tools/
 *.nnue
 # Saved hash tables (Save Hash to File)
 *.hash
@@ -105,23 +103,18 @@ tests/performance/coverage*.info
 /config.json
 # fastchess config files
 config.json
-tests/tournaments/config.json
 
 # Personal startup file (FR-128)
 sice.ini
 .sice.ini
 # Generated test output (tournament games, results and engine logs, clang-tidy report)
-tests/tournaments/results/
 tests/validation/tournaments/results/
 tests/validation/tournaments/logs/
 tests/validation/tournaments/engines/
 # Tournament manager binaries (scripts in tools/ are versioned)
 tests/validation/tournaments/tools/fastchess/
 tests/validation/tournaments/tools/banksia/
-tests/validation/tournaments/logresult.txt
-tests/security/results/
+tests/validation/security/results/
 
 # Local scratch files
 scratchpad/
-tests/validation/tournaments/engines/stockfish/stockfish
-tests/validation/tournaments/engines/stockfish/
