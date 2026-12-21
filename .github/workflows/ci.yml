@@ -438,11 +438,13 @@ jobs:
           
           for dir in test-results/*/; do
             if [ -d "$dir" ]; then
-              RESULTS=$(find "$dir" -name "*.csv" -exec cat {} \; 2>/dev/null)
+              RESULTS=$(find "$dir" -name "*.csv" -exec cat {} \; 2>&1)
               if [ ! -z "$RESULTS" ]; then
                 PLATFORM=$(basename "$dir")
-                PASSED_PLATFORM=$(echo "$RESULTS" | grep -c "|PASS|" 2>/dev/null || echo "0")
-                FAILED_PLATFORM=$(echo "$RESULTS" | grep -c "|FAIL|" 2>/dev/null || echo "0")
+                PASSED_PLATFORM=$(echo "$RESULTS" | grep -c "|PASS|" || true)
+                PASSED_PLATFORM=${PASSED_PLATFORM:-0}
+                FAILED_PLATFORM=$(echo "$RESULTS" | grep -c "|FAIL|" || true)
+                FAILED_PLATFORM=${FAILED_PLATFORM:-0}
                 TOTAL_PLATFORM=$((PASSED_PLATFORM + FAILED_PLATFORM))
                 
                 echo "- $PLATFORM: $PASSED_PLATFORM passed, $FAILED_PLATFORM failed (out of $TOTAL_PLATFORM)" >> summary.md
