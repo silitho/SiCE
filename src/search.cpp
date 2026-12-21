@@ -58,12 +58,12 @@ constexpr bool HistoryPruning = false;        // ME-119: quiets with a very bad 
 // ME-129..ME-131: further techniques from the third competitor comparison; each is measured in
 // self-play and only switched on if it gains.
 constexpr bool RootFailHighReduction = true;  // ME-129: re-search a root fail high with less depth
-constexpr bool DoubleExtension = false;       // ME-130: clearly singular TT move outside the PV, +2
+constexpr bool DoubleExtension = true;        // ME-130: clearly singular TT move outside the PV, +2
 constexpr bool HistoryExtension = false;      // ME-130: TT move with a very high history at depth >= 8
 constexpr bool RecaptureExtension = false;    // ME-130: recapture on the same square in PV nodes
-constexpr bool FallingEvalTime = false;       // ME-131: more time when the score falls
+constexpr bool FallingEvalTime = true;        // ME-131: more time when the score falls
 constexpr bool FiftyMoveDamping = false;      // ME-127: scale the evaluation down as the 50-move counter grows
-constexpr bool DynamicContempt = false;       // ME-128: contempt follows the score of the last iteration
+constexpr bool DynamicContempt = true;        // ME-128: contempt follows the score of the last iteration
 }  // namespace feature
 
 namespace {
