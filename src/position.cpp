@@ -128,8 +128,60 @@ bool Position::setFen(const std::string& fenIn, bool chess960) {
     history_.clear();
     keys_.clear();
     pfnStack_.clear();
+    pstStack_.clear();
     pliesFromNull_ = 0;
+    if (IncrementalPst) pstRefresh();
     return true;
+}
+
+// --- Incremental piece-square sums (FR-149) ---------------------------------------------------
+
+void Position::pstRefresh() {
+    const EvalParams& P = evalParams;
+    PstSums s;
+    for (int sd = 0; sd < 2; ++sd)
+        for (int pt = 0; pt < 6; ++pt) {
+            Bitboard bb = board_.pieces(PieceType(static_cast<PieceType::underlying>(pt)), sd == 0 ? Color::WHITE : Color::BLACK);
+            while (bb) {
+                const int sq = bb.pop();
+                for (int k = 0; k < 2; ++k) {
+                    s.mg[k][sd] += P.mgPst[k][sd][pt][sq];
+                    s.eg[k][sd] += P.egPst[k][sd][pt][sq];
+                }
+            }
+        }
+    s.version = evalParamsVersion.load(std::memory_order_relaxed);
+    pst_ = s;
+}
+
+// Called before m is made. Castling, and sums that belong to other parameters, are summed
+// again after the move (version 0 makes makeMove call pstRefresh).
+void Position::pstMove(Move m) {
+    if (pst_.version != evalParamsVersion.load(std::memory_order_relaxed) || m.typeOf() == Move::CASTLING) {
+        pst_.version = 0;
+        return;
+    }
+    const EvalParams& P = evalParams;
+    const int us = board_.sideToMove() == Color::WHITE ? 0 : 1, them = us ^ 1;
+    const int from = m.from().index(), to = m.to().index();
+    const int pt = static_cast<int>(board_.at<PieceType>(m.from()));
+    const int newPt = m.typeOf() == Move::PROMOTION ? static_cast<int>(m.promotionType()) : pt;
+    int capSq = -1, capPt = 0;
+    if (m.typeOf() == Move::ENPASSANT) {
+        capSq = (to & 7) | (from & 56);
+        capPt = 0;
+    } else if (board_.at(m.to()) != Piece::NONE) {
+        capSq = to;
+        capPt = static_cast<int>(board_.at<PieceType>(m.to()));
+    }
+    for (int k = 0; k < 2; ++k) {
+        pst_.mg[k][us] += P.mgPst[k][us][newPt][to] - P.mgPst[k][us][pt][from];
+        pst_.eg[k][us] += P.egPst[k][us][newPt][to] - P.egPst[k][us][pt][from];
+        if (capSq >= 0) {
+            pst_.mg[k][them] -= P.mgPst[k][them][capPt][capSq];
+            pst_.eg[k][them] -= P.egPst[k][them][capPt][capSq];
+        }
+    }
 }
 
 // --- Upcoming repetition detection with cuckoo tables (FR-16) ---------------------------------

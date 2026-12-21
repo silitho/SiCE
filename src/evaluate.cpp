@@ -1094,17 +1094,24 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     int pstMg = 0, pstEg = 0;
     {
         int mgS[2][2] = {}, egS[2][2] = {};  // [primary/secondary][side]
-        for (int sd = 0; sd < 2; ++sd)
-            for (int pt = 0; pt < 6; ++pt) {
-                U64 pcs = b.pcs[sd][pt];
-                while (pcs) {
-                    const int sq = popFirst(pcs);
-                    for (int k = 0; k < 2; ++k) {
-                        mgS[k][sd] += P.mgPst[k][sd][pt][sq];
-                        egS[k][sd] += P.egPst[k][sd][pt][sq];
+        const Position::PstSums& inc = pos.pstSums();
+        if (Position::IncrementalPst && inc.version == evalParamsVersion.load(std::memory_order_relaxed)) {
+            // FR-149: sums kept up to date by Position::makeMove.
+            for (int k = 0; k < 2; ++k)
+                for (int sd = 0; sd < 2; ++sd) mgS[k][sd] = inc.mg[k][sd], egS[k][sd] = inc.eg[k][sd];
+        } else {
+            for (int sd = 0; sd < 2; ++sd)
+                for (int pt = 0; pt < 6; ++pt) {
+                    U64 pcs = b.pcs[sd][pt];
+                    while (pcs) {
+                        const int sq = popFirst(pcs);
+                        for (int k = 0; k < 2; ++k) {
+                            mgS[k][sd] += P.mgPst[k][sd][pt][sq];
+                            egS[k][sd] += P.egPst[k][sd][pt][sq];
+                        }
                     }
                 }
-            }
+        }
         const int primMg = mgS[0][0] - mgS[0][1], primEg = egS[0][0] - egS[0][1];
         const int secMg = mgS[1][0] - mgS[1][1], secEg = egS[1][0] - egS[1][1];
         const int prim = taper(primMg, primEg, phase), sec = taper(secMg, secEg, phase);
