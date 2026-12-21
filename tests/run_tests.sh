@@ -326,6 +326,43 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 run_test_dir "spsa" "EXT-22"
 
 # ========================================================================
+# EXT-Tests: History-Tabellen, Singular Extensions, ProbCut, IIR
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Suchfeatures (EXT-26, EXT-29, EXT-30, EXT-31, EXT-37)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-26: History-Tabellen" "$PROJECT_DIR/tests/search/test_ext_26_history.sh" "EXT-26"
+run_test "EXT-29: Singular Extensions" "$PROJECT_DIR/tests/search/test_ext_29_singular.sh" "EXT-29"
+run_test "EXT-30: ProbCut" "$PROJECT_DIR/tests/search/test_ext_30_probcut.sh" "EXT-30"
+run_test "EXT-31: Internal Iterative Reduction" "$PROJECT_DIR/tests/search/test_ext_31_iir.sh" "EXT-31"
+run_test "EXT-37: Kommende Wiederholungen" "$PROJECT_DIR/tests/search/test_ext_37_repetition.sh" "EXT-37"
+
+# ========================================================================
+# EXT-Tests: Bewertungsfeatures (EXT-34, EXT-35, EXT-36, EXT-38)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Bewertungsfeatures (EXT-34, EXT-35, EXT-36, EXT-38)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-34: Drohungen und Raum" "$PROJECT_DIR/tests/eval/test_ext_34_threats.sh" "EXT-34"
+run_test "EXT-35: Figurenterme und Muster" "$PROJECT_DIR/tests/eval/test_ext_35_pieces.sh" "EXT-35"
+run_test "EXT-36: Remis-Skalierung und Matthilfe" "$PROJECT_DIR/tests/eval/test_ext_36_draw.sh" "EXT-36"
+run_test "EXT-38: Komplexität im Endspiel" "$PROJECT_DIR/tests/eval/test_ext_38_complexity.sh" "EXT-38"
+
+# ========================================================================
+# EXT-Tests: Zeitmanagement (EXT-39)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Zeitmanagement (EXT-39)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-39: Bullet-Korrektur" "$PROJECT_DIR/tests/timing/test_ext_39_bullet.sh" "EXT-39"
+
+# ========================================================================
 # Stellungslernen (EXT-56)
 # ========================================================================
 echo ""
