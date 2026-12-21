@@ -4,15 +4,6 @@
 # ME-23 (Zeitmanagement), ME-24 (Suche & Bewertung)
 # Mit Session-Isolation, um Kollisionen zwischen Testsessions zu verhindern
 
-# Session Setup laden (falls nicht bereits geschehen)
-if [ -z "${SICE_SESSION_ID:-}" ]; then
-    # Versuche, Session-Setup zu laden
-    SESSION_SETUP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/setup_session.sh"
-    if [ -f "$SESSION_SETUP" ]; then
-        source "$SESSION_SETUP" -b /tmp/sice_sessions
-    fi
-fi
-
 # Projektverzeichnis
 PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
@@ -125,7 +116,7 @@ echo "SCHICHT 1: Kommandozeile & UCI-Protokoll (ME-9)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 # Kommandozeilenargumente und -befehle (ARG-01 bis ARG-10)
-run_test "CLI Arguments Tests" "$PROJECT_DIR/tests/cli/test_cli_args.sh" "ARG-01, ARG-02, ARG-03, ARG-04, ARG-05, ARG-06, ARG-07, ARG-08, ARG-09, ARG-10"
+run_test_dir "cli" "ARG-01, ARG-02, ARG-03, ARG-04, ARG-05, ARG-06, ARG-07, ARG-08, ARG-09, ARG-10"
 
 # UCI-Protokoll
 run_test "UCI Basic Tests" "$PROJECT_DIR/tests/uci/test_uci_basic.sh" "UCI-01, UCI-02, UCI-03, UCI-10, MOD-02, MOD-06"
@@ -140,11 +131,18 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "SCHICHT 1.5: CLI Konsolenmodus & Fehlerbehandlung"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# Konsolenmodus-Befehle (CLI-01 bis CLI-13)
-run_test "CLI Commands Tests" "$PROJECT_DIR/tests/cli/test_cli_commands.sh" "CLI-01, CLI-02, CLI-03, CLI-04, CLI-05, CLI-06, CLI-07, CLI-08, CLI-09, CLI-10, CLI-11, CLI-12, CLI-13"
+# Konsolenmodus-Befehle und Fehlerbehandlung sind jetzt in run_test_dir "cli" integriert
+# (CLI-01 bis CLI-13, ERR-01 bis ERR-07, UCI-15, ARG-01 bis ARG-10)
 
-# Fehlerbehandlung (ERR-01 bis ERR-07, UCI-15)
-run_test "CLI Error Handling Tests" "$PROJECT_DIR/tests/cli/test_cli_errors.sh" "ERR-01, ERR-02, ERR-03, ERR-04, ERR-05, ERR-06, ERR-07, UCI-15"
+# ========================================================================
+# XBoard/CECP (EXT-23)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "XBOARD/CECP (EXT-23)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "xboard" "EXT-23"
 
 # ========================================================================
 # Schicht 2+3: Brett & Zuggenerator (ME-8)
@@ -187,6 +185,36 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 run_test_dir "profile" "PRF-01, PRF-02, PRF-03, PRF-04, PRF-05, PRF-06, PRF-07, PRF-08, PRF-09, PRF-10"
 
 # ========================================================================
+# Chess960 (ME-14, SPEC §14)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "CHESS960 (C960-01 bis C960-03, BOK-07)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "chess960" "C960-01, C960-02, C960-03, BOK-07"
+
+# ========================================================================
+# Remiserkennung (DRW-01 bis DRW-05)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "REMISERKENNUNG (DRW-01 bis DRW-05)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "draw" "DRW-01, DRW-02, DRW-03, DRW-04, DRW-05"
+
+# ========================================================================
+# EPD-Testsuiten (EXT-21)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EPD-TESTSUITEN (EXT-21)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "epd" "EXT-21, ARG-09, NFR-04"
+
+# ========================================================================
 # Eröffnungsbuch (ME-16)
 # ========================================================================
 echo ""
@@ -195,6 +223,36 @@ echo "ERÖFFNUNGSBUCH (ME-16)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 run_test_dir "book" "BOK-01, BOK-02, BOK-03, BOK-04, BOK-05, BOK-06, BOK-07, BOK-08, BOK-09"
+
+# ========================================================================
+# Buch aus PGN (EXT-24)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "BUCH AUS PGN (EXT-24)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "book_from_pgn" "EXT-24"
+
+# ========================================================================
+# Buch-Lernen (EXT-43)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "BUCH-LERNEN (EXT-43)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "book_learning" "EXT-43"
+
+# ========================================================================
+# Bitbases (EXT-18)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "BITBASES (EXT-18)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "bitbases" "EXT-18"
 
 # ========================================================================
 # Syzygy Tablebases (ME-17)
@@ -211,20 +269,108 @@ run_test_dir "syzygy" "TB-01, TB-02, TB-03, TB-04"
 # ========================================================================
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "ZEITMANAGEMENT (ME-12, ME-23)"
+# Timing-Tests entfernt - zu lang für automatisierte Testläufe
+# Ausführung separat mit: ./tests/timing/run_all_timing_tests.sh
+# ========================================================================
+
+
+# Werkzeuge (TOOL-01 bis TOOL-03, ARG-09)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "WERKZEUGE (TOOL-01 bis TOOL-03, ARG-09, BLD-05)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-run_test_dir "timing" "TIM-01, TIM-02, TIM-03, TIM-04, TIM-05, TIM-06, TIM-07, TIM-08, TIM-09"
+run_test_dir "tools" "TOOL-01, TOOL-02, TOOL-03, ARG-09, BLD-05"
+
+# ========================================================================
+# Zugannotierung (EXT-25)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "ZUGANNOTIERUNG (EXT-25)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "annotate" "EXT-25"
+
+# ========================================================================
+# Monte-Carlo (EXT-54)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "MONTE-CARLO (EXT-54)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "montecarlo" "EXT-54"
+
+# ========================================================================
+# Fingerprint (EXT-52)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "FINGERPRINT (EXT-52)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "fingerprint" "EXT-52"
+
+# ========================================================================
+# SPSA (EXT-22)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "SPSA (EXT-22)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "spsa" "EXT-22"
+
+# ========================================================================
+# Stellungslernen (EXT-56)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "STELLUNGSLERNEN (EXT-56)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "position_learning" "EXT-56"
+
+# ========================================================================
+# Swindle-Modus (EXT-50)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "SWINDLE-MODUS (EXT-50)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "swindle" "EXT-50"
+
+# ========================================================================
+# Build & Qualitätssicherung (BLD-01 bis BLD-05, EXT-59)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "BUILD & QUALITÄTSSICHERUNG (BLD-01 bis BLD-05, EXT-59)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test_dir "build" "BLD-01, BLD-02, BLD-03, BLD-04, BLD-05, EXT-59"
 
 # ========================================================================
 # Performance (NFR-02, NFR-04, NFR-06)
 # ========================================================================
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "PERFORMANCE TESTS"
+# Performance-Tests wurden entfernt - zu lang für automatisierte Testläufe
+# Ausführung separat mit: ./tests/run_performance_tests.sh
+# ========================================================================
+
+
+# Tuner (TUN-01 bis TUN-04)
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "TUNER (TUN-01 bis TUN-04)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-run_test_dir "performance" "NFR-02, NFR-04, NFR-06, SRC-06, SRC-07, EXT-03"
+run_test_dir "tuner" "TUN-01, TUN-02, TUN-03, TUN-04"
 
 # ========================================================================
 # Zusammenfassung
