@@ -14,6 +14,7 @@
 #include <sstream>
 
 #include "evaluate.h"
+#include "params.h"
 #include "syzygy.h"
 #include "bitbase.h"
 #include "sysmem.h"
@@ -64,9 +65,19 @@ constexpr bool RecaptureExtension = false;    // ME-130: recapture on the same s
 constexpr bool FallingEvalTime = true;        // ME-131: more time when the score falls
 constexpr bool FiftyMoveDamping = false;      // ME-127: scale the evaluation down as the 50-move counter grows
 constexpr bool DynamicContempt = true;        // ME-128: contempt follows the score of the last iteration
+// ME-174, ME-175: candidates from the architecture comparison (Ethereal, Igel, Berserk).
+constexpr bool NullMoveEval = false;          // ME-174: static eval after a null move from the parent's
+constexpr bool CounterMovePruning = false;    // ME-175: prune quiets with a bad counter/follow-up history
 }  // namespace feature
 
 namespace {
+
+// ME-174: tempo bonus of the side to move, tapered like the evaluation (24 = opening).
+int tempoBonus(const Position& pos) {
+    const int phase = std::min(24, static_cast<int>(pos.pieces(PieceType::KNIGHT).count() + pos.pieces(PieceType::BISHOP).count() +
+                                                    2 * pos.pieces(PieceType::ROOK).count() + 4 * pos.pieces(PieceType::QUEEN).count()));
+    return (evalParams.tempoMg * phase + evalParams.tempoEg * (24 - phase)) / 24;
+}
 
 // FR-91: a pawn on `sq` is passed if no enemy pawn stands in front of it on its own or an
 // adjacent file.
@@ -225,6 +236,7 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     for (auto& r : contRow_) r = contHist_->row(12, 0);
     for (auto& p : movedPiece_) p = 12;
     for (auto& e : staticEval_) e = VALUE_NONE;
+    for (auto& e : nullEval_) e = VALUE_NONE;
     evalCache_.checkVersion();
 
     // LMR table; Selectivity (Rodent default 175) scales the reductions, the option Reduction
@@ -266,6 +278,13 @@ int Worker::drawValue() const {
     const int c = mgr_.settings.contempt + dynContempt_;
     const Color own = mgr_.settings.whiteContempt ? Color::WHITE : rootColor_;
     return pos_.sideToMove() == own ? -c : c;
+}
+
+// ME-174: after a null move the parent stored the derived evaluation in nullEval_.
+int Worker::nodeEval(int ply) {
+    if (feature::NullMoveEval && ply > 0 && currentMove_[ply - 1] == Move::NULL_MOVE && nullEval_[ply] != VALUE_NONE)
+        return nullEval_[ply];
+    return evaluateNode();
 }
 
 int Worker::evaluateNode() {
@@ -593,7 +612,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     if (inCheck) {
         eval = rawEval = VALUE_NONE;
     } else {
-        rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : evaluateNode();
+        rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
         if (!ttHit && !excludedSearch) TT.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
         eval = correctedEval(rawEval);
     }
@@ -632,6 +651,13 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             const int R = tune::NmpBase + depth / tune::NmpDepthDiv + std::min(3, (estimate - beta) / tune::NmpEvalDiv);
             setContRow(ply, Move(Move::NULL_MOVE));
             capturedAt_[ply] = false;
+            // ME-174 (Ethereal): the position after the null move differs only in the side to
+            // move, so its evaluation is the parent's negated plus twice the tempo bonus. Not where
+            // the evaluation depends on more than the board (eval blur, bitbases, 50-move damping).
+            nullEval_[ply + 1] = VALUE_NONE;
+            if (feature::NullMoveEval && !feature::FiftyMoveDamping && mgr_.settings.evalBlur == 0 &&
+                !(mgr_.settings.useBitbases && pos_.pieceCount() <= bitbase::MAX_PIECES))
+                nullEval_[ply + 1] = std::clamp(-rawEval + 2 * tempoBonus(pos_), -VALUE_TB_WIN_IN_MAX_PLY + 1, VALUE_TB_WIN_IN_MAX_PLY - 1);
             doubleExt_[ply + 1] = doubleExt_[ply];
             pos_.makeNullMove();
             currentMove_[ply] = Move(Move::NULL_MOVE);
@@ -756,6 +782,13 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                     eval + tune::FutilityBase + tune::FutilityDepth * depth <= alpha)
                     continue;
                 if (feature::HistoryPruning && !tacticalMode && skill > 5 && depth <= 3 && statScore < -4000 * depth) continue;
+                // ME-175 (Ethereal 12.75): counter move and follow-up move pruning on the
+                // continuation history of the opponent's last move and of our own move before it.
+                if (feature::CounterMovePruning && feature::ContinuationHistory && !tacticalMode && skill > 5 && !inCheck && depth <= (improving ? 2 : 3)) {
+                    const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
+                    if ((*cont1)[pc][m.to().index()] < (improving ? -1000 : 0)) continue;
+                    if ((*cont2)[pc][m.to().index()] < (improving ? -4000 : -2000)) continue;
+                }
                 if (feature::SeePruning && skill > 4 && depth <= 8 && !pos_.seeGe(m, -tune::SeeQuietMargin * depth)) continue;
             } else if (feature::SeePruning && skill > 4 && (!quiet || givesCheck) && depth <= 6 && !pos_.seeGe(m, -tune::SeeNoisyMargin * depth)) {
                 continue;
@@ -968,7 +1001,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
     if (inCheck) {
         bestScore = -VALUE_INF;
     } else {
-        rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : evaluateNode();
+        rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
         eval = correctedEval(rawEval);
         bestScore = eval;
         if (ttHit && ttScore != VALUE_NONE && std::abs(ttScore) < VALUE_TB_WIN_IN_MAX_PLY &&
