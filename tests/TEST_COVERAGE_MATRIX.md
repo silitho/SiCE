@@ -32,8 +32,8 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | **Werkzeuge** | 7 | 7 | 100% | ✅ |
 | **Fehlerbehandlung** | 7 | 7 | 100% | ✅ |
 | **NFR** | 10 | 6 | 60% | ⚠️ |
-| **EXT (P2)** | 64 | 62 | 97% | ⚠️ |
-| **Gesamt** | **~189** | **~179** | **~95%** | **⚠️** |
+| **EXT (P2)** | 64 | 63 | 98% | ⚠️ |
+| **Gesamt** | **~189** | **~180** | **~95%+** | **⚠️** |
 
 ---
 
@@ -269,6 +269,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-42 | Modus für Benutzer ohne Syzygy | syzygy/test_ext_42_no_syzygy.sh | ✅ | tests/syzygy/ | **NEU**
 | EXT-44 | Bitbases in Suche | bitbases/test_ext_44_bitbases.sh | ✅ | tests/bitbases/ | **NEU**
 | EXT-45 | Profil-Prüfung | profile/test_ext_45_checkprofile.sh | ✅ | tests/profile/ | **NEU** |
+| EXT-46 | Werkzeug zur Elo-Kalibrierung | tools/test_ext_46_elo_calibration.sh | ✅ | tests/tools/ | **NEU** |
 | EXT-47 | Sichere Schachs in Königssicherheit | eval/test_ext_47_king_safety.sh | ✅ | tests/eval/ | **NEU** |
 | EXT-48 | Startdatei | cli/test_ext_48_startfile.sh | ✅ | tests/cli/ | **NEU** |
 | EXT-49 | Analyseoptionen | uci/test_ext_49_analyse_options.sh | ✅ | tests/uci/ | **NEU** |
