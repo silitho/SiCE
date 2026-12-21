@@ -51,6 +51,18 @@ struct Raw {
     int type[2] = {0, 0};
     int color[2] = {0, 0};
     int stm = 0;
+
+    void add(int t, int c) {
+        if (n >= 2) return;
+        type[n] = t;
+        color[n] = c;
+        ++n;
+    }
+    // Removes piece i (0 or 1); the other one becomes piece 0.
+    void remove(int i) {
+        if (i == 0) sq[0] = sq[1], type[0] = type[1], color[0] = color[1];
+        --n;
+    }
 };
 
 U64 bit(int s) { return U64(1) << s; }
@@ -233,8 +245,7 @@ int forEachMove(const Raw& r, F&& f) {
     auto withoutCaptured = [&](Raw c, int to) -> std::pair<Raw, bool> {
         for (int i = 0; i < c.n; ++i)
             if (c.color[i] != us && c.sq[i] == to) {
-                for (int j = i; j + 1 < c.n; ++j) c.sq[j] = c.sq[j + 1], c.type[j] = c.type[j + 1], c.color[j] = c.color[j + 1];
-                --c.n;
+                c.remove(i);
                 return {c, true};
             }
         return {c, false};
@@ -401,8 +412,7 @@ Table* generate(int wcode, int bcode) {
                 if ((qs >> 3) != (ps >> 3) || std::abs((qs & 7) - (ps & 7)) != 1) continue;
                 Raw e = child;
                 e.sq[j] = mover == 0 ? ps - 8 : ps + 8;
-                for (int m = i; m + 1 < e.n; ++m) e.sq[m] = e.sq[m + 1], e.type[m] = e.type[m + 1], e.color[m] = e.color[m + 1];
-                --e.n;
+                e.remove(i);
                 e.stm = mover;
                 if (inCheck(e, opp)) continue;
                 const int ev = lookupSub(e);  // for the mover
@@ -541,8 +551,8 @@ void reachable(const std::vector<int>& white, const std::vector<int>& black, std
     if (total <= MAX_PIECES) {
         Raw r;
         r.n = 0;
-        for (int t : white) r.type[r.n] = t, r.color[r.n++] = 0;
-        for (int t : black) r.type[r.n] = t, r.color[r.n++] = 1;
+        for (int t : white) r.add(t, 0);
+        for (int t : black) r.add(t, 1);
         int wcode, bcode;
         bool swap;
         materialOf(r, wcode, bcode, swap);

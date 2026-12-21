@@ -4,7 +4,8 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SWINDLE_DIR="$PROJECT_DIR/tests/swindle"
+export SICE_PROJECT_DIR="$PROJECT_DIR" SICE_ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
+SWINDLE_DIR="$PROJECT_DIR/tests/features/swindle"
 PASS=0
 FAIL=0
 TOTAL=0
@@ -46,7 +47,8 @@ for test_file in "${SWINDLE_TESTS[@]}"; do
         TOTAL=$((TOTAL + 1))
         echo ""
     else
-        echo "⚠️  WARNING: Testskript nicht gefunden: $test_path"
+        fail "Testskript nicht gefunden: $test_path"
+        TOTAL=$((TOTAL + 1))
         echo ""
     fi
 done
@@ -64,7 +66,7 @@ echo "Dauer: ${DURATION}s"
 echo ""
 
 if [ $FAIL -eq 0 ]; then
-    echo "✅ Alle EXT-50 Tests bestanrden!"
+    echo "✅ Alle EXT-50 Tests bestanden!"
     exit 0
 else
     echo "❌ Einige EXT-50 Tests fehlgeschlagen"

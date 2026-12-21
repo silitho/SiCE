@@ -4,13 +4,17 @@
 # SPEC: §8
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 ENGINE="$PROJECT_DIR/build/sice"
 BOOKS_DIR="$PROJECT_DIR/books"
+# The big books are not in Git. Without them (GitHub) the small test book is used.
+MAIN_BOOK="$BOOKS_DIR/Perfect2019.bin"
+[ -f "$MAIN_BOOK" ] || MAIN_BOOK="$PROJECT_DIR/tests/data/book_e4.bin"
 TIMEOUT=10
 
 PASS=0
 FAIL=0
+SKIP=0
 TOTAL=0
 
 pass() {
@@ -23,6 +27,11 @@ fail() {
     echo "  ❌ FAIL: $1"
     ((FAIL++))
     ((TOTAL++))
+}
+
+skip() {
+    echo "  ⚠️  SKIP: $1"
+    ((SKIP++))
 }
 
 send_uci() {
@@ -78,7 +87,7 @@ if [ -f "$BOOKS_DIR/Perfect2019.bin" ]; then
         fail "Perfect2019.bin nicht geladen"
     fi
 else
-    fail "Perfect2019.bin nicht gefunden"
+    skip "Perfect2019.bin nicht vorhanden"
 fi
 
 # BOK-02: Elo2400.bin laden
@@ -90,7 +99,7 @@ if [ -f "$BOOKS_DIR/Elo2400.bin" ]; then
         fail "Elo2400.bin nicht geladen"
     fi
 else
-    fail "Elo2400.bin nicht gefunden"
+    skip "Elo2400.bin nicht vorhanden"
 fi
 
 # BOK-02: gm2600.bin laden
@@ -102,7 +111,7 @@ if [ -f "$BOOKS_DIR/gm2600.bin" ]; then
         fail "gm2600.bin nicht geladen"
     fi
 else
-    fail "gm2600.bin nicht gefunden"
+    skip "gm2600.bin nicht vorhanden"
 fi
 
 # BOK-02: varied.bin laden
@@ -114,13 +123,13 @@ if [ -f "$BOOKS_DIR/varied.bin" ]; then
         fail "varied.bin nicht geladen"
     fi
 else
-    fail "varied.bin nicht gefunden"
+    skip "varied.bin nicht vorhanden"
 fi
 
-# BOK-06: Buch-Zug ausführen (mit Perfect2019.bin)
+# BOK-06: Buch-Zug ausführen
 echo ""
 echo "--- BOK-06: Buch-Zug ausführen ---"
-output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nposition startpos\ngo depth 1")
+output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nposition startpos\ngo depth 1")
 bestmove=$(echo "$output" | grep "bestmove" | awk '{print $2}')
 if [ -n "$bestmove" ]; then
     pass "Buch-Zug ausgeführt: $bestmove"
@@ -131,8 +140,8 @@ fi
 # BOK-07: BookBestMove Option
 echo ""
 echo "--- BOK-07: BookBestMove ---"
-output_with_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nsetoption name BookBestMove value true\nposition startpos\ngo depth 1")
-output_without_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nsetoption name BookBestMove value false\nposition startpos\ngo depth 1")
+output_with_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookBestMove value true\nposition startpos\ngo depth 1")
+output_without_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookBestMove value false\nposition startpos\ngo depth 1")
 if echo "$output_with_bestmove" | grep -q "bestmove" && echo "$output_without_bestmove" | grep -q "bestmove"; then
     pass "BookBestMove funktioniert (true und false)"
 else
@@ -142,7 +151,7 @@ fi
 # BOK-05: BookFilter
 echo ""
 echo "--- BOK-05: BookFilter ---"
-output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nsetoption name BookFilter value true\nposition startpos\ngo depth 1")
+output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookFilter value true\nposition startpos\ngo depth 1")
 if echo "$output" | grep -q "bestmove"; then
     pass "BookFilter funktioniert"
 else
@@ -153,19 +162,21 @@ fi
 echo ""
 echo "--- Buch vs. Kein Buch ---"
 output_no_book=$(send_uci "setoption name OwnBook value false\nposition startpos moves e2e4\ngo depth 1")
-output_with_book=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nposition startpos moves e2e4\ngo depth 1")
+output_with_book=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nposition startpos moves e2e4\ngo depth 1")
 
 bestmove_no_book=$(echo "$output_no_book" | grep "bestmove" | awk '{print $2}')
 bestmove_with_book=$(echo "$output_with_book" | grep "bestmove" | awk '{print $2}')
 
-if [ "$bestmove_no_book" != "$bestmove_with_book" ]; then
+if [ ! -f "$BOOKS_DIR/Perfect2019.bin" ]; then
+    skip "Testbuch kennt die Stellung nach e2e4 nicht"
+elif [ "$bestmove_no_book" != "$bestmove_with_book" ]; then
     pass "Buch und Nicht-Buch geben unterschiedliche Züge (Buch: $bestmove_with_book, Kein Buch: $bestmove_no_book)"
 else
     fail "Buch und Nicht-Buch geben gleiche Züge"
 fi
 
 echo ""
-echo "=== Buch-Tests Ergebnis: $PASS/$TOTAL Tests bestanden ==="
+echo "=== Buch-Tests Ergebnis: $PASS/$TOTAL Tests bestanden, $SKIP übersprungen ==="
 
 if [ $FAIL -eq 0 ] && [ $PASS -gt 0 ]; then
     echo "✅ ALLE BUCH-TESTS BESTANDEN!"

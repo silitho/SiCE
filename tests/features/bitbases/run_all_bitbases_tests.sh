@@ -5,7 +5,8 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-BITBASES_DIR="$PROJECT_DIR/tests/bitbases"
+export SICE_PROJECT_DIR="$PROJECT_DIR" SICE_ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
+BITBASES_DIR="$PROJECT_DIR/tests/features/bitbases"
 PASS=0
 FAIL=0
 TOTAL=0
@@ -37,6 +38,7 @@ echo ""
 # Liste aller Bitbases-Testskripte
 BITBASES_TESTS=(
     "test_bitbases_01_basic.sh"
+    "test_ext_44_bitbases.sh"
 )
 
 # Bitbases-Tests ausführen
@@ -57,7 +59,8 @@ for test_file in "${BITBASES_TESTS[@]}"; do
         TOTAL=$((TOTAL + 1))
         echo ""
     else
-        echo "⚠️  WARNING: Testskript nicht gefunden: $test_path"
+        fail "Testskript nicht gefunden: $test_path"
+        TOTAL=$((TOTAL + 1))
         echo ""
     fi
 done

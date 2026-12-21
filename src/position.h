@@ -185,7 +185,7 @@ class Position {
         Key key = 0;
         bool valid = false;
         Square ksq;                  // king of the side not to move
-        std::uint64_t checkSq[6];    // squares from which a piece type checks that king
+        std::uint64_t checkSq[7];    // squares from which a piece type checks that king; [6] = NONE
         std::uint64_t discoverers;   // own pieces whose move may uncover a check
     };
     mutable std::vector<CheckInfo> checkInfo_;

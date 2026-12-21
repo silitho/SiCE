@@ -5,7 +5,8 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-CLI_DIR="$PROJECT_DIR/tests/cli"
+export SICE_PROJECT_DIR="$PROJECT_DIR" SICE_ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
+CLI_DIR="$PROJECT_DIR/tests/core/cli"
 PASS=0
 FAIL=0
 TOTAL=0
@@ -63,7 +64,8 @@ for test_file in "${ERR_TESTS[@]}"; do
         TOTAL=$((TOTAL + 1))
         echo ""
     else
-        echo "⚠️  WARNING: Testskript nicht gefunden: $test_path"
+        fail "Testskript nicht gefunden: $test_path"
+        TOTAL=$((TOTAL + 1))
         echo ""
     fi
 done
