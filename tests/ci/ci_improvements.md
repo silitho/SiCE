@@ -243,7 +243,7 @@ jobs:
       - name: Run Tournament Tests
         run: |
           cd tests/validation/tournaments
-          python3 tools/run_match.py sice_vs_all --games 100
+          python3 tools/run_match.py sice_vs_all --manager fastchess --games 100
         timeout-minutes: 30
 ```
 

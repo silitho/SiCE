@@ -7,9 +7,9 @@ Matches gegen Stockfish und Arasan mit fastchess oder Banksia. Es gibt genau ein
 ```bash
 cmake --build build                                  # im Projektordner
 cd tests/validation/tournaments
-python3 tools/run_match.py sice_vs_stockfish --games 100
-python3 tools/run_match.py sice_vs_arasan --games 100 --concurrency 4
-python3 tools/run_match.py sice_vs_all --games 100          # alle drei Engines
+python3 tools/run_match.py sice_vs_stockfish --manager fastchess --games 100
+python3 tools/run_match.py sice_vs_arasan --manager fastchess --games 100 --concurrency 4
+python3 tools/run_match.py sice_vs_all --manager fastchess --games 100          # alle drei Engines
 python3 tools/run_match.py sice_vs_all --manager banksia --games 10
 ```
 
