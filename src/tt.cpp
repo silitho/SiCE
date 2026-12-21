@@ -228,7 +228,9 @@ void TranspositionTable::store(Key key, Move move, int score, int eval, int dept
 
 void TranspositionTable::prefetch(Key key) const {
 #if defined(__GNUC__) || defined(__clang__)
-    __builtin_prefetch(&bucket(key));
+    const Bucket& b = bucket(key);
+    __builtin_prefetch(&b);
+    if (sizeof(Bucket) > 64) __builtin_prefetch(reinterpret_cast<const char*>(&b) + 64);
 #else
     (void)key;
 #endif

@@ -108,7 +108,8 @@ arguments are passed on, e.g. `tools/pgo-build.sh build-pgo -DSICE_ARCH=apple-si
 steps can also be run by hand with `-DSICE_PGO=GENERATE`, `sice bench` and `-DSICE_PGO=USE`
 (profile folder `-DSICE_PGO_DIR`, default `<build>/pgo`). The gain depends on compiler and
 CPU; `bench` shows the same `Nodes` as the normal build. Measured: Apple Clang 21 on an iMac
-about +9 % nodes per second, GCC on Linux about +1 %.
+about +9 % nodes per second, GCC on Linux about +1 % to +6 %. The release packages for Linux
+and macOS are built this way; Windows packages are plain Release builds.
 
 ### Tuning build
 

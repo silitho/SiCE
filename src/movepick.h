@@ -94,6 +94,7 @@ struct OrderingTables {
     const HistoryTable* history = nullptr;
     const ContinuationHistory::Row* cont1 = nullptr;  // previous move (counter history)
     const ContinuationHistory::Row* cont2 = nullptr;  // move before that (follow-up history)
+    const ContinuationHistory::Row* cont4 = nullptr;  // own move four plies back (ME-182)
     Move counterMove{Move::NO_MOVE};
     const CaptureHistory* captures = nullptr;
 };

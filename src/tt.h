@@ -61,8 +61,10 @@ class TranspositionTable {
         std::atomic<std::uint64_t> check;  // key ^ data
         std::atomic<std::uint64_t> data;
     };
-    static constexpr int BucketSize = 4;
-    struct alignas(64) Bucket {
+    // ME-184: 8 entries per bucket (two cache lines, prefetched together) instead of 4 (one line).
+    static constexpr bool LargeBuckets = false;  // off: -7 +- 27 Elo
+    static constexpr int BucketSize = LargeBuckets ? 8 : 4;
+    struct alignas(16 * BucketSize) Bucket {
         Entry e[BucketSize];
     };
 
