@@ -2,7 +2,7 @@
 # SiCE - Performance Test: NFR-02 (NPS >= 1,000,000)
 # SPEC: NFR-02 - Geschwindigkeit: mindestens 1 Mio. Knoten pro Sekunde auf einem Kern
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 if [ ! -f "$ENGINE" ]; then

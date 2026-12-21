@@ -1,0 +1,645 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage_filtered.info - src/position.cpp</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory src">src</a> - position.cpp<span style="font-size: 80%;"> (source / <a href="position.cpp.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage_filtered.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">90.8&nbsp;%</td>
+            <td class="headerCovTableEntry">424</td>
+            <td class="headerCovTableEntry">385</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-21 16:35:30</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">89.2&nbsp;%</td>
+            <td class="headerCovTableEntry">37</td>
+            <td class="headerCovTableEntry">33</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : // SiCE – layers 2 and 3: chess-library wrapper (FEN, notation, SEE, perft).</span>
+<span id="L2"><span class="lineNum">       2</span>              : #include &quot;position.h&quot;</span>
+<span id="L3"><span class="lineNum">       3</span>              : </span>
+<span id="L4"><span class="lineNum">       4</span>              : #include &lt;algorithm&gt;</span>
+<span id="L5"><span class="lineNum">       5</span>              : #include &lt;atomic&gt;</span>
+<span id="L6"><span class="lineNum">       6</span>              : #include &lt;cctype&gt;</span>
+<span id="L7"><span class="lineNum">       7</span>              : #include &lt;initializer_list&gt;</span>
+<span id="L8"><span class="lineNum">       8</span>              : #include &lt;iterator&gt;</span>
+<span id="L9"><span class="lineNum">       9</span>              : #include &lt;utility&gt;</span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;sstream&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : namespace sice {</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span>              : namespace {</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">         525 : std::vector&lt;std::string&gt; splitWs(const std::string&amp; s) {</span></span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">         525 :     std::istringstream is(s);</span></span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">         525 :     std::vector&lt;std::string&gt; out;</span></span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">         525 :     std::string t;</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">        3675 :     while (is &gt;&gt; t) out.push_back(t);</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">         525 :     return out;</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">         525 : }</span></span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : // Sanity checks chess-library does not do on its own: one king per side, no pawns on the</span>
+<span id="L25"><span class="lineNum">      25</span>              : // back ranks, the side not to move is not in check.</span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">         513 : bool plausible(const chess::Board&amp; b) {</span></span>
+<span id="L27"><span class="lineNum">      27</span>              :     using chess::Bitboard;</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">         513 :     if (b.pieces(PieceType::KING, Color::WHITE).count() != 1) return false;</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">         513 :     if (b.pieces(PieceType::KING, Color::BLACK).count() != 1) return false;</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">         513 :     const std::uint64_t backRanks = 0xFF000000000000FFULL;</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">         513 :     if (b.pieces(PieceType::PAWN).getBits() &amp; backRanks) return false;</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">         513 :     const Color them = ~b.sideToMove();</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">         513 :     if (b.isAttacked(b.kingSq(them), b.sideToMove())) return false;</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">         513 :     return true;</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">         513 : }</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : }  // namespace</span>
+<span id="L38"><span class="lineNum">      38</span>              : </span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">         960 : Position::Position() { setStartpos(false); }</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">         331 : void Position::setStartpos(bool chess960) {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">         331 :     setFen(&quot;rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1&quot;, chess960);</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">         331 : }</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : </span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">          12 : bool Position::fenLooksLike960(const std::string&amp; fen) {</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">          12 :     auto parts = splitWs(fen);</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">          12 :     if (parts.size() &lt; 3) return false;</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">          44 :     for (char c : parts[2])</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">          33 :         if (c != '-' &amp;&amp; c != 'K' &amp;&amp; c != 'Q' &amp;&amp; c != 'k' &amp;&amp; c != 'q') return true;</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">          11 :     return false;</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">          12 : }</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">         513 : bool Position::setFen(const std::string&amp; fenIn, bool chess960) {</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">         513 :     if (fenIn.size() &gt; MAX_FEN_LENGTH) return false;  // ME-80: no valid FEN is that long</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">         513 :     auto parts = splitWs(fenIn);</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">         513 :     if (parts.size() &lt; 2 || parts.size() &gt; 6) return false;</span></span>
+<span id="L57"><span class="lineNum">      57</span>              :     // Fill missing fields (castling, ep, clocks) with neutral defaults.</span>
+<span id="L58"><span class="lineNum">      58</span>              :     static const char* defaults[] = {&quot;&quot;, &quot;&quot;, &quot;-&quot;, &quot;-&quot;, &quot;0&quot;, &quot;1&quot;};</span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">         513 :     for (std::size_t i = parts.size(); i &lt; 6; ++i) parts.push_back(defaults[i]);</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">         513 :     if (parts[1] != &quot;w&quot; &amp;&amp; parts[1] != &quot;b&quot;) return false;</span></span>
+<span id="L61"><span class="lineNum">      61</span>              :     // Validate the piece placement field: 8 ranks of 8 squares.</span>
+<span id="L62"><span class="lineNum">      62</span>              :     {</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">         513 :         int ranks = 1, files = 0;</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">       22588 :         for (char c : parts[0]) {</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">       22075 :             if (c == '/') {</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">        3591 :                 if (files != 8) return false;</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">        3591 :                 ++ranks;</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">        3591 :                 files = 0;</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">       22075 :             } else if (std::isdigit(static_cast&lt;unsigned char&gt;(c))) {</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">        4147 :                 if (c &lt; '1' || c &gt; '8') return false;</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">        4147 :                 files += c - '0';</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">       18484 :             } else if (std::string(&quot;pnbrqkPNBRQK&quot;).find(c) != std::string::npos) {</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">       14337 :                 ++files;</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">       14337 :             } else {</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :                 return false;</span></span>
+<span id="L76"><span class="lineNum">      76</span>              :             }</span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">       22075 :             if (files &gt; 8) return false;</span></span>
+<span id="L78"><span class="lineNum">      78</span>              :         }</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">         513 :         if (ranks != 8 || files != 8) return false;</span></span>
+<span id="L80"><span class="lineNum">      80</span>              :     }</span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">        1539 :     for (int i : {4, 5})</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">        2162 :         for (char c : parts[i])</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">        1136 :             if (!std::isdigit(static_cast&lt;unsigned char&gt;(c))) return false;</span></span>
+<span id="L84"><span class="lineNum">      84</span>              :     // Clocks (ME-80): halfmove clock 0-150 (75-move rule), fullmove number at most 4 digits.</span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">         513 :     if (parts[4].size() &gt; 3 || std::stoi(parts[4]) &gt; MAX_HALFMOVE_CLOCK) return false;</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">         513 :     if (parts[5].size() &gt; 4) return false;</span></span>
+<span id="L87"><span class="lineNum">      87</span>              :     // Castling field: &quot;-&quot; or up to 4 different letters, KQkq (Chess960 also file letters).</span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">         513 :     int castlingLetters = 0;</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">         513 :     if (parts[2] != &quot;-&quot;) {</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">         364 :         const std::string allowed = chess960 ? &quot;KQkqABCDEFGHabcdefgh&quot; : &quot;KQkq&quot;;</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">        1790 :         for (std::size_t i = 0; i &lt; parts[2].size(); ++i) {</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">        1426 :             const char c = parts[2][i];</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">        1426 :             if (allowed.find(c) == std::string::npos) return false;</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">        1426 :             if (parts[2].find(c, i + 1) != std::string::npos) return false;</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">        1426 :         }</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">         364 :         if (parts[2].size() &gt; 4) return false;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">         364 :         castlingLetters = static_cast&lt;int&gt;(parts[2].size());</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">         364 :     }</span></span>
+<span id="L99"><span class="lineNum">      99</span>              :     // En passant field: &quot;-&quot; or a square on the 6th rank (White to move) or 3rd rank (Black).</span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">         513 :     if (parts[3] != &quot;-&quot;) {</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaUNC">           0 :         const std::string&amp; ep = parts[3];</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :         if (ep.size() != 2 || ep[0] &lt; 'a' || ep[0] &gt; 'h') return false;</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaUNC">           0 :         if (ep[1] != (parts[1] == &quot;w&quot; ? '6' : '3')) return false;</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">         513 :     std::string fen = parts[0] + &quot; &quot; + parts[1] + &quot; &quot; + parts[2] + &quot; &quot; + parts[3] + &quot; &quot; + parts[4] + &quot; &quot; + parts[5];</span></span>
+<span id="L107"><span class="lineNum">     107</span>              : </span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">         513 :     chess::Board b;</span></span>
+<span id="L109"><span class="lineNum">     109</span>              :     bool ok;</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">         513 :     if (chess960) {</span></span>
+<span id="L111"><span class="lineNum">     111</span>              :         // X-FEN (KQkq) and Shredder-FEN (file letters) are both accepted by setXfen.</span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         ok = b.setXfen(fen);</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :     } else {</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">         512 :         b.set960(false);</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">         512 :         ok = b.setFen(fen);</span></span>
+<span id="L116"><span class="lineNum">     116</span>              :     }</span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">         513 :     if (!ok || !plausible(b)) return false;</span></span>
+<span id="L118"><span class="lineNum">     118</span>              :     // Every castling letter must give a right: king and rook on their squares (ME-80).</span>
+<span id="L119"><span class="lineNum">     119</span>              :     {</span>
+<span id="L120"><span class="lineNum">     120</span>              :         using Side = chess::Board::CastlingRights::Side;</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">         513 :         const auto cr = b.castlingRights();</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">         513 :         int rights = 0;</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">        1539 :         for (Color c : {Color::WHITE, Color::BLACK})</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">        3078 :             for (Side sd : {Side::KING_SIDE, Side::QUEEN_SIDE}) rights += cr.has(c, sd) ? 1 : 0;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">         513 :         if (rights != castlingLetters) return false;</span></span>
+<span id="L126"><span class="lineNum">     126</span>              :     }</span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">         513 :     board_ = b;</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">         513 :     history_.clear();</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">         513 :     keys_.clear();</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">         513 :     pfnStack_.clear();</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">         513 :     pstStack_.clear();</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">         513 :     pliesFromNull_ = 0;</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">         513 :     if (IncrementalPst) pstRefresh();</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">         513 :     return true;</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">         513 : }</span></span>
+<span id="L136"><span class="lineNum">     136</span>              : </span>
+<span id="L137"><span class="lineNum">     137</span>              : // --- Incremental piece-square sums (FR-149) ---------------------------------------------------</span>
+<span id="L138"><span class="lineNum">     138</span>              : </span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">      225081 : void Position::pstRefresh() {</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">      225081 :     const EvalParams&amp; P = evalParams;</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">      225081 :     PstSums s;</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">      675243 :     for (int sd = 0; sd &lt; 2; ++sd)</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">     3151134 :         for (int pt = 0; pt &lt; 6; ++pt) {</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">     2700972 :             Bitboard bb = board_.pieces(PieceType(static_cast&lt;PieceType::underlying&gt;(pt)), sd == 0 ? Color::WHITE : Color::BLACK);</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">     9222821 :             while (bb) {</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">     6521849 :                 const int sq = bb.pop();</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">    19565547 :                 for (int k = 0; k &lt; 2; ++k) {</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">    13043698 :                     s.mg[k][sd] += P.mgPst[k][sd][pt][sq];</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">    13043698 :                     s.eg[k][sd] += P.egPst[k][sd][pt][sq];</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">    13043698 :                 }</span></span>
+<span id="L151"><span class="lineNum">     151</span>              :             }</span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">     3151134 :         }</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">      225081 :     s.version = evalParamsVersion.load(std::memory_order_relaxed);</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">      225081 :     pst_ = s;</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">      225081 : }</span></span>
+<span id="L156"><span class="lineNum">     156</span>              : </span>
+<span id="L157"><span class="lineNum">     157</span>              : // Called before m is made. Castling, and sums that belong to other parameters, are summed</span>
+<span id="L158"><span class="lineNum">     158</span>              : // again after the move (version 0 makes makeMove call pstRefresh).</span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">    28022992 : void Position::pstMove(Move m) {</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">    28022992 :     if (pst_.version != evalParamsVersion.load(std::memory_order_relaxed) || m.typeOf() == Move::CASTLING) {</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">      224568 :         pst_.version = 0;</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">      224568 :         return;</span></span>
+<span id="L163"><span class="lineNum">     163</span>              :     }</span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">    27798424 :     const EvalParams&amp; P = evalParams;</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">    27798424 :     const int us = board_.sideToMove() == Color::WHITE ? 0 : 1, them = us ^ 1;</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">    27798424 :     const int from = m.from().index(), to = m.to().index();</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">    27798424 :     const int pt = static_cast&lt;int&gt;(board_.at&lt;PieceType&gt;(m.from()));</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">    27798424 :     const int newPt = m.typeOf() == Move::PROMOTION ? static_cast&lt;int&gt;(m.promotionType()) : pt;</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">    27798424 :     int capSq = -1, capPt = 0;</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">    27798424 :     if (m.typeOf() == Move::ENPASSANT) {</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">       19147 :         capSq = (to &amp; 7) | (from &amp; 56);</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">       19147 :         capPt = 0;</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">    27798424 :     } else if (board_.at(m.to()) != Piece::NONE) {</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">    12491273 :         capSq = to;</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">    12491273 :         capPt = static_cast&lt;int&gt;(board_.at&lt;PieceType&gt;(m.to()));</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">    12491273 :     }</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">    83395272 :     for (int k = 0; k &lt; 2; ++k) {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">    55596848 :         pst_.mg[k][us] += P.mgPst[k][us][newPt][to] - P.mgPst[k][us][pt][from];</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">    55596848 :         pst_.eg[k][us] += P.egPst[k][us][newPt][to] - P.egPst[k][us][pt][from];</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">    55596848 :         if (capSq &gt;= 0) {</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">    25020840 :             pst_.mg[k][them] -= P.mgPst[k][them][capPt][capSq];</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">    25020840 :             pst_.eg[k][them] -= P.egPst[k][them][capPt][capSq];</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">    25020840 :         }</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">    55596848 :     }</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">    28022992 : }</span></span>
+<span id="L186"><span class="lineNum">     186</span>              : </span>
+<span id="L187"><span class="lineNum">     187</span>              : // --- Upcoming repetition detection with cuckoo tables (FR-16) ---------------------------------</span>
+<span id="L188"><span class="lineNum">     188</span>              : // Every reversible move of a non-pawn piece between two squares s1 &lt; s2 has a key</span>
+<span id="L189"><span class="lineNum">     189</span>              : // piece(s1) ^ piece(s2) ^ side. These 3668 keys are stored in two cuckoo tables, so that the</span>
+<span id="L190"><span class="lineNum">     190</span>              : // XOR of the current key and an earlier key on the path can be looked up in O(1).</span>
+<span id="L191"><span class="lineNum">     191</span>              : namespace {</span>
+<span id="L192"><span class="lineNum">     192</span>              : </span>
+<span id="L193"><span class="lineNum">     193</span>              : struct Cuckoo {</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">          12 :     Key keys[8192] = {};</span></span>
+<span id="L195"><span class="lineNum">     195</span>              :     Move moves[8192];</span>
+<span id="L196"><span class="lineNum">     196</span>              :     Bitboard between[8192];  // squares strictly between from and to (empty for knight and king)</span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">     2838860 :     static int h1(Key k) { return static_cast&lt;int&gt;(k &amp; 0x1fff); }</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">     2690896 :     static int h2(Key k) { return static_cast&lt;int&gt;((k &gt;&gt; 16) &amp; 0x1fff); }</span></span>
+<span id="L199"><span class="lineNum">     199</span>              : </span>
+<span id="L200"><span class="lineNum">     200</span>              :     // Zobrist key of a placement given as {square, piece char} pairs. The keys come from</span>
+<span id="L201"><span class="lineNum">     201</span>              :     // chess-library itself (its Zobrist table is not public), so they always match board hashes.</span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">       88032 :     static Key hashOf(std::initializer_list&lt;std::pair&lt;int, char&gt;&gt; pieces, bool white) {</span></span>
+<span id="L203"><span class="lineNum">     203</span>              :         char sq[64];</span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">       88032 :         std::fill(std::begin(sq), std::end(sq), '.');</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">      342048 :         for (auto&amp; p : pieces) sq[p.first] = p.second;</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">       88032 :         std::string fen;</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">      792288 :         for (int r = 7; r &gt;= 0; --r) {</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">      704256 :             int empty = 0;</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">     6338304 :             for (int f = 0; f &lt; 8; ++f) {</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">     5634048 :                 const char c = sq[r * 8 + f];</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">     5634048 :                 if (c == '.') {</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">     5380032 :                     ++empty;</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">     5380032 :                     continue;</span></span>
+<span id="L214"><span class="lineNum">     214</span>              :                 }</span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">      254016 :                 if (empty) fen += char('0' + empty);</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">      254016 :                 empty = 0;</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">      254016 :                 fen += c;</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">      254016 :             }</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">      704256 :             if (empty) fen += char('0' + empty);</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">      704256 :             if (r) fen += '/';</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">      704256 :         }</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">       88032 :         fen += white ? &quot; w - - 0 1&quot; : &quot; b - - 0 1&quot;;</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">       88032 :         chess::Board b(fen);</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">       88032 :         return b.hash();</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">       88032 :     }</span></span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">          36 :     Cuckoo() {</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">          12 :         std::fill(std::begin(moves), std::end(moves), Move(Move::NO_MOVE));</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">          12 :         std::fill(std::begin(between), std::end(between), Bitboard(0));</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">          12 :         const PieceType types[] = {PieceType::KNIGHT, PieceType::BISHOP, PieceType::ROOK, PieceType::QUEEN,</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">          12 :                                    PieceType::KING};</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">          12 :         const char names[] = {'n', 'b', 'r', 'q', 'k'};</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">          36 :         for (bool white : {true, false})</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">         144 :             for (int t = 0; t &lt; 5; ++t) {</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">         120 :                 const PieceType pt = types[t];</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">         120 :                 const char pc = white ? char(std::toupper(names[t])) : names[t];</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">        7800 :                 for (int a = 0; a &lt; 64; ++a)</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">      249600 :                     for (int b = a + 1; b &lt; 64; ++b) {</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">      241920 :                         const Square s1(a), s2(b);</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">      241920 :                         Bitboard att(0), mask(0);</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">      241920 :                         const Bitboard bbA = Bitboard::fromSquare(s1), bbB = Bitboard::fromSquare(s2);</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">      241920 :                         if (pt == PieceType::KNIGHT) att = chess::attacks::knight(s1);</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">      193536 :                         else if (pt == PieceType::KING) att = chess::attacks::king(s1);</span></span>
+<span id="L244"><span class="lineNum">     244</span>              :                         else {</span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">      145152 :                             const bool rookLine = (chess::attacks::rook(s1, Bitboard(0)) &amp; bbB) != Bitboard(0);</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">      145152 :                             const bool bishopLine = (chess::attacks::bishop(s1, Bitboard(0)) &amp; bbB) != Bitboard(0);</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">      145152 :                             if ((rookLine &amp;&amp; pt != PieceType::BISHOP) || (bishopLine &amp;&amp; pt != PieceType::ROOK)) {</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">       34944 :                                 att = bbB;</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">       34944 :                                 mask = rookLine ? chess::attacks::rook(s1, bbB) &amp; chess::attacks::rook(s2, bbA)</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">       13440 :                                                 : chess::attacks::bishop(s1, bbB) &amp; chess::attacks::bishop(s2, bbA);</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">       34944 :                             }</span></span>
+<span id="L252"><span class="lineNum">     252</span>              :                         }</span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">      241920 :                         if (!(att &amp; bbB)) continue;</span></span>
+<span id="L254"><span class="lineNum">     254</span>              :                         // Two helper kings (or one opposing king for king moves) on squares away from s1, s2.</span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">       44016 :                         int helpers[2], h = 0;</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">      308112 :                         for (int k : {0, 63, 7, 56, 27, 36})</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">      264096 :                             if (h &lt; 2 &amp;&amp; k != a &amp;&amp; k != b) helpers[h++] = k;</span></span>
+<span id="L258"><span class="lineNum">     258</span>              :                         Key key;</span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">       44016 :                         if (pt == PieceType::KING) {</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">        5040 :                             const char other = white ? 'k' : 'K';</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">       10080 :                             key = hashOf({{a, pc}, {helpers[0], other}}, true) ^</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">        5040 :                                   hashOf({{b, pc}, {helpers[0], other}}, false);</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">        5040 :                         } else {</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">       77952 :                             key = hashOf({{a, pc}, {helpers[0], 'K'}, {helpers[1], 'k'}}, true) ^</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">       38976 :                                   hashOf({{b, pc}, {helpers[0], 'K'}, {helpers[1], 'k'}}, false);</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :                         }</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaGNC">       44016 :                         Move move = Move::make&lt;Move::NORMAL&gt;(s1, s2);</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">       44016 :                         int i = h1(key);</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">       64608 :                         while (true) {  // cuckoo insertion: swap out the occupant until a slot is free</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">       64608 :                             std::swap(keys[i], key);</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">       64608 :                             std::swap(moves[i], move);</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">       64608 :                             std::swap(between[i], mask);</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">       64608 :                             if (move == Move::NO_MOVE) break;</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">       20592 :                             i = (i == h1(key)) ? h2(key) : h1(key);</span></span>
+<span id="L275"><span class="lineNum">     275</span>              :                         }</span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">       51696 :                     }</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">         120 :             }</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">          24 :     }</span></span>
+<span id="L279"><span class="lineNum">     279</span>              : };</span>
+<span id="L280"><span class="lineNum">     280</span>              : </span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">     1760844 : const Cuckoo&amp; cuckoo() {</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">     1760844 :     static const Cuckoo table;</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">     1760844 :     return table;</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L285"><span class="lineNum">     285</span>              : </span>
+<span id="L286"><span class="lineNum">     286</span>              : }  // namespace</span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">    15115773 : bool Position::hasUpcomingRepetition(int ply) const {</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">    15115773 :     const int end = std::min(halfmoveClock(), pliesFromNull_);</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">    15115773 :     if (end &lt; 3) return false;</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">     1760844 :     const Cuckoo&amp; ct = cuckoo();</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">     1760844 :     const Key original = board_.hash();</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">     1760844 :     const int n = static_cast&lt;int&gt;(keys_.size());</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">     1760844 :     const Bitboard occ = board_.occ();</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">     4437015 :     for (int i = 3; i &lt;= end &amp;&amp; i &lt;= n; i += 2) {</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">     2769788 :         const Key moveKey = original ^ keys_[n - i];</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">     2769788 :         int j = Cuckoo::h1(moveKey);</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">     2769788 :         if (ct.keys[j] != moveKey) {</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">     2674768 :             j = Cuckoo::h2(moveKey);</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">     2674768 :             if (ct.keys[j] != moveKey) continue;</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">       21618 :         }</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">      116638 :         const Move m = ct.moves[j];</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">      116638 :         const Square s1 = m.from(), s2 = m.to();</span></span>
+<span id="L304"><span class="lineNum">     304</span>              :         // The path between the squares must be empty (the moving piece stands on one of them).</span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">      116638 :         if (ct.between[j] &amp; occ) continue;</span></span>
+<span id="L306"><span class="lineNum">     306</span>              :         // Only a repetition inside the search tree; the piece must belong to the side to move.</span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">      115639 :         if (ply &lt;= i) continue;</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">      107545 :         const Piece pc = board_.at(occ.check(s1.index()) ? s1 : s2);</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">      107545 :         if (pc == Piece::NONE || pc.color() != sideToMove()) continue;</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">       93617 :         return true;</span></span>
+<span id="L311"><span class="lineNum">     311</span>              :     }</span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">     1667227 :     return false;</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">    15115773 : }</span></span>
+<span id="L314"><span class="lineNum">     314</span>              : </span>
+<span id="L315"><span class="lineNum">     315</span>              : // --- givesCheck with cached check information ---------------------------------------------</span>
+<span id="L316"><span class="lineNum">     316</span>              : namespace {</span>
+<span id="L317"><span class="lineNum">     317</span>              : </span>
+<span id="L318"><span class="lineNum">     318</span>              : // Same tables as chess-library's movegen::between (squares strictly between plus the second</span>
+<span id="L319"><span class="lineNum">     319</span>              : // square) and movegen::line (the whole line through both squares), which are private there.</span>
+<span id="L320"><span class="lineNum">     320</span>              : struct LineTables {</span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">          68 :     std::uint64_t between[64][64] = {};</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">          68 :     std::uint64_t line[64][64] = {};</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">         136 :     LineTables() {</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">          68 :         chess::attacks::initAttacks();  // built during static initialisation: the slider tables must exist</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">        4420 :         for (int a = 0; a &lt; 64; ++a)</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">      282880 :             for (int b = 0; b &lt; 64; ++b) {</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">      835584 :                 for (const bool diag : {true, false}) {</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">     1411136 :                     auto att = [diag](int sq, std::uint64_t occ) {</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">      854080 :                         return diag ? chess::attacks::bishop(Square(sq), Bitboard(occ)).getBits()</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">      461312 :                                     : chess::attacks::rook(Square(sq), Bitboard(occ)).getBits();</span></span>
+<span id="L331"><span class="lineNum">     331</span>              :                     };</span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">      557056 :                     const std::uint64_t empty = att(a, 0);</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">      557056 :                     if (empty &amp; (1ULL &lt;&lt; b)) {</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">       99008 :                         between[a][b] = att(a, 1ULL &lt;&lt; b) &amp; att(b, 1ULL &lt;&lt; a);</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">       99008 :                         line[a][b] = (empty &amp; att(b, 0)) | (1ULL &lt;&lt; a) | (1ULL &lt;&lt; b);</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">       99008 :                     }</span></span>
+<span id="L337"><span class="lineNum">     337</span>              :                 }</span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">      278528 :                 between[a][b] |= 1ULL &lt;&lt; b;</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">      282880 :             }</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">         136 :     }</span></span>
+<span id="L341"><span class="lineNum">     341</span>              : };</span>
+<span id="L342"><span class="lineNum">     342</span>              : </span>
+<span id="L343"><span class="lineNum">     343</span>              : // A namespace-scope object instead of a function-local static: givesCheck and checkInfo run at</span>
+<span id="L344"><span class="lineNum">     344</span>              : // almost every node and would otherwise check the initialisation guard each time.</span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">          68 : const LineTables kLineTables;</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">     8272680 : inline const LineTables&amp; lineTables() { return kLineTables; }</span></span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span>              : }  // namespace</span>
+<span id="L349"><span class="lineNum">     349</span>              : </span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">    80520444 : const Position::CheckInfo&amp; Position::checkInfo() const {</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">    80520444 :     const std::size_t idx = keys_.size();</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">    80520444 :     if (checkInfo_.size() &lt;= idx) checkInfo_.resize(idx + 16);</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">    80520444 :     CheckInfo&amp; ci = checkInfo_[idx];</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">    80520444 :     const Key key = board_.hash();</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">    80520444 :     if (ci.valid &amp;&amp; ci.key == key) return ci;</span></span>
+<span id="L356"><span class="lineNum">     356</span>              : </span>
+<span id="L357"><span class="lineNum">     357</span>              :     using chess::attacks;</span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">     8129917 :     const Color us = board_.sideToMove(), them = ~us;</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">     8129917 :     const Square ksq = board_.kingSq(them);</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">     8129917 :     const Bitboard occ = board_.occ();</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">     8129917 :     const Bitboard bishop = attacks::bishop(ksq, occ), rook = attacks::rook(ksq, occ);</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">     8129917 :     ci.key = key;</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">     8129917 :     ci.valid = true;</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">     8129917 :     ci.ksq = ksq;</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">     8129917 :     ci.checkSq[0] = attacks::pawn(them, ksq).getBits();</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">     8129917 :     ci.checkSq[1] = attacks::knight(ksq).getBits();</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">     8129917 :     ci.checkSq[2] = bishop.getBits();</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">     8129917 :     ci.checkSq[3] = rook.getBits();</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">     8129917 :     ci.checkSq[4] = (bishop | rook).getBits();</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">     8129917 :     ci.checkSq[5] = 0;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              : </span>
+<span id="L372"><span class="lineNum">     372</span>              :     // Our sliders that would see the king on an empty board; a single piece between one of them</span>
+<span id="L373"><span class="lineNum">     373</span>              :     // and the king (the other snipers left out, as in chess-library) is a candidate if it is ours.</span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">     8129917 :     const std::uint64_t own = board_.us(us).getBits();</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">     8129917 :     std::uint64_t snipers =</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">    16259834 :         ((attacks::bishop(ksq, Bitboard(0)) &amp; board_.pieces(PieceType::BISHOP, PieceType::QUEEN)) |</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">     8129917 :          (attacks::rook(ksq, Bitboard(0)) &amp; board_.pieces(PieceType::ROOK, PieceType::QUEEN)))</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">    16259834 :             .getBits() &amp;</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">     8129917 :         own;</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">     8129917 :     const std::uint64_t occSn = occ.getBits() ^ snipers;</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">     8129917 :     const LineTables&amp; lt = lineTables();</span></span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">     8129917 :     std::uint64_t disc = 0;</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">     9790103 :     while (snipers) {</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">     1660186 :         const int s = Bitboard(snipers).lsb();</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">     1660186 :         snipers &amp;= snipers - 1;</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">     1660186 :         const std::uint64_t blocker = lt.between[ksq.index()][s] &amp; occSn;</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">     1660186 :         if (blocker &amp;&amp; !(blocker &amp; (blocker - 1))) disc |= blocker &amp; own;</span></span>
+<span id="L388"><span class="lineNum">     388</span>              :     }</span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">     8129917 :     ci.discoverers = disc;</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">     8129917 :     return ci;</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">    80520444 : }</span></span>
+<span id="L392"><span class="lineNum">     392</span>              : </span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">    79098515 : bool Position::givesCheck(Move m) const {</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">    79098515 :     if (m.typeOf() != Move::NORMAL) return board_.givesCheck(m) != chess::CheckType::NO_CHECK;</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">    78637637 :     const CheckInfo&amp; ci = checkInfo();</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">    78637637 :     const int from = m.from().index(), to = m.to().index();</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">    78637637 :     if (ci.checkSq[static_cast&lt;int&gt;(board_.at&lt;PieceType&gt;(m.from()))] &amp; (1ULL &lt;&lt; to)) return true;</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">    76270854 :     if (ci.discoverers &amp; (1ULL &lt;&lt; from)) return !(lineTables().line[from][to] &amp; (1ULL &lt;&lt; ci.ksq.index()));</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">    76187838 :     return false;</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">    79098515 : }</span></span>
+<span id="L401"><span class="lineNum">     401</span>              : </span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">     1882812 : void Position::legalQuietChecks(Movelist&amp; moves) const {</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">     1882812 :     Movelist quiets;</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">     1882812 :     legalQuiets(quiets);</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">     1882812 :     moves.clear();</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">     1882812 :     if (quiets.empty()) return;</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">     1882807 :     const CheckInfo&amp; ci = checkInfo();</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">     1882807 :     const std::uint64_t kingBit = 1ULL &lt;&lt; ci.ksq.index();</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">    56714274 :     for (const auto&amp; m : quiets) {</span></span>
+<span id="L410"><span class="lineNum">     410</span>              :         bool check;</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">    54831467 :         if (m.typeOf() != Move::NORMAL) {</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">      238002 :             check = board_.givesCheck(m) != chess::CheckType::NO_CHECK;</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">      238002 :         } else {</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">    54593465 :             const int from = m.from().index(), to = m.to().index();</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">   108024603 :             check = (ci.checkSq[static_cast&lt;int&gt;(board_.at&lt;PieceType&gt;(m.from()))] &amp; (1ULL &lt;&lt; to)) ||</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">    53431138 :                     ((ci.discoverers &amp; (1ULL &lt;&lt; from)) &amp;&amp; !(lineTables().line[from][to] &amp; kingBit));</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :         }</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">    54831467 :         if (check) moves.add(m);</span></span>
+<span id="L419"><span class="lineNum">     419</span>              :     }</span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">     1882812 : }</span></span>
+<span id="L421"><span class="lineNum">     421</span>              : </span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 : std::string Position::fen() const { return board_.getFen(true); }</span></span>
+<span id="L423"><span class="lineNum">     423</span>              : </span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">     8086595 : bool Position::isLegal(Move m) const {</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">     8086595 :     if (m == Move::NO_MOVE || m == Move::NULL_MOVE) return false;</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">     8086591 :     return chess::movegen::isLegal(board_, m);</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">     8086595 : }</span></span>
+<span id="L428"><span class="lineNum">     428</span>              : </span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">   114952931 : PieceType Position::capturedPiece(Move m) const {</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">   114952931 :     if (m.typeOf() == Move::ENPASSANT) return PieceType::PAWN;</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">   114880835 :     if (m.typeOf() == Move::CASTLING) return PieceType::NONE;</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">   114880835 :     return board_.at&lt;PieceType&gt;(m.to());</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">   114952931 : }</span></span>
+<span id="L434"><span class="lineNum">     434</span>              : </span>
+<span id="L435"><span class="lineNum">     435</span>              : namespace {</span>
+<span id="L436"><span class="lineNum">     436</span>              : std::atomic&lt;int&gt; gCastleNotation{0};</span>
+<span id="L437"><span class="lineNum">     437</span>              : }</span>
+<span id="L438"><span class="lineNum">     438</span>              : </span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 : void setCastleNotation(CastleNotation n) { gCastleNotation.store(static_cast&lt;int&gt;(n)); }</span></span>
+<span id="L440"><span class="lineNum">     440</span>              : </span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">        1388 : std::string Position::toUciOut(Move m) const {</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">        1388 :     if (m.typeOf() != Move::CASTLING || chess960()) return toUci(m);</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">          40 :     const auto n = static_cast&lt;CastleNotation&gt;(gCastleNotation.load(std::memory_order_relaxed));</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">          40 :     if (n == CastleNotation::OO) return m.to() &gt; m.from() ? &quot;O-O&quot; : &quot;O-O-O&quot;;</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">          40 :     if (n == CastleNotation::TakeRook) return chess::uci::moveToUci(m, true);</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">          40 :     return toUci(m);</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">        1388 : }</span></span>
+<span id="L448"><span class="lineNum">     448</span>              : </span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaUNC">           0 : Move Position::parseUci(const std::string&amp; s) const {</span></span>
+<span id="L450"><span class="lineNum">     450</span>              :     // Castling in the notation a GUI may use with CastleNotation O-O.</span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 :     if (s == &quot;O-O&quot; || s == &quot;O-O-O&quot; || s == &quot;0-0&quot; || s == &quot;0-0-0&quot;) return parseSan(s == &quot;0-0&quot; ? &quot;O-O&quot; : s == &quot;0-0-0&quot; ? &quot;O-O-O&quot; : s);</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaUNC">           0 :     Movelist moves;</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaUNC">           0 :     legalMoves(moves);</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaUNC">           0 :     for (const auto&amp; m : moves)</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :         if (toUci(m) == s) return m;</span></span>
+<span id="L456"><span class="lineNum">     456</span>              :     // King takes rook (CastleNotation take) in standard chess.</span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaUNC">           0 :     for (const auto&amp; m : moves)</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 :         if (m.typeOf() == Move::CASTLING &amp;&amp; chess::uci::moveToUci(m, true) == s) return m;</span></span>
+<span id="L459"><span class="lineNum">     459</span>              :     // Accept the standard e1g1 form for castling in Chess960 mode and vice versa where</span>
+<span id="L460"><span class="lineNum">     460</span>              :     // unambiguous (chess-library handles both directions).</span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaUNC">           0 :     Move m = chess::uci::uciToMove(board_, s);</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :     for (const auto&amp; lm : moves)</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaUNC">           0 :         if (lm == m) return lm;</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :     return Move(Move::NO_MOVE);</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L466"><span class="lineNum">     466</span>              : </span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 : Move Position::parseSan(const std::string&amp; s) const {</span></span>
+<span id="L468"><span class="lineNum">     468</span>              :     try {</span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :         Move m = chess::uci::parseSan(board_, s);</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaUNC">           0 :         if (m == Move::NO_MOVE) return m;</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaUNC">           0 :         Movelist moves;</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaUNC">           0 :         legalMoves(moves);</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaUNC">           0 :         for (const auto&amp; lm : moves)</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :             if (lm == m) return lm;</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaUNC">           0 :     } catch (...) {</span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :     return Move(Move::NO_MOVE);</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L479"><span class="lineNum">     479</span>              : </span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 : Move Position::parseMove(const std::string&amp; s) const {</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :     Move m = parseUci(s);</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :     if (m != Move::NO_MOVE) return m;</span></span>
+<span id="L483"><span class="lineNum">     483</span>              :     // &quot;0-0&quot; style castling</span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaUNC">           0 :     std::string t = s;</span></span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaUNC">           0 :     for (auto&amp; c : t)</span></span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaUNC">           0 :         if (c == '0') c = 'O';</span></span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaUNC">           0 :     return parseSan(t);</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L489"><span class="lineNum">     489</span>              : </span>
+<span id="L490"><span class="lineNum">     490</span>              : // Static exchange evaluation (swap algorithm) on the destination square.</span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">    66756447 : bool Position::seeGe(Move m, int threshold) const {</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaGNC">    66756447 :     if (m.typeOf() != Move::NORMAL) return 0 &gt;= threshold;  // castling, ep, promotion: treat as neutral</span></span>
+<span id="L493"><span class="lineNum">     493</span>              : </span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaGNC">    66011757 :     const Square from = m.from(), to = m.to();</span></span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">    66011757 :     int swap = SeeValue[static_cast&lt;int&gt;(capturedPiece(m))] - threshold;</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">    66011757 :     if (swap &lt; 0) return false;</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">    65748389 :     swap = SeeValue[static_cast&lt;int&gt;(movedPiece(m))] - swap;</span></span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">    65748389 :     if (swap &lt;= 0) return true;</span></span>
+<span id="L499"><span class="lineNum">     499</span>              : </span>
+<span id="L500"><span class="lineNum">     500</span>              :     using chess::attacks;</span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">    49368328 :     std::uint64_t occ = (board_.occ().getBits() ^ (1ULL &lt;&lt; from.index())) | (1ULL &lt;&lt; to.index());</span></span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">    49368328 :     const std::uint64_t bishops = (board_.pieces(PieceType::BISHOP) | board_.pieces(PieceType::QUEEN)).getBits();</span></span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">    49368328 :     const std::uint64_t rooks = (board_.pieces(PieceType::ROOK) | board_.pieces(PieceType::QUEEN)).getBits();</span></span>
+<span id="L504"><span class="lineNum">     504</span>              : </span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">    98736656 :     auto attackersTo = [&amp;](std::uint64_t o) {</span></span>
+<span id="L506"><span class="lineNum">     506</span> <span class="tlaGNC">    49368328 :         std::uint64_t a = 0;</span></span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">    49368328 :         a |= attacks::pawn(Color::BLACK, to).getBits() &amp; board_.pieces(PieceType::PAWN, Color::WHITE).getBits();</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">    49368328 :         a |= attacks::pawn(Color::WHITE, to).getBits() &amp; board_.pieces(PieceType::PAWN, Color::BLACK).getBits();</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaGNC">    49368328 :         a |= attacks::knight(to).getBits() &amp; board_.pieces(PieceType::KNIGHT).getBits();</span></span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">    49368328 :         a |= attacks::bishop(to, Bitboard(o)).getBits() &amp; bishops;</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">    49368328 :         a |= attacks::rook(to, Bitboard(o)).getBits() &amp; rooks;</span></span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaGNC">    49368328 :         a |= attacks::king(to).getBits() &amp; board_.pieces(PieceType::KING).getBits();</span></span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">    49368328 :         return a &amp; o;</span></span>
+<span id="L514"><span class="lineNum">     514</span>              :     };</span>
+<span id="L515"><span class="lineNum">     515</span>              : </span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaGNC">    49368328 :     std::uint64_t attackers = attackersTo(occ);</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">    49368328 :     Color stm = board_.sideToMove();</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaGNC">    49368328 :     int res = 1;</span></span>
+<span id="L519"><span class="lineNum">     519</span>              : </span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">    65034223 :     while (true) {</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">    65034223 :         stm = ~stm;</span></span>
+<span id="L522"><span class="lineNum">     522</span> <span class="tlaGNC">    65034223 :         attackers &amp;= occ;</span></span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">    65034223 :         std::uint64_t stmAttackers = attackers &amp; board_.us(stm).getBits();</span></span>
+<span id="L524"><span class="lineNum">     524</span> <span class="tlaGNC">    65034223 :         if (!stmAttackers) break;</span></span>
+<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">    38140687 :         res ^= 1;</span></span>
+<span id="L526"><span class="lineNum">     526</span>              : </span>
+<span id="L527"><span class="lineNum">     527</span>              :         std::uint64_t bb;</span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">    38140687 :         if ((bb = stmAttackers &amp; board_.pieces(PieceType::PAWN).getBits())) {</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">     9050396 :             if ((swap = SeeValue[0] - swap) &lt; res) break;</span></span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">      573803 :             occ ^= bb &amp; (0 - bb);</span></span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">      573803 :             attackers |= attacks::bishop(to, Bitboard(occ)).getBits() &amp; bishops;</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">    29664094 :         } else if ((bb = stmAttackers &amp; board_.pieces(PieceType::KNIGHT).getBits())) {</span></span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">     7223225 :             if ((swap = SeeValue[1] - swap) &lt; res) break;</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">     3802047 :             occ ^= bb &amp; (0 - bb);</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">    25669113 :         } else if ((bb = stmAttackers &amp; board_.pieces(PieceType::BISHOP).getBits())) {</span></span>
+<span id="L536"><span class="lineNum">     536</span> <span class="tlaGNC">     4882000 :             if ((swap = SeeValue[2] - swap) &lt; res) break;</span></span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">     2016456 :             occ ^= bb &amp; (0 - bb);</span></span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">     2016456 :             attackers |= attacks::bishop(to, Bitboard(occ)).getBits() &amp; bishops;</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">    19001522 :         } else if ((bb = stmAttackers &amp; board_.pieces(PieceType::ROOK).getBits())) {</span></span>
+<span id="L540"><span class="lineNum">     540</span> <span class="tlaGNC">     6125182 :             if ((swap = SeeValue[3] - swap) &lt; res) break;</span></span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">     3585517 :             occ ^= bb &amp; (0 - bb);</span></span>
+<span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">     3585517 :             attackers |= attacks::rook(to, Bitboard(occ)).getBits() &amp; rooks;</span></span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">    14445401 :         } else if ((bb = stmAttackers &amp; board_.pieces(PieceType::QUEEN).getBits())) {</span></span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">     5688072 :             if ((swap = SeeValue[4] - swap) &lt; res) break;</span></span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">     5688072 :             occ ^= bb &amp; (0 - bb);</span></span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">    11376144 :             attackers |= (attacks::bishop(to, Bitboard(occ)).getBits() &amp; bishops) |</span></span>
+<span id="L547"><span class="lineNum">     547</span> <span class="tlaGNC">     5688072 :                          (attacks::rook(to, Bitboard(occ)).getBits() &amp; rooks);</span></span>
+<span id="L548"><span class="lineNum">     548</span> <span class="tlaGNC">     5688072 :         } else {</span></span>
+<span id="L549"><span class="lineNum">     549</span>              :             // King: can only capture if the opponent has no attackers left.</span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">     5171812 :             return (attackers &amp; ~board_.us(stm).getBits()) ? res ^ 1 : res;</span></span>
+<span id="L551"><span class="lineNum">     551</span>              :         }</span>
+<span id="L552"><span class="lineNum">     552</span>              :     }</span>
+<span id="L553"><span class="lineNum">     553</span> <span class="tlaGNC">    44196516 :     return res != 0;</span></span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">    66756447 : }</span></span>
+<span id="L555"><span class="lineNum">     555</span>              : </span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">      423041 : std::uint64_t perft(Position&amp; pos, int depth) {</span></span>
+<span id="L557"><span class="lineNum">     557</span> <span class="tlaGNC">      423041 :     Movelist moves;</span></span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">      423041 :     pos.legalMoves(moves);</span></span>
+<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">      423041 :     if (depth &lt;= 1) return depth &lt;= 0 ? 1 : static_cast&lt;std::uint64_t&gt;(moves.size());</span></span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">       19091 :     std::uint64_t nodes = 0;</span></span>
+<span id="L561"><span class="lineNum">     561</span> <span class="tlaGNC">      442121 :     for (const auto&amp; m : moves) {</span></span>
+<span id="L562"><span class="lineNum">     562</span> <span class="tlaGNC">      423030 :         pos.makeMove(m);</span></span>
+<span id="L563"><span class="lineNum">     563</span> <span class="tlaGNC">      423030 :         nodes += perft(pos, depth - 1);</span></span>
+<span id="L564"><span class="lineNum">     564</span> <span class="tlaGNC">      423030 :         pos.unmakeMove(m);</span></span>
+<span id="L565"><span class="lineNum">     565</span>              :     }</span>
+<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">       19091 :     return nodes;</span></span>
+<span id="L567"><span class="lineNum">     567</span> <span class="tlaGNC">      423041 : }</span></span>
+<span id="L568"><span class="lineNum">     568</span>              : </span>
+<span id="L569"><span class="lineNum">     569</span>              : }  // namespace sice</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

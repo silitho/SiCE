@@ -2,7 +2,7 @@
 # SiCE - Performance Test: SRC-06 (Determinismus)
 # SPEC: SRC-06 - Determinismus (Threads=1, fester RandomSeed)
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 if [ ! -f "$ENGINE" ]; then

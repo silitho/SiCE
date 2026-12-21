@@ -7,7 +7,7 @@
 # Daher messen wir NPS mit einer normalen Suche (go depth X).
 # Depth 12 zeigt korrekte Lazy-SMP Skalierung (ca. 3.8x bei 4 Threads).
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TIMEOUT="${SMP_TIMEOUT:-60}"
 DEPTH="${SMP_DEPTH:-12}"

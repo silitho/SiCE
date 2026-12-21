@@ -483,7 +483,6 @@ jobs:
 
   test-coverage:
     name: Code Coverage Analysis
-    needs: build
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && inputs.run_coverage == 'true'
 
@@ -491,29 +490,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install lcov and gcov
+      - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y lcov gcovr
 
-      - name: Configure with coverage flags
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -fprofile-abs-path"
-
-      - name: Build with coverage
-        run: cmake --build build --config Debug --target sice
-
-      - name: Run tests with coverage
+      - name: Create coverage build (build-coverage/)
         run: |
-          cd build
-          # Run basic tests to generate coverage data
-          ../tests/perft/test_perft.sh
-          ../tests/uci/test_uci_basic.sh
-        timeout-minutes: 10
-        env:
-          SICE_ENGINE: $GITHUB_WORKSPACE/build/sice
-          SICE_PROJECT_DIR: $GITHUB_WORKSPACE
+          cmake -B build-coverage -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -fprofile-abs-path"
+          cmake --build build-coverage --config Debug --target sice --parallel
+
+      - name: Run all tests with coverage
+        run: |
+          cd build-coverage
+          SICE_ENGINE=$PWD/sice SICE_PROJECT_DIR=$GITHUB_WORKSPACE \
+            bash ../tests/run_full_coverage.sh
+        timeout-minutes: 30
 
       - name: Generate coverage report
         run: |
-          cd build
+          cd build-coverage
           lcov --capture --directory . --output-file coverage.info
           lcov --remove coverage.info '*/tests/*' '*/.github/*' '*/third_party/*' '*/usr/*' -o coverage_filtered.info
           genhtml coverage_filtered.info --output-directory coverage_report
@@ -523,15 +517,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: build/coverage_report/
+          path: build-coverage/coverage_report/
           retention-days: 14
 
       - name: Upload coverage data
         uses: actions/upload-artifact@v4
         with:
           name: coverage-data
-          path: build/coverage_filtered.info
+          path: build-coverage/coverage_filtered.info
           retention-days: 14
+
+      - name: Clean up build-coverage directory
+        if: always()
+        run: rm -rf build-coverage
 
   test-valgrind:
     name: Valgrind Memory Tests

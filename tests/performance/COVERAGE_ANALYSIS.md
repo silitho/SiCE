@@ -3,7 +3,7 @@
 **Datum**: 2025-12-21  
 **Durchgeführt von**: Mistral Vibe (QA-Agent)  
 **Methode**: gcov/lcov mit Debug-Build und ausgewählten Tests  
-**HTML-Report**: `build_coverage/coverage_report/index.html`
+**HTML-Report**: `build-coverage/coverage_report/index.html`
 
 ---
 
@@ -25,12 +25,12 @@
 | Test-Suite | Status | Abgedeckte Bereiche |
 |------------|--------|-------------------|
 | perft/test_perft.sh | ✅ | Move Generation, Board Representation |
-| uci/test_uci_basic.sh | ✅ | UCI Protocol, Option Handling |
-| uci/test_uci_complete.sh | ⚠️ | Nicht ausgeführt (Zeitmangel) |
-| search/run_all_src_tests.sh | ✅ | Search, PVS, Quiescence |
-| eval/run_all_evl_tests.sh | ✅ | Evaluation, PST, Mobility |
-| book/run_all_book_tests.sh | ✅ | Book Handling |
-| cli/run_all_cli_tests.sh | ✅ | CLI Commands |
+| core/uci/test_uci_basic.sh | ✅ | UCI Protocol, Option Handling |
+| core/uci/test_uci_complete.sh | ⚠️ | Nicht ausgeführt (Zeitmangel) |
+| core/search/run_all_src_tests.sh | ✅ | Search, PVS, Quiescence |
+| core/eval/run_all_evl_tests.sh | ✅ | Evaluation, PST, Mobility |
+| features/book/core/run_all_book_tests.sh | ✅ | Book Handling |
+| core/cli/run_all_cli_tests.sh | ✅ | CLI Commands |
 
 **Fehlend**: ~400+ weitere Tests (draw, syzygy, chess960, tools, etc.)
 
@@ -39,7 +39,7 @@
 ## 📁 **Verzeichnisstruktur des Reports**
 
 ```
-build_coverage/coverage_report/
+build-coverage/coverage_report/
 ├── index.html              # Haupt-Seite mit Übersicht
 ├── src/                   # Coverage pro Source-Datei
 │   ├── main.cpp.html      # Coverage für main.cpp
@@ -57,8 +57,10 @@ build_coverage/coverage_report/
 
 ### 1. HTML-Report öffnen
 ```bash
-# Auf deinem Mac
-open /Users/michael_erdmann/Projekte/SiCE/build_coverage/coverage_report/index.html
+# Auf deinem System
+open build-coverage/coverage_report/index.html
+# Oder mit Ihrem bevorzugten Browser
+xdg-open build-coverage/coverage_report/index.html  # Linux
 ```
 
 ### 2. Wichtige Seiten im Report
@@ -78,14 +80,14 @@ open /Users/michael_erdmann/Projekte/SiCE/build_coverage/coverage_report/index.h
 Um eine **repräsentative Coverage** zu erhalten, müssen **alle Tests** mit Coverage-Flags ausgeführt werden:
 
 ```bash
-# 1. Build mit Coverage-Flags
-cd /Users/michael_erdmann/Projekte/SiCE
-cmake -B build_coverage_full -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage"
-cmake --build build_coverage_full --parallel
+# 1. Build mit Coverage-Flags (Konvention: build-coverage für Coverage-Builds)
+cd /path/to/SiCE
+cmake -B build-coverage -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage"
+cmake --build build-coverage --parallel
 
 # 2. Alle Tests ausführen (dauert ~15-30 Min.)
-cd build_coverage_full
-SICE_ENGINE=$PWD/sice SICE_PROJECT_DIR=/Users/michael_erdmann/Projekte/SiCE \
+cd build-coverage
+SICE_ENGINE=$PWD/sice SICE_PROJECT_DIR=$(cd .. && pwd) \
   ../tests/run_tests.sh 2>&1 | tee test_results.log
 
 # 3. Coverage Report generieren
@@ -98,67 +100,44 @@ open coverage_report/index.html
 ```
 
 **Erwartete Dauer**: ~30-45 Minuten
-**Erwartete Coverage**: ~80-90% (basierend auf Testabdeckungsmatrix)
 
 ---
 
-## 📊 **Erwartete Coverage nach vollständiger Messung**
+## 📝 **Hinweise zur neuen Struktur**
 
-| Bereich | Erwartete Coverage | Begründung |
-|---------|-------------------|------------|
-| **src/main.cpp** | 95-100% | Haupt-Entry-Point, gut getestet |
-| **src/uci.cpp** | 95-100% | UCI-Protokoll vollständig getestet |
-| **src/search.cpp** | 90-95% | Suche gut getestet |
-| **src/evaluate.cpp** | 85-90% | Bewertung gut getestet |
-| **src/tt.cpp** | 85-90% | Transposition Table gut getestet |
-| **src/position.cpp** | 80-85% | Position gut getestet |
-| **src/movepick.cpp** | 80-85% | Move Picking gut getestet |
-| **src/timeman.cpp** | 75-80% | Zeitmanagement gut getestet |
-| **src/book.cpp** | 90-95% | Buch-Handling gut getestet |
-| **src/profile_parser.cpp** | 90-95% | Profile gut getestet |
-| **chess-library/** | 0-10% | Externe Bibliothek (ausgeschlossen) |
+### Build-Ordner Konvention
+- **Haupt-Build**: `build/` - Standard Build-Ordner
+- **Coverage-Build**: `build-coverage/` - Build mit Coverage-Flags
+- **PGO-Build**: `build-pgo/` - Build mit Profile-Guided Optimization
+- **ASAN-Build**: `build-asan/` - Build mit AddressSanitizer
+- **Online-Build**: `build-online/` - Build mit Online-Features
 
-**Gesamt-Erwartung**: **~85-90% Code Coverage** (ohne chess-library)
+Alle Build-Ordner sind **reine Wegwerf-Ausgabe** und werden nicht versioniert.
 
----
+### Teststruktur
+- Alle Tests befinden sich unter `tests/` mit kategorisierten Unterverzeichnissen:
+  - `tests/core/` - Kern-Engine-Funktionen
+  - `tests/features/` - Erweiterte Features
+  - `tests/tools/` - Werkzeuge und Utilities
+  - `tests/validation/` - Validierung und Sicherheit
 
-## 🔧 **Tools & Befehle**
-
-### lcov Befehle
-```bash
-# Coverage daten sammeln
-lcov --capture --directory <build_dir> --output-file coverage.info
-
-# Pfade filtern (ausschließen)
-lcov --remove coverage.info '<pattern1>' '<pattern2>' -o coverage_filtered.info
-
-# HTML Report generieren
-genhtml coverage_filtered.info --output-directory coverage_report
-
-# Zusammenfassung anzeigen
-lcov --summary coverage_filtered.info
-```
-
-### gcov Befehle
-```bash
-# gcov Daten anzeigen (pro Datei)
-gcov <source_file>.cpp
-
-# Alle gcov Daten anzeigen
-find . -name "*.gcda" -exec gcov {} \;
-```
+### Dokumentation
+- **COVERAGE_RESULTS.md**: Vollständige Coverage-Ergebnisse unter `tests/performance/`
+- **COVERAGE_ANALYSIS.md**: Diese Analyse-Dokumentation
+- **NFR_07_OPTIMIZATION_PLAN.md**: Performance-Optimierungsplan
+- **NFR_07_PERFORMANCE_ANALYSIS.md**: Detaillierte Performance-Analyse
 
 ---
 
-## 📚 **Referenzen**
+## 📚 **Verwandte Dokumente**
 
-- [lcov Documentation](https://linux.die.net/man/1/lcov)
-- [gcov Documentation](https://gcc.gnu.org/onlinedocs/gcc/Gcov.html)
-- [SiCE Testabdeckungsmatrix](TEST_COVERAGE_MATRIX.md)
-- [SiCE Testing Status](TESTING_STATUS.md)
+- [COVERAGE_RESULTS.md](COVERAGE_RESULTS.md) - Vollständige Code Coverage Messung (41,4% Lines, 46,0% Functions)
+- [NFR_07_OPTIMIZATION_PLAN.md](NFR_07_OPTIMIZATION_PLAN.md) - Optimierungsplan für NFR-07
+- [NFR_07_PERFORMANCE_ANALYSIS.md](NFR_07_PERFORMANCE_ANALYSIS.md) - Detaillierte Performance-Analyse
+- [TEST_COVERAGE_MATRIX.md](../TEST_COVERAGE_MATRIX.md) - Detaillierte Testabdeckungsmatrix
+- [TEST_STATUS.md](../TEST_STATUS.md) - Aktueller Teststatus
 
 ---
 
-**Status**: ✅ Coverage-Report generiert (Teilmenge)  
-**Nächster Schritt**: Vollständige Coverage-Messung mit allen Tests durchführen  
-**Ziel**: Code Coverage von ~85-90% nachweisen
+**Stand**: 2025-12-21  
+**Erstellt von**: Mistral Vibe (QA-Agent)
