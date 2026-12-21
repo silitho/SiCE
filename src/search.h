@@ -152,6 +152,7 @@ class Worker {
     template <bool PV>
     int qsearch(int alpha, int beta, int ply, int qply);
     int evaluateNode();
+    int nodeEval(int ply);  // evaluateNode, or the derived value after a null move (ME-174)
     int drawValue() const;
     void updatePv(int ply, Move m);
     void checkTime();
@@ -190,6 +191,7 @@ class Worker {
     Move pv_[MAX_PLY + 2][MAX_PLY + 2];
     int pvLen_[MAX_PLY + 2];
     int staticEval_[MAX_PLY + 4];
+    int nullEval_[MAX_PLY + 4];  // ME-174: evaluation of the node after a null move, from the parent
     Move currentMove_[MAX_PLY + 4];
     Move excludedMove_[MAX_PLY + 4];  // FR-10: move left out by the singular extension search
     int dynContempt_ = 0;  // ME-128: added to the contempt of this search iteration
