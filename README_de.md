@@ -245,6 +245,18 @@ Jeder Build bleibt als Download erhalten (Programm, Profile und Dokumentation). 
 `v*` werden die vier Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
+Der Workflow läuft bei jedem Push, bei Pull Requests, bei Tags `v*` und von Hand (GitHub,
+*Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tests` nimmt die Langläufer mit).
+Seine Stufen:
+
+1. **Build** auf den vier Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
+2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
+3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
+   Kommandozeile, Profile und Zeitsteuerung.
+4. **Weitere Tests:** Security- und Windows-Tests; Performance (NPS, Determinismus, Speicher)
+   auf `main` oder auf Wunsch; Langläufer nur auf Wunsch.
+5. **Release:** Nur bei einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
+
 Lokal listet `make -f Makefile.qa help` Kurzbefehle zum Bauen und für die Testsuiten
 (zum Beispiel `make -f Makefile.qa test`).
 
