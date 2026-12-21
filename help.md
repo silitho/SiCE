@@ -776,6 +776,10 @@ real error. A change is kept only if the real error goes down. Example on 20 000
 with one thread: one `local` pass took 10 s and lowered the error from 0.0912 to 0.0900, one
 `adagrad` iteration took 3 s and reached 0.0858.
 
+**Memory:** the tuner keeps each training position as its FEN line and sets up the board only
+while it evaluates it, block by block. 3.35 million positions need about 0.7 GB with
+`--method adagrad`, so several million positions fit on an ordinary computer.
+
 ### Training data from self-play
 
 `datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` (UCI mode, console mode or
