@@ -24,6 +24,7 @@ command starts the console mode.
 | `--book <file>` | Sets `MainBookFile` and `OwnBook` = true. |
 | `--syzygy <path>` | Sets `SyzygyPath`. |
 | `--option "<name>=<value>"` | Sets any UCI option (name case-insensitive, may contain spaces, e.g. `--option "Move Overhead=100"`). Repeatable. For a button: `--option "Clear Hash"`. |
+| `--config <file>` | Reads this startup file instead of `sice.ini` / `~/.sice.ini` (see [Startup file](#startup-file-siceini)). If it cannot be read, SiCE exits with code 2. |
 | `--no-ini` | Does not read the startup file (see [Startup file](#startup-file-siceini)). |
 
 | Command | Effect |
@@ -84,6 +85,10 @@ The values become the defaults that `uci` reports, like command line parameters.
 parameters are applied afterwards and win, and a `setoption` from the GUI wins over both.
 Unknown options and unreadable lines give `info string warning: <file> line <n>: …`.
 `--no-ini` skips the file (useful for tests and benchmarks); `--help` and `--version` never read it.
+
+`--config <file>` reads the given file instead, for example to keep several setups side by side
+(`sice --config tal.ini`, `sice --config analysis.ini`). The automatic search is then skipped. If
+the file cannot be read, SiCE prints `error: cannot read config file <file>` and exits with code 2.
 
 ## Console mode
 
