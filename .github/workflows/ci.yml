@@ -169,8 +169,11 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          sudo apt-get install -y timeout || true
-          brew install timeout || true
+          # timeout is part of coreutils: preinstalled on Linux, GNU names via gnubin on macOS
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            brew install coreutils
+            echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          fi
 
       - name: Set up test environment
         run: |
