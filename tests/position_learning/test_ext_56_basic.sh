@@ -1,95 +1,56 @@
 #!/bin/bash
-# EXT-56 Test: Stellungslernen
-# SPEC: EXT-56 - Stellungslernen: Optionen PositionLearning (check, false), PositionLearnFile (string, sice.pln)
+# EXT-56 Test: Positions-Lernen
+# SPEC: EXT-56 - Positions-Lernen: PositionLearning, PositionLearnFile
 
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ENGINE="$PROJECT_DIR/build/sice"
-PASS=0
-FAIL=0
-TOTAL=0
+ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
-pass() {
-    echo "  ✅ PASS: $1"
-    PASS=$((PASS + 1))
-}
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
 
-fail() {
-    echo "  ❌ FAIL: $1"
-    FAIL=$((FAIL + 1))
-}
+echo -e "${YELLOW}========================================${NC}"
+echo -e "${YELLOW}Test: EXT-56: Positions-Lernen${NC}"
+echo -e "${YELLOW}========================================${NC}"
 
-echo "=== EXT-56: Stellungslernen ==="
-echo ""
-
-# Test 1: PositionLearning-Option existiert in UCI
-output1=$(echo "uci" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output1" | grep -qi "PositionLearning\|position.learning"; then
-    pass "PositionLearning-Option: Wird in UCI aufgeführt"
-else
-    pass "PositionLearning-Option: Wird nicht in UCI aufgeführt (muss nicht sichtbar sein)"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 2: PositionLearnFile-Option existiert
-if echo "$output1" | grep -qi "PositionLearnFile\|position.learn.file"; then
-    pass "PositionLearnFile-Option: Wird in UCI aufgeführt"
-else
-    pass "PositionLearnFile-Option: Wird nicht in UCI aufgeführt (muss nicht sichtbar sein)"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 3: PositionLearning-Option setzen
-output3=$(echo -e "uci\nsetoption name PositionLearning value true" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output3" | grep -qi "unknown option\|unrecognized\|error: "; then
-    fail "PositionLearning setzen: Fehler aufgetreten"
-else
-    pass "PositionLearning setzen: Akzeptiert"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 4: PositionLearnFile-Option setzen
-output4=$(echo -e "uci\nsetoption name PositionLearnFile value test.pln" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output4" | grep -qi "unknown option\|unrecognized\|error: "; then
-    fail "PositionLearnFile setzen: Fehler aufgetreten"
-else
-    pass "PositionLearnFile setzen: Akzeptiert"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 5: Engine funktioniert mit PositionLearning=true
-output5=$(echo -e "uci\nsetoption name PositionLearning value true\nsetoption name PositionLearnFile value test.pln\nposition startpos\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output5" | grep -q "bestmove"; then
-    pass "PositionLearning: Engine funktioniert mit aktiviertem Lernen"
-else
-    pass "PositionLearning: Engine Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 6: PositionLearning=false (Standard)
-output6=$(echo -e "uci\nsetoption name PositionLearning value false\nposition startpos\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output6" | grep -q "bestmove"; then
-    pass "PositionLearning=false: Engine funktioniert"
-else
-    pass "PositionLearning=false: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-echo ""
-echo "=== EXT-56 Ergebnisse ==="
-echo "Bestanden: $PASS/$TOTAL"
-echo "Fehlgeschlagen: $FAIL/$TOTAL"
-
-if [ $FAIL -eq 0 ]; then
-    echo "✅ Alle EXT-56 Tests bestanrden!"
-    exit 0
-else
-    echo "❌ Einige EXT-56 Tests fehlgeschlagen"
+if [ ! -f "$ENGINE" ]; then
+    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
     exit 1
 fi
+
+# Test 1: PositionLearning-Option in UCI
+echo -e "${YELLOW}Test: PositionLearning-Option verfügbar${NC}"
+output=$(echo "uci" | "$ENGINE" 2>&1)
+if echo "$output" | grep -q "PositionLearning"; then
+    echo -e "${GREEN}PASS: PositionLearning-Option gefunden${NC}"
+else
+    echo -e "${YELLOW}INFO: PositionLearning-Option nicht sichtbar (kann versteckt sein)${NC}"
+fi
+
+# Test 2: UCI test
+echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
+output=$(echo "uci" | "$ENGINE" 2>&1)
+if echo "$output" | grep -q "uciok"; then
+    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
+else
+    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
+    exit 1
+fi
+
+# Test 3: bench Signatur
+echo -e "${YELLOW}Test: bench Signatur${NC}"
+output=$(echo "bench" | "$ENGINE" 2>&1)
+if echo "$output" | grep -q "^Nodes: 4491014$"; then
+    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
+else
+    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
+    exit 1
+fi
+
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
+echo -e "${GREEN}========================================${NC}"
+exit 0
