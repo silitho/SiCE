@@ -321,6 +321,7 @@ struct LineTables {
     std::uint64_t between[64][64] = {};
     std::uint64_t line[64][64] = {};
     LineTables() {
+        chess::attacks::initAttacks();  // built during static initialisation: the slider tables must exist
         for (int a = 0; a < 64; ++a)
             for (int b = 0; b < 64; ++b) {
                 for (const bool diag : {true, false}) {
@@ -339,10 +340,10 @@ struct LineTables {
     }
 };
 
-const LineTables& lineTables() {
-    static const LineTables t;
-    return t;
-}
+// A namespace-scope object instead of a function-local static: givesCheck and checkInfo run at
+// almost every node and would otherwise check the initialisation guard each time.
+const LineTables kLineTables;
+inline const LineTables& lineTables() { return kLineTables; }
 
 }  // namespace
 
@@ -396,6 +397,26 @@ bool Position::givesCheck(Move m) const {
     if (ci.checkSq[static_cast<int>(board_.at<PieceType>(m.from()))] & (1ULL << to)) return true;
     if (ci.discoverers & (1ULL << from)) return !(lineTables().line[from][to] & (1ULL << ci.ksq.index()));
     return false;
+}
+
+void Position::legalQuietChecks(Movelist& moves) const {
+    Movelist quiets;
+    legalQuiets(quiets);
+    moves.clear();
+    if (quiets.empty()) return;
+    const CheckInfo& ci = checkInfo();
+    const std::uint64_t kingBit = 1ULL << ci.ksq.index();
+    for (const auto& m : quiets) {
+        bool check;
+        if (m.typeOf() != Move::NORMAL) {
+            check = board_.givesCheck(m) != chess::CheckType::NO_CHECK;
+        } else {
+            const int from = m.from().index(), to = m.to().index();
+            check = (ci.checkSq[static_cast<int>(board_.at<PieceType>(m.from()))] & (1ULL << to)) ||
+                    ((ci.discoverers & (1ULL << from)) && !(lineTables().line[from][to] & kingBit));
+        }
+        if (check) moves.add(m);
+    }
 }
 
 std::string Position::fen() const { return board_.getFen(true); }
