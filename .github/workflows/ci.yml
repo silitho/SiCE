@@ -5,6 +5,8 @@ name: SiCE CI
 #   bench signature and perft check; the packages are kept as artifacts
 # - signature: the bench node count must be the same on all platforms
 # - test-*: the QA test suites run against the built programs
+# - test-fuzz: Fuzz testing for robustness (ERR-07)
+# - test-security: Security tests (memory, input, concurrency, valgrind)
 # - release: for a tag v*, the packages are attached to a GitHub release
 
 on:
@@ -16,6 +18,11 @@ on:
     inputs:
       run_all_tests:
         description: 'Run all tests including long-running performance tests'
+        required: false
+        default: false
+        type: boolean
+      run_fuzz_tests:
+        description: 'Run fuzz tests (5000 commands)'
         required: false
         default: false
         type: boolean
@@ -245,6 +252,24 @@ jobs:
           fi
         timeout-minutes: 5
 
+      - name: Run New UCI Tests (UCI-14, UCI-15)
+        run: |
+          if [ -x tests/uci/run_all_uci_14_15_tests.sh ]; then
+            cd tests/uci && ./run_all_uci_14_15_tests.sh
+          else
+            echo "New UCI tests not found"
+          fi
+        timeout-minutes: 5
+
+      - name: Run PRF-10 Test
+        run: |
+          if [ -x tests/profile/run_prf_10_test.sh ]; then
+            cd tests/profile && ./run_prf_10_test.sh
+          else
+            echo "PRF-10 test not found"
+          fi
+        timeout-minutes: 5
+
       - name: Run Timing Tests
         run: |
           if [ -x tests/timing/run_all_timing_tests.sh ]; then
@@ -299,6 +324,11 @@ jobs:
       - name: Run Performance Tests (Memory)
         run: |
           cd tests/performance && ./test_nfr06_memory.sh
+        timeout-minutes: 10
+
+      - name: Run Performance Tests (SMP Scaling, NFR-08)
+        run: |
+          cd tests/performance && ./test_nfr08_smp_scaling.sh
         timeout-minutes: 10
 
       - name: Upload performance results
@@ -390,6 +420,46 @@ jobs:
           path: tests/results/
           retention-days: 7
 
+  test-fuzz:
+    name: Fuzz Testing (ERR-07)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.run_fuzz_tests == 'true')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sice-linux-x86-64
+          path: build
+
+      - name: Make executable
+        run: chmod +x build/sice
+
+      - name: Install coreutils (for timeout)
+        run: sudo apt-get update && sudo apt-get install -y coreutils
+
+      - name: Set up test environment
+        run: |
+          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+
+      - name: Run Fuzz Test (5000 commands)
+        run: |
+          cd tests/fuzz && ./fuzz_test.sh 5000
+        timeout-minutes: 15
+
+      - name: Upload fuzz test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-results
+          path: /tmp/sice_fuzz_*.log
+          retention-days: 7
+
   test-windows:
     name: Windows Tests
     needs: build
@@ -410,7 +480,7 @@ jobs:
 
   summary:
     name: Test Summary
-    needs: [signature, test-functional, test-performance, test-security, test-windows]
+    needs: [signature, test-functional, test-performance, test-security, test-fuzz, test-windows]
     runs-on: ubuntu-latest
     if: always()
 
