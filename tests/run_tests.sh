@@ -122,6 +122,7 @@ run_test_dir "cli" "ARG-01, ARG-02, ARG-03, ARG-04, ARG-05, ARG-06, ARG-07, ARG-
 run_test "UCI Basic Tests" "$PROJECT_DIR/tests/uci/test_uci_basic.sh" "UCI-01, UCI-02, UCI-03, UCI-10, MOD-02, MOD-06"
 run_test "UCI Complete Tests" "$PROJECT_DIR/tests/uci/test_uci_complete.sh" "UCI-04, UCI-05, UCI-06, UCI-07, UCI-08, UCI-09"
 run_test "UCI Extensions (MultiPV/Ponder)" "$PROJECT_DIR/tests/uci/run_all_uci_ext_tests.sh" "SRC-09, UCI-08"
+run_test "UCI-14 & UCI-15 Tests" "$PROJECT_DIR/tests/uci/run_all_uci_14_15_tests.sh" "UCI-14, UCI-15"
 
 # ========================================================================
 # Schicht 1.5: CLI Konsolenmodus & Fehlerbehandlung
@@ -183,6 +184,7 @@ echo "RODENT-PROFILE (ME-14)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 run_test_dir "profile" "PRF-01, PRF-02, PRF-03, PRF-04, PRF-05, PRF-06, PRF-07, PRF-08, PRF-09, PRF-10"
+run_test "PRF-10 (<empty> Test)" "$PROJECT_DIR/tests/profile/run_prf_10_test.sh" "PRF-10"
 
 # ========================================================================
 # Chess960 (ME-14, SPEC §14)
