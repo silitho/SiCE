@@ -199,8 +199,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Create test session directory
         run: mkdir -p /tmp/sice_test_session
@@ -251,8 +251,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Run Phase 1 EXT Tests (Search)
         run: |
@@ -324,8 +324,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Run Security Tests
         run: |
@@ -364,8 +364,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Run Fuzz Test (5000 commands)
         run: |
@@ -401,8 +401,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Run Performance Tests (NPS)
         run: |
@@ -457,8 +457,8 @@ jobs:
 
       - name: Set up test environment
         run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
 
       - name: Run WAC Taktik Test (NFR-04)
         run: |
@@ -506,6 +506,9 @@ jobs:
           ../tests/perft/test_perft.sh
           ../tests/uci/test_uci_basic.sh
         timeout-minutes: 10
+        env:
+          SICE_ENGINE: $GITHUB_WORKSPACE/build/sice
+          SICE_PROJECT_DIR: $GITHUB_WORKSPACE
 
       - name: Generate coverage report
         run: |
