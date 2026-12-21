@@ -103,7 +103,7 @@
 | **Performance (Kategorie C)** | 4 | **~7-8 Stunden** | Langlaufende Performance-Tests (200+ Partien) |
 | **Tournaments** | 2 | **~8-10 Min.** | Fastchess + Banksia |
 
-**Runner**: `./tests/run_langlebige_tests.sh` (für Kategorie C)
+**Runner**: `./tests/run_longrunning_tests.sh` (für Kategorie C)
 
 ---
 
@@ -197,7 +197,7 @@ Die folgenden Tests suchten nach `error\|Error` und trafen auf Optionsnamen wie 
 
 Performance- und Timing-Tests wurden aus dem Haupt-Runner entfernt:
 - **run_tests.sh**: Führt nur schnelle Tests aus (26 Suiten)
-- **run_langlebige_tests.sh**: Separater Runner für Langläufer
+- **run_longrunning_tests.sh**: Separater Runner für Langläufer
 
 ---
 
@@ -410,7 +410,7 @@ Result:
 - **Tournament-Tests**: 
   - Fastchess: `./tests/tournaments/tools/run_fastchess_all.sh` (tc=10+0)
   - Banksia: `./tests/tournaments/tools/run_banksia_all.sh` (movetime 0.01)
-- **Langlaufende Tests**: `./tests/run_langlebige_tests.sh` (Performance Kategorie C + Timing)
+- **Langlaufende Tests**: `./tests/run_longrunning_tests.sh` (Performance Kategorie C + Timing)
 
 ---
 
