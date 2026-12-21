@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "chess-library/chess.hpp"
+#include "params.h"
 
 namespace sice {
 
@@ -92,7 +93,10 @@ class Position {
         history_.push_back(m);
         keys_.push_back(board_.hash());
         pfnStack_.push_back(pliesFromNull_++);
+        pstStack_.push_back(pst_);
+        if (IncrementalPst) pstMove(m);
         board_.makeMove(m);
+        if (IncrementalPst && pst_.version == 0) pstRefresh();
     }
     void unmakeMove(Move m) {
         board_.unmakeMove(m);
@@ -100,6 +104,8 @@ class Position {
         keys_.pop_back();
         pliesFromNull_ = pfnStack_.back();
         pfnStack_.pop_back();
+        pst_ = pstStack_.back();
+        pstStack_.pop_back();
     }
     void makeNullMove() {
         keys_.push_back(board_.hash());
@@ -143,6 +149,17 @@ class Position {
 
     const chess::Board& board() const { return board_; }
 
+    // FR-149: piece-square sums of both PST styles, kept up to date by makeMove so that the
+    // evaluation need not loop over all pieces. [primary/secondary][side]. Valid only while
+    // version equals evalParamsVersion; otherwise the evaluation sums the tables itself.
+    static constexpr bool IncrementalPst = true;
+    struct PstSums {
+        int mg[2][2] = {};
+        int eg[2][2] = {};
+        std::uint32_t version = 0;  // evalParamsVersion the sums belong to, 0 = invalid
+    };
+    const PstSums& pstSums() const { return pst_; }
+
     // True if the castling field of a FEN can only be read as Chess960 (Shredder-FEN letters).
     static bool fenLooksLike960(const std::string& fen);
 
@@ -154,6 +171,10 @@ class Position {
     std::vector<Key> keys_;
     std::vector<int> pfnStack_;
     int pliesFromNull_ = 0;
+    PstSums pst_;
+    std::vector<PstSums> pstStack_;
+    void pstMove(Move m);  // applies the PST change of m (before it is made on the board)
+    void pstRefresh();     // sums all pieces with the current parameters
 
     // Check information of the position with the given key (see givesCheck), one slot per
     // number of moves made, so that returning from a child finds the parent's entry again.
