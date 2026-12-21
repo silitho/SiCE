@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The one start script for engine matches in this folder (ME-195).
 
-    python3 tools/run_match.py sice_vs_stockfish --games 100
-    python3 tools/run_match.py sice_vs_arasan --games 1000 --concurrency 4
-    python3 tools/run_match.py sice_vs_stockfish --opponent-elo 2000 --target-elo 2000 --games 1000
+    python3 tools/run_match.py sice_vs_stockfish --manager fastchess --games 100
+    python3 tools/run_match.py sice_vs_arasan --manager fastchess --games 1000 --concurrency 4
+    python3 tools/run_match.py sice_vs_stockfish --manager fastchess --opponent-elo 2000 --target-elo 2000 --games 1000
     python3 tools/run_match.py sice_vs_all --manager banksia --games 10
 
 Steps: copy build/sice to engines/sice/, stop if its version differs from CMakeLists.txt,
@@ -163,7 +163,7 @@ def evaluate(w, d, l):
 def main():
     p = argparse.ArgumentParser(description="Play and evaluate an engine match with SiCE.")
     p.add_argument("match", choices=["sice_vs_stockfish", "sice_vs_arasan", "sice_vs_all"])
-    p.add_argument("--manager", choices=["fastchess", "banksia"], default="fastchess")
+    p.add_argument("--manager", choices=["fastchess", "banksia"], required=True, help="tournament manager")
     p.add_argument("--games", type=int, default=100, help="games per pair of engines")
     p.add_argument("--tc", default="10+0.1", help="seconds per game + increment (SPEC: 10+0.1)")
     p.add_argument("--concurrency", type=int, default=1)

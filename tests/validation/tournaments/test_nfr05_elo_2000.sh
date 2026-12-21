@@ -10,7 +10,7 @@
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESULT=0
 for MATCH in sice_vs_stockfish sice_vs_arasan; do
-    python3 "$DIR/tools/run_match.py" "$MATCH" --opponent-elo 2000 --target-elo 2000 \
+    python3 "$DIR/tools/run_match.py" "$MATCH" --manager fastchess --opponent-elo 2000 --target-elo 2000 \
         --tc 10+0.1 --games "${1:-1000}" --concurrency "${2:-1}"
     CODE=$?
     [ "$CODE" -gt "$RESULT" ] && RESULT=$CODE
