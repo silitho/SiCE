@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -133,22 +134,23 @@ int whiteEval(const Position& p) {
     return p.sideToMove() == Color::WHITE ? v : -v;
 }
 
+// The samples are kept as FEN strings only. A Position is set up when it is needed, one per
+// worker thread, so memory stays at about 100 bytes per sample (a Position with its history
+// buffers is far larger). This lets the tuner hold several million positions (ME-171).
 class Tuner {
    public:
-    Tuner(std::vector<Sample> data, int threads) : data_(std::move(data)), threads_(std::max(1, threads)) {
-        positions_.resize(data_.size());
-        for (std::size_t i = 0; i < data_.size(); ++i) positions_[i].setFen(data_[i].fen);
-    }
+    Tuner(std::vector<Sample> data, int threads) : data_(std::move(data)), threads_(std::max(1, threads)) {}
 
     // Scores (White's view) of all samples with the current parameters.
     void scoreAll(std::vector<int>& scores) {
         scores.resize(data_.size());
         std::atomic<std::size_t> next{0};
         auto work = [&] {
+            Position p;
             for (std::size_t i; (i = next.fetch_add(256)) < data_.size();) {
                 const std::size_t end = std::min(data_.size(), i + 256);
                 for (std::size_t j = i; j < end; ++j) {
-                    Position p = positions_[j];
+                    p.setFen(data_[j].fen);
                     const int v = qsearch(p, -32000, 32000, 8);
                     scores[j] = p.sideToMove() == Color::WHITE ? v : -v;
                 }
@@ -192,11 +194,11 @@ class Tuner {
     std::size_t size() const { return data_.size(); }
     double result(std::size_t i) const { return data_[i].result; }
 
-    // Quiet leaves of all samples with the current parameters (FR-74).
-    void leaves(std::vector<Position>& out) {
-        out.resize(data_.size());
-        parallelFor(data_.size(), threads_, [&](std::size_t j) {
-            Position p = positions_[j];
+    // Quiet leaves of the samples [first, first + out.size()) with the current parameters (FR-74).
+    void leaves(std::size_t first, std::vector<Position>& out) {
+        parallelFor(out.size(), threads_, [&](std::size_t j) {
+            Position p;
+            p.setFen(data_[first + j].fen);
             qsearchLeaf(p, -32000, 32000, 8, out[j]);
         });
     }
@@ -204,7 +206,6 @@ class Tuner {
 
    private:
     std::vector<Sample> data_;
-    std::vector<Position> positions_;
     int threads_;
     double k_ = 1.0;
 };
@@ -224,44 +225,82 @@ bool isWeight(int slot) { return std::string(paramInfo[slot].id).rfind("W_", 0) 
 // evaluation, then runs `epochs` Adagrad steps on that linear model (cheap: no evaluation
 // needed) and finally checks the rounded parameters with the real qsearch error. A change is
 // kept only if the real error goes down; otherwise the step size is halved.
+// Memory (ME-171): the leaves exist only for one block of samples at a time, and the
+// coefficients are stored once in compressed rows (parameter index and value per entry).
 double tuneAdagrad(Tuner& tuner, const std::vector<int>& slots, int iterations, int epochs, double rate, double best) {
     const std::size_t n = tuner.size();
     const std::size_t m = slots.size();
     const double kk = tuner.k() * std::log(10.0) / 400.0;
-    std::vector<Position> leaf;
+    constexpr std::size_t Block = 16384;
+    std::vector<int> step(m);
+    for (std::size_t j = 0; j < m; ++j) step[j] = std::max(2, std::abs(paramInfo[slots[j]].def) / 10);
     for (int it = 1; it <= iterations; ++it) {
-        tuner.leaves(leaf);
-        std::vector<double> base(n);
-        parallelFor(n, tuner.threads(), [&](std::size_t i) { base[i] = whiteEval(leaf[i]); });
-        // Sparse coefficients d(eval)/d(parameter) per sample.
-        std::vector<std::vector<std::pair<int, float>>> coef(n);
-        std::vector<int> plus(n), minus(n);
-        for (std::size_t j = 0; j < m; ++j) {
-            const auto v = static_cast<EvalValue>(slots[j]);
-            const int old = evalParams.values[v];
-            const int d = std::max(2, std::abs(paramInfo[v].def) / 10);
-            evalParams.values[v] = old + d;
-            evalParamsChanged();
-            parallelFor(n, tuner.threads(), [&](std::size_t i) { plus[i] = whiteEval(leaf[i]); });
-            evalParams.values[v] = old - d;
-            evalParamsChanged();
-            parallelFor(n, tuner.threads(), [&](std::size_t i) { minus[i] = whiteEval(leaf[i]); });
-            evalParams.values[v] = old;
-            evalParamsChanged();
-            for (std::size_t i = 0; i < n; ++i)
-                if (plus[i] != minus[i]) coef[i].emplace_back(static_cast<int>(j), static_cast<float>(plus[i] - minus[i]) / (2.0f * d));
+        // Sparse coefficients d(eval)/d(parameter): row i holds entries rowStart[i] .. rowStart[i + 1].
+        std::vector<float> base(n);
+        std::vector<std::uint32_t> rowStart(n + 1, 0);
+        std::vector<std::uint16_t> colIndex;
+        std::vector<float> colValue;
+        {
+            std::vector<Position> leaf;
+            std::vector<int> plus, minus;
+            std::vector<float> diff;
+            for (std::size_t first = 0; first < n; first += Block) {
+                const std::size_t len = std::min(Block, n - first);
+                leaf.resize(len);
+                plus.resize(len);
+                minus.resize(len);
+                diff.assign(len * m, 0.0f);
+                tuner.leaves(first, leaf);
+                parallelFor(len, tuner.threads(), [&](std::size_t i) { base[first + i] = static_cast<float>(whiteEval(leaf[i])); });
+                for (std::size_t j = 0; j < m; ++j) {
+                    const auto v = static_cast<EvalValue>(slots[j]);
+                    const int old = evalParams.values[v];
+                    evalParams.values[v] = old + step[j];
+                    evalParamsChanged();
+                    parallelFor(len, tuner.threads(), [&](std::size_t i) { plus[i] = whiteEval(leaf[i]); });
+                    evalParams.values[v] = old - step[j];
+                    evalParamsChanged();
+                    parallelFor(len, tuner.threads(), [&](std::size_t i) { minus[i] = whiteEval(leaf[i]); });
+                    evalParams.values[v] = old;
+                    evalParamsChanged();
+                    for (std::size_t i = 0; i < len; ++i)
+                        if (plus[i] != minus[i]) diff[i * m + j] = static_cast<float>(plus[i] - minus[i]) / (2.0f * step[j]);
+                }
+                for (std::size_t i = 0; i < len; ++i) {
+                    for (std::size_t j = 0; j < m; ++j)
+                        if (diff[i * m + j] != 0.0f) {
+                            colIndex.push_back(static_cast<std::uint16_t>(j));
+                            colValue.push_back(diff[i * m + j]);
+                        }
+                    rowStart[first + i + 1] = static_cast<std::uint32_t>(colIndex.size());
+                }
+            }
         }
         std::vector<double> x0(m), x(m), g2(m, 0.0), grad(m);
         for (std::size_t j = 0; j < m; ++j) x0[j] = x[j] = evalParams.values[slots[j]];
+        const int nt = tuner.threads();
+        std::vector<std::vector<double>> partial(nt, std::vector<double>(m));
         for (int e = 0; e < epochs; ++e) {
+            // Each thread sums the gradient of one contiguous range of samples.
+            std::vector<std::thread> pool;
+            auto work = [&](int t) {
+                std::vector<double>& gr = partial[t];
+                std::fill(gr.begin(), gr.end(), 0.0);
+                const std::size_t lo = n * t / nt, hi = n * (t + 1) / nt;
+                for (std::size_t i = lo; i < hi; ++i) {
+                    double ev = base[i];
+                    for (std::uint32_t q = rowStart[i]; q < rowStart[i + 1]; ++q) ev += colValue[q] * (x[colIndex[q]] - x0[colIndex[q]]);
+                    const double s = sigmoid(tuner.k(), ev);
+                    const double g = -2.0 * (tuner.result(i) - s) * s * (1.0 - s) * kk / static_cast<double>(n);
+                    for (std::uint32_t q = rowStart[i]; q < rowStart[i + 1]; ++q) gr[colIndex[q]] += g * colValue[q];
+                }
+            };
+            for (int t = 1; t < nt; ++t) pool.emplace_back(work, t);
+            work(0);
+            for (auto& t : pool) t.join();
             std::fill(grad.begin(), grad.end(), 0.0);
-            for (std::size_t i = 0; i < n; ++i) {
-                double ev = base[i];
-                for (const auto& [j, c] : coef[i]) ev += c * (x[j] - x0[j]);
-                const double s = sigmoid(tuner.k(), ev);
-                const double g = -2.0 * (tuner.result(i) - s) * s * (1.0 - s) * kk / static_cast<double>(n);
-                for (const auto& [j, c] : coef[i]) grad[j] += g * c;
-            }
+            for (const auto& gr : partial)
+                for (std::size_t j = 0; j < m; ++j) grad[j] += gr[j];
             for (std::size_t j = 0; j < m; ++j) {
                 g2[j] += grad[j] * grad[j];
                 if (g2[j] <= 0) continue;
