@@ -253,9 +253,12 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-23 | XBoard/CECP | xboard/test_ext23_xboard.sh | ✅ | tests/xboard/ |
 | EXT-24 | Buch aus PGN | book_from_pgn/test_ext24.sh | ✅ | tests/book_from_pgn/ |
 | EXT-25 | annotate-Befehl | annotate/test_ext_25_basic.sh | ✅ | tests/annotate/ |
+| EXT-27 | Syzygy-Steuerung | syzygy/test_ext_27_syzygy_control.sh | ✅ | tests/syzygy/ | **NEU**
+| EXT-40 | Analysemodus | uci/test_ext_40_analyse_mode.sh | ✅ | tests/uci/ | **NEU**
 | EXT-43 | Buch-Lernen | book_learning/test_ext_43_basic.sh | ✅ | tests/book_learning/ |
 | EXT-50 | Swindle | swindle/test_ext_50_basic.sh | ✅ | tests/swindle/ |
 | EXT-52 | Fingerprint | fingerprint/test_fp_01_hash.sh | ✅ | tests/fingerprint/ |
+| EXT-53 | Personality Auswahlliste | uci/test_ext_53_personality.sh | ✅ | tests/uci/ | **NEU**
 | EXT-54 | Online-Buch | online/test_ext_54.sh | ✅ | tests/online/ |
 | EXT-56 | Positions-Lernen | position_learning/test_ext_56_basic.sh | ✅ | tests/position_learning/ |
 
