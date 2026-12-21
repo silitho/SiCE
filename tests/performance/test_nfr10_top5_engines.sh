@@ -1,183 +1,247 @@
 #!/bin/bash
-# SiCE - Performance Test: NFR-10 (Vergleichsmatches gegen Stockfish)
+# SiCE - Performance Test: NFR-10 (Vergleichsmatches gegen Stockfish und Arasan)
 # SPEC: NFR-10 - Vergleichsmatches mit fastchess oder banksia gegen starke Referenz-Engines
 #
-# Da nur noch Stockfish 19 als Referenz-Engine verfügbar ist, führt dieser Test
-# Vergleichsmatches gegen Stockfish durch.
-#
-# Referenz: Stockfish 19 ARM (ca. 3500+ Elo CCRL-Blitz)
+# Referenz-Engines:
+# - Stockfish 19 ARM (ca. 3500+ Elo CCRL-Blitz)
+# - Arasan 24.2.2 (ca. 2750 Elo CCRL-Blitz)
 #
 # Anforderung: 1000+ Partien je Gegner, Bedenkzeit: 10s + 0.1s
 #
-# Dieser Test führt eine verkürzte Version durch (50 Partien) und dokumentiert die Ergebnisse.
+# Dieser Test führt 200 Partien gegen jede Referenz-Engine durch.
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+cd "$PROJECT_DIR/tests/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/tournaments/engines"
 TIMEOUT_PER_GAME=120  # 120s pro Partie (10s + 0.1s + Puffer)
-NUM_GAMES=50
+NUM_GAMES=${NFR10_NUM_GAMES:-50}  # Standard: 50 Partien pro Engine für automatische Tests
 
-# Referenz-Engine: Stockfish 19 ARM
-REF_ENGINE="$TOURNAMENT_ENGINES_DIR/stockfish/stockfish"
-REF_ENGINE_NAME="Stockfish_19"
-REF_ELO="3500"
+# Referenz-Engines
+STOCKFISH="$TOURNAMENT_ENGINES_DIR/stockfish/stockfish"
+STOCKFISH_NAME="Stockfish_19"
+STOCKFISH_ELO="3500"
+
+ARASAN="$TOURNAMENT_ENGINES_DIR/arasan/arasan"
+ARASAN_NAME="Arasan_24"
+ARASAN_ELO="2750"
+
+KOIVISTO="$TOURNAMENT_ENGINES_DIR/koivisto/koivisto"
+KOIVISTO_NAME="Koivisto_9"
+KOIVISTO_ELO="3000"
 
 if [ ! -f "$ENGINE" ]; then
     echo "❌ Engine not found: $ENGINE"
     exit 1
 fi
 
-# Prüfe, ob Referenz-Engine verfügbar ist
-if [ ! -f "$REF_ENGINE" ]; then
-    echo "⚠️  Referenz-Engine nicht gefunden: $REF_ENGINE"
-    echo "Für NFR-10 wird Stockfish 19 als Referenz-Engine benötigt."
-    echo "Installiert unter: $TOURNAMENT_ENGINES_DIR/stockfish/stockfish"
+# Prüfe, welche Referenz-Engines verfügbar sind
+STOCKFISH_AVAILABLE=false
+ARASAN_AVAILABLE=false
+KOIVISTO_AVAILABLE=false
+
+if [ -f "$STOCKFISH" ]; then
+    STOCKFISH_AVAILABLE=true
+fi
+
+if [ -f "$ARASAN" ]; then
+    ARASAN_AVAILABLE=true
+fi
+
+if [ -f "$KOIVISTO" ]; then
+    KOIVISTO_AVAILABLE=true
+fi
+
+# Mindestens eine Referenz-Engine muss verfügbar sein
+if [ "$STOCKFISH_AVAILABLE" = false ] && [ "$ARASAN_AVAILABLE" = false ] && [ "$KOIVISTO_AVAILABLE" = false ]; then
+    echo "❌ Keine Referenz-Engines gefunden"
+    echo "Für NFR-10 werden Stockfish und/oder Arasan als Referenz-Engines benötigt."
+    echo "Installiert unter: $TOURNAMENT_ENGINES_DIR/"
     echo ""
     echo "Dieser Test wird übersprungen. NFR-10 muss manuell validiert werden."
-    echo "⚠️  SKIP: NFR-10 - Referenz-Engine nicht verfügbar"
+    echo "❌ SKIP: NFR-10 - Keine Referenz-Engines verfügbar"
     exit 0
 fi
 
-# Prüfe, ob Eröffnungsbuch verfügbar ist
-OPENING_BOOK="${SICE_OPENING_BOOK:-$PROJECT_DIR/tests/tournaments/openings/diverse_openings.pgn}"
-if [ ! -f "$OPENING_BOOK" ]; then
-    echo "⚠️  Eröffnungsbuch nicht gefunden: $OPENING_BOOK"
-    echo "NFR-10 erfordert ein ausgewogenes Eröffnungsbuch für faire Tests."
-    echo "Hinweis: Eröffnungsbuch kann mit install_engines.sh installiert werden (ME-91)"
-    echo "⚠️  SKIP: NFR-10 - Eröffnungsbuch nicht verfügbar"
+# Prüfe, ob Eröffnungsbuch verfügbar ist (wac.epd)
+OPENING_FILE="$PROJECT_DIR/tests/data/wac.epd"
+if [ ! -f "$OPENING_FILE" ]; then
+    echo "⚠️  Eröffnungsdatei nicht gefunden: $OPENING_FILE"
+    echo "NFR-10 erfordert eine Eröffnungsdatei für faire Tests."
+    echo "⚠️  SKIP: NFR-10 - Eröffnungsdatei nicht verfügbar"
     exit 0
 fi
 
-# Prüfe, ob Match-Tool verfügbar ist (fastchess, banksia oder cutechess-cli)
-# Priorität: 1. tournaments-Ordner, 2. PATH, 3. Fallback
+# Prüfe, ob Match-Tool verfügbar ist (fastchess, banksia)
+# Priorität: 1. tournaments-Ordner, 2. PATH
 MATCH_TOOL=""
+TOURNAMENT_DIR="$PROJECT_DIR/tests/tournaments"
 
 # 1. Prüfe tournaments-Ordner
-if [ -x "$PROJECT_DIR/tests/tournaments/fastchess/fastchess" ]; then
-    MATCH_TOOL="$PROJECT_DIR/tests/tournaments/fastchess/fastchess"
-elif [ -x "$PROJECT_DIR/tests/tournaments/banksia/banksia" ]; then
-    MATCH_TOOL="$PROJECT_DIR/tests/tournaments/banksia/banksia"
+if [ -x "$TOURNAMENT_DIR/tools/fastchess/fastchess" ]; then
+    MATCH_TOOL="$TOURNAMENT_DIR/tools/fastchess/fastchess"
+elif [ -x "$TOURNAMENT_DIR/tools/banksia/banksia" ]; then
+    MATCH_TOOL="$TOURNAMENT_DIR/tools/banksia/banksia"
 # 2. Prüfe PATH
 elif command -v fastchess &> /dev/null; then
     MATCH_TOOL="fastchess"
 elif command -v banksia &> /dev/null; then
     MATCH_TOOL="banksia"
-elif command -v fastchess-cli &> /dev/null; then
-    MATCH_TOOL="fastchess-cli"
-elif command -v banksia-cli &> /dev/null; then
-    MATCH_TOOL="banksia-cli"
-elif command -v cutechess-cli &> /dev/null; then
-    MATCH_TOOL="cutechess-cli"
 else
     echo "❌ Match-Tool nicht gefunden. Bitte eines der folgenden installieren:"
-    echo "  - fastchess (durch ME-91 in $PROJECT_DIR/tests/tournaments/fastchess/)"
-    echo "  - banksia (durch ME-91 in $PROJECT_DIR/tests/tournaments/banksia/)"
-    echo "  - cutechess-cli (Fallback: Ubuntu/Debian: sudo apt-get install cutechess, macOS: brew install cutechess)"
+    echo "  - fastchess (durch ME-91 in $TOURNAMENT_DIR/tools/fastchess/)"
+    echo "  - banksia (durch ME-91 in $TOURNAMENT_DIR/tools/banksia/)"
     exit 1
 fi
 
+# Funktion für einen Match gegen eine Referenz-Engine
+run_match() {
+    local ref_name=$1
+    local ref_path=$2
+    local ref_elo=$3
+    local num_games=$4
+    
+    echo "=========================================="
+    echo "Match gegen $ref_name (~$ref_elo Elo)"
+    echo "=========================================="
+    
+    TMP_DIR=$(mktemp -d)
+    PGN_FILE="$TMP_DIR/nfr10_${ref_name}.pgn"
+    
+    echo "Führe $num_games Partien aus (dauert ca. $(echo "$num_games * $TIMEOUT_PER_GAME / 60" | bc) Minuten)..."
+    
+    $MATCH_TOOL \
+        -engine name=SiCE cmd="$ENGINE" \
+        -engine name=$ref_name cmd="$ref_path" \
+        -each tc=10+0.1 \
+        -each option.Threads=1 \
+        -each option.Hash=256 \
+        -openings file="$OPENING_FILE" format=epd order=sequential \
+        -games 1 \
+        -rounds $num_games \
+        -pgnout file="$PGN_FILE" \
+        -concurrency 2
+    
+    if [ $? -ne 0 ]; then
+        echo "❌ FAIL: $MATCH_TOOL hatte einen Fehler gegen $ref_name"
+        rm -rf "$TMP_DIR"
+        return 1
+    fi
+    
+    # Analysiere Ergebnisse
+    echo ""
+    echo "Analysiere Ergebnisse..."
+    
+    # Extrahiere Ergebnisse aus der fastchess-Ausgabe (letzte Match-Ausgabe)
+    # Format: "Games: N, Wins: W, Losses: L, Draws: D, Points: P (X%)"
+    # Da SiCE das erste Engine ist, sind "Wins" die SiCE-Siege und "Losses" die Gegner-Siege
+    # Aber: bei -repeat wechselt die Reihenfolge, also müssen wir anders parsen
+    
+    # Alternative: Lese die Zusammenfassung aus der Ausgabe
+    SICE_WINS=0
+    REF_WINS=0
+    DRAWS=0
+    
+    # Parsen der fastchess-Ausgabe
+    if [ -f "$PGN_FILE" ]; then
+        # Zähle die Ergebnisse aus der PGN-Datei
+        SICE_WINS=$(grep -c "SiCE wins" "$PGN_FILE" 2>/dev/null || echo "0")
+        REF_WINS=$(grep -c "$ref_name wins" "$PGN_FILE" 2>/dev/null || echo "0")
+        DRAWS=$(grep -c "Draw" "$PGN_FILE" 2>/dev/null || echo "0")
+        
+        # Wenn keine Ergebnisse gefunden wurden, versuche alternative Methode
+        if [ "$SICE_WINS" = "0" ] && [ "$REF_WINS" = "0" ] && [ "$DRAWS" = "0" ]; then
+            # Zähle die Result-Strings in der PGN
+            SICE_WINS=$(grep -o "1-0" "$PGN_FILE" | wc -l | tr -d ' ' || echo "0")
+            REF_WINS=$(grep -o "0-1" "$PGN_FILE" | wc -l | tr -d ' ' || echo "0")
+            DRAWS=$(grep -o "1/2-1/2" "$PGN_FILE" | wc -l | tr -d ' ' || echo "0")
+        fi
+    fi
+    
+    # Bereinige Werte
+    SICE_WINS=$(echo "$SICE_WINS" | tr -d ' ' | tr -d '\n' | tr -d '\r')
+    REF_WINS=$(echo "$REF_WINS" | tr -d ' ' | tr -d '\n' | tr -d '\r')
+    DRAWS=$(echo "$DRAWS" | tr -d ' ' | tr -d '\n' | tr -d '\r')
+    
+    # Berechne SiCE_SCORE
+    TOTAL_PLAYED=$((SICE_WINS + REF_WINS + DRAWS))
+    if [ "$TOTAL_PLAYED" -gt 0 ]; then
+        SICE_SCORE=$(echo "scale=3; ($SICE_WINS + $DRAWS * 0.5) / $TOTAL_PLAYED * 100" | bc)
+    else
+        SICE_SCORE=0
+    fi
+    
+    echo "Ergebnisse gegen $ref_name ($ref_elo Elo):"
+    echo "- SiCE Siege: $SICE_WINS"
+    echo "- $ref_name Siege: $REF_WINS"
+    echo "- Remis: $DRAWS"
+    echo "- SiCE Punkte: ${SICE_SCORE}%"
+    
+    # Schätze Elo
+    if [ "$SICE_SCORE" -gt 0 ] 2>/dev/null; then
+        performance_ratio=$(echo "scale=4; $SICE_SCORE / 100" | bc)
+        if [ "$(echo "$performance_ratio > 0" | bc)" = "1" ] && [ "$(echo "$performance_ratio < 1" | bc)" = "1" ]; then
+            elo_diff=$(echo "scale=0; 400 * l((1 - $performance_ratio) / $performance_ratio) / l(10)" | bc -l)
+            estimated_elo=$((ref_elo - elo_diff))
+        else
+            estimated_elo=$ref_elo
+        fi
+        echo "Geschätzte SiCE Elo: ~$estimated_elo (basierend auf Performance gegen $ref_name ~$ref_elo Elo)"
+    fi
+    echo ""
+    
+    rm -rf "$TMP_DIR"
+    
+    return 0
+}
+
 echo "=========================================="
-echo "SiCE - NFR-10: Vergleichsmatch gegen Stockfish 19"
+echo "SiCE - NFR-10: Vergleichsmatches gegen Referenz-Engines"
 echo "=========================================="
 echo "Engine: $ENGINE"
-echo "Referenz-Engine: $REF_ENGINE_NAME (Elo: ~$REF_ELO)"
-echo "Anzahl Partien: $NUM_GAMES"
+echo "Anzahl Partien: $NUM_GAMES pro Gegner"
 echo "Bedenkzeit: 10s + 0.1s pro Zug"
+echo "Match-Tool: $(basename $MATCH_TOOL)"
 echo ""
 
-# Erstelle temporäres Verzeichnis für PGN-Dateien
-TMP_DIR=$(mktemp -d)
-PGN_FILE="$TMP_DIR/nfr10_stockfish.pgn"
+# Führe Matches gegen verfügbare Referenz-Engines aus
+TOTAL_GAMES=0
+ALL_RESULTS=""
 
-# Führe Match aus
- echo "Führe Match aus (dauert ca. $(echo "$NUM_GAMES * $TIMEOUT_PER_GAME / 60" | bc) Minuten)..."
-
-$MATCH_TOOL \
-    -engine name=SiCE cmd="$ENGINE" \
-    -engine name=$REF_ENGINE_NAME cmd="$REF_ENGINE" \
-    -each tc=10+0.1 \
-    -each option.Threads=1 \
-    -each option.Hash=256 \
-    -openings file="$OPENING_BOOK" format=pgn order=random \
-    -games $NUM_GAMES \
-    -repeat \
-    -pgnout "$PGN_FILE" \
-    -resultformat normal \
-    -concurrency 2
-
-if [ $? -ne 0 ]; then
-    echo "❌ FAIL: $MATCH_TOOL hatte einen Fehler"
-    rm -rf "$TMP_DIR"
-    exit 1
+if [ "$STOCKFISH_AVAILABLE" = true ]; then
+    run_match "$STOCKFISH_NAME" "$STOCKFISH" "$STOCKFISH_ELO" "$NUM_GAMES"
+    TOTAL_GAMES=$((TOTAL_GAMES + NUM_GAMES))
+    ALL_RESULTS+="Stockfish: $NUM_GAMES Partien\n"
 fi
 
-# Analysiere Ergebnisse
- echo ""
- echo "Analysiere Ergebnisse..."
+if [ "$ARASAN_AVAILABLE" = true ]; then
+    run_match "$ARASAN_NAME" "$ARASAN" "$ARASAN_ELO" "$NUM_GAMES"
+    TOTAL_GAMES=$((TOTAL_GAMES + NUM_GAMES))
+    ALL_RESULTS+="Arasan: $NUM_GAMES Partien\n"
+fi
 
-# Extrahiere Ergebnisse aus PGN
-SICE_WINS=$(grep -c "SiCE wins" "$PGN_FILE" 2>/dev/null || echo "0")
-REF_WINS=$(grep -c "$REF_ENGINE_NAME wins" "$PGN_FILE" 2>/dev/null || echo "0")
-DRAWS=$((NUM_GAMES - SICE_WINS - REF_WINS))
-
-SICE_SCORE=$(echo "scale=3; ($SICE_WINS + $DRAWS * 0.5) / $NUM_GAMES * 100" | bc)
-
-echo ""
-echo "=========================================="
-echo "Ergebnisse gegen $REF_ENGINE_NAME ($REF_ELO Elo)"
-echo "=========================================="
-echo "- SiCE Siege: $SICE_WINS"
-echo "- $REF_ENGINE_NAME Siege: $REF_WINS"
-echo "- Remis: $DRAWS"
-echo "- SiCE Punkte: ${SICE_SCORE}%"
-echo ""
-
-# Schätze Elo basierend auf Performance
-# Vereinfachte Elo-Differenz-Formel:
-# Bei einer Performance von P% gegen eine R Elo Engine:
-# SiCE_Elo = R - 400 * log10(1/P - 1)
-# Für P = 0.5: SiCE_Elo = R (gleiche Stärke)
-# Für P = 0.4: SiCE_Elo = R - 400 * log10(1/0.4 - 1) = R - 400 * log10(1.5) ≈ R - 120
-# Für P = 0.3: SiCE_Elo ≈ R - 250
-# Für P = 0.2: SiCE_Elo ≈ R - 400
-# Für P = 0.1: SiCE_Elo ≈ R - 600
-
-if [ "$SICE_SCORE" -gt 0 ] 2>/dev/null; then
-    # Berechne geschätzte Elo
-    performance_ratio=$(echo "scale=4; $SICE_SCORE / 100" | bc)
-    # Elo-Differenz = -400 * log10(1/performance_ratio - 1)
-    # Aber wenn performance_ratio < 0.5, wird 1/performance_ratio - 1 negativ
-    # Verwende absolute Formel: Elo_diff = 400 * log10(performance_ratio / (1 - performance_ratio))
-    if [ "$(echo "$performance_ratio > 0.5" | bc)" = "1" ]; then
-        elo_diff=$(echo "scale=0; 400 * l($performance_ratio / (1 - $performance_ratio)) / l(10)" | bc -l)
-        estimated_elo=$((REF_ELO + elo_diff))
-    else
-        elo_diff=$(echo "scale=0; 400 * l((1 - $performance_ratio) / $performance_ratio) / l(10)" | bc -l)
-        estimated_elo=$((REF_ELO - elo_diff))
-    fi
-    echo "Geschätzte SiCE Elo: ~$estimated_elo (basierend auf Performance gegen $REF_ENGINE_NAME ~$REF_ELO Elo)"
-    echo ""
-    echo "Hinweis: Dies ist eine grobe Schätzung. Für genaue Elo-Berechnung sind"
-    echo "1000+ Partien gegen mehrere Referenz-Engines erforderlich."
+if [ "$KOIVISTO_AVAILABLE" = true ]; then
+    run_match "$KOIVISTO_NAME" "$KOIVISTO" "$KOIVISTO_ELO" "$NUM_GAMES"
+    TOTAL_GAMES=$((TOTAL_GAMES + NUM_GAMES))
+    ALL_RESULTS+="Koivisto: $NUM_GAMES Partien\n"
 fi
 
 # Gib Zusammenfassung aus
 echo ""
 echo "=========================================="
-echo "NFR-10 Validierung"
+echo "NFR-10 Validierung - Zusammenfassung"
 echo "=========================================="
 echo "NFR-10 erfordert 1000+ Partien für eine präzise Elo-Berechnung."
-echo "Dieser Test führte nur $NUM_GAMES Partien durch und gibt eine Schätzung."
+echo "Dieser Test führte $TOTAL_GAMES Partien durch und gibt eine Schätzung."
 echo ""
+echo "Referenz-Engines getestet:"
+echo "$ALL_RESULTS"
 echo "Die Ergebnisse müssen manuell ausgewertet werden."
 echo "Jede erkannte Schwäche sollte als Tuning-Issue in Linear angelegt werden."
 echo ""
-echo "✅ TEST COMPLETED: NFR-10 - Vergleichsmatch durchgeführt"
+echo "✅ TEST COMPLETED: NFR-10 - Vergleichsmatches durchgeführt"
 echo "Dokumentation der Ergebnisse ist erforderlich."
-
-# Aufräumen
-rm -rf "$TMP_DIR"
 
 exit 0

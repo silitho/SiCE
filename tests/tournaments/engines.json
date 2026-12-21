@@ -1,0 +1,1303 @@
+[
+  {
+    "app" : 
+    {
+      "arguments" : [],
+      "author" : "Jon Dart",
+      "color" : 4279555307,
+      "command" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/arasan/arasan",
+      "elo" : 0,
+      "gpu" : false,
+      "idName" : "Arasan v24.2.2",
+      "initStrings" : [],
+      "name" : "Arasan v24.2.2",
+      "protocol" : "uci",
+      "working folder" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/arasan"
+    },
+    "comment" : "",
+    "options" : 
+    [
+      {
+        "default" : 32,
+        "max" : 64000,
+        "min" : 4,
+        "name" : "Hash",
+        "type" : "spin",
+        "value" : 32
+      },
+      {
+        "default" : true,
+        "name" : "Ponder",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : 0,
+        "max" : 200,
+        "min" : -200,
+        "name" : "Contempt",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "Use tablebases",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : "syzygy",
+        "name" : "SyzygyTbPath",
+        "type" : "string",
+        "value" : "syzygy"
+      },
+      {
+        "default" : true,
+        "name" : "SyzygyUse50MoveRule",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : 4,
+        "max" : 64,
+        "min" : 0,
+        "name" : "SyzygyProbeDepth",
+        "type" : "spin",
+        "value" : 4
+      },
+      {
+        "default" : 1,
+        "max" : 10,
+        "min" : 1,
+        "name" : "MultiPV",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : true,
+        "name" : "OwnBook",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/arasan/book.bin",
+        "name" : "BookPath",
+        "type" : "string",
+        "value" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/arasan/book.bin"
+      },
+      {
+        "default" : 50,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Favor frequent book moves",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 50,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Favor best book moves",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 100,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Favor high-weighted book moves",
+        "type" : "spin",
+        "value" : 100
+      },
+      {
+        "default" : 50,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Randomize book moves",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 1,
+        "max" : 256,
+        "min" : 1,
+        "name" : "Threads",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : false,
+        "name" : "Position learning",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "UCI_LimitStrength",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 3450,
+        "max" : 3450,
+        "min" : 1000,
+        "name" : "UCI_Elo",
+        "type" : "spin",
+        "value" : 3450
+      },
+      {
+        "default" : true,
+        "name" : "Use NNUE",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : "",
+        "name" : "NNUE file",
+        "type" : "string",
+        "value" : ""
+      },
+      {
+        "default" : 30,
+        "max" : 1000,
+        "min" : 0,
+        "name" : "Move overhead",
+        "type" : "spin",
+        "value" : 30
+      }
+    ]
+  },
+  {
+    "app" : 
+    {
+      "arguments" : [],
+      "author" : "Silitho",
+      "color" : 4290574769,
+      "command" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/sice/sice",
+      "elo" : 0,
+      "gpu" : false,
+      "idName" : "SiCE 0.3.21",
+      "initStrings" : [],
+      "name" : "SiCE 0.3.21",
+      "protocol" : "uci",
+      "working folder" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/sice"
+    },
+    "comment" : "",
+    "options" : 
+    [
+      {
+        "default" : 64,
+        "max" : 65536,
+        "min" : 1,
+        "name" : "Hash",
+        "type" : "spin",
+        "value" : 64
+      },
+      {
+        "default" : 1,
+        "max" : 256,
+        "min" : 1,
+        "name" : "Threads",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "choices" : 
+        [
+          "auto",
+          "none"
+        ],
+        "default" : "auto",
+        "name" : "NumaPolicy",
+        "type" : "combo",
+        "value" : "auto"
+      },
+      {
+        "default" : true,
+        "name" : "Large Pages",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "name" : "Clear Hash",
+        "type" : "button"
+      },
+      {
+        "default" : "sice.hash",
+        "name" : "Hash File",
+        "type" : "string",
+        "value" : "sice.hash"
+      },
+      {
+        "name" : "Save Hash to File",
+        "type" : "button"
+      },
+      {
+        "name" : "Load Hash from File",
+        "type" : "button"
+      },
+      {
+        "default" : false,
+        "name" : "Never Clear Hash",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 1,
+        "max" : 256,
+        "min" : 1,
+        "name" : "MultiPV",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : 0,
+        "max" : 10000,
+        "min" : 0,
+        "name" : "MultiPV_cp",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 50,
+        "max" : 50,
+        "min" : 5,
+        "name" : "FiftyMoveDistance",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : false,
+        "name" : "White Contempt",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "Swindle",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "Ponder",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 50,
+        "max" : 5000,
+        "min" : 0,
+        "name" : "Move Overhead",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 20,
+        "max" : 5000,
+        "min" : 0,
+        "name" : "Minimum Thinking Time",
+        "type" : "spin",
+        "value" : 20
+      },
+      {
+        "default" : 0,
+        "max" : 10000,
+        "min" : 0,
+        "name" : "nodestime",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "UCI_Chess960",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "UCI_LimitStrength",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 2800,
+        "max" : 2800,
+        "min" : 800,
+        "name" : "UCI_Elo",
+        "type" : "spin",
+        "value" : 2800
+      },
+      {
+        "default" : true,
+        "name" : "SimulateThinkingTime",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : false,
+        "name" : "HumanErrors",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 0,
+        "max" : 1000,
+        "min" : 0,
+        "name" : "MoveError",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 2000,
+        "min" : 0,
+        "name" : "BlunderError",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 100,
+        "min" : 0,
+        "name" : "BlunderPercent",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "Adaptive Strength",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "OwnBook",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : "<empty>",
+        "name" : "MainBookFile",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : "<empty>",
+        "name" : "GuideBookFile",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : 20,
+        "max" : 100,
+        "min" : 0,
+        "name" : "BookFilter",
+        "type" : "spin",
+        "value" : 20
+      },
+      {
+        "default" : false,
+        "name" : "BookBestMove",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : true,
+        "name" : "UseBook",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : false,
+        "name" : "VerboseBook",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : 0,
+        "name" : "BookDepth",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "BookLearning",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : "sice.lrn",
+        "name" : "BookLearnFile",
+        "type" : "string",
+        "value" : "sice.lrn"
+      },
+      {
+        "default" : false,
+        "name" : "PositionLearning",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : "sice-positions.lrn",
+        "name" : "PositionLearnFile",
+        "type" : "string",
+        "value" : "sice-positions.lrn"
+      },
+      {
+        "default" : 50,
+        "max" : 1000,
+        "min" : 10,
+        "name" : "PositionLearnMargin",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : "<empty>",
+        "name" : "SyzygyPath",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : 1,
+        "max" : 100,
+        "min" : 1,
+        "name" : "SyzygyProbeDepth",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : 7,
+        "max" : 7,
+        "min" : 0,
+        "name" : "SyzygyProbeLimit",
+        "type" : "spin",
+        "value" : 7
+      },
+      {
+        "default" : true,
+        "name" : "Syzygy50MoveRule",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : true,
+        "name" : "Bitbases",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : "<empty>",
+        "name" : "PersonalityFile",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "choices" : 
+        [
+          "<none>"
+        ],
+        "default" : "<none>",
+        "name" : "Personality",
+        "type" : "combo",
+        "value" : "<none>"
+      },
+      {
+        "default" : 0,
+        "max" : 5000000,
+        "min" : 0,
+        "name" : "NpsLimit",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 5000000,
+        "min" : 0,
+        "name" : "EvalBlur",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 10,
+        "max" : 10,
+        "min" : 0,
+        "name" : "SearchSkill",
+        "type" : "spin",
+        "value" : 10
+      },
+      {
+        "default" : 175,
+        "max" : 500,
+        "min" : 10,
+        "name" : "Selectivity",
+        "type" : "spin",
+        "value" : 175
+      },
+      {
+        "default" : 100,
+        "max" : 500,
+        "min" : 10,
+        "name" : "SlowMover",
+        "type" : "spin",
+        "value" : 100
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "Contempt",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "UCI_ShowWDL",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "NormalizeEval",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : true,
+        "name" : "PrintPv",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : false,
+        "name" : "Taunting",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "Can resign",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 700,
+        "max" : 10000,
+        "min" : 100,
+        "name" : "Resign threshold",
+        "type" : "spin",
+        "value" : 700
+      },
+      {
+        "choices" : 
+        [
+          "move",
+          "O-O",
+          "take"
+        ],
+        "default" : "move",
+        "name" : "CastleNotation",
+        "type" : "combo",
+        "value" : "move"
+      },
+      {
+        "default" : 0,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Variety",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 20,
+        "max" : 20,
+        "min" : 0,
+        "name" : "Skill Level",
+        "type" : "spin",
+        "value" : 20
+      },
+      {
+        "choices" : 
+        [
+          "Off",
+          "White Must Win",
+          "Black Must Win"
+        ],
+        "default" : "Off",
+        "name" : "Armageddon",
+        "type" : "combo",
+        "value" : "Off"
+      },
+      {
+        "default" : 0,
+        "max" : 2147483647,
+        "min" : 0,
+        "name" : "RandomSeed",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : "<empty>",
+        "name" : "Debug Log File",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : 0,
+        "max" : 100,
+        "min" : 0,
+        "name" : "Minimal Reporting",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "Tactical Mode",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : true,
+        "name" : "Use LMR",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : true,
+        "name" : "Null Move Pruning",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : 100,
+        "max" : 200,
+        "min" : 0,
+        "name" : "Reduction",
+        "type" : "spin",
+        "value" : 100
+      },
+      {
+        "default" : false,
+        "name" : "Use MCTS",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 4,
+        "max" : 1000,
+        "min" : 0,
+        "name" : "MCTS Explore",
+        "type" : "spin",
+        "value" : 4
+      },
+      {
+        "default" : 64,
+        "max" : 4096,
+        "min" : 1,
+        "name" : "MCTS Hash",
+        "type" : "spin",
+        "value" : 64
+      },
+      {
+        "default" : 90,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "PawnValueMg",
+        "type" : "spin",
+        "value" : 90
+      },
+      {
+        "default" : 380,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "KnightValueMg",
+        "type" : "spin",
+        "value" : 380
+      },
+      {
+        "default" : 390,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "BishopValueMg",
+        "type" : "spin",
+        "value" : 390
+      },
+      {
+        "default" : 530,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "RookValueMg",
+        "type" : "spin",
+        "value" : 530
+      },
+      {
+        "default" : 1160,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "QueenValueMg",
+        "type" : "spin",
+        "value" : 1160
+      },
+      {
+        "default" : 110,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "PawnValueEg",
+        "type" : "spin",
+        "value" : 110
+      },
+      {
+        "default" : 360,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "KnightValueEg",
+        "type" : "spin",
+        "value" : 360
+      },
+      {
+        "default" : 370,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "BishopValueEg",
+        "type" : "spin",
+        "value" : 370
+      },
+      {
+        "default" : 650,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "RookValueEg",
+        "type" : "spin",
+        "value" : 650
+      },
+      {
+        "default" : 1190,
+        "max" : 1200,
+        "min" : 0,
+        "name" : "QueenValueEg",
+        "type" : "spin",
+        "value" : 1190
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KeepPawn",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KeepKnight",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KeepBishop",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KeepRook",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KeepQueen",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 51,
+        "max" : 100,
+        "min" : -100,
+        "name" : "BishopPairMg",
+        "type" : "spin",
+        "value" : 51
+      },
+      {
+        "default" : 51,
+        "max" : 100,
+        "min" : -100,
+        "name" : "BishopPairEg",
+        "type" : "spin",
+        "value" : 51
+      },
+      {
+        "default" : -1,
+        "max" : 50,
+        "min" : -50,
+        "name" : "KnightPair",
+        "type" : "spin",
+        "value" : -1
+      },
+      {
+        "default" : -11,
+        "max" : 50,
+        "min" : -50,
+        "name" : "RookPair",
+        "type" : "spin",
+        "value" : -11
+      },
+      {
+        "default" : 5,
+        "max" : 50,
+        "min" : -50,
+        "name" : "MinorVsQueen",
+        "type" : "spin",
+        "value" : 5
+      },
+      {
+        "default" : 10,
+        "max" : 200,
+        "min" : -200,
+        "name" : "ExchangeImbalance",
+        "type" : "spin",
+        "value" : 10
+      },
+      {
+        "default" : 6,
+        "max" : 50,
+        "min" : -50,
+        "name" : "KnightLikesClosed",
+        "type" : "spin",
+        "value" : 6
+      },
+      {
+        "default" : 0,
+        "max" : 50,
+        "min" : -50,
+        "name" : "RookLikesOpen",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : -17,
+        "max" : 0,
+        "min" : -50,
+        "name" : "blockedcpawn",
+        "type" : "spin",
+        "value" : -17
+      },
+      {
+        "default" : 13,
+        "max" : 50,
+        "min" : 0,
+        "name" : "FianchBase",
+        "type" : "spin",
+        "value" : 13
+      },
+      {
+        "default" : 20,
+        "max" : 100,
+        "min" : 0,
+        "name" : "FianchKing",
+        "type" : "spin",
+        "value" : 20
+      },
+      {
+        "default" : 7,
+        "max" : 50,
+        "min" : 0,
+        "name" : "ReturningB",
+        "type" : "spin",
+        "value" : 7
+      },
+      {
+        "default" : -7,
+        "max" : 0,
+        "min" : -50,
+        "name" : "IsolatedPawnMg",
+        "type" : "spin",
+        "value" : -7
+      },
+      {
+        "default" : -7,
+        "max" : 0,
+        "min" : -50,
+        "name" : "IsolatedPawnEg",
+        "type" : "spin",
+        "value" : -7
+      },
+      {
+        "default" : -13,
+        "max" : 0,
+        "min" : -50,
+        "name" : "IsolatedOnOpenMg",
+        "type" : "spin",
+        "value" : -13
+      },
+      {
+        "default" : -2,
+        "max" : 0,
+        "min" : -50,
+        "name" : "BackwardPawnMg",
+        "type" : "spin",
+        "value" : -2
+      },
+      {
+        "default" : -1,
+        "max" : 0,
+        "min" : -50,
+        "name" : "BackwardPawnEg",
+        "type" : "spin",
+        "value" : -1
+      },
+      {
+        "default" : -10,
+        "max" : 0,
+        "min" : -50,
+        "name" : "BackwardOnOpenMg",
+        "type" : "spin",
+        "value" : -10
+      },
+      {
+        "default" : -8,
+        "max" : 0,
+        "min" : -50,
+        "name" : "DoubledPawnMg",
+        "type" : "spin",
+        "value" : -8
+      },
+      {
+        "default" : -21,
+        "max" : 0,
+        "min" : -50,
+        "name" : "DoubledPawnEg",
+        "type" : "spin",
+        "value" : -21
+      },
+      {
+        "default" : 100,
+        "max" : 200,
+        "min" : 0,
+        "name" : "Material",
+        "type" : "spin",
+        "value" : 100
+      },
+      {
+        "default" : 58,
+        "max" : 200,
+        "min" : 0,
+        "name" : "PrimaryPstWeight",
+        "type" : "spin",
+        "value" : 58
+      },
+      {
+        "default" : 40,
+        "max" : 200,
+        "min" : 0,
+        "name" : "SecondaryPstWeight",
+        "type" : "spin",
+        "value" : 40
+      },
+      {
+        "default" : 110,
+        "max" : 500,
+        "min" : 0,
+        "name" : "OwnAttack",
+        "type" : "spin",
+        "value" : 110
+      },
+      {
+        "default" : 110,
+        "max" : 500,
+        "min" : 0,
+        "name" : "OppAttack",
+        "type" : "spin",
+        "value" : 110
+      },
+      {
+        "default" : 50,
+        "max" : 500,
+        "min" : 0,
+        "name" : "OwnMobility",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 50,
+        "max" : 500,
+        "min" : 0,
+        "name" : "OppMobility",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 50,
+        "max" : 500,
+        "min" : 0,
+        "name" : "FlatMobility",
+        "type" : "spin",
+        "value" : 50
+      },
+      {
+        "default" : 109,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PiecePressure",
+        "type" : "spin",
+        "value" : 109
+      },
+      {
+        "default" : 25,
+        "max" : 500,
+        "min" : -500,
+        "name" : "KingTropism",
+        "type" : "spin",
+        "value" : 25
+      },
+      {
+        "default" : 102,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PassedPawns",
+        "type" : "spin",
+        "value" : 102
+      },
+      {
+        "default" : 120,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PawnShield",
+        "type" : "spin",
+        "value" : 120
+      },
+      {
+        "default" : 95,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PawnStorm",
+        "type" : "spin",
+        "value" : 95
+      },
+      {
+        "default" : 98,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PawnMass",
+        "type" : "spin",
+        "value" : 98
+      },
+      {
+        "default" : 100,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PawnChains",
+        "type" : "spin",
+        "value" : 100
+      },
+      {
+        "default" : 113,
+        "max" : 500,
+        "min" : 0,
+        "name" : "PawnStructure",
+        "type" : "spin",
+        "value" : 113
+      },
+      {
+        "default" : 109,
+        "max" : 500,
+        "min" : 0,
+        "name" : "Lines",
+        "type" : "spin",
+        "value" : 109
+      },
+      {
+        "default" : 73,
+        "max" : 500,
+        "min" : 0,
+        "name" : "Outposts",
+        "type" : "spin",
+        "value" : 73
+      },
+      {
+        "default" : 0,
+        "max" : 500,
+        "min" : 0,
+        "name" : "Space",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 0,
+        "max" : 4,
+        "min" : 0,
+        "name" : "PrimaryPstStyle",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : 1,
+        "max" : 4,
+        "min" : 0,
+        "name" : "SecondaryPstStyle",
+        "type" : "spin",
+        "value" : 1
+      }
+    ]
+  },
+  {
+    "app" : 
+    {
+      "arguments" : [],
+      "author" : "the Stockfish developers (see AUTHORS file)",
+      "color" : 4279403871,
+      "command" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/stockfish/stockfish",
+      "elo" : 0,
+      "gpu" : false,
+      "idName" : "Stockfish 19",
+      "initStrings" : [],
+      "name" : "Stockfish 19",
+      "protocol" : "uci",
+      "working folder" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/stockfish"
+    },
+    "comment" : "",
+    "options" : 
+    [
+      {
+        "default" : "<empty>",
+        "name" : "Debug Log File",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : "auto",
+        "name" : "NumaPolicy",
+        "type" : "string",
+        "value" : "auto"
+      },
+      {
+        "default" : 1,
+        "max" : 1024,
+        "min" : 1,
+        "name" : "Threads",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : 16,
+        "max" : 33554432,
+        "min" : 1,
+        "name" : "Hash",
+        "type" : "spin",
+        "value" : 16
+      },
+      {
+        "name" : "Clear Hash",
+        "type" : "button"
+      },
+      {
+        "default" : false,
+        "name" : "Ponder",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 1,
+        "max" : 256,
+        "min" : 1,
+        "name" : "MultiPV",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : 20,
+        "max" : 20,
+        "min" : 0,
+        "name" : "Skill Level",
+        "type" : "spin",
+        "value" : 20
+      },
+      {
+        "default" : 10,
+        "max" : 5000,
+        "min" : 0,
+        "name" : "Move Overhead",
+        "type" : "spin",
+        "value" : 10
+      },
+      {
+        "default" : 0,
+        "max" : 10000,
+        "min" : 0,
+        "name" : "nodestime",
+        "type" : "spin",
+        "value" : 0
+      },
+      {
+        "default" : false,
+        "name" : "UCI_Chess960",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : false,
+        "name" : "UCI_LimitStrength",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : 1320,
+        "max" : 3190,
+        "min" : 1320,
+        "name" : "UCI_Elo",
+        "type" : "spin",
+        "value" : 1320
+      },
+      {
+        "default" : false,
+        "name" : "UCI_ShowWDL",
+        "type" : "check",
+        "value" : false
+      },
+      {
+        "default" : "<empty>",
+        "name" : "SyzygyPath",
+        "type" : "string",
+        "value" : "<empty>"
+      },
+      {
+        "default" : 1,
+        "max" : 100,
+        "min" : 1,
+        "name" : "SyzygyProbeDepth",
+        "type" : "spin",
+        "value" : 1
+      },
+      {
+        "default" : true,
+        "name" : "Syzygy50MoveRule",
+        "type" : "check",
+        "value" : true
+      },
+      {
+        "default" : 7,
+        "max" : 7,
+        "min" : 0,
+        "name" : "SyzygyProbeLimit",
+        "type" : "spin",
+        "value" : 7
+      },
+      {
+        "default" : "nn-1a298aa575a0.nnue",
+        "name" : "EvalFile",
+        "type" : "string",
+        "value" : "nn-1a298aa575a0.nnue"
+      }
+    ]
+  }
+]

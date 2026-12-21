@@ -2,21 +2,22 @@
 # SiCE - Strength Test: STR-07 (Elo-Kalibrierung validieren)
 # SPEC: STR-07 - Elo-Treffsicherheit
 #
-# Dieser Test führt Vergleichsmatches gegen Stockfish und Arasan
-# mit verschiedenen Elo-Stufen durch und dokumentiert die Ergebnisse.
-#
-# Mit UCI_LimitStrength können beide Engines auf beliebige Elo-Stufen begrenzt werden.
+# Dieser Test führt Vergleichsmatches gegen Stockfish und Arasan durch.
+# Stockfish kann mit UCI_LimitStrength auf beliebige Elo-Stufen begrenzt werden.
+# Arasan wird bei seiner nativen Elo (~2750) getestet.
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+cd "$PROJECT_DIR/tests/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Referenz-Engines
 STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
 ARASAN="$PROJECT_DIR/tests/tournaments/engines/arasan/arasan"
+ARASAN_ELO=2750
 
-# Elo-Stufen (im gültigen UCI_Elo-Bereich: 800-2800)
+# Elo-Stufen für Stockfish (im gültigen UCI_Elo-Bereich: 800-2800)
 ELO_LEVELS="2000 2400 2800"
 NUM_GAMES=10  # Gesamt-Spiele pro Elo-Stufe
 
@@ -26,17 +27,15 @@ if [ ! -f "$ENGINE" ]; then
 fi
 
 # Prüfe Referenz-Engines
-REF_ENGINES=()
-if [ -f "$STOCKFISH" ]; then
-    REF_ENGINES+=("Stockfish|$STOCKFISH")
-fi
-if [ -f "$ARASAN" ]; then
-    REF_ENGINES+=("Arasan|$ARASAN")
+if [ ! -f "$STOCKFISH" ]; then
+    echo "❌ Referenz-Engine nicht gefunden: $STOCKFISH"
+    exit 1
 fi
 
-if [ ${#REF_ENGINES[@]} -eq 0 ]; then
-    echo "❌ Keine Referenz-Engines verfügbar"
-    exit 1
+# Arasan ist optional - wenn vorhanden, wird es mitgetestet
+ARASAN_AVAILABLE=false
+if [ -f "$ARASAN" ]; then
+    ARASAN_AVAILABLE=true
 fi
 
 # Prüfe Match-Tool
@@ -55,11 +54,10 @@ echo "=========================================="
 echo "SiCE - STR-07: Elo-Kalibrierung validieren"
 echo "=========================================="
 echo "Engine: $ENGINE"
-echo "Referenz-Engines:"
-for ref in "${REF_ENGINES[@]}"; do
-    REF_NAME=$(echo "$ref" | cut -d'|' -f1)
-    echo "  - $REF_NAME mit UCI_LimitStrength"
-done
+echo "Referenz-Engines: Stockfish mit UCI_LimitStrength" 
+if [ "$ARASAN_AVAILABLE" = true ]; then
+    echo "                   Arasan (native ~$ARASAN_ELO Elo)"
+fi
 echo "Match-Tool: $(basename $MATCH_TOOL)"
 echo "Elo-Stufen: $ELO_LEVELS"
 echo "Partien pro Stufe: $NUM_GAMES"
@@ -122,28 +120,33 @@ run_match() {
     return 0
 }
 
-# Führe Matches für jede Elo-Stufe und jede Referenz-Engine durch
+# Führe Matches für jede Elo-Stufe durch
 for elo in $ELO_LEVELS; do
     echo "=========================================="
     echo "Elo-Stufe: $elo"
     echo "=========================================="
     
-    for ref in "${REF_ENGINES[@]}"; do
-        REF_NAME=$(echo "$ref" | cut -d'|' -f1)
-        REF_PATH=$(echo "$ref" | cut -d'|' -f2)
-        
-        if [ -f "$REF_PATH" ]; then
-            run_match "$REF_NAME" "$REF_PATH" "$elo"
-        fi
-    done
+    run_match "Stockfish" "$STOCKFISH" "$elo"
     
     echo ""
 done
 
+# Teste gegen Arasan (native Elo)
+if [ "$ARASAN_AVAILABLE" = true ]; then
+    echo "=========================================="
+    echo "Arasan Test (native ~$ARASAN_ELO Elo)"
+    echo "=========================================="
+    run_match "Arasan" "$ARASAN" "$ARASAN_ELO"
+    echo ""
+fi
+
 echo "=========================================="
 echo "STR-07 Zusammenfassung"
 echo "=========================================="
-echo "Alle Tests verwenden UCI_LimitStrength=true und UCI_Elo"
+echo "Stockfish-Tests verwenden UCI_LimitStrength=true und UCI_Elo"
+if [ "$ARASAN_AVAILABLE" = true ]; then
+    echo "Arasan-Test verwendet native Elo-Stufe (~$ARASAN_ELO)"
+fi
 echo "Hinweis: Alle Spiele werden von der Startposition aus gespielt"
 echo "        (kein Eröffnungsbuch für fastchess kompatibel)."
 echo ""
