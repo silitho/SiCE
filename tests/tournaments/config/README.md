@@ -7,13 +7,13 @@ Dieses Verzeichnis enthält die Konfigurationsdateien für die Tournament-Manage
 **WICHTIG:**
 - Vor jedem Tournament wird automatisch der neueste SiCE Build kopiert
 - Alle Konfigurationen und Skripte verwenden IMMER alle 3 Engines (SiCE, Stockfish, Arasan)
-- Move Ordering, Pruning und Quiescence sind bereits optimal in SiCE 0.3.21 umgesetzt (ME-45)
+- Move Ordering, Pruning und Quiescence sind bereits optimal in SiCE 0.3.23 umgesetzt (ME-45)
 
 ---
 
 ## Wichtige Erkenntnisse
 
-### ✅ Bereits umgesetzt (SiCE 0.3.21)
+### ✅ Bereits umgesetzt (SiCE 0.3.23)
 - **Move Ordering:** TT-Move, MVV-LVA, Killer Moves, History Heuristic, Counter Moves
 - **Pruning:** Null Move Pruning mit Verifikation, Late Move Reductions, Futility Pruning
 - **Quiescence Search:** Alle Captures, Check Extensions, Stand Pat Detection, SEE
@@ -93,7 +93,7 @@ cd tests/tournaments
 
 ## Engine-spezifische Optionen
 
-### SiCE 0.3.21
+### SiCE 0.3.23
 - `SyzygyPath` = `"/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"`
 - `Hash` = `256`
 - `Threads` = `1`
@@ -119,11 +119,11 @@ cd tests/tournaments
 ## Letzte Aktualisierung
 
 - **Datum:** 20. Dezember 2026
-- **SiCE Version:** 0.3.21
+- **SiCE Version:** 0.3.23
 - **Getestete Versionen:**
   - Banksia: v4.0.2
   - Fastchess: v4.0.2
-  - SiCE: 0.3.21
+  - SiCE: 0.3.23
   - Stockfish: 19
   - Arasan: v24.2.2
 

@@ -14,7 +14,7 @@ ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
 ARASAN="$PROJECT_DIR/tests/tournaments/engines/arasan/arasan"
 
-NUM_GAMES_PER_ENGINE=100
+NUM_GAMES_PER_ENGINE=${ME91_COMBINED_NUM_GAMES:-100}
 TIMEOUT_PER_GAME=30
 
 if [ ! -f "$ENGINE" ]; then

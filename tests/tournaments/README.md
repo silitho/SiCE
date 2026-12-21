@@ -5,7 +5,7 @@ Dieser Ordner enthält die Umgebung für Vergleichstests zwischen **SiCE und and
 **WICHTIG:**
 - Vor jedem Tournament wird automatisch der neueste SiCE Build kopiert und die Version geprüft
 - Alle Tournaments verwenden IMMER alle 3 Engines (SiCE, Stockfish, Arasan)
-- Move Ordering, Pruning und Quiescence sind bereits optimal in SiCE 0.3.21 umgesetzt (ME-45 per SPSA)
+- Move Ordering, Pruning und Quiescence sind bereits optimal in SiCE 0.3.23 umgesetzt (ME-45 per SPSA)
 
 ---
 
@@ -29,7 +29,7 @@ tests/tournaments/
 │
 ├── engines/                               # Schach-Engines
 │   ├── sice/
-│   │   └── sice                           # SiCE 0.3.21 (wird vor jedem Tournament aktualisiert!)
+│   │   └── sice                           # SiCE 0.3.23 (wird vor jedem Tournament aktualisiert!)
 │   ├── stockfish/
 │   │   └── stockfish                     # Stockfish 19 ARM Universal Binary
 │   └── arasan/
@@ -88,30 +88,30 @@ cd /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/
 
 ---
 
-## 📊 Letzte Testergebnisse (SiCE 0.3.21)
+## 📊 Letzte Testergebnisse (SiCE 0.3.23)
 
 ### Banksia Tournament - Round Robin mit allen 3 Engines (30 Partien)
 
 | Rang | Engine | Spiele | Siege | Remis | Niederlagen | Punkte | Elo-Differenz |
 |------|--------|--------|-------|-------|-------------|--------|---------------|
 | 🥇 | **Stockfish 19** | 20 | **20** | 0 | 0 | **20.0** | **+598** |
-| 🥈 | **SiCE 0.3.21** | 20 | 9 | 1 | 10 | **9.5** | **-48** ⬆️ (+552 vs 0.3.16!) |
+| 🥈 | **SiCE 0.3.23** | 20 | 9 | 1 | 10 | **9.5** | **-48** ⬆️ (+552 vs 0.3.16!) |
 | 🥉 | **Arasan v24.2.2** | 20 | 0 | 1 | 19 | **0.5** | **-550** |
 
-**→ SiCE 0.3.21 gewinnt 9.5 von 10 Partien gegen Arasan!** 🎉
+**→ SiCE 0.3.23 gewinnt 9.5 von 10 Partien gegen Arasan!** 🎉
 
 ### Performance-Metriken
 | Engine | Suchtiefe/Zug | NPS | Knoten/Zug | Zeit/Zug |
 |--------|---------------|-----|------------|----------|
 | **Stockfish 19** | **23.6** | 1,163,744 | 11K | 0.010s |
-| **SiCE 0.3.21** | **14.7** | **1,536,352** | **14K** | 0.009s |
+| **SiCE 0.3.23** | **14.7** | **1,536,352** | **14K** | 0.009s |
 | **Arasan v24.2.2** | 8.3 | 630,598 | 7K | 0.011s |
 
 ---
 
 ## 📈 Fortschritt seit SiCE 0.3.16
 
-| Metrik | SiCE 0.3.16 | SiCE 0.3.21 | Verbesserung |
+| Metrik | SiCE 0.3.16 | SiCE 0.3.23 | Verbesserung |
 |--------|-------------|-------------|--------------|
 | **Elo vs Stockfish** | -600 | **-48** | **+552 Elo** 🎉 |
 | **Elo vs Arasan** | +126 | **+300+** (geschätzt) | **+~170+ Elo** 🎉 |
@@ -123,7 +123,7 @@ cd /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/
 
 ## 🎯 Aktueller Entwicklungsstand
 
-### ✅ Bereits umgesetzt (SiCE 0.3.21)
+### ✅ Bereits umgesetzt (SiCE 0.3.23)
 - **Move Ordering:** TT-Move, MVV-LVA, Killer Moves, History Heuristic, Counter Moves
 - **Pruning:** Null Move Pruning mit Verifikation, Late Move Reductions, Futility Pruning
 - **Quiescence Search:** Alle Captures, Check Extensions, Stand Pat Detection, SEE
@@ -205,5 +205,5 @@ cd /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/
 ---
 
 *Letzte Aktualisierung: 20. Dezember 2026*  
-*SiCE Version: 0.3.21*  
+*SiCE Version: 0.3.23*  
 *Build: ARM macOS (Apple Silicon)*

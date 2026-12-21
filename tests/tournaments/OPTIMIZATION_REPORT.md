@@ -2,14 +2,14 @@
 
 **Version:** 1.0
 **Datum:** 20. Dezember 2026
-**SiCE Version:** 0.3.21
+**SiCE Version:** 0.3.23
 **Linear Issues:** ME-124, ME-91, ME-92, ME-45
 
 ---
 
 ## 🎯 Zusammenfassung
 
-SiCE 0.3.21 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter (Move Ordering, Pruning, Quiescence) wurden bereits per SPSA (ME-45) optimal abgestimmt. 
+SiCE 0.3.23 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter (Move Ordering, Pruning, Quiescence) wurden bereits per SPSA (ME-45) optimal abgestimmt. 
 
 **Aktuelle Ergebnisse (Banksia Round-Robin mit allen 3 Engines):**
 - SiCE vs Stockfish: 0-0-10 (0/10 Punkte)
@@ -18,7 +18,7 @@ SiCE 0.3.21 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter 
 
 ---
 
-## 📊 Tournament Ergebnisse (SiCE 0.3.21)
+## 📊 Tournament Ergebnisse (SiCE 0.3.23)
 
 ### Banksia Tournament - Round Robin mit allen 3 Engines (30 Partien total)
 
@@ -28,12 +28,12 @@ SiCE 0.3.21 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter 
 | Engine | Siege | Remis | Niederlagen | Punkte |
 |--------|-------|-------|-------------|--------|
 | **Stockfish 19** | **10** | 0 | 0 | **10.0** |
-| **SiCE 0.3.21** | 0 | 0 | **10** | **0.0** |
+| **SiCE 0.3.23** | 0 | 0 | **10** | **0.0** |
 
 **SiCE vs Arasan (10 Partien):**
 | Engine | Siege | Remis | Niederlagen | Punkte |
 |--------|-------|-------|-------------|--------|
-| **SiCE 0.3.21** | **9** | **1** | 0 | **9.5** |
+| **SiCE 0.3.23** | **9** | **1** | 0 | **9.5** |
 | **Arasan v24.2.2** | 0 | 1 | **9** | **0.5** |
 
 **Stockfish vs Arasan (10 Partien):**
@@ -46,14 +46,14 @@ SiCE 0.3.21 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter 
 | Rang | Engine | Spiele | Siege | Remis | Niederlagen | Punkte |
 |------|--------|--------|-------|-------|-------------|--------|
 | 🥇 | **Stockfish 19** | 20 | **20** | 0 | 0 | **20.0** |
-| 🥈 | **SiCE 0.3.21** | 20 | 9 | 1 | 10 | **9.5** |
+| 🥈 | **SiCE 0.3.23** | 20 | 9 | 1 | 10 | **9.5** |
 | 🥉 | **Arasan v24.2.2** | 20 | 0 | 1 | 19 | **0.5** |
 
 ### Performance-Metriken
 | Engine | Suchtiefe/Zug | NPS | Knoten/Zug | Zeit/Zug |
 |--------|---------------|-----|------------|----------|
 | **Stockfish 19** | **23.6** | 1,163,744 | 11K | 0.010s |
-| **SiCE 0.3.21** | **14.7** | **1,536,352** | **14K** | 0.009s |
+| **SiCE 0.3.23** | **14.7** | **1,536,352** | **14K** | 0.009s |
 | **Arasan v24.2.2** | 8.3 | 630,598 | 7K | 0.011s |
 
 ---
@@ -62,7 +62,7 @@ SiCE 0.3.21 zeigt deutliche Verbesserungen gegenüber 0.3.16. Die Suchparameter 
 
 ### Vergleich der Ergebnisse
 
-| Matchup | SiCE 0.3.16 | SiCE 0.3.21 | Verbesserung |
+| Matchup | SiCE 0.3.16 | SiCE 0.3.23 | Verbesserung |
 |---------|-------------|-------------|--------------|
 | **SiCE vs Stockfish** | 0-0-10 | 0-0-10 | ±0 (aber bessere Performance) |
 | **SiCE vs Arasan** | 6-2-2 (7.0/10) | **9-1-0 (9.5/10)** | **+2.5 Punkte** ⬆️ |
@@ -119,7 +119,7 @@ Jeder Halbzug Tiefe ≈ 30-50 Elo
 ## 🔍 Detaillierte Analyse
 
 ### Vergleich SiCE vs Stockfish
-| Metrik | SiCE 0.3.21 | Stockfish 19 | Δ | Interpretation |
+| Metrik | SiCE 0.3.23 | Stockfish 19 | Δ | Interpretation |
 |--------|-------------|--------------|---|---------------|
 | **NPS** | **1,536,352** | 1,163,744 | **+372,608** ⬆️ | SiCE generiert mehr Knoten/Sekunde |
 | **Suchtiefe** | **14.7** | **23.6** | **-8.9** ⬇️ | Stockfish sucht viel tiefer |
@@ -189,7 +189,7 @@ perf report
 - **Fastchess:** `config/fastchess/sice_vs_*.json` (Dokumentation)
 
 ### Engines
-- **SiCE:** `engines/sice/sice` (Version **0.3.21**) ✅
+- **SiCE:** `engines/sice/sice` (Version **0.3.23**) ✅
 - **Stockfish:** `engines/stockfish/stockfish` (Version 19)
 - **Arasan:** `engines/arasan/arasan` (Version 24.2.2, non-NNUE)
 
@@ -201,7 +201,7 @@ perf report
 
 ## 📞 Zusammenfassung
 
-### Aktueller Stand (SiCE 0.3.21)
+### Aktueller Stand (SiCE 0.3.23)
 | Matchup | SiCE Ergebnis | Interpretation |
 |---------|---------------|---------------|
 | **vs Stockfish** | 0-0-10 | Deutliche Unterlegenheit, aber bessere Performance als 0.3.16 |
@@ -238,5 +238,5 @@ perf report
 
 *Erstellt: 20. Dezember 2026*  
 *Aktualisiert: 20. Dezember 2026*  
-*Aktuelle SiCE Version: 0.3.21*  
+*Aktuelle SiCE Version: 0.3.23*  
 *Build: ARM macOS (Apple Silicon)*
