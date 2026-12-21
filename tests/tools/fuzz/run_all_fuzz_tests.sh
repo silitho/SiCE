@@ -2,7 +2,7 @@
 # SiCE - Fuzz Testing Runner
 # Führt alle Fuzz-Tests aus
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 
 echo "=========================================="
 echo "SiCE - Fuzz Testing Runner"

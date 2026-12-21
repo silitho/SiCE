@@ -3,8 +3,8 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TUNER_DIR="$PROJECT_DIR/tests/tuner"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+TUNER_DIR="$PROJECT_DIR/tests/tools/tuner"
 PASS=0
 FAIL=0
 TOTAL=0

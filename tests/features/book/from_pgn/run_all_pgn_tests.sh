@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 PGN_DIR="$PROJECT_DIR/tests/features/book/from_pgn"
 PASS=0
 FAIL=0

@@ -4,8 +4,8 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SPSA_DIR="$PROJECT_DIR/tests/spsa"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+SPSA_DIR="$PROJECT_DIR/tests/tools/spsa"
 PASS=0
 FAIL=0
 TOTAL=0
