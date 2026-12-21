@@ -1,6 +1,12 @@
 # SiCE - Testing Status
 
-## Stand: 2025-01-XX
+## Stand: 2025-12-21
+
+**Aktualisierung: SiCE 0.3.23 verfügbar**
+- **Neue bench-Signatur**: 4491014
+- **Neue Materialwerte**: +49 Elo gegen 0.3.22
+- **121 Parameter** haben neue Standardwerte
+- **Profile bleiben unverändert**
 
 ### Zusammenfassung
 
@@ -337,7 +343,7 @@ Result:
 
 ## Version
 
-- **SiCE Version**: 0.3.21
+- **SiCE Version**: 0.3.23 (bench: 4491014)
 - **Letzte Aktualisierung**: 2025-01-XX
 - **Haupt-Runner**: `./tests/run_tests.sh` (ohne Performance/Tournaments)
 - **Timing-Tests**: `./tests/timing/run_all_tim_tests.sh` (8 Suiten, 39 Tests)
