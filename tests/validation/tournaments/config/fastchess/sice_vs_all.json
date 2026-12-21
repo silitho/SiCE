@@ -1,135 +1,188 @@
 {
-  "info": "Fastchess Configuration - SiCE vs All Engines - TESTED with command-line parameters",
-  "note": "Fastchess v4.0.2 does NOT load JSON config files directly. Use command-line parameters or create a wrapper script. This file serves as documentation of tested parameters.",
-  "tested_command": "./tools/fastchess/fastchess \\\n  -engine cmd=./engines/sice/sice name=SiCE option.Hash=256 option.Threads=1 option.SyzygyPath='/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6' \\\n  -engine cmd=./engines/stockfish/stockfish name=Stockfish option.Hash=256 option.Threads=1 option.SyzygyPath='/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6' \\\n  -engine cmd=./engines/arasan/arasan name=Arasan option.Hash=256 option.Threads=1 option.Use_NNUE=false option.SyzygyTbPath='/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6' \\\n  -each tc=10+0 \\\n  -rounds 2 \\\n  -concurrency 1 \\\n  -openings file=./openings/fastchess.epd format=epd order=sequential \\\n  -pgnout file=./results/fastchess/sice_vs_all.pgn notation=san append=false \\\n  -resign movecount=3 score=1000 \\\n  -draw movenumber=34 movecount=8 score=20 \\\n  -maxmoves 200",
-  
-  "tournament": {
-    "name": "SiCE vs All - Vergleichstest mit Stockfish und Arasan",
-    "directory": "./results/fastchess",
-    "num_workers": 1
+  "resign": {
+    "move_count": 1,
+    "score": 0,
+    "twosided": false,
+    "enabled": false
   },
-  
+  "draw": {
+    "move_number": 0,
+    "move_count": 1,
+    "score": 0,
+    "enabled": false
+  },
+  "maxmoves": {
+    "move_count": 1,
+    "enabled": false
+  },
+  "tb_adjudication": {
+    "syzygy_dirs": "",
+    "max_pieces": 0,
+    "ignore_50_move_rule": false,
+    "enabled": false
+  },
+  "opening": {
+    "file": "./openings/openings_500.epd",
+    "format": 0,
+    "order": 0,
+    "plies": -1,
+    "start": 1
+  },
+  "pgn": {
+    "additional_lines_rgx": [],
+    "event_name": "sice_vs_all",
+    "site": "?",
+    "file": "./results/fastchess/sice_vs_all.pgn",
+    "notation": 0,
+    "append_file": false,
+    "track_nodes": false,
+    "track_seldepth": false,
+    "track_nps": false,
+    "track_hashfull": false,
+    "track_tbhits": false,
+    "track_timeleft": false,
+    "track_latency": false,
+    "track_pv": false,
+    "min": false,
+    "crc": false
+  },
+  "epd": {
+    "file": "",
+    "append_file": true
+  },
+  "sprt": {
+    "alpha": 0.0,
+    "beta": 0.0,
+    "elo0": 0.0,
+    "elo1": 0.0,
+    "model": "normalized",
+    "enabled": false
+  },
+  "config_name": "config.json",
+  "output": 0,
+  "seed": 17217757204605960300,
+  "variant": 0,
+  "type": 0,
+  "gauntlet_seeds": 1,
+  "ratinginterval": 10,
+  "scoreinterval": 1,
+  "wait": 0,
+  "autosaveinterval": 20,
+  "games": 2,
+  "rounds": 50,
+  "concurrency": 1,
+  "force_concurrency": false,
+  "recover": true,
+  "noswap": false,
+  "reverse": false,
+  "report_penta": true,
+  "affinity": false,
+  "check_mate_pvs": false,
+  "show_latency": false,
+  "log": {
+    "file": "./logs/fastchess/sice_vs_all.log",
+    "level": 2,
+    "append_file": false,
+    "compress": false,
+    "realtime": true,
+    "engine_coms": false
+  },
   "engines": [
     {
       "name": "SiCE",
-      "path": "./engines/sice/sice",
-      "protocol": "uci",
-      "options": {
-        "Hash": 256,
-        "Threads": 1,
-        "SyzygyPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
-      }
+      "dir": "",
+      "cmd": "./engines/sice/sice",
+      "args": "",
+      "restart": false,
+      "options": [
+        [
+          "Hash",
+          "64"
+        ],
+        [
+          "Threads",
+          "1"
+        ]
+      ],
+      "limit": {
+        "tc": {
+          "increment": 100,
+          "fixed_time": 0,
+          "time": 10000,
+          "moves": 0,
+          "timemargin": 0
+        },
+        "nodes": 0,
+        "plies": 0
+      },
+      "variant": 0
     },
     {
       "name": "Stockfish",
-      "path": "./engines/stockfish/stockfish",
-      "protocol": "uci",
-      "options": {
-        "Hash": 256,
-        "Threads": 1,
-        "SyzygyPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
-      }
+      "dir": "",
+      "cmd": "./engines/stockfish/stockfish",
+      "args": "",
+      "restart": false,
+      "options": [
+        [
+          "Hash",
+          "64"
+        ],
+        [
+          "Threads",
+          "1"
+        ]
+      ],
+      "limit": {
+        "tc": {
+          "increment": 100,
+          "fixed_time": 0,
+          "time": 10000,
+          "moves": 0,
+          "timemargin": 0
+        },
+        "nodes": 0,
+        "plies": 0
+      },
+      "variant": 0
     },
     {
       "name": "Arasan",
-      "path": "./engines/arasan/arasan",
-      "protocol": "uci",
-      "options": {
-        "Hash": 256,
-        "Threads": 1,
-        "Use NNUE": false,
-        "SyzygyTbPath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
-      }
+      "dir": "",
+      "cmd": "./engines/arasan/arasan",
+      "args": "",
+      "restart": false,
+      "options": [
+        [
+          "Hash",
+          "64"
+        ],
+        [
+          "Threads",
+          "1"
+        ],
+        [
+          "Use NNUE",
+          "false"
+        ],
+        [
+          "OwnBook",
+          "false"
+        ]
+      ],
+      "limit": {
+        "tc": {
+          "increment": 100,
+          "fixed_time": 0,
+          "time": 10000,
+          "moves": 0,
+          "timemargin": 0
+        },
+        "nodes": 0,
+        "plies": 0
+      },
+      "variant": 0
     }
   ],
-  
-  "matches": [
-    {
-      "engine1": "SiCE",
-      "engine2": "Stockfish",
-      "num_games": 10,
-      "color_assign": "alternate"
-    },
-    {
-      "engine1": "SiCE",
-      "engine2": "Arasan",
-      "num_games": 10,
-      "color_assign": "alternate"
-    },
-    {
-      "engine1": "Stockfish",
-      "engine2": "Arasan",
-      "num_games": 10,
-      "color_assign": "alternate"
-    }
-  ],
-  
-  "time_control": {
-    "type": "movetime",
-    "movetime": 10,
-    "increment": 0
-  },
-  
-  "opening": {
-    "file": "./openings/fastchess.epd",
-    "format": "epd",
-    "random_mode": "sequential",
-    "note": "TESTED: EPD format works. PGN format does NOT work with fastchess. Use fastchess.epd or fastchess_openings.epd"
-  },
-  
-  "output": {
-    "pgn": true,
-    "html": true,
-    "json": true,
-    "verbose": 2
-  },
-  
-  "adjudication": {
-    "threefold_repetition": true,
-    "fifty_move_rule": true,
-    "material_draw": 100,
-    "max_moves": 200,
-    "max_time": 300
-  },
-  
-  "resign": {
-    "enabled": true,
-    "material": -500,
-    "score": -1000,
-    "min_moves": 20
-  },
-  
-  "tb": {
-    "enabled": true,
-    "paths": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6",
-    "max_pieces": 6,
-    "note": "Syzygy tablebases path - TESTED and working"
-  },
-  
-  "concurrency": {
-    "num_games": 1,
-    "note": "Set to 1 for sequential game execution. Increase for parallel games if CPU allows."
-  },
-  
-  "book": {
-    "enabled": false
-  },
-  
-  "fastchess_specific": {
-    "note": "Fastchess uses different parameter names than the JSON config:",
-    "time_control_param": "tc=MOVETIME+INCREMENT (e.g., tc=10+0 for 10ms + 0ms increment)",
-    "resign_param": "-resign movecount=N score=S",
-    "draw_param": "-draw movenumber=N movecount=M score=S",
-    "syzygy_param": "-tb paths=PATH",
-    "max_moves_param": "-maxmoves N",
-    "openings_param": "-openings file=PATH format=epd order=sequential",
-    "rounds_param": "-rounds N",
-    "concurrency_param": "-concurrency N"
-  },
-  
-  "engine_specific_notes": {
-    "SiCE": "Uses SyzygyPath option",
-    "Stockfish": "Uses SyzygyPath option",
-    "Arasan": "Uses SyzygyTbPath (not SyzygyPath) and Use_NNUE=false for non-NNUE mode"
-  }
+  "stats": {}
 }

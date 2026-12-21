@@ -6,8 +6,8 @@
 # Gesamt: 200 Partien
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+cd "$PROJECT_DIR/tests/validation/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Referenz-Engines
@@ -37,7 +37,7 @@ if [ ${#REF_ENGINES[@]} -eq 0 ]; then
 fi
 
 # Prüfe Match-Tool
-TOURNAMENT_DIR="$PROJECT_DIR/tests/tournaments"
+TOURNAMENT_DIR="$PROJECT_DIR/tests/validation/tournaments"
 MATCH_TOOL=""
 if [ -x "$TOURNAMENT_DIR/tools/fastchess/fastchess" ]; then
     MATCH_TOOL="$TOURNAMENT_DIR/tools/fastchess/fastchess"

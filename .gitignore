@@ -113,6 +113,7 @@ sice.ini
 # Generated test output (tournament games, results and engine logs, clang-tidy report)
 tests/tournaments/results/
 tests/validation/tournaments/results/
+tests/validation/tournaments/logs/
 tests/validation/tournaments/engines/
 # Tournament manager binaries (scripts in tools/ are versioned)
 tests/validation/tournaments/tools/fastchess/
