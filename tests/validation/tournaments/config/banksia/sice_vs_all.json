@@ -2,20 +2,21 @@
   "base": {
     "concurrency": 1,
     "concurrencyThreads": false,
-    "event": "SiCE vs All Engines - Volles Round-Robin Tournament",
-    "games per pair": 10,
+    "event": "SiCE vs all engines",
+    "games per pair": 100,
     "guide": "type: roundrobin, knockout, swiss; event, site for PGN tags; shuffle: random players for roundrobin or swiss",
     "ponder": false,
-    "resumable": true,
+    "resumable": false,
     "shuffle players": false,
-    "site": "macOS ARM - Apple Silicon",
+    "site": "local",
     "swap pair sides": true,
     "swiss rounds": 6,
-    "type": "roundrobin"
+    "type": "roundrobin",
+    "variant": "chess"
   },
   "endgames": {
     "guide": "syzygypath used for both 'override options' and 'game adjudication'",
-    "syzygypath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
+    "syzygypath": ""
   },
   "engine configurations": {
     "path": "./engines.json",
@@ -25,7 +26,7 @@
     "draw if game length over": 200,
     "guide": "finish and adjudicate result; set game length zero to turn it off; tablebase path is from endgames",
     "mode": true,
-    "tablebase": true,
+    "tablebase": false,
     "tablebase max pieces": 6
   },
   "inclusive players": {
@@ -40,7 +41,7 @@
       "guide": "one file: if false, games are stored in multi files using game indexes as surfix; game title surfix: use players names, results for file name surfix, affective only when 'one file' is false; separate by sides: each side has different logs",
       "mode": true,
       "one file": false,
-      "path": "./results/banksia/sice_vs_all/logs/banksia_engine_log.txt",
+      "path": "./logs/banksia/engine.txt",
       "separate by sides": false,
       "show time": true
     },
@@ -61,25 +62,13 @@
     "base": {
       "guide": "seed for random, -1 completely random; select types: samepair: same opening for a pair, same2gamepair: same opening for 2 swapped-sides games of a pair, allnew: all games use different openings, allone: all games use one opening, from 'allone fen' or 'allone san moves' or books",
       "seed": -1,
-      "select type": "allnew"
+      "select type": "allnew",
+      "pair select type": "one2games"
     },
     "books": [
       {
-        "mode": false,
-        "path": "",
-        "type": "epd"
-      },
-      {
-        "mode": false,
-        "path": "",
-        "type": "pgn"
-      },
-      {
-        "guide": "maxply: ply to play; top100: percents of top moves (for a given position) to select ranndomly an opening move, 0 is always the best. TESTED: EPD format works with fastchess.epd",
-        "maxply": 12,
         "mode": true,
-        "path": "./openings/fastchess.epd",
-        "top100": 20,
+        "path": "./openings/openings_500.epd",
         "type": "epd"
       }
     ]
@@ -87,9 +76,8 @@
   "override options": {
     "base": {
       "guide": "threads (cores), memory (hash), syzygypath (from endgames) will overwrite for any relative options (both UCI and Winboard), memory in MB, set zero/empty to disable them; options will relplace engines' options which are same names and types, 'value' is the most important, others ignored; to avoid some options from specific engines being overridden, add and set field 'overridable' to false for them",
-      "memory": 256,
+      "memory": 64,
       "mode": true,
-      "syzygypath": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6",
       "threads": 1
     },
     "options": [
@@ -99,49 +87,23 @@
         "value": false
       },
       {
-        "name": "SyzygyPath",
-        "type": "string",
-        "value": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
-      },
-      {
-        "name": "SyzygyTbPath",
-        "type": "string",
-        "value": "/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6"
-      },
-      {
-        "default": 2,
-        "max": 100,
-        "min": 1,
-        "name": "SyzygyProbeDepth",
-        "type": "spin",
-        "value": 4
-      },
-      {
-        "default": false,
-        "name": "Syzygy50MoveRule",
+        "name": "OwnBook",
         "type": "check",
-        "value": true
-      },
-      {
-        "default": 6,
-        "max": 7,
-        "min": 0,
-        "name": "SyzygyProbeLimit",
-        "type": "spin",
-        "value": 6
+        "value": false
       }
     ]
   },
   "players": [
-    "Arasan v24.2.2",
-    "SiCE 0.3.21",
-    "Stockfish 19"
+    "Arasan",
+    "SiCE",
+    "Stockfish"
   ],
   "time control": {
-    "guide": "unit's second; time: could be a real number (e.g. 6.5 for 6.5s) or a string (e.g. '2:10:30' for 2h 20m 30s); mode: standard, movetime, infinite, depth; margin: an extra delay time before checking if time's over. TESTED: movetime mode with 0.01s works",
-    "increment": 0,
+    "guide": "unit's second; time: could be a real number (e.g. 6.5 for 6.5s) or a string (e.g. '2:10:30' for 2h 20m 30s); mode: standard, movetime, infinite, depth; margin: an extra delay time before checking if time's over",
+    "increment": 0.1,
     "margin": 0.8,
-    "mode": "movetime",
-    "time": 0.01
+    "mode": "standard",
+    "time": 10,
+    "moves": 0
   }
 }

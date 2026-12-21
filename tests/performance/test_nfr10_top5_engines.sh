@@ -12,8 +12,8 @@
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
-cd "$PROJECT_DIR/tests/tournaments" || exit 1
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+cd "$PROJECT_DIR/tests/validation/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/validation/tournaments/engines"
 TIMEOUT_PER_GAME=120  # 120s pro Partie (10s + 0.1s + Puffer)
@@ -77,7 +77,7 @@ fi
 # Prüfe, ob Match-Tool verfügbar ist (fastchess, banksia)
 # Priorität: 1. tournaments-Ordner, 2. PATH
 MATCH_TOOL=""
-TOURNAMENT_DIR="$PROJECT_DIR/tests/tournaments"
+TOURNAMENT_DIR="$PROJECT_DIR/tests/validation/tournaments"
 
 # 1. Prüfe tournaments-Ordner
 if [ -x "$TOURNAMENT_DIR/tools/fastchess/fastchess" ]; then
