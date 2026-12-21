@@ -235,11 +235,7 @@ sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche
 Engine-Argumente übergeben, z. B. `sice --hash 256 --threads 4 --profile aggressive.txt`.
 Exit-Codes: 0 Erfolg, 1 Befehl fehlgeschlagen, 2 ungültiger Aufruf.
 
-## Entwicklung
-
-Tickets werden in Linear verwaltet.
-
-### Automatische Builds
+## Automatische Builds
 
 Der GitHub-Actions-Workflow `.github/workflows/ci.yml` baut SiCE bei jedem Push und Pull
 Request für Linux
