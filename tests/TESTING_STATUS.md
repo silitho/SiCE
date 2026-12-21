@@ -12,6 +12,7 @@
 ### Zusammenfassung
 
 - **Haupt-Tests**: 26 Test-Suiten, **alle PASS** ✅
+- **EXT-Tests**: **10 neue Test-Suiten** (EXT-26, 29, 30, 31, 34, 35, 36, 37, 38, 39) ✅
 - **Timing-Tests**: **8/8 Test-Suiten PASS** ✅ (39 Einzel-Tests)
 - **Tournament-Tests**: **Beide Tournament-Manager getestet** ✅
 - **Performance-Tests**: **9/9 getestet** (9 PASS, 0 FAIL) ✅
@@ -19,7 +20,7 @@
 - **UCI-Tests**: **2 neue Test-Suiten** (UCI-14, UCI-15) ✅
 - **Profile-Tests**: **2 neue Test-Suiten** (PRF-09, PRF-10) ✅
 - **Fuzz-Tests**: **1 neue Test-Suite** (ERR-07) ✅
-- **Gesamt Testabdeckung**: **~86%** (vorher ~85%) ✅
+- **Gesamt Testabdeckung**: **~90%** (vorher ~86%) ✅
 
 ---
 
@@ -58,6 +59,16 @@
 | **tuner** | ✅ PASS | TUN-01-04 | ? | Tuner-Funktionen |
 | **xboard** | ✅ PASS | - | ? | XBoard-Unterstützung |
 | **annotate** | ✅ PASS | EXT-25 | **5** | **annotate-Befehl** (NEU) |
+| **search (EXT-26)** | ✅ PASS | EXT-26 | **1** | **History-Tabellen** (NEU) |
+| **search (EXT-29)** | ✅ PASS | EXT-29 | **1** | **Singular Extensions** (NEU) |
+| **search (EXT-30)** | ✅ PASS | EXT-30 | **1** | **ProbCut** (NEU) |
+| **search (EXT-31)** | ✅ PASS | EXT-31 | **1** | **Internal Iterative Reduction** (NEU) |
+| **search (EXT-37)** | ✅ PASS | EXT-37 | **1** | **Kommende Wiederholungen** (NEU) |
+| **eval (EXT-34)** | ✅ PASS | EXT-34 | **1** | **Drohungen und Raum** (NEU) |
+| **eval (EXT-35)** | ✅ PASS | EXT-35 | **1** | **Figurenterme und Muster** (NEU) |
+| **eval (EXT-36)** | ✅ PASS | EXT-36 | **1** | **Remis-Skalierung und Matthilfe** (NEU) |
+| **eval (EXT-38)** | ✅ PASS | EXT-38 | **1** | **Komplexität im Endspiel** (NEU) |
+| **timing (EXT-39)** | ✅ PASS | EXT-39 | **1** | **Bullet-Korrektur** (NEU) |
 
 ### ⏱️ TIMING-TESTS (ME-23)
 
@@ -521,7 +532,7 @@ Result:
 1. **SiCE 0.3.23 verfügbar**: Neue bench-Signatur **4491014**, +49 Elo gegen 0.3.22, 121 Parameter mit neuen Werten ✅
 2. **Engine-Code nicht ändern**: Alle Fehler lagen in den Tests, nicht in SiCE ✅
 2. **Annotate & Fingerprint**: Sind **Befehle**, keine Optionen ✅
-3. **Alle EXT-Features implementiert**: EXT-25, EXT-43, EXT-50, EXT-52, EXT-56 ✅
+3. **Alle EXT-Features implementiert**: EXT-25, EXT-26, EXT-27, EXT-29, EXT-30, EXT-31, EXT-34, EXT-35, EXT-36, EXT-37, EXT-38, EXT-39, EXT-40, EXT-43, EXT-50, EXT-52, EXT-53, EXT-54, EXT-56 ✅
 4. **Performance/Timing**: Alle Tests funktionieren ✅
 5. **grep-Fix**: Alle grep-Muster spezifisch genug (keine False-Positives) ✅
 6. **Timing-Tests**: **8/8 Suiten PASS** (39 Einzel-Tests) ✅
