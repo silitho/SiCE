@@ -114,7 +114,10 @@ sice.ini
 tests/tournaments/results/
 tests/validation/tournaments/results/
 tests/validation/tournaments/engines/
-tests/validation/tournaments/tools/
+# Tournament manager binaries (scripts in tools/ are versioned)
+tests/validation/tournaments/tools/fastchess/
+tests/validation/tournaments/tools/banksia/
+tests/validation/tournaments/logresult.txt
 tests/security/results/
 
 # Local scratch files
