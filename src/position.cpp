@@ -368,6 +368,7 @@ const Position::CheckInfo& Position::checkInfo() const {
     ci.checkSq[3] = rook.getBits();
     ci.checkSq[4] = (bishop | rook).getBits();
     ci.checkSq[5] = 0;
+    ci.checkSq[6] = 0;
 
     // Our sliders that would see the king on an empty board; a single piece between one of them
     // and the king (the other snipers left out, as in chess-library) is a candidate if it is ours.

@@ -4,9 +4,11 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 ENGINE="$PROJECT_DIR/build/sice"
 TIMEOUT=60
+TMP_DIR=$(mktemp -d)  # names like X.bin made by mktemp are not random on macOS
+trap 'rm -rf "$TMP_DIR"' EXIT
 PASS=0
 FAIL=0
 TOTAL=0
@@ -29,7 +31,7 @@ echo "Test 1: makebook mit PGN-Datei"
 TOTAL=$((TOTAL + 1))
 
 PGN_FILE="$PROJECT_DIR/tests/data/sice_selfplay.pgn"
-BOOK_FILE=$(mktemp /tmp/test_book_XXXXXX.bin)
+BOOK_FILE="$TMP_DIR/book.bin"
 
 if [ ! -f "$PGN_FILE" ]; then
     echo "  ⚠️  PGN-Datei nicht gefunden: $PGN_FILE"
@@ -69,7 +71,7 @@ if [ ! -f "$PGN_FILE" ]; then
     echo "  ⚠️  PGN-Datei nicht gefunden - Test übersprungen"
     pass "PGN-Datei nicht verfügbar (Test übersprungen)"
 else
-    BOOK_FILE=$(mktemp /tmp/test_book2_XXXXXX.bin)
+    BOOK_FILE="$TMP_DIR/book2.bin"
     
     # Erstelle Buch
     printf "uci\nmakebook $PGN_FILE $BOOK_FILE\n" | timeout 30 "$ENGINE" > /dev/null 2>&1
@@ -95,10 +97,10 @@ echo ""
 echo "Test 3: makebook mit ungültiger PGN-Datei"
 TOTAL=$((TOTAL + 1))
 
-INVALID_PGN=$(mktemp /tmp/invalid_XXXXXX.pgn)
+INVALID_PGN="$TMP_DIR/invalid.pgn"
 echo "invalid pgn content" > "$INVALID_PGN"
 
-output=$(printf "uci\nmakebook $INVALID_PGN /tmp/test_invalid.bin\n" | timeout 10 "$ENGINE" 2>&1)
+output=$(printf "uci\nmakebook $INVALID_PGN $TMP_DIR/invalid.bin\n" | timeout 10 "$ENGINE" 2>&1)
 
 if echo "$output" | grep -qi "error\|invalid"; then
     pass "makebook meldet Fehler bei ungültiger PGN"
