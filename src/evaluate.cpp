@@ -38,9 +38,12 @@ namespace feature {
 constexpr bool Threats = true;      // FR-22, FR-26: threats and space
 constexpr bool PieceTerms = true;   // FR-24: outposts, lines, bishop terms, patterns, pins
 constexpr bool DrawScaling = true;  // FR-23, FR-42: draw factor and mating help
+constexpr bool EndgameScaling = false;  // ME-183 (FR-150, SF11): opposite bishops with more material
+                                        // and few pawns of the stronger side scale the endgame part; off: -4 +- 26 Elo
 constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the endgame value
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
 constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
+constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -989,6 +992,40 @@ int drawFactor(const Board& b, int sd, int phase) {
     return 64;
 }
 
+// Endgame scaling from Stockfish 11 (ME-183, FR-150), used where the Rodent draw factor sees
+// nothing special (64). Opposite-coloured bishops: 16 + 4 per passed pawn if only the bishops are
+// left, otherwise 22 + 3 per piece of the stronger side (king and pawns included). Otherwise
+// min(64, 36 + 7 per pawn of the stronger side). Stockfish scales only the endgame value, so the
+// factor is blended towards 64 with the game phase (0 = endgame .. 24 = opening).
+int endgameScale(const Board& b, int sd, int phase) {
+    const Distances& D = dist();
+    const int(&c)[2][6] = b.cnt;
+    int sf;
+    if (c[0][2] == 1 && c[1][2] == 1 && differentBishops(b)) {
+        const bool onlyBishops = c[0][1] + c[0][3] + c[0][4] + c[1][1] + c[1][3] + c[1][4] == 0;
+        if (onlyBishops) {
+            int passed = 0;
+            for (int side = 0; side < 2; ++side) {
+                U64 own = b.pcs[side][0];
+                while (own) {
+                    const int sq = popFirst(own);
+                    if (!(D.passed[side][sq] & b.pcs[side ^ 1][0])) ++passed;
+                }
+            }
+            sf = 16 + 4 * passed;
+        } else {
+            int pieces = 1;  // the king
+            for (int pt = 0; pt < 5; ++pt) pieces += c[sd][pt];
+            sf = 22 + 3 * pieces;
+        }
+    } else {
+        sf = 36 + 7 * c[sd][0];
+    }
+    sf = std::min(sf, 64);
+    const int ph = std::min(phase, 24);
+    return 64 - (64 - sf) * (24 - ph) / 24;
+}
+
 // Mating help (Rodent CheckmateHelper), White's view: drive the bare or nearly bare king to
 // the edge and towards the own king; KBNK to a corner of the bishop's colour.
 int matingHelp(const Board& b, int phase) {
@@ -1156,7 +1193,7 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         const int npm = 300 * (b.cnt[0][1] + b.cnt[1][1] + b.cnt[0][2] + b.cnt[1][2]) +
                         500 * (b.cnt[0][3] + b.cnt[1][3]) + 900 * (b.cnt[0][4] + b.cnt[1][4]);
         const int weight = std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]});
-        const int threshold = (700 + npm / 30) * weight / 100;
+        const int threshold = (feature::LazyMargin + npm / 30) * weight / 100;
         if (std::abs(v) > threshold) {
             const int scale = !feature::DrawScaling ? 64 : drawFactor(b, v > 0 ? 0 : 1, rawPhase);
             return std::clamp(v * scale / 64, -10000, 10000);
@@ -1204,10 +1241,11 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
             if (t != T_MATERIAL && t != T_PST) bl[t] = bl[t] * knowledge / 100;
     for (int t = 0; t < T_NUM; ++t) total += bl[t];
     // Draw scaling of the stronger side (EXT-36).
-    const int scale = !feature::DrawScaling ? 64
-                      : total > 0           ? drawFactor(b, 0, rawPhase)
-                      : total < 0           ? drawFactor(b, 1, rawPhase)
-                                            : 64;
+    int scale = !feature::DrawScaling ? 64
+                : total > 0           ? drawFactor(b, 0, rawPhase)
+                : total < 0           ? drawFactor(b, 1, rawPhase)
+                                      : 64;
+    if (feature::EndgameScaling && scale == 64 && total != 0) scale = endgameScale(b, total > 0 ? 0 : 1, phase);
     total = total * scale / 64;
     total = std::clamp(total, -10000, 10000);
 

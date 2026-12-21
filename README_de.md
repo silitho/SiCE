@@ -107,7 +107,8 @@ werden weitergereicht, z. B. `tools/pgo-build.sh build-pgo -DSICE_ARCH=apple-sil
 Schritte gehen auch einzeln mit `-DSICE_PGO=GENERATE`, `sice bench` und `-DSICE_PGO=USE`
 (Profilordner `-DSICE_PGO_DIR`, Standard `<build>/pgo`). Der Gewinn hängt von Compiler und
 CPU ab; `bench` zeigt dieselben `Nodes` wie der normale Build. Gemessen: Apple Clang 21 auf
-einem iMac etwa +9 % Knoten pro Sekunde, GCC unter Linux etwa +1 %.
+einem iMac etwa +9 % Knoten pro Sekunde, GCC unter Linux etwa +1 % bis +6 %. Die Release-Pakete
+für Linux und macOS werden so gebaut, die Windows-Pakete sind normale Release-Builds.
 
 ### Tuning-Build
 
