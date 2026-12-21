@@ -5,6 +5,7 @@ docs/*
 # Build output
 build/
 build-*/
+build_*/
 cmake-build-*/
 out/
 CMakeFiles/
@@ -112,3 +113,6 @@ sice.ini
 # Generated test output (tournament games, results and engine logs, clang-tidy report)
 tests/tournaments/results/
 tests/security/results/
+
+# Local scratch files
+scratchpad/

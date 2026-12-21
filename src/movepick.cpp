@@ -1,6 +1,8 @@
 // SiCE – layer 3: staged move ordering (SPEC SRC-03, FR-94).
 #include "movepick.h"
 
+#include <algorithm>
+
 namespace sice {
 
 int mvvLva(const Position& pos, Move m) {
@@ -13,9 +15,13 @@ int mvvLva(const Position& pos, Move m) {
 
 Move MovePicker::ScoredList::pickBest() {
     if (index >= moves.size()) return Move(Move::NO_MOVE);
+    // Two passes with the same result as one "first highest score" scan: the maximum is a plain
+    // reduction the compiler can vectorise, then the first move with that score is taken.
+    const int n = static_cast<int>(moves.size());
+    int top = scores[index];
+    for (int i = index + 1; i < n; ++i) top = std::max(top, scores[i]);
     int best = index;
-    for (int i = index + 1; i < moves.size(); ++i)
-        if (scores[i] > scores[best]) best = i;
+    while (scores[best] != top) ++best;
     std::swap(moves[index], moves[best]);
     std::swap(scores[index], scores[best]);
     return moves[index++];
@@ -169,9 +175,9 @@ Move MovePicker::next() {
             }
             case Stage::QGenChecks: {
                 Movelist qs;
-                pos_.legalQuiets(qs);
+                pos_.legalQuietChecks(qs);
                 for (const auto& m : qs)
-                    if (m != ttMove_ && !isQueenPromotion(m) && pos_.givesCheck(m)) quiets_.add(m, 0);
+                    if (m != ttMove_ && !isQueenPromotion(m)) quiets_.add(m, 0);
                 stage_ = Stage::QChecks;
                 break;
             }

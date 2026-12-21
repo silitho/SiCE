@@ -82,6 +82,9 @@ class Position {
     // discovered-check candidates of the position, computed once per position and kept per ply,
     // so that all moves of a node share them; other move types go to chess-library.
     bool givesCheck(Move m) const;
+    // The legal quiet moves that give check, in the order of legalQuiets (quiescence check stage).
+    // Shares one lookup of the check information for all moves.
+    void legalQuietChecks(Movelist& moves) const;
     PieceType movedPiece(Move m) const { return board_.at<PieceType>(m.from()); }
     PieceType capturedPiece(Move m) const;
 
