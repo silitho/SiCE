@@ -5,9 +5,19 @@
 # Beschreibung: UCI_AnalyseMode Option deaktiviert Buch und setzt Contempt auf 0
 #
 
+# Finde das Projekt-Root-Verzeichnis
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Gehe zwei Ebenen hoch, um zum Projekt-Root zu gelangen
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Gehe nach oben, bis CMakeLists.txt gefunden wird
+PROJECT_ROOT="$SCRIPT_DIR"
+while [ ! -f "$PROJECT_ROOT/CMakeLists.txt" ]; do
+    PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
+    # Sicherheitsabbruch, falls wir zu weit gehen
+    if [ "$PROJECT_ROOT" = "/" ] || [ "$PROJECT_ROOT" = "." ]; then
+        echo "ERROR: Projekt-Root nicht gefunden"
+        exit 1
+    fi
+done
 
 # Suchpfade für sice-Binärdatei
 SICE_PATHS=(
@@ -64,12 +74,6 @@ check_output() {
     fi
 }
 
-echo "=============================================="
-echo "SiCE Test: $TEST_NAME"
-echo "SPEC ID: $SPEC_ID"
-echo "=============================================="
-echo ""
-
 # Check if sice binary exists
 if [ -z "$SICE_BIN" ] || [ ! -f "$SICE_BIN" ]; then
     echo -e "${RED}ERROR${NC}: SiCE binary not found"
@@ -79,6 +83,13 @@ if [ -z "$SICE_BIN" ] || [ ! -f "$SICE_BIN" ]; then
     done
     exit 1
 fi
+
+echo "Using SiCE binary: $SICE_BIN"
+echo "=============================================="
+echo "SiCE Test: $TEST_NAME"
+echo "SPEC ID: $SPEC_ID"
+echo "=============================================="
+echo ""
 
 # Test 1: Check UCI_AnalyseMode option exists in uci output
 TOTAL_TESTS=$((TOTAL_TESTS + 1))
