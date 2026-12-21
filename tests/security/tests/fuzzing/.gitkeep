@@ -1,0 +1,4 @@
+# Platzhalter für Fuzzing Tests
+# Geplant: AFL, libFuzzer Integration
+# - UCI Protocol Fuzzing
+# - FEN Parsing Fuzzing

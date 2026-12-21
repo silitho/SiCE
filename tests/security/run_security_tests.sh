@@ -40,6 +40,7 @@ TEST_DIRS=(
     "integer"
     "concurrency"
     "static_analysis"
+    "valgrind"
     "fuzzing"
 )
 
@@ -56,7 +57,13 @@ TESTS=(
     # Static Analysis Tests
     "STAT-001|Clang-Tidy Analysis|static_analysis|MEDIUM|tests/static_analysis/run_clang_tidy.sh"
     "STAT-003|Sanitizer Tests|static_analysis|MEDIUM|tests/static_analysis/run_sanitizers.sh"
-)
+    
+    # Concurrency Tests (Thread Safety)
+    "CON-001|Thread Safety Tests|concurrency|HIGH|tests/concurrency/test_thread_safety.sh"
+    "CON-002|Race Condition Detection|concurrency|HIGH|tests/concurrency/test_race_conditions.sh"
+    
+    # Valgrind Tests
+    "VAL-001|Valgrind Memory Leaks|valgrind|HIGH|tests/valgrind/run_valgrind_tests.sh")
 
 # Log-Funktionen
 log_info() {
