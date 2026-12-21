@@ -375,6 +375,30 @@ run_test "EXT-42: Modus ohne Syzygy" "$PROJECT_DIR/tests/syzygy/test_ext_42_no_s
 run_test "EXT-44: Bitbases in Suche" "$PROJECT_DIR/tests/bitbases/test_ext_44_bitbases.sh" "EXT-44"
 
 # ========================================================================
+# EXT-Tests: Phase 3 - Analyseoptionen & MCTS
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Phase 3 - Analyseoptionen & MCTS (EXT-45, EXT-47, EXT-48, EXT-49)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-45: Profil-Prüfung" "$PROJECT_DIR/tests/profile/test_ext_45_checkprofile.sh" "EXT-45"
+run_test "EXT-47: Sichere Schachs in Königssicherheit" "$PROJECT_DIR/tests/eval/test_ext_47_king_safety.sh" "EXT-47"
+run_test "EXT-48: Startdatei" "$PROJECT_DIR/tests/cli/test_ext_48_startfile.sh" "EXT-48"
+run_test "EXT-49: Analyseoptionen" "$PROJECT_DIR/tests/uci/test_ext_49_analyse_options.sh" "EXT-49"
+
+# ========================================================================
+# EXT-Tests: Phase 3 - Trainingsmodus & Menschliche Fehler
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Phase 3 - Trainingsmodus & Menschliche Fehler (EXT-51, EXT-55)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-51: Vorgabepartien und Trainingsmodus" "$PROJECT_DIR/tests/cli/test_ext_51_odds_training.sh" "EXT-51"
+run_test "EXT-55: Menschliche Fehler" "$PROJECT_DIR/tests/strength/test_ext_55_human_errors.sh" "EXT-55"
+
+# ========================================================================
 # Stellungslernen (EXT-56)
 # ========================================================================
 echo ""
