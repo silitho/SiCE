@@ -533,6 +533,59 @@ jobs:
           path: build/coverage_filtered.info
           retention-days: 14
 
+  test-valgrind:
+    name: Valgrind Memory Tests
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sice-linux-x86-64
+          path: build
+
+      - name: Make executable
+        run: chmod +x build/sice
+
+      - name: Set up test environment
+        run: |
+          echo "SICE_ENGINE=$GITHUB_WORKSPACE/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$GITHUB_WORKSPACE" >> $GITHUB_ENV
+
+      - name: Run Valgrind on bench
+        run: |
+          valgrind --leak-check=full --error-exitcode=1 --track-origins=yes "$GITHUB_WORKSPACE/build/sice" bench 2>&1 | tee valgrind_bench.log
+        timeout-minutes: 10
+
+      - name: Run Valgrind on perft
+        run: |
+          valgrind --leak-check=full --error-exitcode=1 --track-origins=yes "$GITHUB_WORKSPACE/build/sice" perft 5 2>&1 | tee valgrind_perft.log
+        timeout-minutes: 5
+
+      - name: Run Valgrind on uci
+        run: |
+          valgrind --leak-check=full --error-exitcode=1 --track-origins=yes "$GITHUB_WORKSPACE/build/sice" uci 2>&1 | tee valgrind_uci.log
+        timeout-minutes: 5
+
+      - name: Upload Valgrind results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: valgrind-results
+          path: |
+            valgrind_bench.log
+            valgrind_perft.log
+            valgrind_uci.log
+          retention-days: 7
+
   test-windows:
     name: Windows Tests
     needs: build
