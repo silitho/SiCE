@@ -9,7 +9,7 @@ elif [[ -n "$SICE_PROJECT_DIR" ]]; then
     PROJECT_DIR="$SICE_PROJECT_DIR"
 else
     # Versuche relativ zum Skript (normaler Fall)
-    PROJECT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." 2>/dev/null && pwd)
+    PROJECT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." 2>/dev/null && pwd)
     # Falls das nicht funktioniert, verwende den aktuellen Pfad
     if [[ -z "$PROJECT_DIR" || ! -d "$PROJECT_DIR" ]]; then
         PROJECT_DIR=$(pwd)

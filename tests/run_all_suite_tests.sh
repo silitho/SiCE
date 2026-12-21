@@ -9,7 +9,8 @@ CDIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$CDIR"
 
 # SiCE Engine Pfad
-SICE_ENGINE="${SICE_ENGINE:-../SiCE}"
+PROJECT_DIR="$(cd "$CDIR/.." && pwd)"
+SICE_ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 if [ ! -x "$SICE_ENGINE" ]; then
     echo "❌ SiCE Engine nicht gefunden: $SICE_ENGINE"
     echo "   Bitte SICE_ENGINE Umgebungsvariable setzen oder Engine kompilieren"
@@ -28,25 +29,35 @@ PASSED=0
 FAILED=0
 SKIPPED=0
 
-# Array aller Test-Verzeichnisse mit run_all_*.sh Skripten
+# Array aller Test-Verzeichnisse mit run_all_*.sh Skripten (relative zu $CDIR)
 declare -a TEST_DIRS=(
-    "build"
-    "perft"
-    "uci"
-    "hash"
-    "eval"
-    "search"
-    "profile"
-    "book"
-    "syzygy"
-    "chess960"
-    "cli"
-    "tools"
-    "tuner"
-    "security"
-    "concurrency"
-    "valgrind"
-    "fingerprint"
+    "core/cli"
+    "core/perft"
+    "core/uci"
+    "core/eval"
+    "core/search"
+    "core/profile"
+    "core/hash"
+    "features/book/core"
+    "features/book/learning"
+    "features/book/from_pgn"
+    "features/syzygy"
+    "features/chess960"
+    "features/fingerprint"
+    "features/bitbases"
+    "features/epd"
+    "features/annotate"
+    "features/position_learning"
+    "features/swindle"
+    "features/strength"
+    "features/montecarlo"
+    "features/xboard"
+    "validation/security/tests/static_analysis"
+    "validation/security/tests/valgrind"
+    "validation/security/tests/concurrency"
+    "tools/fuzz"
+    "tools/tuner"
+    "performance"
 )
 
 echo ""
@@ -60,7 +71,7 @@ for dir in "${TEST_DIRS[@]}"; do
             if [ -f "$runner" ]; then
                 TOTAL=$((TOTAL + 1))
                 echo "--- $runner ---"
-                if bash "$runner" 2>&1; then
+                if SICE_ENGINE="$SICE_ENGINE" bash "$runner" 2>&1; then
                     PASSED=$((PASSED + 1))
                     echo "✅ BESTANDEN"
                 else
@@ -79,7 +90,7 @@ for runner in run_all_*.sh; do
     if [ -f "$runner" ] && [ "$runner" != "run_all_suite_tests.sh" ]; then
         TOTAL=$((TOTAL + 1))
         echo "--- $runner ---"
-        if bash "$runner" 2>&1; then
+        if SICE_ENGINE="$SICE_ENGINE" bash "$runner" 2>&1; then
             PASSED=$((PASSED + 1))
             echo "✅ BESTANDEN"
         else

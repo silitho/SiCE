@@ -94,9 +94,9 @@ Claude-Prompt.txt
 *.key
 
 # Generated test run outputs and test reports (local only)
-tests/results/*.csv
-tests/results/*.md
-tests/results/uci_test_summary_*.txt
+tests/results/
+tests/performance/coverage_report/
+tests/performance/coverage*.info
 
 # Elo calibration work folder (PGN files and logs)
 /elo-calibration/
@@ -112,6 +112,9 @@ sice.ini
 .sice.ini
 # Generated test output (tournament games, results and engine logs, clang-tidy report)
 tests/tournaments/results/
+tests/validation/tournaments/results/
+tests/validation/tournaments/engines/
+tests/validation/tournaments/tools/
 tests/security/results/
 
 # Local scratch files
