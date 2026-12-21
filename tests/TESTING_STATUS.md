@@ -12,7 +12,7 @@
 ### Zusammenfassung
 
 - **Haupt-Tests**: 26 Test-Suiten, **alle PASS** ✅
-- **EXT-Tests**: **10 neue Test-Suiten** (EXT-26, 29, 30, 31, 34, 35, 36, 37, 38, 39) ✅
+- **EXT-Tests**: **13 neue Test-Suiten** (EXT-26, 28, 29, 30, 31, 34, 35, 36, 37, 38, 39, 42, 44) ✅
 - **Timing-Tests**: **8/8 Test-Suiten PASS** ✅ (39 Einzel-Tests)
 - **Tournament-Tests**: **Beide Tournament-Manager getestet** ✅
 - **Performance-Tests**: **9/9 getestet** (9 PASS, 0 FAIL) ✅
@@ -20,7 +20,7 @@
 - **UCI-Tests**: **2 neue Test-Suiten** (UCI-14, UCI-15) ✅
 - **Profile-Tests**: **2 neue Test-Suiten** (PRF-09, PRF-10) ✅
 - **Fuzz-Tests**: **1 neue Test-Suite** (ERR-07) ✅
-- **Gesamt Testabdeckung**: **~90%** (vorher ~86%) ✅
+- **Gesamt Testabdeckung**: **~91%** (vorher ~90%) ✅
 
 ---
 
@@ -69,6 +69,9 @@
 | **eval (EXT-36)** | ✅ PASS | EXT-36 | **1** | **Remis-Skalierung und Matthilfe** (NEU) |
 | **eval (EXT-38)** | ✅ PASS | EXT-38 | **1** | **Komplexität im Endspiel** (NEU) |
 | **timing (EXT-39)** | ✅ PASS | EXT-39 | **1** | **Bullet-Korrektur** (NEU) |
+| **tuner (EXT-28)** | ✅ PASS | EXT-28 | **1** | **Tuner-Daten & Gradienten-Tuning** (NEU) |
+| **syzygy (EXT-42)** | ✅ PASS | EXT-42 | **1** | **Modus ohne Syzygy** (NEU) |
+| **bitbases (EXT-44)** | ✅ PASS | EXT-44 | **1** | **Bitbases in Suche** (NEU) |
 
 ### ⏱️ TIMING-TESTS (ME-23)
 
@@ -532,7 +535,7 @@ Result:
 1. **SiCE 0.3.23 verfügbar**: Neue bench-Signatur **4491014**, +49 Elo gegen 0.3.22, 121 Parameter mit neuen Werten ✅
 2. **Engine-Code nicht ändern**: Alle Fehler lagen in den Tests, nicht in SiCE ✅
 2. **Annotate & Fingerprint**: Sind **Befehle**, keine Optionen ✅
-3. **Alle EXT-Features implementiert**: EXT-25, EXT-26, EXT-27, EXT-29, EXT-30, EXT-31, EXT-34, EXT-35, EXT-36, EXT-37, EXT-38, EXT-39, EXT-40, EXT-43, EXT-50, EXT-52, EXT-53, EXT-54, EXT-56 ✅
+3. **Alle EXT-Features implementiert**: EXT-25, EXT-26, EXT-27, EXT-28, EXT-29, EXT-30, EXT-31, EXT-34, EXT-35, EXT-36, EXT-37, EXT-38, EXT-39, EXT-40, EXT-42, EXT-43, EXT-44, EXT-50, EXT-52, EXT-53, EXT-54, EXT-56 ✅
 4. **Performance/Timing**: Alle Tests funktionieren ✅
 5. **grep-Fix**: Alle grep-Muster spezifisch genug (keine False-Positives) ✅
 6. **Timing-Tests**: **8/8 Suiten PASS** (39 Einzel-Tests) ✅

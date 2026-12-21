@@ -32,8 +32,8 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | **Werkzeuge** | 7 | 7 | 100% | ✅ |
 | **Fehlerbehandlung** | 7 | 7 | 100% | ✅ |
 | **NFR** | 10 | 6 | 60% | ⚠️ |
-| **EXT (P2)** | 64 | 53 | 83% | ⚠️ |
-| **Gesamt** | **~189** | **~170** | **~90%** | **⚠️** |
+| **EXT (P2)** | 64 | 56 | 88% | ⚠️ |
+| **Gesamt** | **~189** | **~173** | **~91%** | **⚠️** |
 
 ---
 
@@ -255,7 +255,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-25 | annotate-Befehl | annotate/test_ext_25_basic.sh | ✅ | tests/annotate/ |
 | EXT-26 | History-Tabellen | search/test_ext_26_history.sh | ✅ | tests/search/ | **NEU**
 | EXT-27 | Syzygy-Steuerung | syzygy/test_ext_27_syzygy_control.sh | ✅ | tests/syzygy/ | **NEU**
-| EXT-28 | Tuner-Daten & Gradienten-Tuning | tuner/test_ext_28_tuner.sh | ❌ | — | **FEHLT**
+| EXT-28 | Tuner-Daten & Gradienten-Tuning | tuner/test_ext_28_tuner.sh | ✅ | tests/tuner/ | **NEU**
 | EXT-29 | Singular Extensions | search/test_ext_29_singular.sh | ✅ | tests/search/ | **NEU**
 | EXT-30 | ProbCut | search/test_ext_30_probcut.sh | ✅ | tests/search/ | **NEU**
 | EXT-31 | Internal Iterative Reduction | search/test_ext_31_iir.sh | ✅ | tests/search/ | **NEU**
@@ -266,6 +266,8 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-38 | Komplexität im Endspiel | eval/test_ext_38_complexity.sh | ✅ | tests/eval/ | **NEU**
 | EXT-39 | Bullet-Korrektur | timing/test_ext_39_bullet.sh | ✅ | tests/timing/ | **NEU**
 | EXT-40 | Analysemodus | uci/test_ext_40_analyse_mode.sh | ✅ | tests/uci/ | **NEU**
+| EXT-42 | Modus für Benutzer ohne Syzygy | syzygy/test_ext_42_no_syzygy.sh | ✅ | tests/syzygy/ | **NEU**
+| EXT-44 | Bitbases in Suche | bitbases/test_ext_44_bitbases.sh | ✅ | tests/bitbases/ | **NEU**
 | EXT-43 | Buch-Lernen | book_learning/test_ext_43_basic.sh | ✅ | tests/book_learning/ |
 | EXT-50 | Swindle | swindle/test_ext_50_basic.sh | ✅ | tests/swindle/ |
 | EXT-52 | Fingerprint | fingerprint/test_fp_01_hash.sh | ✅ | tests/fingerprint/ |
