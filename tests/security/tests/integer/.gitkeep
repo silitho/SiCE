@@ -1,0 +1,6 @@
+# Platzhalter für Integer Safety Tests
+# Geplant: Tests für CWE-190, CWE-191, CWE-680
+# - Integer Overflow Detection
+# - Integer Underflow Detection  
+# - Division by Zero Prevention
+# - Signed/Unsigned Comparison
