@@ -1,0 +1,36 @@
+Brief:
+   Total games  : 30
+   Played games : 30 (completed)
+   Win/Draw/Loss: 15 (50.0%) / 0 (0.0%) / 15 (50.0%)
+   Total timeout: 0
+   Total crashes: 0
+   Created      : 2026.12.21 00:10:37
+   Timer        : movetime: 0.01
+   Settings     : Threads: 1; Hash: 256; Ponder: no; Syzygy: yes; Syzygy adjudication: yes
+   Event        : SiCE vs All Engines - Volles Round-Robin Tournament
+   Site         : macOS ARM - Apple Silicon
+
+Result:
+----------------------------------------------------------------------------
+  #  name            games    wins   draws  losses   score    elo    +    -
+  1. Stockfish 19       20      20       0       0      20    579  357  357
+  2. SiCE 0.3.21        20      10       0      10      10      0  258  258
+  3. Arasan v24.2.2     20       0       0      20       0   -579  357  357
+
+Cross table:
+----------------------------------------------------------------------------
+  #  name               score   games         1         2         3
+  1. Stockfish 19          20      20         x      10.0      10.0
+  2. SiCE 0.3.21           10      20       0.0         x      10.0
+  3. Arasan v24.2.2         0      20       0.0       0.0         x
+
+Tech:
+----------------------------------------------------------------------------
+
+Tech (average nodes, depths, time/m per move, others per game), counted for computing moves only, ignored moves with zero nodes:
+  #  name              nodes/m         NPS  depth/m   time/m    moves     time
+  1. Stockfish 19          11K     1205560     22.9    0.010     50.0      0.5
+  2. SiCE 0.3.21           15K     1552039     13.2    0.009     56.9      0.5
+  3. Arasan v24.2.2         7K      644943      8.4    0.011     46.9      0.5
+     all ---               11K     1145127     14.9    0.010     51.3      0.5
+

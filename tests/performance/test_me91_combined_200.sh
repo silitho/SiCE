@@ -7,12 +7,12 @@
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Referenz-Engines
-STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
-ARASAN="$PROJECT_DIR/tests/tournaments/engines/arasan/arasan"
+STOCKFISH="$PROJECT_DIR/tests/validation/tournaments/engines/stockfish/stockfish"
+ARASAN="$PROJECT_DIR/tests/validation/tournaments/engines/arasan/arasan"
 
 NUM_GAMES_PER_ENGINE=${ME91_COMBINED_NUM_GAMES:-100}
 TIMEOUT_PER_GAME=30

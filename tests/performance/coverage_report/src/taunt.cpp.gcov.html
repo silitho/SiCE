@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage_filtered.info - src/taunt.cpp</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory src">src</a> - taunt.cpp<span style="font-size: 80%;"> (source / <a href="taunt.cpp.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage_filtered.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">37.8&nbsp;%</td>
+            <td class="headerCovTableEntry">37</td>
+            <td class="headerCovTableEntry">14</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-21 16:35:30</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">87.5&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">14</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : // SiCE – layer 1: Taunting (FR-82, SPEC EXT-42).</span>
+<span id="L2"><span class="lineNum">       2</span>              : #include &quot;taunt.h&quot;</span>
+<span id="L3"><span class="lineNum">       3</span>              : </span>
+<span id="L4"><span class="lineNum">       4</span>              : #include &lt;vector&gt;</span>
+<span id="L5"><span class="lineNum">       5</span>              : </span>
+<span id="L6"><span class="lineNum">       6</span>              : namespace sice {</span>
+<span id="L7"><span class="lineNum">       7</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              : namespace {</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : using Texts = std::vector&lt;const char*&gt;;</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span> <span class="tlaGNC">          68 : const Texts generic = {&quot;Let's see what you make of this.&quot;, &quot;Your move.&quot;, &quot;I have a plan. Probably.&quot;,</span></span>
+<span id="L13"><span class="lineNum">      13</span>              :                        &quot;Every move counts.&quot;, &quot;Chess is a long game.&quot;, &quot;Interesting position, isn't it?&quot;};</span>
+<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">          68 : const Texts capture = {&quot;Thank you, I'll take that.&quot;, &quot;One piece fewer to worry about.&quot;, &quot;Mine now.&quot;,</span></span>
+<span id="L15"><span class="lineNum">      15</span>              :                        &quot;Material is material.&quot;, &quot;That one was loose.&quot;};</span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">          68 : const Texts crushing = {&quot;This is going very well for me.&quot;, &quot;Maybe it is time to think about resigning?&quot;,</span></span>
+<span id="L17"><span class="lineNum">      17</span>              :                         &quot;The end is near.&quot;, &quot;I'm enjoying this game a lot.&quot;};</span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">          68 : const Texts winning = {&quot;I like my position.&quot;, &quot;Things are going my way.&quot;, &quot;Victory is in sight.&quot;,</span></span>
+<span id="L19"><span class="lineNum">      19</span>              :                        &quot;You will need a miracle now.&quot;};</span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">          68 : const Texts advantage = {&quot;I'm a little better here.&quot;, &quot;Slowly but surely.&quot;, &quot;The pressure is building.&quot;,</span></span>
+<span id="L21"><span class="lineNum">      21</span>              :                          &quot;My pieces are working well.&quot;};</span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">          68 : const Texts smallPlus = {&quot;Slightly better for me, I think.&quot;, &quot;A small edge is still an edge.&quot;,</span></span>
+<span id="L23"><span class="lineNum">      23</span>              :                          &quot;Patience will tell.&quot;};</span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">          68 : const Texts balance = {&quot;All square.&quot;, &quot;Nobody is ahead yet.&quot;, &quot;A balanced fight.&quot;, &quot;Still anybody's game.&quot;};</span></span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">          68 : const Texts smallMinus = {&quot;Hmm, not ideal.&quot;, &quot;I need to be careful here.&quot;, &quot;You are pressing a little.&quot;};</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">          68 : const Texts disadvantage = {&quot;You are playing well.&quot;, &quot;I don't like where this is going.&quot;,</span></span>
+<span id="L27"><span class="lineNum">      27</span>              :                             &quot;Time to find some resources.&quot;, &quot;I'm under some pressure.&quot;};</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">          68 : const Texts losing = {&quot;This doesn't look good for me.&quot;, &quot;Well played so far.&quot;, &quot;I'm still looking for a trick.&quot;,</span></span>
+<span id="L29"><span class="lineNum">      29</span>              :                       &quot;Not my best game.&quot;};</span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">          68 : const Texts opponentBlunder = {&quot;That was generous of you.&quot;, &quot;Are you sure about that move?&quot;,</span></span>
+<span id="L31"><span class="lineNum">      31</span>              :                                &quot;I didn't expect that gift.&quot;, &quot;That changes everything.&quot;};</span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">          68 : const Texts ownBlunder = {&quot;Did I really miss that?&quot;, &quot;That was not part of my plan.&quot;, &quot;Nicely found.&quot;,</span></span>
+<span id="L33"><span class="lineNum">      33</span>              :                           &quot;I must have overlooked something.&quot;};</span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">          68 : const Texts escape = {&quot;Back in the game!&quot;, &quot;That feels much better.&quot;, &quot;The balance is restored.&quot;};</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">          68 : const Texts gaining = {&quot;Things are looking up.&quot;, &quot;My position is improving.&quot;, &quot;Now we're talking.&quot;};</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 : const char* pick(const Texts&amp; t, std::uint64_t seed) {</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :     seed ^= seed &gt;&gt; 33;</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :     seed *= 0xff51afd7ed558ccdULL;</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :     seed ^= seed &gt;&gt; 33;</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :     return t[seed % t.size()];</span></span>
+<span id="L42"><span class="lineNum">      42</span>              : }</span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span>              : }  // namespace</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 : std::string tauntText(int score, int previous, bool capture_, std::uint64_t seed) {</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :     if (previous == TAUNT_NO_PREVIOUS) return pick(generic, seed);  // first move of the game</span></span>
+<span id="L48"><span class="lineNum">      48</span>              :     {</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaUNC">           0 :         const int delta = score - previous;</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :         if (delta &gt; 200) return pick(opponentBlunder, seed);</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :         if (delta &lt; -200) return pick(ownBlunder, seed);</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaUNC">           0 :         const bool smallGain = delta &gt; 30 &amp;&amp; delta &lt; 60;</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :         if (smallGain &amp;&amp; score &gt; -15 &amp;&amp; score &lt; 15) return pick(escape, seed);</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaUNC">           0 :         if (smallGain &amp;&amp; score &gt; 50 &amp;&amp; score &lt;= 100) return pick(gaining, seed);</span></span>
+<span id="L55"><span class="lineNum">      55</span>              :     }</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :     if (capture_) return pick(capture, seed);</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :     if (score &gt; 300) return pick(crushing, seed);</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :     if (score &gt; 100) return pick(winning, seed);</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     if (score &gt; 50) return pick(advantage, seed);</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     if (score &gt;= 15) return pick(smallPlus, seed);</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     if (score &gt; -15) return pick(balance, seed);</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :     if (score &gt;= -50) return pick(smallMinus, seed);</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     if (score &gt;= -100) return pick(disadvantage, seed);</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 :     return pick(losing, seed);</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              : }  // namespace sice</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

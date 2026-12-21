@@ -116,3 +116,5 @@ tests/security/results/
 
 # Local scratch files
 scratchpad/
+tests/validation/tournaments/engines/stockfish/stockfish
+tests/validation/tournaments/engines/stockfish/

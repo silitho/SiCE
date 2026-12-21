@@ -1,0 +1,263 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage_filtered.info - src/uci.h</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory src">src</a> - uci.h<span style="font-size: 80%;"> (source / <a href="uci.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage_filtered.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">42</td>
+            <td class="headerCovTableEntry">42</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-21 16:35:30</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : // SiCE – layer 1: control (UCI protocol, options, console mode).</span>
+<span id="L2"><span class="lineNum">       2</span>              : #pragma once</span>
+<span id="L3"><span class="lineNum">       3</span>              : </span>
+<span id="L4"><span class="lineNum">       4</span>              : #include &lt;condition_variable&gt;</span>
+<span id="L5"><span class="lineNum">       5</span>              : #include &lt;mutex&gt;</span>
+<span id="L6"><span class="lineNum">       6</span>              : #include &lt;thread&gt;</span>
+<span id="L7"><span class="lineNum">       7</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              : #include &lt;atomic&gt;</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;string&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;vector&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;book.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;booklearn.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;poslearn.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;position.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;profile_parser.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;search.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : namespace sice {</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : class Engine {</span>
+<span id="L23"><span class="lineNum">      23</span>              :    public:</span>
+<span id="L24"><span class="lineNum">      24</span>              :     Engine();</span>
+<span id="L25"><span class="lineNum">      25</span>              :     ~Engine();</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              :     // Runs the input loop. `firstLine` is the already read first input line.</span>
+<span id="L28"><span class="lineNum">      28</span>              :     // Returns the exit code.</span>
+<span id="L29"><span class="lineNum">      29</span>              :     int loop(const std::string&amp; firstLine);</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              :     // Handles one UCI command line. Returns false on &quot;quit&quot;.</span>
+<span id="L32"><span class="lineNum">      32</span>              :     bool uciCommand(const std::string&amp; line);</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span>              :     // Command line calls: &quot;sice bench [depth]&quot; and &quot;sice perft &lt;depth&gt; [FEN]&quot;.</span>
+<span id="L35"><span class="lineNum">      35</span>              :     // Command line parameters (SPEC ARG-01 to ARG-10). Returns the exit code, or -1 if no</span>
+<span id="L36"><span class="lineNum">      36</span>              :     // command was given and SiCE should start normally.</span>
+<span id="L37"><span class="lineNum">      37</span>              :     int commandLine(int argc, char** argv);</span>
+<span id="L38"><span class="lineNum">      38</span>              :     // FR-128: reads sice.ini next to the program or ~/.sice.ini (first found) before the command</span>
+<span id="L39"><span class="lineNum">      39</span>              :     // line is applied; its values become the reported defaults. Returns the file read or &quot;&quot;.</span>
+<span id="L40"><span class="lineNum">      40</span>              :     std::string loadStartupFile();</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span>              :     Position&amp; position() { return pos_; }</span>
+<span id="L43"><span class="lineNum">      43</span>              :     SearchManager&amp; search() { return search_; }</span>
+<span id="L44"><span class="lineNum">      44</span>              :     SearchSettings currentSettings() const;</span>
+<span id="L45"><span class="lineNum">      45</span>              :     void newGame();</span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              :     // Shared commands (UCI and console mode)</span>
+<span id="L48"><span class="lineNum">      48</span>              :     void cmdPerft(const std::vector&lt;std::string&gt;&amp; tok, bool divide);</span>
+<span id="L49"><span class="lineNum">      49</span>              :     void cmdPrint(bool flipped, bool unicode);</span>
+<span id="L50"><span class="lineNum">      50</span>              :     void cmdEval();</span>
+<span id="L51"><span class="lineNum">      51</span>              :     void cmdBench(int depth);</span>
+<span id="L52"><span class="lineNum">      52</span>              :     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.</span>
+<span id="L53"><span class="lineNum">      53</span>              :     bool cmdEpd(const std::vector&lt;std::string&gt;&amp; tok);</span>
+<span id="L54"><span class="lineNum">      54</span>              :     int cmdMakeBook(const std::vector&lt;std::string&gt;&amp; tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments</span>
+<span id="L55"><span class="lineNum">      55</span>              :     int cmdAnnotate(const std::vector&lt;std::string&gt;&amp; tok);  // FR-112: 0 ok, 1 failed, 2 bad arguments</span>
+<span id="L56"><span class="lineNum">      56</span>              :     int cmdDatagen(const std::vector&lt;std::string&gt;&amp; tok);   // FR-74: 0 ok, 1 failed, 2 bad arguments</span>
+<span id="L57"><span class="lineNum">      57</span>              :     void cmdTune();  // FR-109: tunable search constants for SPSA</span>
+<span id="L58"><span class="lineNum">      58</span>              :     int cmdCheckProfile(const std::vector&lt;std::string&gt;&amp; tok);</span>
+<span id="L59"><span class="lineNum">      59</span>              :     int cmdFingerprint(const std::vector&lt;std::string&gt;&amp; tok);  // FR-131: style fingerprint</span>
+<span id="L60"><span class="lineNum">      60</span>              :     int cmdMonteCarlo(const std::vector&lt;std::string&gt;&amp; tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found</span>
+<span id="L61"><span class="lineNum">      61</span>              :     int trainingLoss(Move m);  // FR-133: console training mode</span>
+<span id="L62"><span class="lineNum">      62</span>              :     void cmdWhy(const std::vector&lt;std::string&gt;&amp; tok);  // FR-132: console &quot;why&quot;</span>
+<span id="L63"><span class="lineNum">      63</span>              :     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.</span>
+<span id="L64"><span class="lineNum">      64</span>              :     bool saveGame(const std::string&amp; file, Color engineColor, bool force);</span>
+<span id="L65"><span class="lineNum">      65</span>              :     bool loadGame(const std::string&amp; file, int number);</span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              :    private:</span>
+<span id="L68"><span class="lineNum">      68</span>              :     void registerOptions();</span>
+<span id="L69"><span class="lineNum">      69</span>              :     void cmdUci();</span>
+<span id="L70"><span class="lineNum">      70</span>              :     void cmdPosition(const std::vector&lt;std::string&gt;&amp; tok);</span>
+<span id="L71"><span class="lineNum">      71</span>              :     void cmdGo(const std::vector&lt;std::string&gt;&amp; tok);</span>
+<span id="L72"><span class="lineNum">      72</span>              :     void cmdSetOption(const std::string&amp; line);</span>
+<span id="L73"><span class="lineNum">      73</span>              :     void applyProfile(const std::string&amp; file);</span>
+<span id="L74"><span class="lineNum">      74</span>              :     void setStartupOption(const std::string&amp; name, const std::string&amp; value, bool hasValue);</span>
+<span id="L75"><span class="lineNum">      75</span>              :     bool consoleCommand(const std::string&amp; line);  // console mode (ME-10)</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              :     // XBoard/CECP protocol (FR-110, SPEC EXT-23), src/xboard.cpp. Returns false on &quot;quit&quot;.</span>
+<span id="L78"><span class="lineNum">      78</span>              :     bool xboardCommand(const std::string&amp; line);</span>
+<span id="L79"><span class="lineNum">      79</span>              :     bool xboardCommandLocked(const std::string&amp; line);</span>
+<span id="L80"><span class="lineNum">      80</span>              :     // Starts the search for the engine's move (or analysis); with a ponder move (FR-141) a</span>
+<span id="L81"><span class="lineNum">      81</span>              :     // ponder search on the position after that move.</span>
+<span id="L82"><span class="lineNum">      82</span>              :     void xbThink(Move ponderMove = Move(Move::NO_MOVE));</span>
+<span id="L83"><span class="lineNum">      83</span>              :     void xbPonderLoop();           // FR-141: starts ponder searches requested by the move callback</span>
+<span id="L84"><span class="lineNum">      84</span>              :     void xbStop(bool discard);     // stops a running search; discard: no &quot;move&quot; output</span>
+<span id="L85"><span class="lineNum">      85</span>              :     void xbAfterPositionChange();  // restarts analysis or lets the engine move</span>
+<span id="L86"><span class="lineNum">      86</span>              :     void xbFeatures();</span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">          68 :     struct XBoardState {</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">          68 :         bool force = false;</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">          68 :         int engineSide = 1;        // 0 White, 1 Black, -1 none</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">          68 :         int mps = 0;               // moves per time control (0 = whole game)</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">          68 :         std::int64_t baseMs = 0, incMs = 0, moveTimeMs = 0;</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">          68 :         int depth = 0;             // &quot;sd&quot;</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">          68 :         std::int64_t timeMs = -1, otimMs = -1;  // engine's / opponent's clock (&quot;time&quot;, &quot;otim&quot;)</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">          68 :         bool post = true;</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">          68 :         bool analyze = false;</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">          68 :         bool ponder = false;     // FR-141: &quot;hard&quot; / &quot;easy&quot;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">          68 :         bool pondering = false;  // a ponder search on ponderMove runs</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">          68 :         Move ponderMove{Move::NO_MOVE};</span></span>
+<span id="L99"><span class="lineNum">      99</span>              :     };</span>
+<span id="L100"><span class="lineNum">     100</span>              :     // FR-141 (ME-132): ponder starter thread and its request</span>
+<span id="L101"><span class="lineNum">     101</span>              :     std::thread xbPonderThread_;</span>
+<span id="L102"><span class="lineNum">     102</span>              :     std::mutex xbCmdMutex_;    // one XBoard command or ponder start at a time</span>
+<span id="L103"><span class="lineNum">     103</span>              :     std::mutex xbPonderMtx_;</span>
+<span id="L104"><span class="lineNum">     104</span>              :     std::condition_variable xbPonderCv_;</span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">          68 :     bool xbPonderReq_ = false, xbPonderQuit_ = false;</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">          68 :     Move xbPonderReqMove_{Move::NO_MOVE};</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">          68 :     std::size_t xbPonderReqHist_ = 0;</span></span>
+<span id="L108"><span class="lineNum">     108</span>              :     // FR-141: draw offers and resignation (XBoard and console)</span>
+<span id="L109"><span class="lineNum">     109</span>              :     std::vector&lt;int&gt; ownScores_;  // scores of SiCE's own game searches, oldest first</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">          68 :     int lastDrawOfferPly_ = -1000;</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">          68 :     bool drawOffered_ = false;    // SiCE offered a draw after its last move</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :     void recordOwnScore(int score) { ownScores_.push_back(score); }</span></span>
+<span id="L113"><span class="lineNum">     113</span>              :     bool wantsResign() const;</span>
+<span id="L114"><span class="lineNum">     114</span>              :     bool wantsDrawOffer();</span>
+<span id="L115"><span class="lineNum">     115</span>              :     bool acceptsDraw() const;</span>
+<span id="L116"><span class="lineNum">     116</span>              :     XBoardState xb_;</span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">          68 :     bool xboardMode_ = false;</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">          68 :     std::atomic&lt;bool&gt; xbDiscard_{false};</span></span>
+<span id="L119"><span class="lineNum">     119</span>              :     std::mutex xbMutex_;  // guards pos_ between the input thread and the search callback</span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              :     Position pos_;</span>
+<span id="L122"><span class="lineNum">     122</span>              :     SearchManager search_;</span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">          68 :     bool uciMode_ = false;</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">          68 :     bool pendingHash_ = false;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">          68 :     std::uint64_t gameSeed_ = 0;</span></span>
+<span id="L126"><span class="lineNum">     126</span>              : </span>
+<span id="L127"><span class="lineNum">     127</span>              :     // Effective strength (SPEC section 11). With UCI_LimitStrength the values follow UCI_Elo</span>
+<span id="L128"><span class="lineNum">     128</span>              :     // (Rodent IV formulas); otherwise NpsLimit and EvalBlur come from their options.</span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">         140 :     struct Strength {</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">         140 :         bool limited = false;</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">         140 :         int elo = 2800;        // Elo after the random scatter of +-25</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">         140 :         std::int64_t nps = 0;  // 0 = no limit</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">         140 :         int blur = 0;</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">         140 :         int bookDepth = 256;   // plies; 256 = unlimited</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">         140 :         int knowledge = 100;   // FR-121: percentage of the positional evaluation terms</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">         140 :         int moveError = 0, blunderError = 0, blunderPercent = 0;  // FR-121 root error window</span></span>
+<span id="L137"><span class="lineNum">     137</span>              :     };</span>
+<span id="L138"><span class="lineNum">     138</span>              :     Strength strength_;</span>
+<span id="L139"><span class="lineNum">     139</span>              :     void updateStrength(bool report);</span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span>              :     // FR-103 Adaptive Strength: Elo offset to UCI_Elo, changed after each of SiCE's own moves</span>
+<span id="L142"><span class="lineNum">     142</span>              :     // from the score of its last search; reset by ucinewgame.</span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">          68 :     int adaptiveOffset_ = 0;</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">          68 :     bool lastWasGameSearch_ = false;  // last search played a move in a game (not analysis)</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">          68 :     int lastSearchSide_ = 0;          // side to move of that search (0 white, 1 black)</span></span>
+<span id="L146"><span class="lineNum">     146</span>              :     void adaptStrength();</span>
+<span id="L147"><span class="lineNum">     147</span>              : </span>
+<span id="L148"><span class="lineNum">     148</span>              :     // Opening books (ME-16): GuideBookFile first, then MainBookFile (alias BookFile).</span>
+<span id="L149"><span class="lineNum">     149</span>              :     PolyglotBook guideBook_, mainBook_;</span>
+<span id="L150"><span class="lineNum">     150</span>              :     void openBook(PolyglotBook&amp; book, const std::string&amp; name, bool quiet = false);</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">          68 :     bool loadingProfile_ = false;</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : </span>
+<span id="L153"><span class="lineNum">     153</span>              :    public:</span>
+<span id="L154"><span class="lineNum">     154</span>              :     // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book</span>
+<span id="L155"><span class="lineNum">     155</span>              :     // depth of a limited strength, or no usable entry).</span>
+<span id="L156"><span class="lineNum">     156</span>              :     Move bookMove() const;</span>
+<span id="L157"><span class="lineNum">     157</span>              :     std::vector&lt;std::string&gt; bookLines() const;  // FR-141: book moves of pos_ as &quot;e2e4 45%&quot;</span>
+<span id="L158"><span class="lineNum">     158</span>              :     // Online book / online tablebase move (ME-54); true if &quot;bestmove&quot; was printed.</span>
+<span id="L159"><span class="lineNum">     159</span>              :     bool onlineMove(const SearchLimits&amp; lim);</span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">          68 :     bool onlineBookOut_ = false;  // the online book had no move in this game</span></span>
+<span id="L161"><span class="lineNum">     161</span>              :     // Opponent-dependent contempt (FR-100)</span>
+<span id="L162"><span class="lineNum">     162</span>              :     int ratingAdvantage(bool* known = nullptr) const;</span>
+<span id="L163"><span class="lineNum">     163</span>              :     int opponentContempt() const;</span>
+<span id="L164"><span class="lineNum">     164</span>              :     void reportOpponent();</span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">          68 :     bool ratingAdvSet_ = false;</span></span>
+<span id="L166"><span class="lineNum">     166</span>              :     // Book learning (FR-63): loaded on first use and after BookLearnFile changes.</span>
+<span id="L167"><span class="lineNum">     167</span>              :     BookLearning learning_;</span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">          68 :     bool learnLoaded_ = false;</span></span>
+<span id="L169"><span class="lineNum">     169</span>              :     // FR-120 position learning</span>
+<span id="L170"><span class="lineNum">     170</span>              :     PositionLearning posLearning_;</span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">          68 :     bool posLearnLoaded_ = false;</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">          68 :     Key posLearnRoot_ = 0;       // root of the last own game search</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">          68 :     int posLearnPrev_ = 0;       // score of the own game search before it</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">          68 :     bool posLearnHavePrev_ = false;</span></span>
+<span id="L175"><span class="lineNum">     175</span>              :     void positionLearningBeforeSearch(bool gameSearch);</span>
+<span id="L176"><span class="lineNum">     176</span>              :     void ensureLearning();</span>
+<span id="L177"><span class="lineNum">     177</span>              :     // Personality sets from profiles/basic.ini (FR-56); empty without the file.</span>
+<span id="L178"><span class="lineNum">     178</span>              :     PersonalitySets personalitySets_;</span>
+<span id="L179"><span class="lineNum">     179</span>              :     void fillPersonalityList();</span>
+<span id="L180"><span class="lineNum">     180</span>              : </span>
+<span id="L181"><span class="lineNum">     181</span>              :    public:</span>
+<span id="L182"><span class="lineNum">     182</span>              :     const Strength&amp; strength() const { return strength_; }</span>
+<span id="L183"><span class="lineNum">     183</span>              : };</span>
+<span id="L184"><span class="lineNum">     184</span>              : </span>
+<span id="L185"><span class="lineNum">     185</span>              : std::vector&lt;std::string&gt; tokenize(const std::string&amp; s);</span>
+<span id="L186"><span class="lineNum">     186</span>              : </span>
+<span id="L187"><span class="lineNum">     187</span>              : }  // namespace sice</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -4,7 +4,7 @@
 #         stimmen alle Threads über den besten Zug ab. Die letzte info pv-Zeile vor bestmove
 #         beginnt mit dem bestmove. Mit Threads = 1 ändert sich nichts (bench gleich).
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 if [ ! -f "$ENGINE" ]; then
