@@ -215,6 +215,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `--book <Datei>` | Eröffnungsbuch (`MainBookFile`, setzt `OwnBook` = true). |
 | `--syzygy <Pfad>` | Ordner der Syzygy-Tabellen (`SyzygyPath`). |
 | `--option "<Name>=<Wert>"` | Beliebige UCI-Option setzen; mehrfach möglich. |
+| `--config <Datei>` | Diese Startdatei statt `sice.ini` / `~/.sice.ini` lesen; Exit-Code 2, wenn sie nicht lesbar ist. |
 | `--no-ini` | Startdatei `sice.ini` (neben dem Programm) bzw. `~/.sice.ini` nicht lesen. |
 
 | Befehl | Wirkung |

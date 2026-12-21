@@ -1261,6 +1261,7 @@ const char* const kUsage =
     "  --book <file>           Polyglot opening book (MainBookFile, sets OwnBook = true)\n"
     "  --syzygy <path>         Syzygy tablebase folder(s) (SyzygyPath)\n"
     "  --option \"<name>=<value>\"  set any UCI option (repeatable)\n"
+    "  --config <file>         read this startup file instead of sice.ini / ~/.sice.ini\n"
     "  --no-ini                do not read the startup file sice.ini / ~/.sice.ini\n"
     "\n"
     "Commands (SiCE exits afterwards):\n"
@@ -1304,16 +1305,17 @@ void Engine::setStartupOption(const std::string& name, const std::string& value,
     if (Option* o = options.find(name); o && o->type != OptionType::Button) o->defaultValue = o->value;
 }
 
-std::string Engine::loadStartupFile() {
+std::string Engine::loadStartupFile(const std::string& path) {
     namespace fs = std::filesystem;
     std::vector<fs::path> candidates;
-    if (!executableDir().empty()) candidates.push_back(fs::path(executableDir()) / "sice.ini");
+    if (!path.empty()) candidates.push_back(fs::path(path));
+    else if (!executableDir().empty()) candidates.push_back(fs::path(executableDir()) / "sice.ini");
 #if defined(_WIN32)
     const char* home = std::getenv("USERPROFILE");
-    if (home && *home) candidates.push_back(fs::path(home) / "sice.ini");
+    if (path.empty() && home && *home) candidates.push_back(fs::path(home) / "sice.ini");
 #else
     const char* home = std::getenv("HOME");
-    if (home && *home) candidates.push_back(fs::path(home) / ".sice.ini");
+    if (path.empty() && home && *home) candidates.push_back(fs::path(home) / ".sice.ini");
 #endif
     for (const fs::path& p : candidates) {
         std::error_code ec;
@@ -1373,7 +1375,7 @@ int Engine::commandLine(int argc, char** argv) {
         }
         if (a == "-h" || a == "--help" || a == "-v" || a == "--version" || a == "--no-ini") continue;
         if (a == "--hash" || a == "--threads" || a == "--profile" || a == "--book" || a == "--syzygy" ||
-            a == "--option") {
+            a == "--option" || a == "--config") {
             if (i + 1 >= args.size()) return argError("missing value for " + a);
             if ((a == "--hash" || a == "--threads") && !isNumber(args[i + 1])) return argError(a + " needs a number");
             if (a == "--option") {
@@ -1416,7 +1418,7 @@ int Engine::commandLine(int argc, char** argv) {
             return 0;
         }
         if (a != "--hash" && a != "--threads" && a != "--profile" && a != "--book" && a != "--syzygy" &&
-            a != "--option")
+            a != "--option" && a != "--config")
             continue;
         ++i;
     }
