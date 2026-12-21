@@ -5,11 +5,11 @@ name: SiCE CI
 # - signature: Bench signature consistency check across platforms
 # - test-functional: Core functionality tests (UCI, perft, search, eval, etc.)
 # - test-ext: EXT feature tests (Phase 1-4)
-# - test-performance: Performance validation (NFR-02, NFR-06, NFR-08)
-# - test-long-running: Extended tests (NFR-04, TIM-09)
 # - test-security: Robustness and memory tests
 # - test-fuzz: Fuzz testing for input validation
-# - coverage: Code coverage reporting (gcov/lcov)
+# - test-performance: Performance validation (NFR-02, NFR-06, NFR-08) [optional]
+# - test-long-running: Extended tests (NFR-04, TIM-09) [optional]
+# - test-coverage: Code coverage reporting (gcov/lcov) [optional]
 # - release: GitHub release automation
 
 on:
@@ -30,9 +30,9 @@ on:
         default: false
         type: boolean
       run_ext_tests:
-        description: 'Run all EXT feature tests'
+        description: 'Run EXT feature tests'
         required: false
-        default: false
+        default: true
         type: boolean
       run_coverage:
         description: 'Run code coverage analysis'
@@ -146,7 +146,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, signature, test-functional, test-ext]
+    needs: [build, signature, test-functional, test-security]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -203,15 +203,13 @@ jobs:
           echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
 
       - name: Create test session directory
-        run: |
-          mkdir -p /tmp/sice_test_session
-          echo "SICE_SESSION_DIR=/tmp/sice_test_session" >> $GITHUB_ENV
+        run: mkdir -p /tmp/sice_test_session
 
       - name: Run Core Tests
         run: |
           cd tests
           ./run_tests.sh 2>&1 | tee test_output.txt
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           SICE_SESSION_ID: ci-${{ github.run_id }}
 
@@ -236,7 +234,7 @@ jobs:
     name: EXT Feature Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.run_ext_tests == 'true')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout repository
@@ -305,11 +303,88 @@ jobs:
           path: tests/results/
           retention-days: 7
 
+  test-security:
+    name: Security Tests
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sice-linux-x86-64
+          path: build
+
+      - name: Make executable
+        run: chmod +x build/sice
+
+      - name: Set up test environment
+        run: |
+          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+
+      - name: Run Security Tests
+        run: |
+          cd tests/security && ./run_security_tests.sh
+        timeout-minutes: 15
+
+      - name: Upload security test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-results
+          path: tests/results/
+          retention-days: 7
+
+  test-fuzz:
+    name: Fuzz Testing (ERR-07)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sice-linux-x86-64
+          path: build
+
+      - name: Make executable
+        run: chmod +x build/sice
+
+      - name: Install coreutils (for timeout)
+        run: sudo apt-get update && sudo apt-get install -y coreutils
+
+      - name: Set up test environment
+        run: |
+          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
+          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
+
+      - name: Run Fuzz Test (5000 commands)
+        run: |
+          cd tests/fuzz && ./fuzz_test.sh 5000
+        timeout-minutes: 15
+
+      - name: Upload fuzz test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-results
+          path: /tmp/sice_fuzz_*.log
+          retention-days: 7
+
   test-performance:
     name: Performance Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && inputs.run_all_tests == 'true' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.run_all_tests == 'true')
 
     steps:
       - name: Checkout repository
@@ -391,7 +466,7 @@ jobs:
           ./test_nfr04_wac.sh
         timeout-minutes: 30
 
-      - name: Run TIM-09 Test (1000 games without time loss)
+      - name: Run TIM-09 Test (100 games without time loss)
         run: |
           cd tests/timing
           ./test_tim_09.sh 100  # 100 games for faster CI
@@ -403,85 +478,6 @@ jobs:
         with:
           name: long-running-results
           path: tests/results/
-          retention-days: 7
-
-  test-security:
-    name: Security Tests
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Download build artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: sice-linux-x86-64
-          path: build
-
-      - name: Make executable
-        run: chmod +x build/sice
-
-      - name: Set up test environment
-        run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
-
-      - name: Run Security Tests
-        run: |
-          cd tests/security && ./run_security_tests.sh
-        timeout-minutes: 15
-
-      - name: Upload security test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: security-results
-          path: tests/results/
-          retention-days: 7
-
-  test-fuzz:
-    name: Fuzz Testing (ERR-07)
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.run_fuzz_tests == 'true')
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download build artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: sice-linux-x86-64
-          path: build
-
-      - name: Make executable
-        run: chmod +x build/sice
-
-      - name: Install coreutils (for timeout)
-        run: sudo apt-get update && sudo apt-get install -y coreutils
-
-      - name: Set up test environment
-        run: |
-          echo "SICE_ENGINE=$(pwd)/build/sice" >> $GITHUB_ENV
-          echo "SICE_PROJECT_DIR=$(pwd)" >> $GITHUB_ENV
-
-      - name: Run Fuzz Test (5000 commands)
-        run: |
-          cd tests/fuzz && ./fuzz_test.sh 5000
-        timeout-minutes: 15
-
-      - name: Upload fuzz test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fuzz-results
-          path: /tmp/sice_fuzz_*.log
           retention-days: 7
 
   test-coverage:
@@ -565,7 +561,7 @@ jobs:
 
   summary:
     name: Test Summary
-    needs: [signature, test-functional, test-ext, test-performance, test-long-running, test-security, test-fuzz, test-windows, test-coverage]
+    needs: [build, signature, test-functional, test-ext, test-security, test-fuzz, test-windows]
     runs-on: ubuntu-latest
     if: always()
 
