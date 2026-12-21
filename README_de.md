@@ -30,7 +30,7 @@ Suche und Bewertung.
 - Eingebaute Bitbases für alle Endspiele bis 4 Steine, im Speicher berechnet, ohne Dateien (`Bitbases`)
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert
 - Weitere Rodent-Optionen: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, dazu `BookDepth`
-- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen und -Standardwerten; `eval` zeigt die Bewertung je Term (siehe `help.md`)
+- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien; `eval` zeigt die Bewertung je Term (siehe `help.md`)
 - Analyse-Schalter als UCI-Optionen: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
 - Begrenzte Spielstärke (`UCI_LimitStrength`, `UCI_Elo`) mit simulierter Bedenkzeit (`SimulateThinkingTime`) und auf Wunsch menschlichen Fehlern (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive Spielstärke während der Partie (`Adaptive Strength`: schwächer bei klarem Vorteil, stärker bei Nachteil)
@@ -262,4 +262,4 @@ Lokal listet `make -f Makefile.qa help` Kurzbefehle zum Bauen und für die Tests
 
 ## Lizenz
 
-GPL-3, siehe [LICENSE](LICENSE). Fremdcode: chess-library und Fathom (beide MIT, gepinnte Commits) sowie Bewertungstabellen und Standardwerte aus Rodent IV (GPL-3); Einzelheiten in [THIRD_PARTY.md](THIRD_PARTY.md).
+GPL-3, siehe [LICENSE](LICENSE). Fremdcode: chess-library und Fathom (beide MIT, gepinnte Commits) sowie Bewertungstabellen und -parameter aus Rodent IV (GPL-3); Einzelheiten in [THIRD_PARTY.md](THIRD_PARTY.md).

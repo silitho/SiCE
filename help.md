@@ -640,11 +640,11 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
 ## Evaluation parameters (Rodent IV names)
 
 Besides the options above, `uci` lists the evaluation parameters of Rodent IV under their
-original names, with Rodent's default values. They can be set with `setoption` and by personality profiles. Names are case-insensitive.
+original names. The defaults are Rodent's values after Texel tuning on SiCE self-play games (version 0.3.23). They can be set with `setoption` and by personality profiles. Names are case-insensitive.
 
 | Group | Options |
 | :-- | :-- |
-| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 90/110, 380/360, 390/370, 530/650, 1160/1190) |
+| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 65/110, 396/362, 421/377, 456/670, 1165/980) |
 | Material adjustments | `BishopPairMg`, `BishopPairEg`, `KnightPair`, `RookPair`, `MinorVsQueen`, `ExchangeImbalance`, `KnightLikesClosed`, `RookLikesOpen`, `Material` (weight in %) |
 | Keeping pieces (own side only) | `KeepPawn`, `KeepKnight`, `KeepBishop`, `KeepRook`, `KeepQueen` |
 | Piece-square tables | `PrimaryPstStyle`, `SecondaryPstStyle` (0–4), `PrimaryPstWeight`, `SecondaryPstWeight` |
