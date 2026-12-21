@@ -3,9 +3,9 @@
 # User-Anforderung: "spiele auch 200 partien gegen arasan"
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/tournaments/engines"
+TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/validation/tournaments/engines"
 ARASAN="$TOURNAMENT_ENGINES_DIR/arasan/arasan"
 TIMEOUT_PER_GAME=120
 NUM_GAMES=200
@@ -20,7 +20,7 @@ if [ ! -f "$ARASAN" ]; then
     exit 1
 fi
 
-MATCH_TOOL="$PROJECT_DIR/tests/tournaments/tools/fastchess/fastchess"
+MATCH_TOOL="$PROJECT_DIR/tests/validation/tournaments/tools/fastchess/fastchess"
 if [ ! -x "$MATCH_TOOL" ]; then
     echo "❌ Match-Tool not found: $MATCH_TOOL"
     exit 1

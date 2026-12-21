@@ -26,19 +26,19 @@ if [ -f "./tests/performance/run_performance_tests.sh" ]; then
 fi
 
 # Timing-Tests
-if [ -f "./tests/timing/run_all_timing_tests.sh" ]; then
+if [ -f "./tests/core/timing/run_all_timing_tests.sh" ]; then
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "TIMING TESTS"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     
-    if bash ./tests/timing/run_all_timing_tests.sh; then
+    if bash ./tests/core/timing/run_all_timing_tests.sh; then
         echo "✅ Timing-Tests: PASSED"
     else
         echo "❌ Timing-Tests: FAILED"
     fi
     echo ""
 else
-    echo "⚠️  Timing-Tests: Script not found (./tests/timing/run_all_timing_tests.sh)"
+    echo "⚠️  Timing-Tests: Script not found (./tests/core/timing/run_all_timing_tests.sh)"
     echo ""
 fi
 

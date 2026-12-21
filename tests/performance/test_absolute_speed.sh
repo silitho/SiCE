@@ -2,7 +2,7 @@
 # SiCE - Absolute Speed Performance Tests
 # Misst NPS in EINER UCI-Sitzung für maximale Effizienz
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 if [ ! -f "$ENGINE" ]; then

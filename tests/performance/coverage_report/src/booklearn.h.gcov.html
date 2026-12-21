@@ -1,0 +1,128 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage_filtered.info - src/booklearn.h</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory src">src</a> - booklearn.h<span style="font-size: 80%;"> (source / <a href="booklearn.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage_filtered.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">40.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">2</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-21 16:35:30</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">6</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : // SiCE – tools: book learning (FR-63, SPEC EXT-43). The scores of SiCE's first searches after</span>
+<span id="L2"><span class="lineNum">       2</span>              : // leaving the book rate the book moves it played; later games prefer well-rated moves. The data</span>
+<span id="L3"><span class="lineNum">       3</span>              : // lives in a small text file outside the repository (&quot;&lt;key&gt; &lt;move&gt; &lt;sum&gt; &lt;count&gt;&quot; per line).</span>
+<span id="L4"><span class="lineNum">       4</span>              : #pragma once</span>
+<span id="L5"><span class="lineNum">       5</span>              : </span>
+<span id="L6"><span class="lineNum">       6</span>              : #include &lt;cstdint&gt;</span>
+<span id="L7"><span class="lineNum">       7</span>              : #include &lt;map&gt;</span>
+<span id="L8"><span class="lineNum">       8</span>              : #include &lt;string&gt;</span>
+<span id="L9"><span class="lineNum">       9</span>              : #include &lt;utility&gt;</span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;vector&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;book.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span>              : namespace sice {</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">          68 : class BookLearning {</span></span>
+<span id="L17"><span class="lineNum">      17</span>              :    public:</span>
+<span id="L18"><span class="lineNum">      18</span>              :     // Number of own searches after the book whose scores rate the book moves.</span>
+<span id="L19"><span class="lineNum">      19</span>              :     static constexpr int SEARCHES = 6;</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              :     // Loads the file (missing file = empty table). Returns false only on a read error.</span>
+<span id="L22"><span class="lineNum">      22</span>              :     bool load(const std::string&amp; file);</span>
+<span id="L23"><span class="lineNum">      23</span>              :     bool save() const;</span>
+<span id="L24"><span class="lineNum">      24</span>              :     const std::string&amp; file() const { return file_; }</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              :     // Scales the weights of learned moves: weight * (100 + average) / 100, the factor kept</span>
+<span id="L27"><span class="lineNum">      27</span>              :     // within 10 % and 300 %, the average score in centipawns within +-300.</span>
+<span id="L28"><span class="lineNum">      28</span>              :     void adjust(Key key, std::vector&lt;PolyglotBook::Entry&gt;&amp; entries) const;</span>
+<span id="L29"><span class="lineNum">      29</span>              : </span>
+<span id="L30"><span class="lineNum">      30</span>              :     // Per game: book moves played by SiCE and the scores of the searches after the book.</span>
+<span id="L31"><span class="lineNum">      31</span>              :     void newGame();</span>
+<span id="L32"><span class="lineNum">      32</span>              :     void bookMovePlayed(Key key, Move m);</span>
+<span id="L33"><span class="lineNum">      33</span>              :     // Adds the score of an own search after the book; learns once enough scores are in.</span>
+<span id="L34"><span class="lineNum">      34</span>              :     // Returns true if the table changed (and was saved).</span>
+<span id="L35"><span class="lineNum">      35</span>              :     bool searchScore(int score);</span>
+<span id="L36"><span class="lineNum">      36</span>              :     // Learns from the scores collected so far (at least 2), e.g. at the end of a game.</span>
+<span id="L37"><span class="lineNum">      37</span>              :     bool finishGame();</span>
+<span id="L38"><span class="lineNum">      38</span>              : </span>
+<span id="L39"><span class="lineNum">      39</span>              :    private:</span>
+<span id="L40"><span class="lineNum">      40</span>              :     bool learn();</span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :     struct Stat {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :         int sum = 0;</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :         int count = 0;</span></span>
+<span id="L44"><span class="lineNum">      44</span>              :     };</span>
+<span id="L45"><span class="lineNum">      45</span>              :     std::map&lt;std::pair&lt;Key, std::uint16_t&gt;, Stat&gt; table_;</span>
+<span id="L46"><span class="lineNum">      46</span>              :     std::string file_;</span>
+<span id="L47"><span class="lineNum">      47</span>              :     std::vector&lt;std::pair&lt;Key, Move&gt;&gt; played_;</span>
+<span id="L48"><span class="lineNum">      48</span>              :     std::vector&lt;int&gt; scores_;</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">          68 :     bool learned_ = false;</span></span>
+<span id="L50"><span class="lineNum">      50</span>              : };</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : }  // namespace sice</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

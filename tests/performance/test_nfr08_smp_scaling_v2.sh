@@ -7,7 +7,7 @@
 # immer mit nur einem Thread rechnet und für reproduzierbare Knotenzahlen sorgt.
 # Für Thread-Skalierungstests muss `go` mit fester Zeit verwendet werden.
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TIMEOUT=30
 MOVETIME=10000  # 10 Sekunden pro Suche

@@ -2,7 +2,7 @@
 # SiCE - Performance Test: NFR-06 (Speicherverbrauch)
 # SPEC: NFR-06 - Bei Hash = n MB belegt SiCE höchstens n + 64 MB
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 if [ ! -f "$ENGINE" ]; then

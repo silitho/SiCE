@@ -1,0 +1,33 @@
+Brief:
+   Total games  : 10
+   Played games : 10 (completed)
+   Win/Draw/Loss: 7 (70.0%) / 2 (20.0%) / 1 (10.0%)
+   Total timeout: 0
+   Total crashes: 0
+   Created      : 2026.12.20 17:41:34
+   Timer        : 40/1+0.1
+   Settings     : Threads: 1; Hash: 256; Ponder: no; Syzygy: yes; Syzygy adjudication: yes
+   Event        : SiCE vs Arasan - non-NNUE Vergleich
+   Site         : macOS ARM - Apple Silicon
+
+Result:
+----------------------------------------------------------------------------
+  #  name            games    wins   draws  losses   score    elo    +    -
+  1. SiCE 0.3.16        10       6       2       2       7    126  241  241
+  2. Arasan v24.2.2     10       2       2       6       3   -126  241  241
+
+Cross table:
+----------------------------------------------------------------------------
+  #  name               score   games         1         2
+  1. SiCE 0.3.16            7      10         x       7.0
+  2. Arasan v24.2.2         3      10       3.0         x
+
+Tech:
+----------------------------------------------------------------------------
+
+Tech (average nodes, depths, time/m per move, others per game), counted for computing moves only, ignored moves with zero nodes:
+  #  name              nodes/m         NPS  depth/m   time/m    moves     time
+  1. SiCE 0.3.16          181K     1708912     15.0    0.106     52.9      5.6
+  2. Arasan v24.2.2        93K      792616     15.2    0.118     52.8      6.2
+     all ---              137K     1226605     15.1    0.112     52.9      5.9
+

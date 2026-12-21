@@ -2,7 +2,7 @@
 # SiCE - Performance Test: NFR-04 (Taktik-Suite >= 80%)
 # SPEC: NFR-04 - Taktik: Anhang C (WAC.epd) wird mit `go movetime 1000` zu mindestens 80% gelöst
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 WAC_FILE="${SICE_WAC_FILE:-$PROJECT_DIR/tests/data/wac.epd}"
 TIMEOUT_PER_POSITION=1500  # 1000ms + Puffer

@@ -1,0 +1,1480 @@
+00:11:12.098 banksia> 
+16. Stockfish 19 vs Arasan v24.2.2
+
+00:11:12.618 Stockfish 19< uci
+00:11:12.618 Arasan v24.2.2< uci
+00:11:12.618 Arasan v24.2.2> id name Arasan v24.2.2
+00:11:12.618 Stockfish 19> id name Stockfish 19
+00:11:12.618 Arasan v24.2.2> id author Jon Dart
+00:11:12.618 Stockfish 19> id author the Stockfish developers (see AUTHORS file)
+00:11:12.618 Stockfish 19> option name Debug Log File type string default <empty>
+00:11:12.618 Stockfish 19> option name NumaPolicy type string default auto
+00:11:12.618 Arasan v24.2.2> option name Hash type spin default 32 min 4 max 64000
+00:11:12.618 Stockfish 19> option name Threads type spin default 1 min 1 max 1024
+00:11:12.619 Arasan v24.2.2> option name Ponder type check default true
+00:11:12.619 Stockfish 19> option name Hash type spin default 16 min 1 max 33554432
+00:11:12.619 Arasan v24.2.2> option name Contempt type spin default 0 min -200 max 200
+00:11:12.619 Arasan v24.2.2> option name Use tablebases type check default false
+00:11:12.619 Arasan v24.2.2> option name SyzygyTbPath type string default syzygy
+00:11:12.619 Arasan v24.2.2> option name SyzygyUse50MoveRule type check default true
+00:11:12.619 Arasan v24.2.2> option name SyzygyProbeDepth type spin default 4 min 0 max 64
+00:11:12.619 Arasan v24.2.2> option name MultiPV type spin default 1 min 1 max 10
+00:11:12.619 Stockfish 19> option name Clear Hash type button
+00:11:12.619 Arasan v24.2.2> option name OwnBook type check default true
+00:11:12.619 Arasan v24.2.2> option name BookPath type string default /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines/arasan/book.bin
+00:11:12.619 Stockfish 19> option name Ponder type check default false
+00:11:12.619 Stockfish 19> option name MultiPV type spin default 1 min 1 max 256
+00:11:12.619 Arasan v24.2.2> option name Favor frequent book moves type spin default 50 min 0 max 100
+00:11:12.619 Stockfish 19> option name Skill Level type spin default 20 min 0 max 20
+00:11:12.619 Arasan v24.2.2> option name Favor best book moves type spin default 50 min 0 max 100
+00:11:12.619 Stockfish 19> option name Move Overhead type spin default 10 min 0 max 5000
+00:11:12.619 Arasan v24.2.2> option name Favor high-weighted book moves type spin default 100 min 0 max 100
+00:11:12.619 Stockfish 19> option name nodestime type spin default 0 min 0 max 10000
+00:11:12.619 Stockfish 19> option name UCI_Chess960 type check default false
+00:11:12.619 Arasan v24.2.2> option name Randomize book moves type spin default 50 min 0 max 100
+00:11:12.619 Arasan v24.2.2> option name Threads type spin default 1 min 1 max 256
+00:11:12.619 Arasan v24.2.2> option name Position learning type check default false
+00:11:12.619 Arasan v24.2.2> option name Learning file name type string default /Users/michael_erdmann/.arasan.lrn
+00:11:12.619 Stockfish 19> option name UCI_LimitStrength type check default false
+00:11:12.619 Stockfish 19> option name UCI_Elo type spin default 1320 min 1320 max 3190
+00:11:12.619 Arasan v24.2.2< Unknown option option name Learning file name type string default /Users/michael_erdmann/.arasan.lrn
+00:11:12.620 Arasan v24.2.2> option name UCI_LimitStrength type check default false
+00:11:12.620 Stockfish 19> option name UCI_ShowWDL type check default false
+00:11:12.620 Arasan v24.2.2> option name UCI_Elo type spin default 3450 min 1000 max 3450
+00:11:12.620 Stockfish 19> option name SyzygyPath type string default <empty>
+00:11:12.620 Arasan v24.2.2> option name Use NNUE type check default true
+00:11:12.620 Arasan v24.2.2> option name NNUE file type string default
+00:11:12.620 Stockfish 19> option name SyzygyProbeDepth type spin default 1 min 1 max 100
+00:11:12.620 Stockfish 19> option name Syzygy50MoveRule type check default true
+00:11:12.620 Stockfish 19> option name SyzygyProbeLimit type spin default 7 min 0 max 7
+00:11:12.620 Arasan v24.2.2> option name Move overhead type spin default 30 min 0 max 1000
+00:11:12.620 Arasan v24.2.2> uciok
+00:11:12.620 Stockfish 19> option name EvalFile type string default nn-1a298aa575a0.nnue
+00:11:12.620 Stockfish 19> uciok
+00:11:12.620 Arasan v24.2.2< setoption name Hash value 256
+00:11:12.620 Arasan v24.2.2< setoption name Ponder value false
+00:11:12.620 Stockfish 19< setoption name Hash value 256
+00:11:12.620 Arasan v24.2.2< setoption name SyzygyTbPath value /Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6
+00:11:12.620 Stockfish 19< setoption name SyzygyPath value /Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6
+00:11:12.620 Stockfish 19< setoption name SyzygyProbeDepth value 4
+00:11:12.620 Stockfish 19< setoption name SyzygyProbeLimit value 6
+00:11:12.620 Stockfish 19< isready
+00:11:12.620 Arasan v24.2.2< setoption name Use NNUE value false
+00:11:12.620 Arasan v24.2.2< isready
+00:11:12.659 Arasan v24.2.2< ucinewgame
+00:11:12.659 Arasan v24.2.2< isready
+00:11:12.659 Stockfish 19< ucinewgame
+00:11:12.659 Stockfish 19< isready
+00:11:13.104 Arasan v24.2.2> info string found 6-man Syzygy tablebases in directory /Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6
+00:11:13.104 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.104 Arasan v24.2.2> readyok
+00:11:13.104 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.106 Stockfish 19> info string Found 510 WDL and 510 DTZ tablebase files (up to 6-man).
+00:11:13.106 Stockfish 19> readyok
+00:11:13.137 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.137 Arasan v24.2.2> readyok
+00:11:13.410 Stockfish 19> info string Found 510 WDL and 510 DTZ tablebase files (up to 6-man).
+00:11:13.410 Stockfish 19> readyok
+00:11:13.459 Stockfish 19< position startpos
+00:11:13.459 Stockfish 19< go movetime 10
+00:11:13.459 Stockfish 19> info string Available processors: 0-7
+00:11:13.459 Stockfish 19> info string Using 1 thread
+00:11:13.459 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.459 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.459 Stockfish 19> info depth 1 seldepth 2 multipv 1 score cp 30 nodes 20 nps 20000 hashfull 0 tbhits 0 time 1 pv d2d4
+00:11:13.459 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 29 nodes 148 nps 148000 hashfull 0 tbhits 0 time 1 pv e2e4
+00:11:13.461 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 22 nodes 1128 nps 564000 hashfull 0 tbhits 0 time 2 pv e2e4 g8f6 b1c3
+00:11:13.461 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 23 nodes 1262 nps 631000 hashfull 0 tbhits 0 time 2 pv e2e4 c7c6
+00:11:13.462 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 19 nodes 1692 nps 564000 hashfull 0 tbhits 0 time 3 pv e2e4 c7c6 g1f3 d7d5 e4d5 c6d5
+00:11:13.463 Stockfish 19> info depth 6 seldepth 9 multipv 1 score cp 30 nodes 2282 nps 570500 hashfull 0 tbhits 0 time 4 pv e2e4 d7d5 e4d5 d8d5
+00:11:13.463 Stockfish 19> info depth 7 seldepth 10 multipv 1 score cp 25 nodes 2594 nps 648500 hashfull 0 tbhits 0 time 4 pv e2e4 c7c5 g1f3 b8c6 b1c3 a7a6 d2d4 c5d4
+00:11:13.463 Stockfish 19> info depth 8 seldepth 11 multipv 1 score cp 25 nodes 2712 nps 678000 hashfull 0 tbhits 0 time 4 pv e2e4 c7c5 g1f3 b8c6 b1c3 a7a6 d2d4 c5d4 f3d4
+00:11:13.463 Stockfish 19> info depth 9 seldepth 11 multipv 1 score cp 25 nodes 2871 nps 574200 hashfull 0 tbhits 0 time 5 pv e2e4 c7c5 g1f3 b8c6 b1c3 a7a6 d2d4 c5d4 f3d4
+00:11:13.468 Stockfish 19> info depth 10 seldepth 14 multipv 1 score cp 31 nodes 5728 nps 636444 hashfull 0 tbhits 0 time 9 pv e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6
+00:11:13.469 Stockfish 19> info depth 11 seldepth 14 multipv 1 score cp 31 nodes 5909 nps 590900 hashfull 0 tbhits 0 time 10 pv e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6
+00:11:13.469 Stockfish 19> bestmove e2e4 ponder c7c5
+00:11:13.469 Arasan v24.2.2< position startpos moves e2e4
+00:11:13.469 Arasan v24.2.2< go movetime 10
+00:11:13.469 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.469 Arasan v24.2.2> info multipv 1 depth 1 score cp -28 time 0 nodes 17 hashfull 0 pv d7d6
+00:11:13.469 Arasan v24.2.2> info multipv 1 depth 1 score cp 0 time 0 nodes 17 hashfull 0 pv e7e6
+00:11:13.470 Arasan v24.2.2> info multipv 1 depth 1 score cp 0 time 0 nodes 37 hashfull 0 pv e7e6
+00:11:13.470 Arasan v24.2.2> info multipv 1 depth 2 score cp -59 time 0 nodes 113 hashfull 0 pv e7e6 b1c3
+00:11:13.470 Arasan v24.2.2> info multipv 1 depth 3 score cp -33 time 0 nodes 147 hashfull 0 pv d7d5 e4d5 d8d5
+00:11:13.471 Arasan v24.2.2> info multipv 1 depth 3 score cp -33 time 1 nodes 213 hashfull 0 pv d7d5 e4d5 d8d5
+00:11:13.471 Arasan v24.2.2> info multipv 1 depth 4 score cp 14 time 1 nodes 417 hashfull 0 pv b8c6 b1c3 e7e6 a1b1
+00:11:13.472 Arasan v24.2.2> info multipv 1 depth 4 score cp 14 time 2 nodes 501 hashfull 0 pv b8c6 b1c3 e7e6 a1b1
+00:11:13.473 Arasan v24.2.2> info multipv 1 depth 5 score cp 0 time 3 nodes 629 hashfull 0 pv b8c6 b1a3 e7e6 a3c4 e6e5
+00:11:13.473 Arasan v24.2.2> info multipv 1 depth 6 score cp -18 upperbound time 3 nodes 1032 hashfull 0 pv b8c6 b1a3 e7e6 a3c4 e6e5
+00:11:13.475 Arasan v24.2.2> info multipv 1 depth 6 score cp -18 time 5 nodes 1708 hashfull 0 pv d7d5 b1c3 d5e4 a1b1 d8d4 c3b5
+00:11:13.476 Arasan v24.2.2> info multipv 1 depth 7 score cp -37 upperbound time 5 nodes 2379 hashfull 0 pv d7d5 b1c3 d5e4 a1b1 d8d4 c3b5
+00:11:13.480 Arasan v24.2.2> info multipv 1 depth 7 score cp -25 time 9 nodes 5252 hashfull 0 pv e7e5 b1c3 b8c6 h2h4 f8d6 c3d5 d6c5
+00:11:13.480 Arasan v24.2.2> info multipv 1 depth 7 score cp -25 time 10 nodes 5265 hashfull 0 pv e7e5 b1c3 b8c6 h2h4 f8d6 c3d5 d6c5
+00:11:13.480 Arasan v24.2.2> bestmove e7e5
+00:11:13.480 Stockfish 19< position startpos moves e2e4 e7e5
+00:11:13.480 Stockfish 19< go movetime 10
+00:11:13.480 Stockfish 19> info string Available processors: 0-7
+00:11:13.480 Stockfish 19> info string Using 1 thread
+00:11:13.480 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.480 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.480 Stockfish 19> info depth 1 seldepth 3 multipv 1 score cp 30 nodes 31 nps 31000 hashfull 0 tbhits 0 time 1 pv g1f3
+00:11:13.480 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 34 nodes 71 nps 71000 hashfull 0 tbhits 0 time 1 pv g1f3
+00:11:13.480 Stockfish 19> info depth 3 seldepth 7 multipv 1 score cp 37 nodes 229 nps 229000 hashfull 0 tbhits 0 time 1 pv g1f3
+00:11:13.480 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 30 nodes 597 nps 597000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 g8f6
+00:11:13.481 Stockfish 19> info depth 5 seldepth 6 multipv 1 score cp 32 nodes 658 nps 658000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 g8f6 b1c3
+00:11:13.481 Stockfish 19> info depth 6 seldepth 10 multipv 1 score cp 35 nodes 978 nps 978000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 g8f6 b1c3
+00:11:13.484 Stockfish 19> info depth 7 seldepth 13 multipv 1 score cp 43 nodes 3336 nps 667200 hashfull 0 tbhits 0 time 5 pv b1c3 b8c6 g1f3 f8c5 f1b5 g8e7 c3a4
+00:11:13.490 Stockfish 19> info depth 8 seldepth 17 multipv 1 score cp 31 nodes 6787 nps 678700 hashfull 0 tbhits 0 time 10 pv b1c3 b8c6 g1f3 g8f6 f1b5 f8b4 e1g1 e8g8 c3d5 f6d5 e4d5 e5e4
+00:11:13.490 Stockfish 19> bestmove b1c3 ponder b8c6
+00:11:13.490 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3
+00:11:13.490 Arasan v24.2.2< go movetime 10
+00:11:13.490 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.491 Arasan v24.2.2> info multipv 1 depth 1 score cp -25 time 0 nodes 51 hashfull 0 pv b8c6 h2h4
+00:11:13.492 Arasan v24.2.2> info multipv 1 depth 2 score cp -25 time 0 nodes 220 hashfull 0 pv b8c6 h2h4
+00:11:13.492 Arasan v24.2.2> info multipv 1 depth 3 score cp -25 time 1 nodes 394 hashfull 0 pv b8c6 h2h4 f8d6
+00:11:13.493 Arasan v24.2.2> info multipv 1 depth 4 score cp -25 time 2 nodes 725 hashfull 0 pv b8c6 h2h4 f8d6 c3d5
+00:11:13.493 Arasan v24.2.2> info multipv 1 depth 5 score cp -7 time 2 nodes 912 hashfull 0 pv b7b6 h2h4 b8c6 c3d5 c8b7
+00:11:13.494 Arasan v24.2.2> info multipv 1 depth 5 score cp -7 time 3 nodes 993 hashfull 0 pv b7b6 h2h4 b8c6 c3d5 c8b7
+00:11:13.494 Arasan v24.2.2> info multipv 1 depth 6 score cp -26 upperbound time 3 nodes 1391 hashfull 0 pv b7b6 h2h4 b8c6 c3d5 c8b7
+00:11:13.496 Arasan v24.2.2> info multipv 1 depth 6 score cp -47 time 5 nodes 1975 hashfull 0 pv b7b6 b2b3 b8c6 c3d5 c8b7 c1b2
+00:11:13.496 Arasan v24.2.2> info multipv 1 depth 7 score cp -28 lowerbound time 5 nodes 2179 hashfull 0 pv b7b6 b2b3
+00:11:13.498 Arasan v24.2.2> info multipv 1 depth 7 score cp 3 time 6 nodes 3063 hashfull 0 pv g8f6 f1c4 f8c5 b2b3 e8g8 c1b2 b8c6
+00:11:13.498 Arasan v24.2.2> info multipv 1 depth 7 score cp 3 time 7 nodes 3145 hashfull 0 pv g8f6 f1c4 f8c5 b2b3 e8g8 c1b2 b8c6
+00:11:13.501 Arasan v24.2.2> info multipv 1 depth 8 score cp 21 lowerbound time 9 nodes 5610 hashfull 0 pv g8f6 f1c4
+00:11:13.501 Arasan v24.2.2> info multipv 1 depth 8 score cp 21 lowerbound time 11 nodes 5610 hashfull 0 pv g8f6 f1c4
+00:11:13.501 Arasan v24.2.2> bestmove g8f6
+00:11:13.501 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6
+00:11:13.501 Stockfish 19< go movetime 10
+00:11:13.501 Stockfish 19> info string Available processors: 0-7
+00:11:13.501 Stockfish 19> info string Using 1 thread
+00:11:13.501 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.501 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.501 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 31 nodes 41 nps 41000 hashfull 0 tbhits 0 time 1 pv g1f3
+00:11:13.501 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 32 nodes 81 nps 81000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6
+00:11:13.501 Stockfish 19> info depth 3 seldepth 4 multipv 1 score cp 31 nodes 161 nps 161000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5
+00:11:13.502 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 32 nodes 216 nps 216000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 f8b4
+00:11:13.502 Stockfish 19> info depth 5 seldepth 6 multipv 1 score cp 35 nodes 305 nps 305000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 f8b4 e1g1
+00:11:13.502 Stockfish 19> info depth 6 seldepth 7 multipv 1 score cp 29 nodes 793 nps 793000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 f8b4 e1g1 e8g8
+00:11:13.502 Stockfish 19> info depth 7 seldepth 10 multipv 1 score cp 31 nodes 870 nps 870000 hashfull 0 tbhits 0 time 1 pv g1f3 b8c6 f1b5 f8b4 e1g1 e8g8 c3d5 f6d5
+00:11:13.502 Stockfish 19> info depth 8 seldepth 10 multipv 1 score cp 31 nodes 977 nps 488500 hashfull 0 tbhits 0 time 2 pv g1f3 b8c6 f1b5 f8b4 e1g1 e8g8 f1e1
+00:11:13.511 Stockfish 19> info depth 9 seldepth 17 multipv 1 score cp 22 upperbound nodes 6746 nps 674600 hashfull 0 tbhits 0 time 10 pv g1f3 b8c6
+00:11:13.511 Stockfish 19> bestmove g1f3 ponder b8c6
+00:11:13.511 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3
+00:11:13.511 Arasan v24.2.2< go movetime 10
+00:11:13.511 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.511 Arasan v24.2.2> info multipv 1 depth 1 score cp 21 time 0 nodes 0 hashfull 0 pv b8c6
+00:11:13.512 Arasan v24.2.2> info multipv 1 depth 1 score cp 21 time 0 nodes 82 hashfull 0 pv b8c6
+00:11:13.513 Arasan v24.2.2> info multipv 1 depth 2 score cp 4 time 0 nodes 255 hashfull 0 pv b8c6 h1g1
+00:11:13.514 Arasan v24.2.2> info multipv 1 depth 3 score cp -34 time 1 nodes 531 hashfull 0 pv d7d6 d2d4 b8c6
+00:11:13.514 Arasan v24.2.2> info multipv 1 depth 4 score cp -77 time 1 nodes 752 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 c6d4 d1d4
+00:11:13.515 Arasan v24.2.2> info multipv 1 depth 4 score cp -77 time 2 nodes 1151 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 c6d4 d1d4
+00:11:13.515 Arasan v24.2.2> info multipv 1 depth 5 score cp -58 lowerbound time 2 nodes 1236 hashfull 0 pv b8c6 d2d4
+00:11:13.516 Arasan v24.2.2> info multipv 1 depth 5 score cp -35 time 4 nodes 1428 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 d7d5
+00:11:13.517 Arasan v24.2.2> info multipv 1 depth 6 score cp -19 time 5 nodes 1726 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 d7d5 e4d5 f6d5
+00:11:13.518 Arasan v24.2.2> info multipv 1 depth 7 score cp -38 upperbound time 5 nodes 2317 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 d7d5 e4d5 f6d5
+00:11:13.519 Arasan v24.2.2> info multipv 1 depth 7 score cp -61 time 7 nodes 2917 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 c6d4 d1d4 c7c6 d4e5 d8e7
+00:11:13.522 Arasan v24.2.2> info multipv 1 depth 8 score cp -61 time 10 nodes 5947 hashfull 0 pv b8c6 d2d4 e5d4 f3d4 c6d4 d1d4 c7c6 d4e5 d8e7
+00:11:13.522 Arasan v24.2.2> bestmove b8c6
+00:11:13.522 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6
+00:11:13.522 Stockfish 19< go movetime 10
+00:11:13.522 Stockfish 19> info string Available processors: 0-7
+00:11:13.522 Stockfish 19> info string Using 1 thread
+00:11:13.522 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.522 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.522 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 23 nodes 44 nps 44000 hashfull 0 tbhits 0 time 1 pv f1b5
+00:11:13.523 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 22 nodes 100 nps 100000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4
+00:11:13.523 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 22 nodes 143 nps 143000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4 e1g1
+00:11:13.523 Stockfish 19> info depth 4 seldepth 6 multipv 1 score cp 22 nodes 187 nps 187000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4 e1g1 e8g8
+00:11:13.523 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 22 nodes 240 nps 240000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4 e1g1 e8g8 f1e1
+00:11:13.523 Stockfish 19> info depth 6 seldepth 13 multipv 1 score cp 15 nodes 891 nps 891000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4 e1g1 e8g8 b5c6 d7c6 f3e5
+00:11:13.523 Stockfish 19> info depth 7 seldepth 8 multipv 1 score cp 19 nodes 1050 nps 1050000 hashfull 0 tbhits 0 time 1 pv f1b5 f8b4 e1g1 e8g8 b5c6 d7c6 f3e5
+00:11:13.524 Stockfish 19> info depth 8 seldepth 12 multipv 1 score cp 16 nodes 1975 nps 987500 hashfull 0 tbhits 0 time 2 pv f1b5 f8b4 e1g1 e8g8 b5c6 d7c6 f3e5 b4c3 d2c3 f6e4
+00:11:13.524 Stockfish 19> info depth 9 seldepth 12 multipv 1 score cp 16 nodes 2075 nps 1037500 hashfull 0 tbhits 0 time 2 pv f1b5 f8b4 e1g1 e8g8 b5c6 d7c6 f3e5 b4c3 d2c3 f6e4
+00:11:13.530 Stockfish 19> info depth 10 seldepth 14 multipv 1 score cp 13 nodes 6262 nps 894571 hashfull 0 tbhits 0 time 7 pv d2d4 e5d4 f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 e1g1
+00:11:13.532 Stockfish 19> info depth 11 seldepth 17 multipv 1 score cp 13 nodes 8484 nps 848400 hashfull 0 tbhits 0 time 10 pv d2d4 e5d4 f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 e1g1 f8e8 f1e1
+00:11:13.533 Stockfish 19> info depth 12 seldepth 17 multipv 1 score cp 13 nodes 8581 nps 858100 hashfull 0 tbhits 0 time 10 pv d2d4 e5d4 f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 e1g1 f8e8 f1e1
+00:11:13.533 Stockfish 19> bestmove d2d4 ponder e5d4
+00:11:13.533 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4
+00:11:13.533 Arasan v24.2.2< go movetime 10
+00:11:13.533 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.534 Arasan v24.2.2> info multipv 1 depth 1 score cp -61 time 0 nodes 444 hashfull 0 pv e5d4 f3d4
+00:11:13.534 Arasan v24.2.2> info multipv 1 depth 2 score cp -60 time 1 nodes 1001 hashfull 0 pv f8b4 d4e5
+00:11:13.535 Arasan v24.2.2> info multipv 1 depth 3 score cp -61 time 1 nodes 1600 hashfull 0 pv e5d4 f3d4 c6d4
+00:11:13.536 Arasan v24.2.2> info multipv 1 depth 4 score cp -61 time 3 nodes 2489 hashfull 0 pv e5d4 f3d4 c6d4 d1d4
+00:11:13.537 Arasan v24.2.2> info multipv 1 depth 5 score cp -61 time 3 nodes 2706 hashfull 0 pv e5d4 f3d4 c6d4 d1d4 c7c6
+00:11:13.538 Arasan v24.2.2> info multipv 1 depth 6 score cp -61 time 4 nodes 3020 hashfull 0 pv e5d4 f3d4 c6d4 d1d4 c7c6 d4e5 d8e7
+00:11:13.539 Arasan v24.2.2> info multipv 1 depth 7 score cp -51 time 5 nodes 3524 hashfull 0 pv e5d4 f3d4 c6d4 d1d4 c7c6 d4e5 d8e7 e5f4
+00:11:13.539 Arasan v24.2.2> info multipv 1 depth 8 score cp -32 lowerbound time 5 nodes 3983 hashfull 0 pv e5d4 f3d4
+00:11:13.541 Arasan v24.2.2> info multipv 1 depth 8 score cp 4 lowerbound time 7 nodes 4816 hashfull 0 pv e5d4 f3d4
+00:11:13.543 Arasan v24.2.2> info multipv 1 depth 8 score cp 52 time 9 nodes 6771 hashfull 0 pv e5d4 f3d4 f8b4 d4c6 b7c6 f1c4 b4c3 b2c3 f6e4
+00:11:13.544 Arasan v24.2.2> info multipv 1 depth 9 score cp 48 time 11 nodes 8422 hashfull 0 pv e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1c4 f6e4 e1g1 e4c3
+00:11:13.544 Arasan v24.2.2> bestmove e5d4
+00:11:13.544 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4
+00:11:13.544 Stockfish 19< go movetime 10
+00:11:13.544 Stockfish 19> info string Available processors: 0-7
+00:11:13.544 Stockfish 19> info string Using 1 thread
+00:11:13.544 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.544 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.544 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 13 nodes 44 nps 44000 hashfull 0 tbhits 0 time 1 pv f3d4
+00:11:13.544 Stockfish 19> info depth 2 seldepth 4 multipv 1 score cp 13 nodes 85 nps 85000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4
+00:11:13.544 Stockfish 19> info depth 3 seldepth 7 multipv 1 score cp 13 nodes 136 nps 136000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6
+00:11:13.544 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 13 nodes 188 nps 188000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6 b7c6
+00:11:13.544 Stockfish 19> info depth 5 seldepth 8 multipv 1 score cp 13 nodes 253 nps 253000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6 b7c6 f1d3
+00:11:13.545 Stockfish 19> info depth 6 seldepth 11 multipv 1 score cp 12 nodes 678 nps 678000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6 b7c6 f1d3 d7d5
+00:11:13.545 Stockfish 19> info depth 7 seldepth 11 multipv 1 score cp 12 nodes 756 nps 756000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6 b7c6 f1d3 d7d5 e4d5
+00:11:13.545 Stockfish 19> info depth 8 seldepth 12 multipv 1 score cp 14 nodes 934 nps 934000 hashfull 0 tbhits 0 time 1 pv f3d4 f8b4 d4c6 b7c6 f1d3 d7d5 e4d5 c6d5
+00:11:13.550 Stockfish 19> info depth 9 seldepth 13 multipv 1 score cp 7 nodes 4940 nps 823333 hashfull 0 tbhits 0 time 6 pv f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 c1d2 f8e8 e1g1 d7d6
+00:11:13.552 Stockfish 19> info depth 10 seldepth 17 multipv 1 score cp 19 nodes 7592 nps 949000 hashfull 0 tbhits 0 time 8 pv f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 e1g1
+00:11:13.553 Stockfish 19> info depth 11 seldepth 14 multipv 1 score cp 19 nodes 9277 nps 1030777 hashfull 0 tbhits 0 time 9 pv f3d4 f8b4 d4c6 b7c6 f1d3 e8g8 e1g1 f8e8
+00:11:13.553 Stockfish 19> info depth 12 seldepth 13 multipv 1 score cp 20 lowerbound nodes 9762 nps 976200 hashfull 0 tbhits 0 time 10 pv f3d4 f8b4
+00:11:13.553 Stockfish 19> bestmove f3d4 ponder f8b4
+00:11:13.553 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4
+00:11:13.553 Arasan v24.2.2< go movetime 10
+00:11:13.554 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.554 Arasan v24.2.2> info multipv 1 depth 1 score cp -60 time 0 nodes 17 hashfull 0 pv f6g4
+00:11:13.554 Arasan v24.2.2> info multipv 1 depth 1 score cp 48 time 0 nodes 51 hashfull 0 pv f8b4 d4c6
+00:11:13.554 Arasan v24.2.2> info multipv 1 depth 1 score cp 48 time 0 nodes 158 hashfull 0 pv f8b4 d4c6
+00:11:13.555 Arasan v24.2.2> info multipv 1 depth 2 score cp 48 time 0 nodes 553 hashfull 0 pv f8b4 d4c6
+00:11:13.556 Arasan v24.2.2> info multipv 1 depth 3 score cp 48 time 1 nodes 856 hashfull 0 pv f8b4 d4c6 b4c3 b2c3
+00:11:13.557 Arasan v24.2.2> info multipv 1 depth 4 score cp 48 time 2 nodes 1344 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 b7c6
+00:11:13.558 Arasan v24.2.2> info multipv 1 depth 5 score cp 48 time 3 nodes 1431 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 b7c6 f1c4
+00:11:13.558 Arasan v24.2.2> info multipv 1 depth 6 score cp 48 time 4 nodes 1530 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 b7c6 f1c4 f6e4
+00:11:13.559 Arasan v24.2.2> info multipv 1 depth 7 score cp 48 time 4 nodes 1719 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 b7c6 f1c4 f6e4 e1g1 e4c3
+00:11:13.559 Arasan v24.2.2> info multipv 1 depth 8 score cp 29 upperbound time 4 nodes 2439 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 b7c6 f1c4 f6e4 e1g1 e4c3
+00:11:13.561 Arasan v24.2.2> info multipv 1 depth 8 score cp 16 time 7 nodes 3706 hashfull 0 pv f8b4 d4c6 b4c3 b2c3 d7c6 d1d8 e8d8 c1g5 c8g4 g5h4
+00:11:13.562 Arasan v24.2.2> info multipv 1 depth 9 score cp 35 lowerbound time 8 nodes 4284 hashfull 0 pv f8b4 d4c6
+00:11:13.565 Arasan v24.2.2> info multipv 1 depth 9 score cp 72 lowerbound time 8 nodes 7497 hashfull 0 pv f8b4 d4c6
+00:11:13.565 Arasan v24.2.2> info multipv 1 depth 9 score cp 72 lowerbound time 11 nodes 7497 hashfull 0 pv f8b4 d4c6
+00:11:13.565 Arasan v24.2.2> bestmove f8b4
+00:11:13.565 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4
+00:11:13.565 Stockfish 19< go movetime 10
+00:11:13.565 Stockfish 19> info string Available processors: 0-7
+00:11:13.565 Stockfish 19> info string Using 1 thread
+00:11:13.565 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.565 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.565 Stockfish 19> info depth 1 seldepth 9 multipv 1 score cp 20 nodes 55 nps 55000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6
+00:11:13.565 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 15 nodes 143 nps 143000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6
+00:11:13.565 Stockfish 19> info depth 3 seldepth 6 multipv 1 score cp 21 nodes 206 nps 206000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6
+00:11:13.565 Stockfish 19> info depth 4 seldepth 6 multipv 1 score cp 25 nodes 292 nps 292000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6
+00:11:13.565 Stockfish 19> info depth 5 seldepth 16 multipv 1 score cp 17 nodes 487 nps 487000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6 f1d3 e8g8 e1g1
+00:11:13.565 Stockfish 19> info depth 6 seldepth 7 multipv 1 score cp 21 nodes 579 nps 579000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6 f1d3 e8g8 e1g1 f8e8
+00:11:13.565 Stockfish 19> info depth 7 seldepth 8 multipv 1 score cp 21 nodes 671 nps 671000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6 f1d3 e8g8 e1g1 f8e8 c1g5
+00:11:13.565 Stockfish 19> info depth 8 seldepth 10 multipv 1 score cp 21 nodes 768 nps 768000 hashfull 0 tbhits 0 time 1 pv d4c6 b7c6 f1d3 e8g8 e1g1 f8e8 c1g5 h7h6
+00:11:13.568 Stockfish 19> info depth 9 seldepth 16 multipv 1 score cp 18 nodes 3811 nps 1270333 hashfull 0 tbhits 0 time 3 pv d4c6 b7c6 f1d3 e8g8 e1g1 f8e8 c1g5 h7h6 g5h4 d7d5 e4d5 b4c3 b2c3 c6d5
+00:11:13.574 Stockfish 19> info depth 10 seldepth 18 multipv 1 score cp 8 upperbound nodes 10109 nps 1010900 hashfull 0 tbhits 0 time 10 pv d4c6 b7c6
+00:11:13.574 Stockfish 19> bestmove d4c6 ponder b7c6
+00:11:13.574 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6
+00:11:13.574 Arasan v24.2.2< go movetime 10
+00:11:13.575 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.575 Arasan v24.2.2> info multipv 1 depth 1 score cp 72 time 0 nodes 0 hashfull 0 pv b4c3 b2c3
+00:11:13.575 Arasan v24.2.2> info multipv 1 depth 1 score cp 72 time 0 nodes 290 hashfull 1 pv b4c3 b2c3
+00:11:13.576 Arasan v24.2.2> info multipv 1 depth 2 score cp 72 time 0 nodes 372 hashfull 1 pv b4c3 b2c3 b7c6
+00:11:13.577 Arasan v24.2.2> info multipv 1 depth 3 score cp 72 time 1 nodes 488 hashfull 1 pv b4c3 b2c3 b7c6 f1c4
+00:11:13.578 Arasan v24.2.2> info multipv 1 depth 4 score cp 72 time 2 nodes 682 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8
+00:11:13.578 Arasan v24.2.2> info multipv 1 depth 5 score cp 72 time 2 nodes 752 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 d1d4
+00:11:13.579 Arasan v24.2.2> info multipv 1 depth 6 score cp 72 time 3 nodes 841 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 d1d4 f8e8
+00:11:13.580 Arasan v24.2.2> info multipv 1 depth 7 score cp 74 time 4 nodes 1110 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 e1g1 f6e4 d1e1
+00:11:13.580 Arasan v24.2.2> info multipv 1 depth 8 score cp 92 lowerbound time 4 nodes 1875 hashfull 1 pv b4c3 b2c3
+00:11:13.581 Arasan v24.2.2> info multipv 1 depth 8 score cp 65 time 6 nodes 2188 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 e1g1 f6e4 d1d4 f8e8
+00:11:13.582 Arasan v24.2.2> info multipv 1 depth 9 score cp 46 upperbound time 6 nodes 3555 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 e1g1 f6e4 d1d4 f8e8
+00:11:13.586 Arasan v24.2.2> info multipv 1 depth 9 score cp 9 upperbound time 11 nodes 8587 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 e1g1 f6e4 d1d4 f8e8
+00:11:13.586 Arasan v24.2.2> info multipv 1 depth 9 score cp 9 upperbound time 11 nodes 8587 hashfull 1 pv b4c3 b2c3 b7c6 f1c4 e8g8 e1g1 f6e4 d1d4 f8e8
+00:11:13.587 Arasan v24.2.2> bestmove b4c3
+00:11:13.587 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3
+00:11:13.587 Stockfish 19< go movetime 10
+00:11:13.587 Stockfish 19> info string Available processors: 0-7
+00:11:13.587 Stockfish 19> info string Using 1 thread
+00:11:13.587 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.587 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.587 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 51 nodes 8 nps 8000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 d1d8 e8d8
+00:11:13.587 Stockfish 19> info depth 2 seldepth 5 multipv 1 score cp 49 nodes 23 nps 23000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 d1d8 e8d8
+00:11:13.587 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 49 nodes 42 nps 42000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 d1d8 e8d8
+00:11:13.587 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 56 nodes 170 nps 170000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 f1d3
+00:11:13.587 Stockfish 19> info depth 5 seldepth 6 multipv 1 score cp 61 nodes 280 nps 280000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 f1d3
+00:11:13.587 Stockfish 19> info depth 6 seldepth 8 multipv 1 score cp 66 nodes 422 nps 422000 hashfull 0 tbhits 0 time 1 pv b2c3 d7c6 d1d8 e8d8
+00:11:13.588 Stockfish 19> info depth 7 seldepth 11 multipv 1 score cp 52 nodes 1602 nps 1602000 hashfull 0 tbhits 0 time 1 pv b2c3 b7c6 f1d3 e8g8 e1g1 f8e8 f1e1 d7d6
+00:11:13.588 Stockfish 19> info depth 8 seldepth 9 multipv 1 score cp 52 nodes 1666 nps 833000 hashfull 0 tbhits 0 time 2 pv b2c3 b7c6 f1d3 e8g8 e1g1 f8e8 f1e1 d7d6
+00:11:13.591 Stockfish 19> info depth 9 seldepth 13 multipv 1 score cp 52 nodes 4838 nps 967600 hashfull 0 tbhits 0 time 5 pv b2c3 b7c6 d1d4 e8g8 f1d3 f8e8 e1g1 d7d6
+00:11:13.595 Stockfish 19> info depth 10 seldepth 15 multipv 1 score cp 60 nodes 8718 nps 1089750 hashfull 0 tbhits 0 time 8 pv b2c3 b7c6 f1d3 e8g8 e1g1 f8e8 f1e1 d7d5
+00:11:13.595 Stockfish 19> info depth 11 seldepth 13 multipv 1 score cp 59 nodes 8931 nps 1116375 hashfull 0 tbhits 0 time 8 pv b2c3 b7c6 f1d3 d8e7 e1g1 d7d6 c1g5 e7e5 d1d2 h7h6 g5h4
+00:11:13.597 Stockfish 19> info depth 12 seldepth 13 multipv 1 score cp 59 nodes 10528 nps 1052800 hashfull 0 tbhits 0 time 10 pv b2c3 b7c6 f1d3 d8e7 e1g1 d7d6 c1g5 e7e5 d1d2 h7h6 g5h4
+00:11:13.597 Stockfish 19> bestmove b2c3 ponder b7c6
+00:11:13.597 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3
+00:11:13.597 Arasan v24.2.2< go movetime 10
+00:11:13.597 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.598 Arasan v24.2.2> info multipv 1 depth 1 score cp -21 time 0 nodes 102 hashfull 1 pv d7c6 d1d8
+00:11:13.598 Arasan v24.2.2> info multipv 1 depth 2 score cp -9 time 0 nodes 157 hashfull 1 pv d7c6 f1d3
+00:11:13.599 Arasan v24.2.2> info multipv 1 depth 3 score cp -3 time 1 nodes 228 hashfull 1 pv b7c6 f1d3 e8g8
+00:11:13.600 Arasan v24.2.2> info multipv 1 depth 4 score cp 2 time 2 nodes 359 hashfull 1 pv d7c6 d1d8 e8d8 c1g5 c8g4
+00:11:13.600 Arasan v24.2.2> info multipv 1 depth 5 score cp -16 upperbound time 2 nodes 396 hashfull 1 pv d7c6 d1d8 e8d8 c1g5 c8g4
+00:11:13.601 Arasan v24.2.2> info multipv 1 depth 5 score cp -1 time 3 nodes 469 hashfull 1 pv b7c6 f1d3 e8g8 e1g1 d7d5
+00:11:13.602 Arasan v24.2.2> info multipv 1 depth 6 score cp -1 time 4 nodes 535 hashfull 1 pv b7c6 f1d3 d8e7 e1g1 f6e4 d3e4 e7e4
+00:11:13.602 Arasan v24.2.2> info multipv 1 depth 7 score cp -1 time 4 nodes 708 hashfull 1 pv b7c6 f1d3 d8e7 e1g1 f6e4 d3e4 e7e4
+00:11:13.603 Arasan v24.2.2> info multipv 1 depth 8 score cp 9 time 5 nodes 1467 hashfull 1 pv b7c6 f1d3 d7d6 c1g5 e8g8 e1g1 c8e6 f1e1
+00:11:13.604 Arasan v24.2.2> info multipv 1 depth 9 score cp 7 time 6 nodes 2256 hashfull 1 pv b7c6 f1d3 d7d6 c1g5 e8g8 e1g1 c8e6 f1e1 d8e7
+00:11:13.607 Arasan v24.2.2> info multipv 1 depth 10 score cp 13 time 9 nodes 4907 hashfull 1 pv b7c6 f1d3 d7d6 d1f3 c8g4 f3e3 e8g8 e1g1 g4e6 e3g3
+00:11:13.609 Arasan v24.2.2> info multipv 1 depth 11 score cp 13 time 11 nodes 7206 hashfull 1 pv b7c6 f1d3 d7d6 d1f3 c8g4 f3e3 e8g8 e1g1 g4e6 e3g3 d8e7
+00:11:13.609 Arasan v24.2.2> bestmove b7c6
+00:11:13.609 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6
+00:11:13.609 Stockfish 19< go movetime 10
+00:11:13.609 Stockfish 19> info string Available processors: 0-7
+00:11:13.609 Stockfish 19> info string Using 1 thread
+00:11:13.609 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.609 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.609 Stockfish 19> info depth 1 seldepth 4 multipv 1 score cp 58 nodes 41 nps 41000 hashfull 0 tbhits 0 time 1 pv f1d3
+00:11:13.609 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 56 nodes 123 nps 123000 hashfull 0 tbhits 0 time 1 pv f1d3 d7d6
+00:11:13.609 Stockfish 19> info depth 3 seldepth 4 multipv 1 score cp 58 nodes 176 nps 176000 hashfull 0 tbhits 0 time 1 pv f1d3 d7d6 e1g1
+00:11:13.609 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 57 nodes 315 nps 315000 hashfull 0 tbhits 0 time 1 pv f1d3 d7d6 c1g5 h7h6
+00:11:13.609 Stockfish 19> info depth 5 seldepth 8 multipv 1 score cp 58 nodes 391 nps 391000 hashfull 0 tbhits 0 time 1 pv f1d3 d7d6 e1g1 e8g8 c1g5 h7h6
+00:11:13.610 Stockfish 19> info depth 6 seldepth 15 multipv 1 score cp 50 nodes 2036 nps 1018000 hashfull 0 tbhits 0 time 2 pv f1d3 e8g8
+00:11:13.611 Stockfish 19> info depth 7 seldepth 13 multipv 1 score cp 57 nodes 2548 nps 1274000 hashfull 0 tbhits 0 time 2 pv f1d3 d8e7 e1g1 d7d6 f1e1
+00:11:13.611 Stockfish 19> info depth 8 seldepth 10 multipv 1 score cp 54 nodes 2693 nps 1346500 hashfull 0 tbhits 0 time 2 pv f1d3 d8e7 e1g1 d7d6 f1e1 e8g8 c1g5 e7e5
+00:11:13.611 Stockfish 19> info depth 9 seldepth 10 multipv 1 score cp 54 nodes 2798 nps 1399000 hashfull 0 tbhits 0 time 2 pv f1d3 d8e7 e1g1 d7d6 f1e1 e8g8 c1g5 e7e5 d1d2
+00:11:13.616 Stockfish 19> info depth 10 seldepth 19 multipv 1 score cp 51 nodes 7636 nps 1090857 hashfull 0 tbhits 0 time 7 pv f1d3 e8g8 e1g1 f8e8 f1e1 d7d6 c1g5 d8e7 f2f4 d6d5
+00:11:13.617 Stockfish 19> info depth 11 seldepth 18 multipv 1 score cp 51 nodes 8607 nps 1075875 hashfull 0 tbhits 0 time 8 pv f1d3 e8g8 e1g1 f8e8 f1e1 d7d6 c1g5 d8e7 h2h3 e7e5 d1d2 h7h6
+00:11:13.617 Stockfish 19> info depth 12 seldepth 15 multipv 1 score cp 52 nodes 8935 nps 1116875 hashfull 0 tbhits 0 time 8 pv f1d3 e8g8 e1g1 f8e8 f1e1 d7d6 c1g5 d8e7 h2h3 h7h6 g5h4 e7e5 d1d2 f6d7
+00:11:13.617 Stockfish 19> info depth 13 seldepth 15 multipv 1 score cp 52 nodes 9838 nps 1093111 hashfull 0 tbhits 0 time 9 pv f1d3 e8g8 e1g1 f8e8 f1e1 d7d6 c1g5 d8e7 h2h3 h7h6 g5h4 e7e5 d1d2 f6d7
+00:11:13.619 Stockfish 19> info depth 14 seldepth 18 multipv 1 score cp 53 lowerbound nodes 11361 nps 1136100 hashfull 0 tbhits 0 time 10 pv f1d3 e8g8
+00:11:13.619 Stockfish 19> bestmove f1d3 ponder e8g8
+00:11:13.619 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3
+00:11:13.619 Arasan v24.2.2< go movetime 10
+00:11:13.619 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.619 Arasan v24.2.2> info multipv 1 depth 1 score cp 7 time 0 nodes 17 hashfull 1 pv a8b8 e1g1
+00:11:13.619 Arasan v24.2.2> info multipv 1 depth 1 score cp 13 time 0 nodes 34 hashfull 1 pv d7d6 d1f3
+00:11:13.620 Arasan v24.2.2> info multipv 1 depth 1 score cp 13 time 0 nodes 49 hashfull 1 pv d7d6 d1f3
+00:11:13.621 Arasan v24.2.2> info multipv 1 depth 2 score cp 13 time 0 nodes 164 hashfull 1 pv d7d6 d1f3
+00:11:13.621 Arasan v24.2.2> info multipv 1 depth 3 score cp -3 time 1 nodes 312 hashfull 1 pv d7d5 e4d5 c6d5
+00:11:13.622 Arasan v24.2.2> info multipv 1 depth 4 score cp -30 time 2 nodes 682 hashfull 1 pv d7d6 e1g1 e8g8 f2f3
+00:11:13.622 Arasan v24.2.2> info multipv 1 depth 5 score cp -11 lowerbound time 2 nodes 699 hashfull 1 pv d7d6 e1g1
+00:11:13.623 Arasan v24.2.2> info multipv 1 depth 5 score cp 13 time 3 nodes 796 hashfull 1 pv d7d6 e1g1 e8g8 f2f3 a8b8
+00:11:13.624 Arasan v24.2.2> info multipv 1 depth 6 score cp 0 time 4 nodes 972 hashfull 1 pv d7d6 e1g1 e8g8 f2f3 a8b8 c1d2
+00:11:13.625 Arasan v24.2.2> info multipv 1 depth 7 score cp -6 time 5 nodes 1392 hashfull 1 pv d7d6 e1g1 e8g8 f2f3 c8e6 c1d2 d8e7
+00:11:13.627 Arasan v24.2.2> info multipv 1 depth 8 score cp -10 time 6 nodes 3041 hashfull 1 pv d7d6 e1g1 e8g8 e4e5 d6e5 d1f3 d8e8 f1e1
+00:11:13.627 Arasan v24.2.2> info multipv 1 depth 9 score cp 8 lowerbound time 6 nodes 3398 hashfull 1 pv d7d6 e1g1
+00:11:13.629 Arasan v24.2.2> info multipv 1 depth 9 score cp 10 time 10 nodes 5662 hashfull 1 pv d7d6 e1g1 e8g8 d1e1 a8b8 f2f3 d8e7 e1f2 b8b6
+00:11:13.629 Arasan v24.2.2> bestmove d7d6
+00:11:13.629 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6
+00:11:13.629 Stockfish 19< go movetime 10
+00:11:13.629 Stockfish 19> info string Available processors: 0-7
+00:11:13.629 Stockfish 19> info string Using 1 thread
+00:11:13.629 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.629 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.629 Stockfish 19> info depth 1 seldepth 3 multipv 1 score cp 53 nodes 36 nps 36000 hashfull 0 tbhits 0 time 1 pv e1g1
+00:11:13.630 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 53 nodes 104 nps 104000 hashfull 0 tbhits 0 time 1 pv c1g5
+00:11:13.630 Stockfish 19> info depth 3 seldepth 6 multipv 1 score cp 61 nodes 167 nps 167000 hashfull 0 tbhits 0 time 1 pv c1g5
+00:11:13.630 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 59 nodes 565 nps 565000 hashfull 0 tbhits 0 time 1 pv e1g1 e8g8 c1g5
+00:11:13.630 Stockfish 19> info depth 5 seldepth 6 multipv 1 score cp 59 nodes 624 nps 624000 hashfull 0 tbhits 0 time 1 pv e1g1 e8g8 c1g5 d8e7 d1e1
+00:11:13.630 Stockfish 19> info depth 6 seldepth 8 multipv 1 score cp 59 nodes 729 nps 729000 hashfull 0 tbhits 0 time 1 pv c1g5 d8e7 e1g1 e8g8 d1e1
+00:11:13.630 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 61 nodes 979 nps 979000 hashfull 0 tbhits 0 time 1 pv c1g5 d8e7 e1g1 e8g8 d1e1 h7h6
+00:11:13.630 Stockfish 19> info depth 8 seldepth 11 multipv 1 score cp 60 nodes 1183 nps 1183000 hashfull 0 tbhits 0 time 1 pv c1g5 d8e7 e1g1 e8g8 d1e1 h7h6 g5h4 e7e5
+00:11:13.636 Stockfish 19> info depth 9 seldepth 16 multipv 1 score cp 64 nodes 5808 nps 968000 hashfull 0 tbhits 0 time 6 pv c1g5 h7h6 g5h4 g7g5 h4g3 f6g4 h2h3
+00:11:13.639 Stockfish 19> info depth 10 seldepth 15 multipv 1 score cp 72 nodes 9839 nps 1093222 hashfull 0 tbhits 0 time 9 pv c1g5 h7h6 g5h4 g7g5 h4g3 f6g4
+00:11:13.639 Stockfish 19> info depth 11 seldepth 15 multipv 1 score cp 72 nodes 9930 nps 993000 hashfull 0 tbhits 0 time 10 pv c1g5 h7h6 g5h4 g7g5 h4g3 f6g4
+00:11:13.639 Stockfish 19> bestmove c1g5 ponder h7h6
+00:11:13.639 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5
+00:11:13.639 Arasan v24.2.2< go movetime 10
+00:11:13.640 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.640 Arasan v24.2.2> info multipv 1 depth 1 score cp 49 time 0 nodes 68 hashfull 1 pv a8b8 e1g1
+00:11:13.640 Arasan v24.2.2> info multipv 1 depth 1 score cp 49 time 0 nodes 202 hashfull 1 pv a8b8 e1g1
+00:11:13.641 Arasan v24.2.2> info multipv 1 depth 2 score cp 63 time 0 nodes 413 hashfull 1 pv h7h6 g5f6 d8f6
+00:11:13.642 Arasan v24.2.2> info multipv 1 depth 3 score cp 63 time 1 nodes 589 hashfull 1 pv h7h6 g5f6 d8f6
+00:11:13.643 Arasan v24.2.2> info multipv 1 depth 4 score cp 66 time 2 nodes 1057 hashfull 1 pv a8b8 g5f6 d8f6 e1g1 f6c3
+00:11:13.643 Arasan v24.2.2> info multipv 1 depth 5 score cp 47 upperbound time 2 nodes 1171 hashfull 1 pv a8b8 g5f6 d8f6 e1g1 f6c3
+00:11:13.644 Arasan v24.2.2> info multipv 1 depth 5 score cp 44 time 3 nodes 1314 hashfull 1 pv a8b8 f2f3 d8e7 e1g1 e8g8
+00:11:13.644 Arasan v24.2.2> info multipv 1 depth 6 score cp 63 lowerbound time 3 nodes 1841 hashfull 1 pv e8g8 f2f3
+00:11:13.646 Arasan v24.2.2> info multipv 1 depth 6 score cp 32 time 5 nodes 2124 hashfull 1 pv e8g8 f2f3 a8b8 e1g1 d8e7 f1f2
+00:11:13.647 Arasan v24.2.2> info multipv 1 depth 7 score cp 28 time 6 nodes 3331 hashfull 1 pv e8g8 f2f3 a8b8 e1g1 d8e7 f1f2 b8b6
+00:11:13.648 Arasan v24.2.2> info multipv 1 depth 8 score cp 10 upperbound time 7 nodes 4469 hashfull 1 pv e8g8 f2f3 a8b8 e1g1 d8e7 f1f2 b8b6
+00:11:13.650 Arasan v24.2.2> info multipv 1 depth 8 score cp 6 time 10 nodes 5753 hashfull 1 pv e8g8 f2f3 c8e6 e1g1 a8b8 f1f2 d8e7 g5e3
+00:11:13.650 Arasan v24.2.2> bestmove e8g8
+00:11:13.650 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8
+00:11:13.650 Stockfish 19< go movetime 10
+00:11:13.650 Stockfish 19> info string Available processors: 0-7
+00:11:13.650 Stockfish 19> info string Using 1 thread
+00:11:13.650 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.650 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.650 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 78 nodes 46 nps 46000 hashfull 0 tbhits 0 time 1 pv g5h4
+00:11:13.650 Stockfish 19> info depth 2 seldepth 4 multipv 1 score cp 78 nodes 97 nps 97000 hashfull 0 tbhits 0 time 1 pv g5h4 d8e7
+00:11:13.650 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 76 nodes 171 nps 171000 hashfull 0 tbhits 0 time 1 pv g5h4 d8e7 f2f4
+00:11:13.650 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 83 nodes 261 nps 261000 hashfull 0 tbhits 0 time 1 pv g5h4 d8e7 f2f4
+00:11:13.650 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 86 nodes 396 nps 396000 hashfull 0 tbhits 0 time 1 pv g5h4 d8e7 f2f4 f8e8
+00:11:13.651 Stockfish 19> info depth 6 seldepth 13 multipv 1 score cp 92 nodes 1459 nps 1459000 hashfull 0 tbhits 0 time 1 pv e1g1 d8e7 f2f4 d6d5 g5f6 e7f6 e4e5 f6e7 d1h5 e7c5 g1h1
+00:11:13.653 Stockfish 19> info depth 7 seldepth 13 multipv 1 score cp 93 nodes 3534 nps 1178000 hashfull 0 tbhits 0 time 3 pv f2f4 d8e7 g5h4 f8e8
+00:11:13.654 Stockfish 19> info depth 8 seldepth 10 multipv 1 score cp 121 nodes 4854 nps 970800 hashfull 0 tbhits 0 time 5 pv f2f4 d8e7 d1e2 h7h6
+00:11:13.659 Stockfish 19> info depth 9 seldepth 14 multipv 1 score cp 121 nodes 8702 nps 966888 hashfull 0 tbhits 0 time 9 pv f2f4 d8e7 d1f3 e7e6 e1g1 f6d7 e4e5 d7c5
+00:11:13.659 Stockfish 19> info depth 10 seldepth 11 multipv 1 score cp 121 nodes 9232 nps 1025777 hashfull 0 tbhits 0 time 9 pv f2f4 d8e7 d1f3 d6d5 e4e5 f8e8 g5f6 e7f6
+00:11:13.659 Stockfish 19> info depth 11 seldepth 12 multipv 1 score cp 113 upperbound nodes 9609 nps 960900 hashfull 0 tbhits 0 time 10 pv f2f4 d8e7
+00:11:13.659 Stockfish 19> bestmove f2f4 ponder d8e7
+00:11:13.659 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4
+00:11:13.659 Arasan v24.2.2< go movetime 10
+00:11:13.660 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.660 Arasan v24.2.2> info multipv 1 depth 1 score cp 71 time 0 nodes 17 hashfull 1 pv g8h8
+00:11:13.660 Arasan v24.2.2> info multipv 1 depth 1 score cp 110 time 0 nodes 68 hashfull 1 pv c8e6
+00:11:13.660 Arasan v24.2.2> info multipv 1 depth 1 score cp 112 time 0 nodes 68 hashfull 1 pv a8b8
+00:11:13.660 Arasan v24.2.2> info multipv 1 depth 1 score cp 112 time 0 nodes 149 hashfull 1 pv a8b8
+00:11:13.660 Arasan v24.2.2> info multipv 1 depth 2 score cp 92 time 0 nodes 166 hashfull 1 pv h7h6 g5f6 d8f6
+00:11:13.661 Arasan v24.2.2> info multipv 1 depth 2 score cp 92 time 0 nodes 427 hashfull 1 pv h7h6 g5f6 d8f6
+00:11:13.662 Arasan v24.2.2> info multipv 1 depth 3 score cp 92 time 1 nodes 704 hashfull 1 pv h7h6 g5f6 d8f6
+00:11:13.663 Arasan v24.2.2> info multipv 1 depth 4 score cp 106 time 2 nodes 1241 hashfull 2 pv h7h6 g5f6 d8f6 e1g1 f6c3
+00:11:13.663 Arasan v24.2.2> info multipv 1 depth 5 score cp 106 time 3 nodes 1360 hashfull 2 pv h7h6 g5f6 d8f6 e1g1 f6c3
+00:11:13.663 Arasan v24.2.2> info multipv 1 depth 6 score cp 125 lowerbound time 3 nodes 1428 hashfull 2 pv h7h6 g5f6
+00:11:13.665 Arasan v24.2.2> info multipv 1 depth 6 score cp 150 time 4 nodes 1590 hashfull 2 pv h7h6 g5f6 d8f6 e1g1 a8b8 f1f2 f6c3
+00:11:13.665 Arasan v24.2.2> info multipv 1 depth 7 score cp 131 upperbound time 4 nodes 1867 hashfull 2 pv h7h6 g5f6 d8f6 e1g1 a8b8 f1f2 f6c3
+00:11:13.666 Arasan v24.2.2> info multipv 1 depth 7 score cp 93 upperbound time 5 nodes 2064 hashfull 2 pv h7h6 g5f6 d8f6 e1g1 a8b8 f1f2 f6c3
+00:11:13.667 Arasan v24.2.2> info multipv 1 depth 7 score cp 74 time 7 nodes 2584 hashfull 2 pv h7h6 g5f6 d8f6 d1d2 a8b8 e1g1 f6g6
+00:11:13.668 Arasan v24.2.2> info multipv 1 depth 8 score cp 55 upperbound time 7 nodes 3555 hashfull 2 pv h7h6 g5f6 d8f6 d1d2 a8b8 e1g1 f6g6
+00:11:13.669 Arasan v24.2.2> info multipv 1 depth 8 score cp 56 time 9 nodes 3950 hashfull 2 pv h7h6 g5f6 d8f6 d1d2 f6e6 e1g1 a8b8 d2f2
+00:11:13.671 Arasan v24.2.2> info multipv 1 depth 9 score cp 57 time 11 nodes 5983 hashfull 2 pv h7h6 g5f6 d8f6 d1d2 f8d8 e1g1 a8b8 d2f2 f6c3 f2a7
+00:11:13.671 Arasan v24.2.2> bestmove h7h6
+00:11:13.671 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6
+00:11:13.671 Stockfish 19< go movetime 10
+00:11:13.671 Stockfish 19> info string Available processors: 0-7
+00:11:13.671 Stockfish 19> info string Using 1 thread
+00:11:13.671 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.671 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.671 Stockfish 19> info depth 1 seldepth 4 multipv 1 score cp 121 nodes 40 nps 40000 hashfull 0 tbhits 0 time 1 pv g5h4
+00:11:13.671 Stockfish 19> info depth 2 seldepth 4 multipv 1 score cp 108 nodes 164 nps 164000 hashfull 0 tbhits 0 time 1 pv g5h4 f8e8
+00:11:13.671 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 121 nodes 213 nps 213000 hashfull 0 tbhits 0 time 1 pv g5h4 f8e8
+00:11:13.671 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 156 nodes 301 nps 301000 hashfull 0 tbhits 0 time 1 pv g5h4 f8e8
+00:11:13.671 Stockfish 19> info depth 5 seldepth 8 multipv 1 score cp 208 nodes 482 nps 482000 hashfull 0 tbhits 0 time 1 pv g5h4
+00:11:13.672 Stockfish 19> info depth 6 seldepth 9 multipv 1 score cp 158 nodes 1018 nps 1018000 hashfull 0 tbhits 0 time 1 pv g5h4 g7g5 f4g5 f6h7 d1h5 h6g5 h4g3 d8f6
+00:11:13.672 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 176 nodes 1420 nps 1420000 hashfull 0 tbhits 0 time 1 pv g5h4 g7g5 f4g5 f6h7 e1g1 h6g5
+00:11:13.678 Stockfish 19> info depth 8 seldepth 16 multipv 1 score cp 91 nodes 6468 nps 924000 hashfull 0 tbhits 0 time 7 pv g5h4 d8e7 e1g1 e7e6 d1f3 a7a5 h2h3 f6d7 a1e1 f7f6 e4e5 d6e5
+00:11:13.681 Stockfish 19> info depth 9 seldepth 15 multipv 1 score cp 110 upperbound nodes 9227 nps 922700 hashfull 0 tbhits 0 time 10 pv g5h4 d8e7
+00:11:13.681 Stockfish 19> bestmove g5h4 ponder d8e7
+00:11:13.681 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4
+00:11:13.681 Arasan v24.2.2< go movetime 10
+00:11:13.681 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.681 Arasan v24.2.2> info multipv 1 depth 1 score cp -320 time 0 nodes 68 hashfull 2 pv g8h7 e4e5 h7g8
+00:11:13.681 Arasan v24.2.2> info multipv 1 depth 1 score cp 68 time 0 nodes 68 hashfull 2 pv g8h8
+00:11:13.681 Arasan v24.2.2> info multipv 1 depth 1 score cp 111 time 0 nodes 102 hashfull 2 pv c8e6
+00:11:13.681 Arasan v24.2.2> info multipv 1 depth 1 score cp 113 time 0 nodes 119 hashfull 2 pv a8b8
+00:11:13.682 Arasan v24.2.2> info multipv 1 depth 1 score cp 113 time 0 nodes 184 hashfull 2 pv a8b8
+00:11:13.682 Arasan v24.2.2> info multipv 1 depth 2 score cp 39 time 0 nodes 235 hashfull 2 pv d6d5 e1g1 d5e4
+00:11:13.683 Arasan v24.2.2> info multipv 1 depth 2 score cp 39 time 0 nodes 498 hashfull 2 pv d6d5 e1g1 d5e4
+00:11:13.683 Arasan v24.2.2> info multipv 1 depth 3 score cp 53 time 1 nodes 816 hashfull 2 pv a8b8 e1g1 d8e7
+00:11:13.684 Arasan v24.2.2> info multipv 1 depth 4 score cp 67 time 2 nodes 1244 hashfull 2 pv a8b8 e1g1 d8e7 f1f2
+00:11:13.684 Arasan v24.2.2> info multipv 1 depth 5 score cp 49 upperbound time 2 nodes 1403 hashfull 2 pv a8b8 e1g1 d8e7 f1f2
+00:11:13.685 Arasan v24.2.2> info multipv 1 depth 5 score cp 41 time 3 nodes 1471 hashfull 2 pv f8e8 e1g1 a8b8 e4e5 d6e5 f4e5
+00:11:13.686 Arasan v24.2.2> info multipv 1 depth 5 score cp 41 time 3 nodes 1585 hashfull 2 pv f8e8 e1g1 a8b8 e4e5 d6e5 f4e5
+00:11:13.687 Arasan v24.2.2> info multipv 1 depth 6 score cp 48 time 4 nodes 2236 hashfull 2 pv a8b8 e1g1 d8e7 f1e1 f8d8 e1e3
+00:11:13.688 Arasan v24.2.2> info multipv 1 depth 7 score cp 42 time 6 nodes 3031 hashfull 2 pv a8b8 e1g1 d8e7 f1e1 f8d8 e1e3 d8f8
+00:11:13.689 Arasan v24.2.2> info multipv 1 depth 8 score cp 24 upperbound time 7 nodes 4709 hashfull 2 pv a8b8 e1g1 d8e7 f1e1 f8d8 e1e3 d8f8
+00:11:13.692 Arasan v24.2.2> info multipv 1 depth 8 score cp -3 time 10 nodes 8619 hashfull 2 pv a8b8 e1g1 f8e8 f1e1 b8b2 e4e5 d6e5 e1e5 e8e5 f4e5
+00:11:13.692 Arasan v24.2.2> bestmove a8b8
+00:11:13.692 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8
+00:11:13.692 Stockfish 19< go movetime 10
+00:11:13.692 Stockfish 19> info string Available processors: 0-7
+00:11:13.692 Stockfish 19> info string Using 1 thread
+00:11:13.692 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.692 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.692 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 160 nodes 40 nps 40000 hashfull 0 tbhits 0 time 1 pv e1g1
+00:11:13.692 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 187 nodes 83 nps 83000 hashfull 0 tbhits 0 time 1 pv e1g1
+00:11:13.692 Stockfish 19> info depth 3 seldepth 6 multipv 1 score cp 152 nodes 260 nps 260000 hashfull 0 tbhits 0 time 1 pv e1g1 d8e7 d1e2
+00:11:13.692 Stockfish 19> info depth 4 seldepth 6 multipv 1 score cp 129 nodes 568 nps 568000 hashfull 0 tbhits 0 time 1 pv e1g1 d8e7 d1e2 f8e8
+00:11:13.693 Stockfish 19> info depth 5 seldepth 8 multipv 1 score cp 127 nodes 741 nps 741000 hashfull 0 tbhits 0 time 1 pv e1g1 d8e7 d1e2 e7e6 a1e1 f6d7
+00:11:13.693 Stockfish 19> info depth 6 seldepth 7 multipv 1 score cp 127 nodes 810 nps 810000 hashfull 0 tbhits 0 time 1 pv e1g1 d8e7 d1e2 e7e6 a1e1 f6d7
+00:11:13.693 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 136 nodes 1280 nps 1280000 hashfull 0 tbhits 0 time 1 pv d1e2 f8e8 e1g1 d8e7 a1e1 d6d5 e4e5
+00:11:13.695 Stockfish 19> info depth 8 seldepth 16 multipv 1 score cp 163 nodes 3065 nps 1021666 hashfull 0 tbhits 0 time 3 pv e1g1 d8e7 d1e2 f8e8 a1e1 e7e6
+00:11:13.696 Stockfish 19> info depth 9 seldepth 16 multipv 1 score cp 146 nodes 3620 nps 905000 hashfull 0 tbhits 0 time 4 pv e1g1 d8e7 h2h3 e7e6 d1e2 f6d7 a1e1 d7c5
+00:11:13.700 Stockfish 19> info depth 10 seldepth 15 multipv 1 score cp 162 nodes 7710 nps 963750 hashfull 0 tbhits 0 time 8 pv e1g1 d8e7 d1e2 f8e8 a1e1 d6d5 e4e5 e7c5 h4f2 c5a3 e2f3
+00:11:13.701 Stockfish 19> info depth 11 seldepth 15 multipv 1 score cp 162 nodes 8954 nps 895400 hashfull 0 tbhits 0 time 10 pv e1g1 d8e7 d1e2 f8e8 a1e1 d6d5 e4e5 e7c5 h4f2 c5a3 e2f3
+00:11:13.701 Stockfish 19> bestmove e1g1 ponder d8e7
+00:11:13.702 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1
+00:11:13.702 Arasan v24.2.2< go movetime 10
+00:11:13.702 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 1 score cp -13 time 0 nodes 17 hashfull 2 pv g8h7 e4e5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 1 score cp -3 time 0 nodes 17 hashfull 2 pv g8h8 e4e5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 1 score cp 24 time 0 nodes 51 hashfull 2 pv c8b7 e4e5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 1 score cp 53 time 0 nodes 102 hashfull 2 pv d6d5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 1 score cp 53 time 0 nodes 135 hashfull 2 pv d6d5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 2 score cp -17 time 0 nodes 186 hashfull 2 pv c8d7 e4e5
+00:11:13.702 Arasan v24.2.2> info multipv 1 depth 2 score cp -3 time 0 nodes 186 hashfull 2 pv c8e6 e4e5
+00:11:13.703 Arasan v24.2.2> info multipv 1 depth 2 score cp -3 time 0 nodes 462 hashfull 2 pv c8e6 e4e5
+00:11:13.704 Arasan v24.2.2> info multipv 1 depth 3 score cp -3 time 1 nodes 775 hashfull 2 pv c8e6 e4e5 d6e5
+00:11:13.705 Arasan v24.2.2> info multipv 1 depth 4 score cp -3 time 2 nodes 1215 hashfull 2 pv f8e8 f1e1 b8b2 e4e5
+00:11:13.705 Arasan v24.2.2> info multipv 1 depth 5 score cp -3 time 3 nodes 1427 hashfull 2 pv f8e8 f1e1 b8b2 e4e5 d6e5
+00:11:13.706 Arasan v24.2.2> info multipv 1 depth 6 score cp -3 time 4 nodes 1774 hashfull 2 pv f8e8 f1e1 b8b2 e4e5 d6e5 e1e5 e8e5 f4e5
+00:11:13.707 Arasan v24.2.2> info multipv 1 depth 7 score cp -21 upperbound time 4 nodes 2362 hashfull 2 pv f8e8 f1e1 b8b2 e4e5 d6e5 e1e5 e8e5 f4e5
+00:11:13.707 Arasan v24.2.2> info multipv 1 depth 7 score cp -59 upperbound time 4 nodes 2888 hashfull 2 pv f8e8 f1e1 b8b2 e4e5 d6e5 e1e5 e8e5 f4e5
+00:11:13.709 Arasan v24.2.2> info multipv 1 depth 7 score cp -66 time 6 nodes 3803 hashfull 2 pv d8e7 f1e1 f8d8 e1e3 d8f8 e4e5 f8e8 h4f6
+00:11:13.710 Arasan v24.2.2> info multipv 1 depth 8 score cp -47 lowerbound time 7 nodes 4925 hashfull 2 pv f8e8 f1e1
+00:11:13.712 Arasan v24.2.2> info multipv 1 depth 8 score cp -32 time 9 nodes 5905 hashfull 2 pv f8e8 f1e1 e8e7 e4e5 d6e5 e1e5 e7e5 f4e5
+00:11:13.713 Arasan v24.2.2> info multipv 1 depth 9 score cp -51 upperbound time 9 nodes 7659 hashfull 2 pv f8e8 f1e1 e8e7 e4e5 d6e5 e1e5 e7e5 f4e5
+00:11:13.713 Arasan v24.2.2> info multipv 1 depth 9 score cp -51 upperbound time 11 nodes 7659 hashfull 2 pv f8e8 f1e1 e8e7 e4e5 d6e5 e1e5 e7e5 f4e5
+00:11:13.713 Arasan v24.2.2> bestmove f8e8
+00:11:13.713 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8
+00:11:13.713 Stockfish 19< go movetime 10
+00:11:13.713 Stockfish 19> info string Available processors: 0-7
+00:11:13.713 Stockfish 19> info string Using 1 thread
+00:11:13.713 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.713 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.713 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 162 nodes 46 nps 46000 hashfull 0 tbhits 0 time 1 pv f1e1
+00:11:13.713 Stockfish 19> info depth 2 seldepth 5 multipv 1 score cp 170 nodes 103 nps 103000 hashfull 0 tbhits 0 time 1 pv f1e1 d8d7 h4f6 g7f6
+00:11:13.713 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 159 nodes 191 nps 191000 hashfull 0 tbhits 0 time 1 pv f1e1 d8d7 h4f6 g7f6
+00:11:13.713 Stockfish 19> info depth 4 seldepth 5 multipv 1 score cp 159 nodes 241 nps 241000 hashfull 0 tbhits 0 time 1 pv f1e1 d8d7 h4f6 g7f6
+00:11:13.713 Stockfish 19> info depth 5 seldepth 6 multipv 1 score cp 173 nodes 344 nps 344000 hashfull 0 tbhits 0 time 1 pv f1e1 d8d7 h4f6 g7f6 e1e3
+00:11:13.714 Stockfish 19> info depth 6 seldepth 8 multipv 1 score cp 181 nodes 486 nps 486000 hashfull 0 tbhits 0 time 1 pv f1e1 d8d7 h4f6 g7f6 e1e3 f6f5
+00:11:13.715 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 257 nodes 1608 nps 804000 hashfull 0 tbhits 0 time 2 pv e4e5 d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.715 Stockfish 19> info depth 8 seldepth 9 multipv 1 score cp 304 nodes 1828 nps 914000 hashfull 0 tbhits 0 time 2 pv e4e5 d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.715 Stockfish 19> info depth 9 seldepth 10 multipv 1 score cp 420 nodes 2338 nps 1169000 hashfull 0 tbhits 0 time 2 pv e4e5 d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.716 Stockfish 19> info depth 10 seldepth 12 multipv 1 score cp 388 nodes 3092 nps 1030666 hashfull 0 tbhits 0 time 3 pv e4e5 c8g4 h4f6 d8d7 d1e1 g7f6 e1g3 f6f5 g1h1 d6e5 f4e5
+00:11:13.723 Stockfish 19> info depth 11 seldepth 18 multipv 1 score cp 500 nodes 9684 nps 968400 hashfull 0 tbhits 0 time 10 pv e4e5 d6e5 f4e5 g7g5 f1f6 g5h4 d1h5 d8d5 h5h6
+00:11:13.723 Stockfish 19> info depth 12 seldepth 18 multipv 1 score cp 500 nodes 9801 nps 980100 hashfull 0 tbhits 0 time 10 pv e4e5 d6e5 f4e5 g7g5 f1f6 g5h4 d1h5 d8d5 h5h6
+00:11:13.723 Stockfish 19> bestmove e4e5 ponder d6e5
+00:11:13.723 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5
+00:11:13.723 Arasan v24.2.2< go movetime 10
+00:11:13.723 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.724 Arasan v24.2.2> info multipv 1 depth 1 score cp 41 time 0 nodes 327 hashfull 2 pv d6e5 f4e5
+00:11:13.725 Arasan v24.2.2> info multipv 1 depth 2 score cp 41 time 1 nodes 788 hashfull 2 pv d6e5 f4e5
+00:11:13.725 Arasan v24.2.2> info multipv 1 depth 3 score cp 22 time 1 nodes 1189 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.726 Arasan v24.2.2> info multipv 1 depth 4 score cp 22 time 2 nodes 1684 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.727 Arasan v24.2.2> info multipv 1 depth 5 score cp 22 time 3 nodes 1814 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.727 Arasan v24.2.2> info multipv 1 depth 6 score cp 3 upperbound time 3 nodes 1993 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6
+00:11:13.728 Arasan v24.2.2> info multipv 1 depth 6 score cp 3 time 4 nodes 2096 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6 f1f4
+00:11:13.729 Arasan v24.2.2> info multipv 1 depth 7 score cp -14 upperbound time 4 nodes 2374 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6 f1f4
+00:11:13.729 Arasan v24.2.2> info multipv 1 depth 7 score cp -52 upperbound time 5 nodes 2581 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6 f1f4
+00:11:13.730 Arasan v24.2.2> info multipv 1 depth 7 score cp -127 upperbound time 6 nodes 3173 hashfull 2 pv d6e5 f4e5 e8e5 h4f6 g7f6 f1f4
+00:11:13.732 Arasan v24.2.2> info multipv 1 depth 7 score cp -142 time 8 nodes 3746 hashfull 2 pv g7g5 e5f6 g5h4 d1f3 b8b2 f3c6 h4h3
+00:11:13.733 Arasan v24.2.2> info multipv 1 depth 8 score cp -160 upperbound time 9 nodes 4497 hashfull 2 pv g7g5 e5f6 g5h4 d1f3 b8b2 f3c6 h4h3
+00:11:13.734 Arasan v24.2.2> info multipv 1 depth 8 score cp -198 upperbound time 9 nodes 4953 hashfull 2 pv g7g5 e5f6 g5h4 d1f3 b8b2 f3c6 h4h3
+00:11:13.734 Arasan v24.2.2> info multipv 1 depth 8 score cp -198 upperbound time 10 nodes 4953 hashfull 2 pv g7g5 e5f6 g5h4 d1f3 b8b2 f3c6 h4h3
+00:11:13.734 Arasan v24.2.2> bestmove g7g5
+00:11:13.734 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5
+00:11:13.734 Stockfish 19< go movetime 10
+00:11:13.734 Stockfish 19> info string Available processors: 0-7
+00:11:13.734 Stockfish 19> info string Using 1 thread
+00:11:13.734 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.734 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.734 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 494 nodes 44 nps 44000 hashfull 0 tbhits 0 time 1 pv f4g5
+00:11:13.734 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 525 nodes 83 nps 83000 hashfull 0 tbhits 0 time 1 pv f4g5 c8g4
+00:11:13.734 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 473 nodes 141 nps 141000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4
+00:11:13.734 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 483 nodes 212 nps 212000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.734 Stockfish 19> info depth 5 seldepth 9 multipv 1 score cp 483 nodes 282 nps 282000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.734 Stockfish 19> info depth 6 seldepth 9 multipv 1 score cp 483 nodes 349 nps 349000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.734 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 483 nodes 414 nps 414000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.734 Stockfish 19> info depth 8 seldepth 13 multipv 1 score cp 527 nodes 532 nps 532000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 h4g3 h3g4
+00:11:13.734 Stockfish 19> info depth 9 seldepth 13 multipv 1 score cp 527 nodes 638 nps 638000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 h4g3 h3g4
+00:11:13.734 Stockfish 19> info depth 10 seldepth 13 multipv 1 score cp 527 nodes 775 nps 775000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 h4g3 h3g4
+00:11:13.734 Stockfish 19> info depth 11 seldepth 13 multipv 1 score cp 527 nodes 991 nps 991000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 h4g3 h3g4
+00:11:13.735 Stockfish 19> info depth 12 seldepth 15 multipv 1 score cp 580 nodes 1420 nps 1420000 hashfull 0 tbhits 0 time 1 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 g4e3 d1d2 h4g3
+00:11:13.736 Stockfish 19> info depth 13 seldepth 17 multipv 1 score cp 538 nodes 2061 nps 1030500 hashfull 0 tbhits 0 time 2 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8r f8e8 h2h3 b8b1 a1b1 h4g3 h3g4
+00:11:13.738 Stockfish 19> info depth 14 seldepth 19 multipv 1 score cp 591 nodes 3848 nps 962000 hashfull 0 tbhits 0 time 4 pv f4g5 f6g4 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8 h2h3 g4e5 d1d2 h4g5 d2g5 h6g5 f1f6 e5d3 c2d3
+00:11:13.744 Stockfish 19> info depth 15 seldepth 22 multipv 1 score cp 656 lowerbound nodes 9375 nps 937500 hashfull 0 tbhits 0 time 10 pv f4g5 f6g4
+00:11:13.744 Stockfish 19> bestmove f4g5 ponder f6g4
+00:11:13.744 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5
+00:11:13.744 Arasan v24.2.2< go movetime 10
+00:11:13.744 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.744 Arasan v24.2.2> info multipv 1 depth 1 score cp -290 time 0 nodes 17 hashfull 2 pv h6g5 h4g5
+00:11:13.744 Arasan v24.2.2> info multipv 1 depth 1 score cp -221 time 0 nodes 34 hashfull 2 pv f6g4 g5g6
+00:11:13.744 Arasan v24.2.2> info multipv 1 depth 1 score cp -174 time 0 nodes 51 hashfull 2 pv f6d5
+00:11:13.745 Arasan v24.2.2> info multipv 1 depth 1 score cp -174 time 0 nodes 618 hashfull 2 pv f6d5
+00:11:13.746 Arasan v24.2.2> info multipv 1 depth 2 score cp -137 time 1 nodes 1889 hashfull 2 pv f6d5 e5d6 c7d6
+00:11:13.747 Arasan v24.2.2> info multipv 1 depth 3 score cp -322 time 2 nodes 2715 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8
+00:11:13.748 Arasan v24.2.2> info multipv 1 depth 4 score cp -322 time 3 nodes 3668 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q
+00:11:13.748 Arasan v24.2.2> info multipv 1 depth 5 score cp -341 upperbound time 3 nodes 3885 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q
+00:11:13.750 Arasan v24.2.2> info multipv 1 depth 5 score cp -378 upperbound time 5 nodes 4385 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q
+00:11:13.751 Arasan v24.2.2> info multipv 1 depth 5 score cp -322 time 6 nodes 4493 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.751 Arasan v24.2.2> info multipv 1 depth 6 score cp -341 upperbound time 6 nodes 4801 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.752 Arasan v24.2.2> info multipv 1 depth 6 score cp -378 upperbound time 7 nodes 5095 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.753 Arasan v24.2.2> info multipv 1 depth 6 score cp -404 time 8 nodes 5538 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8 d3g6 e8d7 f1f7
+00:11:13.754 Arasan v24.2.2> info multipv 1 depth 7 score cp -413 time 9 nodes 6446 hashfull 2 pv f6d5 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8 d3g6 e8d7 f1f7 d7d8 f7f8 d8d7
+00:11:13.755 Arasan v24.2.2> info multipv 1 depth 8 score cp -394 lowerbound time 9 nodes 7262 hashfull 2 pv c8g4 d1c1
+00:11:13.755 Arasan v24.2.2> info multipv 1 depth 8 score cp -394 lowerbound time 10 nodes 7262 hashfull 2 pv c8g4 d1c1
+00:11:13.755 Arasan v24.2.2> bestmove c8g4
+00:11:13.755 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4
+00:11:13.755 Stockfish 19< go movetime 10
+00:11:13.755 Stockfish 19> info string Available processors: 0-7
+00:11:13.755 Stockfish 19> info string Using 1 thread
+00:11:13.755 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.755 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.755 Stockfish 19> info depth 1 seldepth 8 multipv 1 score cp 654 nodes 62 nps 62000 hashfull 0 tbhits 0 time 1 pv d1d2
+00:11:13.755 Stockfish 19> info depth 2 seldepth 5 multipv 1 score cp 648 nodes 111 nps 111000 hashfull 0 tbhits 0 time 1 pv d1d2 f6h5
+00:11:13.755 Stockfish 19> info depth 3 seldepth 7 multipv 1 score cp 666 nodes 176 nps 176000 hashfull 0 tbhits 0 time 1 pv d1d2 f6h5 g5g6
+00:11:13.755 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 678 nodes 304 nps 304000 hashfull 0 tbhits 0 time 1 pv d1d2 f6d5 g5g6 f7g6 h4d8
+00:11:13.755 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 678 nodes 362 nps 362000 hashfull 0 tbhits 0 time 1 pv d1d2 f6d5 g5g6 f7g6 h4d8
+00:11:13.755 Stockfish 19> info depth 6 seldepth 11 multipv 1 score cp 708 nodes 471 nps 471000 hashfull 0 tbhits 0 time 1 pv d1d2 f6d5 g5g6 d8d7 d2h6 f7g6
+00:11:13.755 Stockfish 19> info depth 7 seldepth 12 multipv 1 score cp 683 nodes 586 nps 586000 hashfull 0 tbhits 0 time 1 pv d1d2 f6d5 g5g6 f7g6 h4d8 e8e5 d8h4
+00:11:13.756 Stockfish 19> info depth 8 seldepth 12 multipv 1 score cp 712 nodes 765 nps 765000 hashfull 0 tbhits 0 time 1 pv d1d2 f6d5 g5g6 e8e5 g6f7 g8g7
+00:11:13.756 Stockfish 19> info depth 9 seldepth 15 multipv 1 score cp 665 nodes 1419 nps 1419000 hashfull 0 tbhits 0 time 1 pv d1d2 f6e4 d3e4 e8e5 e4d3 h6g5 h4g3 e5e8 g1h1
+00:11:13.757 Stockfish 19> info depth 10 seldepth 12 multipv 1 score cp 667 nodes 1878 nps 939000 hashfull 0 tbhits 0 time 2 pv d1c1 f6d5 g5g6 d8h4 g6f7 g8g7 f7e8n b8e8
+00:11:13.757 Stockfish 19> info depth 11 seldepth 14 multipv 1 score cp 634 nodes 2325 nps 1162500 hashfull 0 tbhits 0 time 2 pv d1d2 f6d5 g5g6 d8h4 g6f7 g8g7 f7e8n b8e8 a1e1 e8e5
+00:11:13.759 Stockfish 19> info depth 12 seldepth 24 multipv 1 score cp 621 nodes 4171 nps 1042750 hashfull 0 tbhits 0 time 4 pv d1c1 f6e4 d3e4 e8e5 e4d3 h6g5 h4g3
+00:11:13.765 Stockfish 19> info depth 13 seldepth 21 multipv 1 score cp 691 nodes 9325 nps 932500 hashfull 0 tbhits 0 time 10 pv d1c1 f6e4 g5g6 d8h4 g6f7 g8g7 f7e8n b8e8
+00:11:13.765 Stockfish 19> bestmove d1c1 ponder f6e4
+00:11:13.765 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1
+00:11:13.765 Arasan v24.2.2< go movetime 10
+00:11:13.765 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.765 Arasan v24.2.2> info multipv 1 depth 1 score cp -432 time 0 nodes 0 hashfull 2 pv h6g5 c1g5
+00:11:13.765 Arasan v24.2.2> info multipv 1 depth 1 score cp -166 time 0 nodes 51 hashfull 2 pv f6d5 g5g6
+00:11:13.766 Arasan v24.2.2> info multipv 1 depth 1 score cp -166 time 0 nodes 573 hashfull 2 pv f6d5 g5g6
+00:11:13.767 Arasan v24.2.2> info multipv 1 depth 2 score cp -311 time 1 nodes 1563 hashfull 2 pv f6d7 g5g6 d8h4
+00:11:13.768 Arasan v24.2.2> info multipv 1 depth 3 score cp -311 time 2 nodes 2411 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8
+00:11:13.769 Arasan v24.2.2> info multipv 1 depth 4 score cp -311 time 3 nodes 3501 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q
+00:11:13.769 Arasan v24.2.2> info multipv 1 depth 5 score cp -330 upperbound time 3 nodes 3761 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q
+00:11:13.771 Arasan v24.2.2> info multipv 1 depth 5 score cp -311 time 4 nodes 3872 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.771 Arasan v24.2.2> info multipv 1 depth 6 score cp -330 upperbound time 4 nodes 4136 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8
+00:11:13.773 Arasan v24.2.2> info multipv 1 depth 6 score cp -293 time 6 nodes 4306 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8 e5d6 c7d6
+00:11:13.773 Arasan v24.2.2> info multipv 1 depth 7 score cp -312 upperbound time 6 nodes 4682 hashfull 2 pv f6d7 g5g6 d8h4 g6f7 g8f8 f7e8q f8e8 e5d6 c7d6
+00:11:13.774 Arasan v24.2.2> info multipv 1 depth 7 score cp -335 time 8 nodes 5394 hashfull 2 pv f6e4 d3e4 e8e5 g5g6 d8h4 g6f7 g8f8 e4c6
+00:11:13.775 Arasan v24.2.2> info multipv 1 depth 8 score cp -354 upperbound time 8 nodes 5832 hashfull 2 pv f6e4 d3e4 e8e5 g5g6 d8h4 g6f7 g8f8 e4c6
+00:11:13.776 Arasan v24.2.2> info multipv 1 depth 8 score cp -392 upperbound time 9 nodes 6343 hashfull 2 pv f6e4 d3e4 e8e5 g5g6 d8h4 g6f7 g8f8 e4c6
+00:11:13.776 Arasan v24.2.2> info multipv 1 depth 8 score cp -392 upperbound time 10 nodes 6343 hashfull 2 pv f6e4 d3e4 e8e5 g5g6 d8h4 g6f7 g8f8 e4c6
+00:11:13.776 Arasan v24.2.2> bestmove f6e4
+00:11:13.776 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4
+00:11:13.776 Stockfish 19< go movetime 10
+00:11:13.776 Stockfish 19> info string Available processors: 0-7
+00:11:13.776 Stockfish 19> info string Using 1 thread
+00:11:13.776 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.776 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.776 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 745 nodes 44 nps 44000 hashfull 0 tbhits 0 time 1 pv c1f4
+00:11:13.776 Stockfish 19> info depth 2 seldepth 6 multipv 1 score cp 731 nodes 96 nps 96000 hashfull 0 tbhits 0 time 1 pv c1f4 e8e5 f4f7 g8h8
+00:11:13.776 Stockfish 19> info depth 3 seldepth 6 multipv 1 score cp 731 nodes 144 nps 144000 hashfull 0 tbhits 0 time 1 pv c1f4 e8e5 f4f7 g8h8
+00:11:13.776 Stockfish 19> info depth 4 seldepth 6 multipv 1 score cp 731 nodes 195 nps 195000 hashfull 0 tbhits 0 time 1 pv c1f4 e8e5 f4f7 g8h8
+00:11:13.776 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 685 nodes 314 nps 314000 hashfull 0 tbhits 0 time 1 pv g5g6
+00:11:13.776 Stockfish 19> info depth 6 seldepth 8 multipv 1 score cp 691 nodes 376 nps 376000 hashfull 0 tbhits 0 time 1 pv g5g6 d8h4 g6f7 g8g7 f7e8n b8e8
+00:11:13.776 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 730 nodes 521 nps 521000 hashfull 0 tbhits 0 time 1 pv c1f4 e8e5 d3e4
+00:11:13.778 Stockfish 19> info depth 8 seldepth 12 multipv 1 score cp 726 nodes 1718 nps 859000 hashfull 0 tbhits 0 time 2 pv c1f4 e4g5 f4g4 e8e5 g4f4 d8d7 h4g5 h6g5
+00:11:13.778 Stockfish 19> info depth 9 seldepth 11 multipv 1 score cp 780 nodes 1892 nps 946000 hashfull 0 tbhits 0 time 2 pv c1f4 e4g5 f4g4 e8e5 h2h3 f7f5 f1f5
+00:11:13.778 Stockfish 19> info depth 10 seldepth 15 multipv 1 score cp 723 nodes 2278 nps 1139000 hashfull 0 tbhits 0 time 2 pv c1f4 e8e5 f4g4 e4g5 g4f4 d8d7 h4g5 h6g5
+00:11:13.779 Stockfish 19> info depth 11 seldepth 13 multipv 1 score cp 713 nodes 3108 nps 1036000 hashfull 0 tbhits 0 time 3 pv c1f4 e8e5 f4g4 e4g5 h2h3
+00:11:13.781 Stockfish 19> info depth 12 seldepth 17 multipv 1 score cp 739 nodes 4991 nps 998200 hashfull 0 tbhits 0 time 5 pv c1f4 e4g5 f4g4 e8e5 h4g3 e5d5 f1f5 d8e7
+00:11:13.786 Stockfish 19> info depth 13 seldepth 17 multipv 1 score cp 739 nodes 9639 nps 963900 hashfull 0 tbhits 0 time 10 pv c1f4 e4g5 f4g4 e8e5 h4g3 e5d5 f1f5 d8e7
+00:11:13.786 Stockfish 19> bestmove c1f4 ponder e4g5
+00:11:13.786 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4
+00:11:13.786 Arasan v24.2.2< go movetime 10
+00:11:13.786 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.787 Arasan v24.2.2> info multipv 1 depth 1 score cp -364 time 0 nodes 1938 hashfull 2 pv f7f5 d3e4
+00:11:13.788 Arasan v24.2.2> info multipv 1 depth 1 score cp -364 time 1 nodes 1979 hashfull 2 pv f7f5 d3e4
+00:11:13.790 Arasan v24.2.2> info multipv 1 depth 2 score cp -453 time 3 nodes 5227 hashfull 3 pv f7f5 g5f6
+00:11:13.790 Arasan v24.2.2> info multipv 1 depth 3 score cp -499 time 3 nodes 5397 hashfull 3 pv e4g5 f4g4 e8e5
+00:11:13.791 Arasan v24.2.2> info multipv 1 depth 3 score cp -499 time 4 nodes 6838 hashfull 3 pv e4g5 f4g4 e8e5
+00:11:13.791 Arasan v24.2.2> info multipv 1 depth 4 score cp -840 time 4 nodes 7127 hashfull 3 pv g4f3 f1f3 e4g5 h4g5 d8g5 f4f7 g8h8
+00:11:13.792 Arasan v24.2.2> info multipv 1 depth 4 score cp -825 time 4 nodes 7824 hashfull 3 pv g4f5 f4f5 e8e5 f5f7 g8h8
+00:11:13.794 Arasan v24.2.2> info multipv 1 depth 4 score cp -825 time 7 nodes 10271 hashfull 3 pv g4f5 f4f5 e8e5 f5f7 g8h8
+00:11:13.794 Arasan v24.2.2> info multipv 1 depth 5 score cp -807 lowerbound time 7 nodes 10288 hashfull 3 pv g4f5 f4f5
+00:11:13.794 Arasan v24.2.2> info multipv 1 depth 5 score cp -769 lowerbound time 7 nodes 10305 hashfull 3 pv g4f5 f4f5
+00:11:13.796 Arasan v24.2.2> info multipv 1 depth 5 score cp -757 time 9 nodes 10750 hashfull 3 pv g4f5 f4f5 e8e5 f5f7 g8h8 d3e4 e5e4
+00:11:13.796 Arasan v24.2.2> info multipv 1 depth 6 score cp -739 lowerbound time 9 nodes 11277 hashfull 3 pv g4h5 f4e4
+00:11:13.796 Arasan v24.2.2> info multipv 1 depth 6 score cp -739 lowerbound time 10 nodes 11277 hashfull 3 pv g4h5 f4e4
+00:11:13.796 Arasan v24.2.2> bestmove g4h5
+00:11:13.796 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5
+00:11:13.796 Stockfish 19< go movetime 10
+00:11:13.796 Stockfish 19> info string Available processors: 0-7
+00:11:13.796 Stockfish 19> info string Using 1 thread
+00:11:13.796 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.796 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.796 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 764 nodes 48 nps 48000 hashfull 0 tbhits 0 time 1 pv f4e4
+00:11:13.796 Stockfish 19> info depth 2 seldepth 4 multipv 1 score cp 766 nodes 91 nps 91000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6
+00:11:13.796 Stockfish 19> info depth 3 seldepth 5 multipv 1 score cp 769 nodes 141 nps 141000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4c4
+00:11:13.797 Stockfish 19> info depth 4 seldepth 7 multipv 1 score cp 810 nodes 202 nps 202000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4c4 h6g5 d3g6
+00:11:13.797 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 810 nodes 284 nps 284000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4c4 h6g5 d3g6
+00:11:13.797 Stockfish 19> info depth 6 seldepth 10 multipv 1 score cp 804 nodes 397 nps 397000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4c4 d6d5 c4f4 h6g5 h4g5
+00:11:13.797 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 804 nodes 468 nps 468000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4c4 d6d5 c4f4 h6g5 h4g5
+00:11:13.797 Stockfish 19> info depth 8 seldepth 11 multipv 1 score cp 810 nodes 611 nps 611000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4f3 h6g5
+00:11:13.797 Stockfish 19> info depth 9 seldepth 11 multipv 1 score cp 888 nodes 757 nps 757000 hashfull 0 tbhits 0 time 1 pv f4e4 h5g6 e4f3 h6g5 h4g3 a7a5
+00:11:13.797 Stockfish 19> info depth 10 seldepth 13 multipv 1 score cp 854 nodes 1082 nps 1082000 hashfull 0 tbhits 0 time 1 pv g5h6 d8d7 f4e4 h5g6 e4c4 d6d5
+00:11:13.798 Stockfish 19> info depth 11 seldepth 15 multipv 1 score cp 856 nodes 1894 nps 947000 hashfull 0 tbhits 0 time 2 pv f4e4 h5g6 e4c4 g6d3 c4f7 g8h8 c2d3
+00:11:13.801 Stockfish 19> info depth 12 seldepth 18 multipv 1 score cp 921 nodes 3884 nps 776800 hashfull 0 tbhits 0 time 5 pv f4e4 h5g6 e4c4 d6d5 c4f4 g6d3 c2d3
+00:11:13.804 Stockfish 19> info depth 13 seldepth 19 multipv 1 score cp 895 nodes 6915 nps 864375 hashfull 0 tbhits 0 time 8 pv g5h6 d6e5 f4e4 h5g6 e4c4 d8d6 h6h7 g8h8
+00:11:13.805 Stockfish 19> info depth 14 seldepth 16 multipv 1 score cp 860 nodes 8518 nps 851800 hashfull 0 tbhits 0 time 10 pv g5h6 d6e5 f4e4 h5g6 e4c4 d8d6 d3g6 d6g6 h6h7 g8h8
+00:11:13.805 Stockfish 19> bestmove g5h6 ponder d6e5
+00:11:13.805 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6
+00:11:13.805 Arasan v24.2.2< go movetime 10
+00:11:13.806 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.806 Arasan v24.2.2> info multipv 1 depth 1 score cp -917 time 0 nodes 867 hashfull 3 pv e4g5 h4g5
+00:11:13.806 Arasan v24.2.2> info multipv 1 depth 1 score cp -790 time 0 nodes 1632 hashfull 3 pv d8d7 d3e4
+00:11:13.807 Arasan v24.2.2> info multipv 1 depth 1 score cp -790 time 0 nodes 1847 hashfull 3 pv d8d7 d3e4
+00:11:13.809 Arasan v24.2.2> info multipv 1 depth 2 score cp -790 time 3 nodes 4371 hashfull 3 pv d8d7 d3e4 e8e5
+00:11:13.809 Arasan v24.2.2> info multipv 1 depth 3 score cp -792 time 3 nodes 4575 hashfull 3 pv d6e5 f4e4 h5g6 h4d8
+00:11:13.810 Arasan v24.2.2> info multipv 1 depth 3 score cp -792 time 4 nodes 5883 hashfull 3 pv d6e5 f4e4 h5g6 h4d8
+00:11:13.812 Arasan v24.2.2> info multipv 1 depth 4 score cp -853 time 5 nodes 8407 hashfull 3 pv d8d7 d3e4 h5g6 e4g6 f7g6
+00:11:13.813 Arasan v24.2.2> info multipv 1 depth 5 score cp -853 time 7 nodes 8696 hashfull 3 pv d8d7 d3e4 h5g6 e4g6 f7g6
+00:11:13.814 Arasan v24.2.2> info multipv 1 depth 6 score cp -871 upperbound time 7 nodes 9062 hashfull 3 pv d8d7 d3e4 h5g6 e4g6 f7g6
+00:11:13.814 Arasan v24.2.2> info multipv 1 depth 6 score cp -909 upperbound time 8 nodes 9513 hashfull 3 pv d8d7 d3e4 h5g6 e4g6 f7g6
+00:11:13.815 Arasan v24.2.2> info multipv 1 depth 6 score cp -984 upperbound time 8 nodes 10083 hashfull 3 pv d8d7 d3e4 h5g6 e4g6 f7g6
+00:11:13.816 Arasan v24.2.2> info multipv 1 depth 6 score cp -1021 time 10 nodes 10689 hashfull 3 pv d8d7 d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.816 Arasan v24.2.2> bestmove d8d7
+00:11:13.816 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7
+00:11:13.816 Stockfish 19< go movetime 10
+00:11:13.816 Stockfish 19> info string Available processors: 0-7
+00:11:13.816 Stockfish 19> info string Using 1 thread
+00:11:13.816 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.816 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.816 Stockfish 19> info depth 1 seldepth 9 multipv 1 score cp 951 nodes 73 nps 73000 hashfull 0 tbhits 0 time 1 pv h6h7 g8h7 d3e4 h5g6
+00:11:13.816 Stockfish 19> info depth 2 seldepth 9 multipv 1 score cp 943 nodes 171 nps 171000 hashfull 0 tbhits 0 time 1 pv d3e4 e8e5
+00:11:13.817 Stockfish 19> info depth 3 seldepth 10 multipv 1 score cp 997 nodes 291 nps 291000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.817 Stockfish 19> info depth 4 seldepth 9 multipv 1 score cp 997 nodes 393 nps 393000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.817 Stockfish 19> info depth 5 seldepth 9 multipv 1 score cp 997 nodes 475 nps 475000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.817 Stockfish 19> info depth 6 seldepth 9 multipv 1 score cp 997 nodes 550 nps 550000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.817 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 997 nodes 638 nps 638000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.817 Stockfish 19> info depth 8 seldepth 9 multipv 1 score cp 997 nodes 817 nps 817000 hashfull 0 tbhits 0 time 1 pv d3e4 h5g6 f4g3 e8e5 e4g6 f7g6 g3g6 g8h8
+00:11:13.818 Stockfish 19> info depth 9 seldepth 14 multipv 1 score cp 1179 nodes 1413 nps 706500 hashfull 0 tbhits 0 time 2 pv d3e4 h5g6 f4g3 c6c5 e4g6 f7g6 g3g6 g8h8
+00:11:13.818 Stockfish 19> info depth 10 seldepth 14 multipv 1 score cp 991 nodes 2119 nps 1059500 hashfull 0 tbhits 0 time 2 pv d3e4 h5g6 f4g3 g8h8 e4g6 f7g6 h4f6 h8h7
+00:11:13.819 Stockfish 19> info depth 11 seldepth 16 multipv 1 score cp 913 nodes 3142 nps 785500 hashfull 0 tbhits 0 time 4 pv d3e4 h5g6 h6h7 g6h7 e4h7 g8h7 h4f6 e8g8
+00:11:13.823 Stockfish 19> info depth 12 seldepth 21 multipv 1 score cp 1490 nodes 6966 nps 995142 hashfull 0 tbhits 0 time 7 pv h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 g6e4 f4e4 h7h6 e4f4 h6h7
+00:11:13.824 Stockfish 19> info depth 13 seldepth 20 multipv 1 score cp 1137 nodes 8251 nps 1031375 hashfull 0 tbhits 0 time 8 pv h6h7 g8h7 d3e4 f7f5 e4f5 h5g6 f5d7
+00:11:13.826 Stockfish 19> info depth 14 seldepth 22 multipv 1 score cp 1145 nodes 9496 nps 949600 hashfull 0 tbhits 0 time 10 pv h6h7 g8h7 d3e4 f7f5 e4f5 d7f5 f4f5 h5g6 f5d7 h7h6 h4f6 d6e5 d7h3 g6h5 h3e3 h6h7
+00:11:13.826 Stockfish 19> info depth 15 seldepth 22 multipv 1 score cp 1145 nodes 9948 nps 994800 hashfull 0 tbhits 0 time 10 pv h6h7 g8h7 d3e4 f7f5 e4f5 d7f5 f4f5 h5g6 f5d7 h7h6 h4f6 d6e5 d7h3 g6h5 h3e3 h6h7
+00:11:13.826 Stockfish 19> bestmove h6h7 ponder g8h7
+00:11:13.826 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7
+00:11:13.826 Arasan v24.2.2< go movetime 10
+00:11:13.826 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.827 Arasan v24.2.2> info multipv 1 depth 1 score cp -704 time 0 nodes 122 hashfull 3 pv g8h7 d3e4
+00:11:13.828 Arasan v24.2.2> info multipv 1 depth 2 score cp -704 time 0 nodes 195 hashfull 3 pv g8h7 d3e4 h5g6
+00:11:13.828 Arasan v24.2.2> info multipv 1 depth 3 score cp -616 time 1 nodes 397 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6
+00:11:13.829 Arasan v24.2.2> info multipv 1 depth 4 score cp -647 time 2 nodes 679 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6 f4f7 d7f7 f1f7 h7g8
+00:11:13.830 Arasan v24.2.2> info multipv 1 depth 5 score cp -647 time 2 nodes 796 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6 f4f7 d7f7 f1f7 h7g8 f7c7 e8e5 c7a7
+00:11:13.830 Arasan v24.2.2> info multipv 1 depth 6 score cp -666 upperbound time 2 nodes 965 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6 f4f7 d7f7 f1f7 h7g8 f7c7 e8e5 c7a7
+00:11:13.831 Arasan v24.2.2> info multipv 1 depth 6 score cp -703 upperbound time 3 nodes 1092 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6 f4f7 d7f7 f1f7 h7g8 f7c7 e8e5 c7a7
+00:11:13.831 Arasan v24.2.2> info multipv 1 depth 6 score cp -778 upperbound time 4 nodes 1311 hashfull 3 pv g8h7 d3e4 h5g6 e4g6 f7g6 f4f7 d7f7 f1f7 h7g8 f7c7 e8e5 c7a7
+00:11:13.833 Arasan v24.2.2> info multipv 1 depth 6 score cp -818 time 5 nodes 1625 hashfull 3 pv g8h7 d3e4 h5g6 h4f6 e8e5 f6e5 d6e5 e4g6
+00:11:13.834 Arasan v24.2.2> info multipv 1 depth 7 score cp -818 time 6 nodes 2186 hashfull 3 pv g8h7 d3e4 h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5
+00:11:13.835 Arasan v24.2.2> info multipv 1 depth 8 score cp -818 time 7 nodes 2986 hashfull 3 pv g8h7 d3e4 h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5
+00:11:13.835 Arasan v24.2.2> info multipv 1 depth 9 score cp -837 upperbound time 7 nodes 3869 hashfull 3 pv g8h7 d3e4 h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5
+00:11:13.837 Arasan v24.2.2> info multipv 1 depth 9 score cp -866 time 10 nodes 4979 hashfull 3 pv g8h7 d3e4 h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5 h7h6
+00:11:13.837 Arasan v24.2.2> bestmove g8h7
+00:11:13.837 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7
+00:11:13.837 Stockfish 19< go movetime 10
+00:11:13.837 Stockfish 19> info string Available processors: 0-7
+00:11:13.837 Stockfish 19> info string Using 1 thread
+00:11:13.837 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.837 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.837 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 1143 nodes 64 nps 64000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5
+00:11:13.837 Stockfish 19> info depth 2 seldepth 7 multipv 1 score cp 1028 nodes 131 nps 131000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6
+00:11:13.837 Stockfish 19> info depth 3 seldepth 7 multipv 1 score cp 1028 nodes 190 nps 190000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6
+00:11:13.837 Stockfish 19> info depth 4 seldepth 7 multipv 1 score cp 1028 nodes 265 nps 265000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6
+00:11:13.837 Stockfish 19> info depth 5 seldepth 7 multipv 1 score cp 1028 nodes 338 nps 338000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6
+00:11:13.837 Stockfish 19> info depth 6 seldepth 7 multipv 1 score cp 1028 nodes 405 nps 405000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6
+00:11:13.837 Stockfish 19> info depth 7 seldepth 9 multipv 1 score cp 1143 nodes 485 nps 485000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6 f5d7 h7h6
+00:11:13.837 Stockfish 19> info depth 8 seldepth 9 multipv 1 score cp 1143 nodes 580 nps 580000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6 f5d7 h7h6
+00:11:13.837 Stockfish 19> info depth 9 seldepth 11 multipv 1 score cp 1143 nodes 686 nps 686000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 d7f5 f4f5 h5g6 f5d7 h7h6 h4f6
+00:11:13.838 Stockfish 19> info depth 10 seldepth 12 multipv 1 score cp 1205 nodes 840 nps 840000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 h7g8
+00:11:13.838 Stockfish 19> info depth 11 seldepth 14 multipv 1 score cp 1212 nodes 1025 nps 1025000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 h7g8 f5d7 e8e5 f4c4 d6d5
+00:11:13.838 Stockfish 19> info depth 12 seldepth 14 multipv 1 score cp 1447 nodes 1703 nps 1703000 hashfull 0 tbhits 0 time 1 pv d3e4 f7f5 e4f5 h5g6 f5d7 e8e5 h4g5 e5c5 f4h4 h7g7
+00:11:13.839 Stockfish 19> info depth 13 seldepth 15 multipv 1 score cp 1316 nodes 2254 nps 1127000 hashfull 0 tbhits 0 time 2 pv d3e4 f7f5 e4f5 h5g6 f5d7 e8e5 h4f6 e5c5 d7e6 c5h5
+00:11:13.844 Stockfish 19> info depth 14 seldepth 33 multipv 1 score cp 1180 nodes 7518 nps 1074000 hashfull 0 tbhits 0 time 7 pv d3e4 f7f5 e4f5 h5g6 f5d7 e8e5 h4f6 e5e4 f4g5 b8b5 g5c1 b5h5 h2h3 e4e1 c1e1
+00:11:13.847 Stockfish 19> info depth 15 seldepth 33 multipv 1 score cp 1180 nodes 10348 nps 1034800 hashfull 0 tbhits 0 time 10 pv d3e4 f7f5 e4f5 h5g6 f5d7 e8e5 h4f6 e5e4 f4g5 b8b5 g5c1 b5h5 h2h3 e4e1 c1e1
+00:11:13.847 Stockfish 19> bestmove d3e4 ponder f7f5
+00:11:13.847 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4
+00:11:13.847 Arasan v24.2.2< go movetime 10
+00:11:13.847 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.848 Arasan v24.2.2> info multipv 1 depth 1 score cp -866 time 0 nodes 105 hashfull 3 pv h5g6 h4f6
+00:11:13.848 Arasan v24.2.2> info multipv 1 depth 2 score cp -866 time 0 nodes 299 hashfull 3 pv h5g6 h4f6
+00:11:13.849 Arasan v24.2.2> info multipv 1 depth 3 score cp -866 time 1 nodes 439 hashfull 3 pv h5g6 h4f6 e8e5
+00:11:13.850 Arasan v24.2.2> info multipv 1 depth 4 score cp -866 time 2 nodes 726 hashfull 3 pv h5g6 h4f6 e8e5 f6e5
+00:11:13.850 Arasan v24.2.2> info multipv 1 depth 5 score cp -866 time 2 nodes 776 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5
+00:11:13.851 Arasan v24.2.2> info multipv 1 depth 6 score cp -866 time 3 nodes 882 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6
+00:11:13.852 Arasan v24.2.2> info multipv 1 depth 7 score cp -866 time 4 nodes 1025 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5
+00:11:13.853 Arasan v24.2.2> info multipv 1 depth 8 score cp -866 time 5 nodes 1425 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 e4g6 f7g6 f4e5 h7h6
+00:11:13.854 Arasan v24.2.2> info multipv 1 depth 9 score cp -857 time 6 nodes 2353 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8 e4e5
+00:11:13.854 Arasan v24.2.2> info multipv 1 depth 10 score cp -876 upperbound time 6 nodes 3408 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8 e4e5
+00:11:13.856 Arasan v24.2.2> info multipv 1 depth 10 score cp -914 upperbound time 8 nodes 5315 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8 e4e5
+00:11:13.858 Arasan v24.2.2> info multipv 1 depth 10 score cp -989 upperbound time 9 nodes 6732 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8 e4e5
+00:11:13.858 Arasan v24.2.2> info multipv 1 depth 10 score cp -989 upperbound time 10 nodes 6732 hashfull 3 pv h5g6 h4f6 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8 e4e5
+00:11:13.858 Arasan v24.2.2> bestmove h5g6
+00:11:13.858 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6
+00:11:13.858 Stockfish 19< go movetime 10
+00:11:13.858 Stockfish 19> info string Available processors: 0-7
+00:11:13.858 Stockfish 19> info string Using 1 thread
+00:11:13.858 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.858 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.858 Stockfish 19> info depth 1 seldepth 7 multipv 1 score cp 1327 nodes 62 nps 62000 hashfull 0 tbhits 0 time 1 pv h4f6
+00:11:13.858 Stockfish 19> info depth 2 seldepth 6 multipv 1 score cp 1385 nodes 116 nps 116000 hashfull 0 tbhits 0 time 1 pv h4f6 b8b1
+00:11:13.858 Stockfish 19> info depth 3 seldepth 6 multipv 1 score cp 1385 nodes 173 nps 173000 hashfull 0 tbhits 0 time 1 pv h4f6 b8b1 a1b1
+00:11:13.858 Stockfish 19> info depth 4 seldepth 8 multipv 1 score cp 1437 nodes 248 nps 248000 hashfull 0 tbhits 0 time 1 pv h4f6 d7g4 f4g4 e8e5
+00:11:13.858 Stockfish 19> info depth 5 seldepth 10 multipv 1 score cp 1596 nodes 334 nps 334000 hashfull 0 tbhits 0 time 1 pv h4f6 d7g4 f4g4 e8e5 g4h4 e5h5 h4h5 h7g8
+00:11:13.859 Stockfish 19> info depth 6 seldepth 11 multipv 1 score cp 1271 nodes 901 nps 901000 hashfull 0 tbhits 0 time 1 pv h4f6 h7g8 f4h6 d7f5 e4f5
+00:11:13.859 Stockfish 19> info depth 7 seldepth 10 multipv 1 score cp 1689 nodes 1047 nps 1047000 hashfull 0 tbhits 0 time 1 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4g5 h5g6
+00:11:13.859 Stockfish 19> info depth 8 seldepth 10 multipv 1 score cp 1689 nodes 1166 nps 1166000 hashfull 0 tbhits 0 time 1 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4g5 h5g6
+00:11:13.861 Stockfish 19> info depth 9 seldepth 16 multipv 1 score cp 1420 nodes 3375 nps 1125000 hashfull 0 tbhits 0 time 3 pv h4f6 b8b3 f4h4 h7g8
+00:11:13.862 Stockfish 19> info depth 10 seldepth 17 multipv 1 score mate 5 nodes 4621 nps 1155250 hashfull 0 tbhits 0 time 4 pv h4f6 g6e4 f4e4 h7h6 e4h4 h6g6 h4g5 g6h7 g5g7
+00:11:13.862 Stockfish 19> info depth 11 seldepth 10 multipv 1 score mate 5 nodes 5586 nps 1117200 hashfull 0 tbhits 0 time 5 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.863 Stockfish 19> info depth 12 seldepth 10 multipv 1 score mate 5 nodes 6447 nps 1289400 hashfull 0 tbhits 0 time 5 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.863 Stockfish 19> info depth 13 seldepth 10 multipv 1 score mate 5 nodes 7077 nps 1415400 hashfull 0 tbhits 0 time 5 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.864 Stockfish 19> info depth 14 seldepth 10 multipv 1 score mate 5 nodes 7873 nps 1312166 hashfull 0 tbhits 0 time 6 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.864 Stockfish 19> info depth 15 seldepth 10 multipv 1 score mate 5 nodes 8909 nps 1484833 hashfull 0 tbhits 0 time 6 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.865 Stockfish 19> info depth 16 seldepth 10 multipv 1 score mate 5 nodes 10576 nps 1510857 hashfull 0 tbhits 0 time 7 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.866 Stockfish 19> info depth 17 seldepth 10 multipv 1 score mate 5 nodes 12347 nps 1543375 hashfull 0 tbhits 0 time 8 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.867 Stockfish 19> info depth 18 seldepth 10 multipv 1 score mate 5 nodes 14340 nps 1593333 hashfull 0 tbhits 0 time 9 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.867 Stockfish 19> info depth 19 seldepth 10 multipv 1 score mate 5 nodes 15575 nps 1557500 hashfull 0 tbhits 0 time 10 pv h4f6 d7g4 f4g4 h7g8 g4h4 g6h5 h4h5 e8e5 h5h8
+00:11:13.867 Stockfish 19> bestmove h4f6 ponder d7g4
+00:11:13.867 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6
+00:11:13.867 Arasan v24.2.2< go movetime 10
+00:11:13.868 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.868 Arasan v24.2.2> info multipv 1 depth 1 score cp -989 time 0 nodes 454 hashfull 3 pv d6e5 e4g6
+00:11:13.869 Arasan v24.2.2> info multipv 1 depth 2 score cp -989 time 1 nodes 1371 hashfull 3 pv g6e4 f4h4 h7g6
+00:11:13.870 Arasan v24.2.2> info multipv 1 depth 3 score cp -1426 time 1 nodes 1847 hashfull 3 pv h7g8 f4h4 g6h7 h4h7
+00:11:13.870 Arasan v24.2.2> info multipv 1 depth 4 score cp -2116 time 1 nodes 2068 hashfull 3 pv d7f5 e4f5 h7g8 f4h6
+00:11:13.870 Arasan v24.2.2> info multipv 1 depth 4 score cp -2067 time 1 nodes 2544 hashfull 3 pv d7h3 g2h3 h7g8 e4c6 d6e5
+00:11:13.871 Arasan v24.2.2> info multipv 1 depth 4 score cp -2067 time 2 nodes 2826 hashfull 3 pv d7h3 g2h3 h7g8 e4c6 d6e5
+00:11:13.871 Arasan v24.2.2> info multipv 1 depth 5 score cp -2048 lowerbound time 2 nodes 3098 hashfull 3 pv b8a8 f4h4
+00:11:13.872 Arasan v24.2.2> info multipv 1 depth 5 score cp -2010 lowerbound time 3 nodes 3150 hashfull 3 pv b8a8 f4h4
+00:11:13.873 Arasan v24.2.2> info multipv 1 depth 5 score cp -1935 lowerbound time 4 nodes 3184 hashfull 3 pv b8a8 f4h4
+00:11:13.873 Arasan v24.2.2> info multipv 1 depth 5 score cp -1785 lowerbound time 5 nodes 3218 hashfull 3 pv b8a8 f4h4
+00:11:13.875 Arasan v24.2.2> info multipv 1 depth 5 score cp -2085 upperbound time 6 nodes 4247 hashfull 3 pv b8a8 f4h4
+00:11:13.876 Arasan v24.2.2> info multipv 1 depth 5 score cp -2098 time 8 nodes 4697 hashfull 3 pv d7h3 g2h3 e8e5 f6e5 d6e5 f4e5
+00:11:13.876 Arasan v24.2.2> info multipv 1 depth 6 score cp -2079 lowerbound time 8 nodes 4833 hashfull 3 pv d7h3 g2h3
+00:11:13.878 Arasan v24.2.2> info multipv 1 depth 6 score cp -2098 time 9 nodes 5173 hashfull 3 pv d7h3 g2h3 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4 h7g8
+00:11:13.878 Arasan v24.2.2> info multipv 1 depth 7 score cp -2098 time 10 nodes 5475 hashfull 3 pv d7h3 g2h3 e8e5 f6e5 d6e5 f4e5 g6e4 e5e4
+00:11:13.878 Arasan v24.2.2> bestmove d7h3
+00:11:13.878 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3
+00:11:13.878 Stockfish 19< go movetime 10
+00:11:13.878 Stockfish 19> info string Available processors: 0-7
+00:11:13.878 Stockfish 19> info string Using 1 thread
+00:11:13.878 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.878 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.878 Stockfish 19> info depth 1 seldepth 6 multipv 1 score cp 1284 nodes 75 nps 75000 hashfull 0 tbhits 0 time 1 pv g2h3
+00:11:13.878 Stockfish 19> info depth 2 seldepth 6 multipv 1 score cp 1488 nodes 123 nps 123000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4e4 h7h6
+00:11:13.878 Stockfish 19> info depth 3 seldepth 8 multipv 1 score cp 1488 nodes 181 nps 181000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4e4 h7h6
+00:11:13.878 Stockfish 19> info depth 4 seldepth 8 multipv 1 score mate 4 nodes 417 nps 417000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.878 Stockfish 19> info depth 5 seldepth 8 multipv 1 score mate 4 nodes 559 nps 559000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 6 seldepth 8 multipv 1 score mate 4 nodes 724 nps 724000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 7 seldepth 8 multipv 1 score mate 4 nodes 943 nps 943000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 8 seldepth 8 multipv 1 score mate 4 nodes 1193 nps 1193000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 9 seldepth 8 multipv 1 score mate 4 nodes 1493 nps 1493000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 10 seldepth 8 multipv 1 score mate 4 nodes 1774 nps 1774000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 11 seldepth 8 multipv 1 score mate 4 nodes 2097 nps 2097000 hashfull 0 tbhits 0 time 1 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.879 Stockfish 19> info depth 12 seldepth 8 multipv 1 score mate 4 nodes 2434 nps 1217000 hashfull 0 tbhits 0 time 2 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.880 Stockfish 19> info depth 13 seldepth 8 multipv 1 score mate 4 nodes 2838 nps 1419000 hashfull 0 tbhits 0 time 2 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.880 Stockfish 19> info depth 14 seldepth 8 multipv 1 score mate 4 nodes 3242 nps 1621000 hashfull 0 tbhits 0 time 2 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.880 Stockfish 19> info depth 15 seldepth 8 multipv 1 score mate 4 nodes 3741 nps 1870500 hashfull 0 tbhits 0 time 2 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.880 Stockfish 19> info depth 16 seldepth 8 multipv 1 score mate 4 nodes 4278 nps 2139000 hashfull 0 tbhits 0 time 2 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.880 Stockfish 19> info depth 17 seldepth 8 multipv 1 score mate 4 nodes 5034 nps 1678000 hashfull 0 tbhits 0 time 3 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.881 Stockfish 19> info depth 18 seldepth 8 multipv 1 score mate 4 nodes 5861 nps 1953666 hashfull 0 tbhits 0 time 3 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.881 Stockfish 19> info depth 19 seldepth 8 multipv 1 score mate 4 nodes 6566 nps 2188666 hashfull 0 tbhits 0 time 3 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.882 Stockfish 19> info depth 20 seldepth 8 multipv 1 score mate 4 nodes 7656 nps 1914000 hashfull 0 tbhits 0 time 4 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.882 Stockfish 19> info depth 21 seldepth 8 multipv 1 score mate 4 nodes 8687 nps 2171750 hashfull 0 tbhits 0 time 4 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.883 Stockfish 19> info depth 22 seldepth 8 multipv 1 score mate 4 nodes 10017 nps 2003400 hashfull 0 tbhits 0 time 5 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.883 Stockfish 19> info depth 23 seldepth 8 multipv 1 score mate 4 nodes 11424 nps 2284800 hashfull 0 tbhits 0 time 5 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.884 Stockfish 19> info depth 24 seldepth 8 multipv 1 score mate 4 nodes 13148 nps 2191333 hashfull 0 tbhits 0 time 6 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.885 Stockfish 19> info depth 25 seldepth 8 multipv 1 score mate 4 nodes 14986 nps 2140857 hashfull 0 tbhits 0 time 7 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.886 Stockfish 19> info depth 26 seldepth 8 multipv 1 score mate 4 nodes 17086 nps 2135750 hashfull 0 tbhits 0 time 8 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.886 Stockfish 19> info depth 27 seldepth 8 multipv 1 score mate 4 nodes 19484 nps 2164888 hashfull 0 tbhits 0 time 9 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.887 Stockfish 19> info depth 28 seldepth 8 multipv 1 score mate 4 nodes 21811 nps 2423444 hashfull 0 tbhits 0 time 9 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.887 Stockfish 19> info depth 29 seldepth 8 multipv 1 score mate 4 nodes 22060 nps 2206000 hashfull 0 tbhits 0 time 10 pv g2h3 g6e4 f4h4 h7g6 h4g5 g6h7 g5g7
+00:11:13.887 Stockfish 19> bestmove g2h3 ponder g6e4
+00:11:13.887 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3
+00:11:13.887 Arasan v24.2.2< go movetime 10
+00:11:13.888 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.888 Arasan v24.2.2> info multipv 1 depth 1 score cp -2044 time 0 nodes 697 hashfull 3 pv d6d5
+00:11:13.889 Arasan v24.2.2> info multipv 1 depth 1 score cp -2044 time 0 nodes 757 hashfull 3 pv d6d5
+00:11:13.889 Arasan v24.2.2> info multipv 1 depth 2 score cp -2175 time 0 nodes 808 hashfull 3 pv g6e4 f4e4 h7h6 e4h4 h6g6
+00:11:13.889 Arasan v24.2.2> info multipv 1 depth 2 score cp -2098 time 0 nodes 842 hashfull 3 pv e8e5 f6e5
+00:11:13.890 Arasan v24.2.2> info multipv 1 depth 2 score cp -2098 time 1 nodes 2262 hashfull 3 pv e8e5 f6e5
+00:11:13.890 Arasan v24.2.2> info multipv 1 depth 3 score cp -2098 time 2 nodes 2614 hashfull 3 pv e8e5 f6e5 d6e5
+00:11:13.891 Arasan v24.2.2> info multipv 1 depth 4 score cp -2098 time 2 nodes 3066 hashfull 3 pv e8e5 f6e5 d6e5 f4e5
+00:11:13.892 Arasan v24.2.2> info multipv 1 depth 5 score cp -2098 time 3 nodes 3290 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 e5e4
+00:11:13.892 Arasan v24.2.2> info multipv 1 depth 6 score cp -2117 upperbound time 3 nodes 3524 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 e5e4
+00:11:13.893 Arasan v24.2.2> info multipv 1 depth 6 score cp -2154 upperbound time 4 nodes 3756 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 e5e4
+00:11:13.894 Arasan v24.2.2> info multipv 1 depth 6 score cp -2207 time 5 nodes 4165 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 h7g8 e4g6 f7g6 e5c7
+00:11:13.895 Arasan v24.2.2> info multipv 1 depth 7 score cp -2225 upperbound time 6 nodes 4525 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 h7g8 e4g6 f7g6 e5c7
+00:11:13.895 Arasan v24.2.2> info multipv 1 depth 7 score cp -2263 upperbound time 7 nodes 4768 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 h7g8 e4g6 f7g6 e5c7
+00:11:13.897 Arasan v24.2.2> info multipv 1 depth 7 score cp -2239 time 8 nodes 5264 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 f1f7 h7h6 e5f4 h6h5 f4e4
+00:11:13.897 Arasan v24.2.2> info multipv 1 depth 8 score cp -2258 upperbound time 8 nodes 6324 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 f1f7 h7h6 e5f4 h6h5 f4e4
+00:11:13.898 Arasan v24.2.2> info multipv 1 depth 8 score cp -2296 upperbound time 9 nodes 6589 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 f1f7 h7h6 e5f4 h6h5 f4e4
+00:11:13.898 Arasan v24.2.2> info multipv 1 depth 8 score cp -2296 upperbound time 10 nodes 6589 hashfull 3 pv e8e5 f6e5 d6e5 f4e5 g6e4 f1f7 h7h6 e5f4 h6h5 f4e4
+00:11:13.898 Arasan v24.2.2> bestmove e8e5
+00:11:13.898 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 e8e5
+00:11:13.898 Stockfish 19< go movetime 10
+00:11:13.898 Stockfish 19> info string Available processors: 0-7
+00:11:13.898 Stockfish 19> info string Using 1 thread
+00:11:13.898 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.898 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.898 Stockfish 19> info depth 1 seldepth 6 multipv 1 score cp 1602 nodes 61 nps 61000 hashfull 0 tbhits 0 time 1 pv f6e5 g6e4 f4e4 h7h6
+00:11:13.898 Stockfish 19> info depth 2 seldepth 6 multipv 1 score mate 3 nodes 130 nps 130000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.898 Stockfish 19> info depth 3 seldepth 6 multipv 1 score mate 3 nodes 256 nps 256000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.898 Stockfish 19> info depth 4 seldepth 6 multipv 1 score mate 3 nodes 358 nps 358000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 5 seldepth 6 multipv 1 score mate 3 nodes 463 nps 463000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 6 seldepth 6 multipv 1 score mate 3 nodes 594 nps 594000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 7 seldepth 6 multipv 1 score mate 3 nodes 770 nps 770000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 8 seldepth 6 multipv 1 score mate 3 nodes 960 nps 960000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 9 seldepth 6 multipv 1 score mate 3 nodes 1119 nps 1119000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 10 seldepth 6 multipv 1 score mate 3 nodes 1268 nps 1268000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 11 seldepth 6 multipv 1 score mate 3 nodes 1431 nps 1431000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 12 seldepth 6 multipv 1 score mate 3 nodes 1620 nps 1620000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 13 seldepth 6 multipv 1 score mate 3 nodes 1843 nps 1843000 hashfull 0 tbhits 0 time 1 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 14 seldepth 6 multipv 1 score mate 3 nodes 2088 nps 1044000 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.899 Stockfish 19> info depth 15 seldepth 6 multipv 1 score mate 3 nodes 2363 nps 1181500 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 16 seldepth 6 multipv 1 score mate 3 nodes 2566 nps 1283000 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 17 seldepth 6 multipv 1 score mate 3 nodes 2829 nps 1414500 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 18 seldepth 6 multipv 1 score mate 3 nodes 3122 nps 1561000 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 19 seldepth 6 multipv 1 score mate 3 nodes 3424 nps 1712000 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 20 seldepth 6 multipv 1 score mate 3 nodes 3781 nps 1890500 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 21 seldepth 6 multipv 1 score mate 3 nodes 4205 nps 2102500 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 22 seldepth 6 multipv 1 score mate 3 nodes 4678 nps 2339000 hashfull 0 tbhits 0 time 2 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 23 seldepth 6 multipv 1 score mate 3 nodes 5089 nps 1696333 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.900 Stockfish 19> info depth 24 seldepth 6 multipv 1 score mate 3 nodes 5523 nps 1841000 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.901 Stockfish 19> info depth 25 seldepth 6 multipv 1 score mate 3 nodes 5963 nps 1987666 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.901 Stockfish 19> info depth 26 seldepth 6 multipv 1 score mate 3 nodes 6491 nps 2163666 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.901 Stockfish 19> info depth 27 seldepth 6 multipv 1 score mate 3 nodes 7069 nps 2356333 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.901 Stockfish 19> info depth 28 seldepth 6 multipv 1 score mate 3 nodes 7774 nps 2591333 hashfull 0 tbhits 0 time 3 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.901 Stockfish 19> info depth 29 seldepth 6 multipv 1 score mate 3 nodes 8602 nps 2150500 hashfull 0 tbhits 0 time 4 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.902 Stockfish 19> info depth 30 seldepth 6 multipv 1 score mate 3 nodes 9613 nps 2403250 hashfull 0 tbhits 0 time 4 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.902 Stockfish 19> info depth 31 seldepth 6 multipv 1 score mate 3 nodes 10658 nps 2664500 hashfull 0 tbhits 0 time 4 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.902 Stockfish 19> info depth 32 seldepth 6 multipv 1 score mate 3 nodes 11995 nps 2399000 hashfull 0 tbhits 0 time 5 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.903 Stockfish 19> info depth 33 seldepth 6 multipv 1 score mate 3 nodes 13728 nps 2745600 hashfull 0 tbhits 0 time 5 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.903 Stockfish 19> info depth 34 seldepth 6 multipv 1 score mate 3 nodes 15351 nps 2558500 hashfull 0 tbhits 0 time 6 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.904 Stockfish 19> info depth 35 seldepth 6 multipv 1 score mate 3 nodes 17458 nps 2909666 hashfull 0 tbhits 0 time 6 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.904 Stockfish 19> info depth 36 seldepth 6 multipv 1 score mate 3 nodes 19594 nps 3265666 hashfull 0 tbhits 0 time 6 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.905 Stockfish 19> info depth 37 seldepth 6 multipv 1 score mate 3 nodes 21692 nps 3098857 hashfull 0 tbhits 0 time 7 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.905 Stockfish 19> info depth 38 seldepth 6 multipv 1 score mate 3 nodes 23713 nps 3387571 hashfull 0 tbhits 0 time 7 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.905 Stockfish 19> info depth 39 seldepth 6 multipv 1 score mate 3 nodes 25673 nps 3667571 hashfull 0 tbhits 0 time 7 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.905 Stockfish 19> info depth 40 seldepth 6 multipv 1 score mate 3 nodes 27987 nps 3498375 hashfull 0 tbhits 0 time 8 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.906 Stockfish 19> info depth 41 seldepth 6 multipv 1 score mate 3 nodes 30246 nps 3780750 hashfull 0 tbhits 0 time 8 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.906 Stockfish 19> info depth 42 seldepth 6 multipv 1 score mate 3 nodes 32485 nps 4060625 hashfull 0 tbhits 0 time 8 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.906 Stockfish 19> info depth 43 seldepth 6 multipv 1 score mate 3 nodes 34704 nps 4338000 hashfull 0 tbhits 0 time 8 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.906 Stockfish 19> info depth 44 seldepth 6 multipv 1 score mate 3 nodes 37089 nps 4121000 hashfull 0 tbhits 0 time 9 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.907 Stockfish 19> info depth 45 seldepth 6 multipv 1 score mate 3 nodes 39289 nps 4365444 hashfull 0 tbhits 0 time 9 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.907 Stockfish 19> info depth 46 seldepth 6 multipv 1 score mate 3 nodes 41543 nps 4615888 hashfull 0 tbhits 0 time 9 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.907 Stockfish 19> info depth 47 seldepth 6 multipv 1 score mate 3 nodes 43622 nps 4846888 hashfull 0 tbhits 0 time 9 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.907 Stockfish 19> info depth 48 seldepth 6 multipv 1 score mate 3 nodes 45217 nps 4521700 hashfull 0 tbhits 0 time 10 pv f4h4 e5h5 h4h5 h7g8 h5h8
+00:11:13.907 Stockfish 19> bestmove f4h4 ponder e5h5
+00:11:13.907 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 e8e5 f4h4
+00:11:13.907 Arasan v24.2.2< go movetime 10
+00:11:13.908 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.908 Arasan v24.2.2> info multipv 1 depth 1 score cp -2296 time 0 nodes 4 hashfull 3 pv e5h5 h4h5
+00:11:13.908 Arasan v24.2.2> info multipv 1 depth 2 score cp -3314 upperbound time 0 nodes 20 hashfull 3 pv e5h5 h4h5
+00:11:13.909 Arasan v24.2.2> info multipv 1 depth 2 score cp -3352 upperbound time 0 nodes 31 hashfull 3 pv e5h5 h4h5
+00:11:13.910 Arasan v24.2.2> info multipv 1 depth 2 score cp -3427 upperbound time 1 nodes 42 hashfull 3 pv e5h5 h4h5
+00:11:13.910 Arasan v24.2.2> info multipv 1 depth 2 score cp -3577 upperbound time 1 nodes 53 hashfull 3 pv e5h5 h4h5
+00:11:13.911 Arasan v24.2.2> info multipv 1 depth 2 score cp -3877 upperbound time 2 nodes 64 hashfull 3 pv e5h5 h4h5
+00:11:13.912 Arasan v24.2.2> info multipv 1 depth 2 score mate -2 time 3 nodes 77 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.912 Arasan v24.2.2> info multipv 1 depth 3 score cp -23978 lowerbound time 3 nodes 77 hashfull 3 pv e5h5 h4h5
+00:11:13.913 Arasan v24.2.2> info multipv 1 depth 3 score cp -22925 lowerbound time 4 nodes 77 hashfull 3 pv e5h5 h4h5
+00:11:13.913 Arasan v24.2.2> info multipv 1 depth 3 score cp -22850 lowerbound time 5 nodes 94 hashfull 3 pv e5h5 h4h5
+00:11:13.914 Arasan v24.2.2> info multipv 1 depth 3 score cp -22700 lowerbound time 5 nodes 94 hashfull 3 pv e5h5 h4h5
+00:11:13.915 Arasan v24.2.2> info multipv 1 depth 3 score cp -22400 lowerbound time 6 nodes 94 hashfull 3 pv e5h5 h4h5
+00:11:13.916 Arasan v24.2.2> info multipv 1 depth 3 score mate -2 time 7 nodes 124 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.917 Arasan v24.2.2> info multipv 1 depth 4 score mate -2 time 8 nodes 131 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.917 Arasan v24.2.2> info multipv 1 depth 5 score mate -2 time 8 nodes 138 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.918 Arasan v24.2.2> info multipv 1 depth 6 score mate -2 time 9 nodes 145 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.918 Arasan v24.2.2> info multipv 1 depth 7 score mate -2 time 10 nodes 156 hashfull 3 pv e5h5 h4h5 h7g8 h5h8
+00:11:13.918 Arasan v24.2.2> bestmove e5h5
+00:11:13.918 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 e8e5 f4h4 e5h5
+00:11:13.918 Stockfish 19< go movetime 10
+00:11:13.918 Stockfish 19> info string Available processors: 0-7
+00:11:13.918 Stockfish 19> info string Using 1 thread
+00:11:13.918 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.918 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.918 Stockfish 19> info depth 1 seldepth 5 multipv 1 score cp 1576 nodes 46 nps 46000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8
+00:11:13.918 Stockfish 19> info depth 2 seldepth 3 multipv 1 score cp 1576 nodes 87 nps 87000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8
+00:11:13.918 Stockfish 19> info depth 3 seldepth 4 multipv 1 score mate 2 nodes 134 nps 134000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 4 seldepth 4 multipv 1 score mate 2 nodes 177 nps 177000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 5 seldepth 4 multipv 1 score mate 2 nodes 219 nps 219000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 6 seldepth 4 multipv 1 score mate 2 nodes 261 nps 261000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 7 seldepth 4 multipv 1 score mate 2 nodes 305 nps 305000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 8 seldepth 4 multipv 1 score mate 2 nodes 348 nps 348000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 9 seldepth 4 multipv 1 score mate 2 nodes 392 nps 392000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 10 seldepth 4 multipv 1 score mate 2 nodes 436 nps 436000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 11 seldepth 4 multipv 1 score mate 2 nodes 479 nps 479000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 12 seldepth 4 multipv 1 score mate 2 nodes 521 nps 521000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 13 seldepth 4 multipv 1 score mate 2 nodes 565 nps 565000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 14 seldepth 4 multipv 1 score mate 2 nodes 609 nps 609000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 15 seldepth 4 multipv 1 score mate 2 nodes 653 nps 653000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 16 seldepth 4 multipv 1 score mate 2 nodes 696 nps 696000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 17 seldepth 4 multipv 1 score mate 2 nodes 740 nps 740000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 18 seldepth 4 multipv 1 score mate 2 nodes 784 nps 784000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 19 seldepth 4 multipv 1 score mate 2 nodes 828 nps 828000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 20 seldepth 4 multipv 1 score mate 2 nodes 872 nps 872000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 21 seldepth 4 multipv 1 score mate 2 nodes 916 nps 916000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 22 seldepth 4 multipv 1 score mate 2 nodes 960 nps 960000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 23 seldepth 4 multipv 1 score mate 2 nodes 1003 nps 1003000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 24 seldepth 4 multipv 1 score mate 2 nodes 1046 nps 1046000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 25 seldepth 4 multipv 1 score mate 2 nodes 1090 nps 1090000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 26 seldepth 4 multipv 1 score mate 2 nodes 1134 nps 1134000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 27 seldepth 4 multipv 1 score mate 2 nodes 1178 nps 1178000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 28 seldepth 4 multipv 1 score mate 2 nodes 1222 nps 1222000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 29 seldepth 4 multipv 1 score mate 2 nodes 1266 nps 1266000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 30 seldepth 4 multipv 1 score mate 2 nodes 1310 nps 1310000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 31 seldepth 4 multipv 1 score mate 2 nodes 1354 nps 1354000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 32 seldepth 4 multipv 1 score mate 2 nodes 1398 nps 1398000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 33 seldepth 4 multipv 1 score mate 2 nodes 1442 nps 1442000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 34 seldepth 4 multipv 1 score mate 2 nodes 1486 nps 1486000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 35 seldepth 4 multipv 1 score mate 2 nodes 1530 nps 1530000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 36 seldepth 4 multipv 1 score mate 2 nodes 1573 nps 1573000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 37 seldepth 4 multipv 1 score mate 2 nodes 1617 nps 1617000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 38 seldepth 4 multipv 1 score mate 2 nodes 1661 nps 1661000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 39 seldepth 4 multipv 1 score mate 2 nodes 1705 nps 1705000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 40 seldepth 4 multipv 1 score mate 2 nodes 1750 nps 1750000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 41 seldepth 4 multipv 1 score mate 2 nodes 1795 nps 1795000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 42 seldepth 4 multipv 1 score mate 2 nodes 1840 nps 1840000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.918 Stockfish 19> info depth 43 seldepth 4 multipv 1 score mate 2 nodes 1886 nps 1886000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 44 seldepth 4 multipv 1 score mate 2 nodes 1933 nps 1933000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 45 seldepth 4 multipv 1 score mate 2 nodes 1985 nps 1985000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 46 seldepth 4 multipv 1 score mate 2 nodes 2052 nps 2052000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 47 seldepth 4 multipv 1 score mate 2 nodes 2122 nps 2122000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 48 seldepth 4 multipv 1 score mate 2 nodes 2197 nps 2197000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 49 seldepth 4 multipv 1 score mate 2 nodes 2268 nps 2268000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 50 seldepth 4 multipv 1 score mate 2 nodes 2343 nps 2343000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 51 seldepth 4 multipv 1 score mate 2 nodes 2420 nps 2420000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 52 seldepth 4 multipv 1 score mate 2 nodes 2497 nps 2497000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 53 seldepth 4 multipv 1 score mate 2 nodes 2572 nps 2572000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 54 seldepth 4 multipv 1 score mate 2 nodes 2650 nps 2650000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 55 seldepth 4 multipv 1 score mate 2 nodes 2728 nps 2728000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 56 seldepth 4 multipv 1 score mate 2 nodes 2796 nps 2796000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 57 seldepth 4 multipv 1 score mate 2 nodes 2870 nps 2870000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 58 seldepth 4 multipv 1 score mate 2 nodes 2939 nps 2939000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 59 seldepth 4 multipv 1 score mate 2 nodes 3013 nps 3013000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 60 seldepth 4 multipv 1 score mate 2 nodes 3087 nps 3087000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 61 seldepth 4 multipv 1 score mate 2 nodes 3159 nps 3159000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 62 seldepth 4 multipv 1 score mate 2 nodes 3234 nps 3234000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 63 seldepth 4 multipv 1 score mate 2 nodes 3309 nps 3309000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 64 seldepth 4 multipv 1 score mate 2 nodes 3384 nps 3384000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 65 seldepth 4 multipv 1 score mate 2 nodes 3459 nps 3459000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 66 seldepth 4 multipv 1 score mate 2 nodes 3535 nps 3535000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 67 seldepth 4 multipv 1 score mate 2 nodes 3614 nps 3614000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 68 seldepth 4 multipv 1 score mate 2 nodes 3694 nps 3694000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 69 seldepth 4 multipv 1 score mate 2 nodes 3773 nps 3773000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 70 seldepth 4 multipv 1 score mate 2 nodes 3853 nps 3853000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 71 seldepth 4 multipv 1 score mate 2 nodes 3934 nps 3934000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 72 seldepth 4 multipv 1 score mate 2 nodes 4014 nps 4014000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 73 seldepth 4 multipv 1 score mate 2 nodes 4092 nps 4092000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 74 seldepth 4 multipv 1 score mate 2 nodes 4173 nps 4173000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 75 seldepth 4 multipv 1 score mate 2 nodes 4254 nps 4254000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 76 seldepth 4 multipv 1 score mate 2 nodes 4335 nps 4335000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 77 seldepth 4 multipv 1 score mate 2 nodes 4416 nps 4416000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 78 seldepth 4 multipv 1 score mate 2 nodes 4497 nps 4497000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 79 seldepth 4 multipv 1 score mate 2 nodes 4575 nps 4575000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 80 seldepth 4 multipv 1 score mate 2 nodes 4656 nps 4656000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 81 seldepth 4 multipv 1 score mate 2 nodes 4737 nps 4737000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 82 seldepth 4 multipv 1 score mate 2 nodes 4818 nps 4818000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 83 seldepth 4 multipv 1 score mate 2 nodes 4890 nps 4890000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 84 seldepth 4 multipv 1 score mate 2 nodes 4971 nps 4971000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 85 seldepth 4 multipv 1 score mate 2 nodes 5050 nps 5050000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 86 seldepth 4 multipv 1 score mate 2 nodes 5131 nps 5131000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 87 seldepth 4 multipv 1 score mate 2 nodes 5209 nps 5209000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 88 seldepth 4 multipv 1 score mate 2 nodes 5290 nps 5290000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 89 seldepth 4 multipv 1 score mate 2 nodes 5371 nps 5371000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 90 seldepth 4 multipv 1 score mate 2 nodes 5452 nps 5452000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 91 seldepth 4 multipv 1 score mate 2 nodes 5531 nps 5531000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 92 seldepth 4 multipv 1 score mate 2 nodes 5612 nps 5612000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 93 seldepth 4 multipv 1 score mate 2 nodes 5693 nps 5693000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 94 seldepth 4 multipv 1 score mate 2 nodes 5774 nps 5774000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 95 seldepth 4 multipv 1 score mate 2 nodes 5851 nps 5851000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 96 seldepth 4 multipv 1 score mate 2 nodes 5932 nps 5932000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 97 seldepth 4 multipv 1 score mate 2 nodes 6013 nps 6013000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 98 seldepth 4 multipv 1 score mate 2 nodes 6094 nps 6094000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 99 seldepth 4 multipv 1 score mate 2 nodes 6173 nps 6173000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 100 seldepth 4 multipv 1 score mate 2 nodes 6254 nps 6254000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 101 seldepth 4 multipv 1 score mate 2 nodes 6335 nps 6335000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 102 seldepth 4 multipv 1 score mate 2 nodes 6416 nps 6416000 hashfull 0 tbhits 0 time 1 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 103 seldepth 4 multipv 1 score mate 2 nodes 6497 nps 3248500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 104 seldepth 4 multipv 1 score mate 2 nodes 6575 nps 3287500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 105 seldepth 4 multipv 1 score mate 2 nodes 6656 nps 3328000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 106 seldepth 4 multipv 1 score mate 2 nodes 6737 nps 3368500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 107 seldepth 4 multipv 1 score mate 2 nodes 6818 nps 3409000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 108 seldepth 4 multipv 1 score mate 2 nodes 6897 nps 3448500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 109 seldepth 4 multipv 1 score mate 2 nodes 6978 nps 3489000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 110 seldepth 4 multipv 1 score mate 2 nodes 7059 nps 3529500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 111 seldepth 4 multipv 1 score mate 2 nodes 7140 nps 3570000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 112 seldepth 4 multipv 1 score mate 2 nodes 7221 nps 3610500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 113 seldepth 4 multipv 1 score mate 2 nodes 7298 nps 3649000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.919 Stockfish 19> info depth 114 seldepth 4 multipv 1 score mate 2 nodes 7379 nps 3689500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 115 seldepth 4 multipv 1 score mate 2 nodes 7460 nps 3730000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 116 seldepth 4 multipv 1 score mate 2 nodes 7541 nps 3770500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 117 seldepth 4 multipv 1 score mate 2 nodes 7622 nps 3811000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 118 seldepth 4 multipv 1 score mate 2 nodes 7699 nps 3849500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 119 seldepth 4 multipv 1 score mate 2 nodes 7780 nps 3890000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 120 seldepth 4 multipv 1 score mate 2 nodes 7861 nps 3930500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 121 seldepth 4 multipv 1 score mate 2 nodes 7942 nps 3971000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 122 seldepth 4 multipv 1 score mate 2 nodes 8023 nps 4011500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 123 seldepth 4 multipv 1 score mate 2 nodes 8104 nps 4052000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 124 seldepth 4 multipv 1 score mate 2 nodes 8181 nps 4090500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 125 seldepth 4 multipv 1 score mate 2 nodes 8262 nps 4131000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 126 seldepth 4 multipv 1 score mate 2 nodes 8343 nps 4171500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 127 seldepth 4 multipv 1 score mate 2 nodes 8424 nps 4212000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 128 seldepth 4 multipv 1 score mate 2 nodes 8505 nps 4252500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 129 seldepth 4 multipv 1 score mate 2 nodes 8581 nps 4290500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 130 seldepth 4 multipv 1 score mate 2 nodes 8662 nps 4331000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 131 seldepth 4 multipv 1 score mate 2 nodes 8743 nps 4371500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 132 seldepth 4 multipv 1 score mate 2 nodes 8824 nps 4412000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 133 seldepth 4 multipv 1 score mate 2 nodes 8905 nps 4452500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 134 seldepth 4 multipv 1 score mate 2 nodes 8986 nps 4493000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 135 seldepth 4 multipv 1 score mate 2 nodes 9063 nps 4531500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 136 seldepth 4 multipv 1 score mate 2 nodes 9144 nps 4572000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 137 seldepth 4 multipv 1 score mate 2 nodes 9225 nps 4612500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 138 seldepth 4 multipv 1 score mate 2 nodes 9306 nps 4653000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 139 seldepth 4 multipv 1 score mate 2 nodes 9387 nps 4693500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 140 seldepth 4 multipv 1 score mate 2 nodes 9468 nps 4734000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 141 seldepth 4 multipv 1 score mate 2 nodes 9546 nps 4773000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 142 seldepth 4 multipv 1 score mate 2 nodes 9627 nps 4813500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 143 seldepth 4 multipv 1 score mate 2 nodes 9708 nps 4854000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 144 seldepth 4 multipv 1 score mate 2 nodes 9789 nps 4894500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 145 seldepth 4 multipv 1 score mate 2 nodes 9870 nps 4935000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 146 seldepth 4 multipv 1 score mate 2 nodes 9951 nps 4975500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 147 seldepth 4 multipv 1 score mate 2 nodes 10032 nps 5016000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 148 seldepth 4 multipv 1 score mate 2 nodes 10110 nps 5055000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 149 seldepth 4 multipv 1 score mate 2 nodes 10191 nps 5095500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 150 seldepth 4 multipv 1 score mate 2 nodes 10272 nps 5136000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 151 seldepth 4 multipv 1 score mate 2 nodes 10353 nps 5176500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 152 seldepth 4 multipv 1 score mate 2 nodes 10434 nps 5217000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 153 seldepth 4 multipv 1 score mate 2 nodes 10515 nps 5257500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 154 seldepth 4 multipv 1 score mate 2 nodes 10594 nps 5297000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 155 seldepth 4 multipv 1 score mate 2 nodes 10675 nps 5337500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 156 seldepth 4 multipv 1 score mate 2 nodes 10756 nps 5378000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 157 seldepth 4 multipv 1 score mate 2 nodes 10837 nps 5418500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 158 seldepth 4 multipv 1 score mate 2 nodes 10918 nps 5459000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 159 seldepth 4 multipv 1 score mate 2 nodes 10999 nps 5499500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 160 seldepth 4 multipv 1 score mate 2 nodes 11080 nps 5540000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 161 seldepth 4 multipv 1 score mate 2 nodes 11159 nps 5579500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 162 seldepth 4 multipv 1 score mate 2 nodes 11240 nps 5620000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 163 seldepth 4 multipv 1 score mate 2 nodes 11321 nps 5660500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 164 seldepth 4 multipv 1 score mate 2 nodes 11402 nps 5701000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 165 seldepth 4 multipv 1 score mate 2 nodes 11483 nps 5741500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 166 seldepth 4 multipv 1 score mate 2 nodes 11564 nps 5782000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 167 seldepth 4 multipv 1 score mate 2 nodes 11645 nps 5822500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 168 seldepth 4 multipv 1 score mate 2 nodes 11726 nps 5863000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 169 seldepth 4 multipv 1 score mate 2 nodes 11805 nps 5902500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 170 seldepth 4 multipv 1 score mate 2 nodes 11886 nps 5943000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 171 seldepth 4 multipv 1 score mate 2 nodes 11967 nps 5983500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 172 seldepth 4 multipv 1 score mate 2 nodes 12048 nps 6024000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 173 seldepth 4 multipv 1 score mate 2 nodes 12129 nps 6064500 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 174 seldepth 4 multipv 1 score mate 2 nodes 12210 nps 6105000 hashfull 0 tbhits 0 time 2 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 175 seldepth 4 multipv 1 score mate 2 nodes 12291 nps 4097000 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 176 seldepth 4 multipv 1 score mate 2 nodes 12367 nps 4122333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 177 seldepth 4 multipv 1 score mate 2 nodes 12448 nps 4149333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 178 seldepth 4 multipv 1 score mate 2 nodes 12529 nps 4176333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 179 seldepth 4 multipv 1 score mate 2 nodes 12610 nps 4203333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 180 seldepth 4 multipv 1 score mate 2 nodes 12691 nps 4230333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 181 seldepth 4 multipv 1 score mate 2 nodes 12772 nps 4257333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 182 seldepth 4 multipv 1 score mate 2 nodes 12853 nps 4284333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 183 seldepth 4 multipv 1 score mate 2 nodes 12934 nps 4311333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 184 seldepth 4 multipv 1 score mate 2 nodes 13009 nps 4336333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 185 seldepth 4 multipv 1 score mate 2 nodes 13090 nps 4363333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 186 seldepth 4 multipv 1 score mate 2 nodes 13171 nps 4390333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.920 Stockfish 19> info depth 187 seldepth 4 multipv 1 score mate 2 nodes 13252 nps 4417333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 188 seldepth 4 multipv 1 score mate 2 nodes 13333 nps 4444333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 189 seldepth 4 multipv 1 score mate 2 nodes 13414 nps 4471333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 190 seldepth 4 multipv 1 score mate 2 nodes 13495 nps 4498333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 191 seldepth 4 multipv 1 score mate 2 nodes 13576 nps 4525333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 192 seldepth 4 multipv 1 score mate 2 nodes 13657 nps 4552333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 193 seldepth 4 multipv 1 score mate 2 nodes 13736 nps 4578666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 194 seldepth 4 multipv 1 score mate 2 nodes 13817 nps 4605666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 195 seldepth 4 multipv 1 score mate 2 nodes 13898 nps 4632666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 196 seldepth 4 multipv 1 score mate 2 nodes 13979 nps 4659666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 197 seldepth 4 multipv 1 score mate 2 nodes 14060 nps 4686666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 198 seldepth 4 multipv 1 score mate 2 nodes 14141 nps 4713666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 199 seldepth 4 multipv 1 score mate 2 nodes 14222 nps 4740666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 200 seldepth 4 multipv 1 score mate 2 nodes 14303 nps 4767666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 201 seldepth 4 multipv 1 score mate 2 nodes 14384 nps 4794666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 202 seldepth 4 multipv 1 score mate 2 nodes 14461 nps 4820333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 203 seldepth 4 multipv 1 score mate 2 nodes 14542 nps 4847333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 204 seldepth 4 multipv 1 score mate 2 nodes 14623 nps 4874333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 205 seldepth 4 multipv 1 score mate 2 nodes 14704 nps 4901333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 206 seldepth 4 multipv 1 score mate 2 nodes 14785 nps 4928333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 207 seldepth 4 multipv 1 score mate 2 nodes 14866 nps 4955333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 208 seldepth 4 multipv 1 score mate 2 nodes 14947 nps 4982333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 209 seldepth 4 multipv 1 score mate 2 nodes 15028 nps 5009333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 210 seldepth 4 multipv 1 score mate 2 nodes 15109 nps 5036333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 211 seldepth 4 multipv 1 score mate 2 nodes 15188 nps 5062666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 212 seldepth 4 multipv 1 score mate 2 nodes 15269 nps 5089666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 213 seldepth 4 multipv 1 score mate 2 nodes 15350 nps 5116666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 214 seldepth 4 multipv 1 score mate 2 nodes 15431 nps 5143666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 215 seldepth 4 multipv 1 score mate 2 nodes 15512 nps 5170666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 216 seldepth 4 multipv 1 score mate 2 nodes 15593 nps 5197666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 217 seldepth 4 multipv 1 score mate 2 nodes 15674 nps 5224666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 218 seldepth 4 multipv 1 score mate 2 nodes 15755 nps 5251666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 219 seldepth 4 multipv 1 score mate 2 nodes 15836 nps 5278666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 220 seldepth 4 multipv 1 score mate 2 nodes 15914 nps 5304666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 221 seldepth 4 multipv 1 score mate 2 nodes 15995 nps 5331666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 222 seldepth 4 multipv 1 score mate 2 nodes 16076 nps 5358666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 223 seldepth 4 multipv 1 score mate 2 nodes 16157 nps 5385666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 224 seldepth 4 multipv 1 score mate 2 nodes 16238 nps 5412666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 225 seldepth 4 multipv 1 score mate 2 nodes 16319 nps 5439666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 226 seldepth 4 multipv 1 score mate 2 nodes 16400 nps 5466666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 227 seldepth 4 multipv 1 score mate 2 nodes 16481 nps 5493666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 228 seldepth 4 multipv 1 score mate 2 nodes 16562 nps 5520666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 229 seldepth 4 multipv 1 score mate 2 nodes 16643 nps 5547666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 230 seldepth 4 multipv 1 score mate 2 nodes 16721 nps 5573666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 231 seldepth 4 multipv 1 score mate 2 nodes 16802 nps 5600666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 232 seldepth 4 multipv 1 score mate 2 nodes 16883 nps 5627666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 233 seldepth 4 multipv 1 score mate 2 nodes 16964 nps 5654666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 234 seldepth 4 multipv 1 score mate 2 nodes 17045 nps 5681666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 235 seldepth 4 multipv 1 score mate 2 nodes 17126 nps 5708666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 236 seldepth 4 multipv 1 score mate 2 nodes 17207 nps 5735666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 237 seldepth 4 multipv 1 score mate 2 nodes 17288 nps 5762666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 238 seldepth 4 multipv 1 score mate 2 nodes 17369 nps 5789666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 239 seldepth 4 multipv 1 score mate 2 nodes 17450 nps 5816666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 240 seldepth 4 multipv 1 score mate 2 nodes 17531 nps 5843666 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 241 seldepth 4 multipv 1 score mate 2 nodes 17608 nps 5869333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 242 seldepth 4 multipv 1 score mate 2 nodes 17689 nps 5896333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 243 seldepth 4 multipv 1 score mate 2 nodes 17770 nps 5923333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 244 seldepth 4 multipv 1 score mate 2 nodes 17851 nps 5950333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> info depth 245 seldepth 4 multipv 1 score mate 2 nodes 17932 nps 5977333 hashfull 0 tbhits 0 time 3 pv h4h5 h7g8 h5h8
+00:11:13.921 Stockfish 19> bestmove h4h5 ponder h7g8
+00:11:13.921 Arasan v24.2.2< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 e8e5 f4h4 e5h5 h4h5
+00:11:13.921 Arasan v24.2.2< go movetime 10
+00:11:13.922 Arasan v24.2.2> info string warning: opening book not found or invalid
+00:11:13.922 Arasan v24.2.2> info multipv 1 depth 1 score mate -1 time 0 nodes 2 hashfull 3 pv h7g8 h5h8
+00:11:13.923 Arasan v24.2.2> info multipv 1 depth 2 score mate -1 time 0 nodes 5 hashfull 3 pv h7g8 h5h8
+00:11:13.923 Arasan v24.2.2> info multipv 1 depth 3 score mate -1 time 1 nodes 8 hashfull 3 pv h7g8 h5h8
+00:11:13.924 Arasan v24.2.2> info multipv 1 depth 4 score mate -1 time 1 nodes 11 hashfull 3 pv h7g8 h5h8
+00:11:13.925 Arasan v24.2.2> info multipv 1 depth 5 score mate -1 time 2 nodes 14 hashfull 3 pv h7g8 h5h8
+00:11:13.925 Arasan v24.2.2> info multipv 1 depth 6 score mate -1 time 3 nodes 17 hashfull 3 pv h7g8 h5h8
+00:11:13.926 Arasan v24.2.2> info multipv 1 depth 7 score mate -1 time 3 nodes 20 hashfull 3 pv h7g8 h5h8
+00:11:13.927 Arasan v24.2.2> info multipv 1 depth 8 score mate -1 time 4 nodes 23 hashfull 3 pv h7g8 h5h8
+00:11:13.927 Arasan v24.2.2> info multipv 1 depth 9 score mate -1 time 5 nodes 27 hashfull 3 pv h7g8 h5h8
+00:11:13.928 Arasan v24.2.2> info multipv 1 depth 10 score mate -1 time 5 nodes 31 hashfull 3 pv h7g8 h5h8
+00:11:13.929 Arasan v24.2.2> info multipv 1 depth 11 score mate -1 time 6 nodes 35 hashfull 3 pv h7g8 h5h8
+00:11:13.929 Arasan v24.2.2> info multipv 1 depth 12 score mate -1 time 6 nodes 39 hashfull 3 pv h7g8 h5h8
+00:11:13.930 Arasan v24.2.2> info multipv 1 depth 13 score mate -1 time 7 nodes 43 hashfull 3 pv h7g8 h5h8
+00:11:13.930 Arasan v24.2.2> info multipv 1 depth 14 score mate -1 time 8 nodes 47 hashfull 3 pv h7g8 h5h8
+00:11:13.931 Arasan v24.2.2> info multipv 1 depth 15 score mate -1 time 8 nodes 51 hashfull 3 pv h7g8 h5h8
+00:11:13.932 Arasan v24.2.2> info multipv 1 depth 16 score mate -1 time 9 nodes 56 hashfull 3 pv h7g8 h5h8
+00:11:13.932 Arasan v24.2.2> info multipv 1 depth 17 score mate -1 time 10 nodes 61 hashfull 3 pv h7g8 h5h8
+00:11:13.932 Arasan v24.2.2> bestmove h7g8
+00:11:13.932 Stockfish 19< position startpos moves e2e4 e7e5 b1c3 g8f6 g1f3 b8c6 d2d4 e5d4 f3d4 f8b4 d4c6 b4c3 b2c3 b7c6 f1d3 d7d6 c1g5 e8g8 f2f4 h7h6 g5h4 a8b8 e1g1 f8e8 e4e5 g7g5 f4g5 c8g4 d1c1 f6e4 c1f4 g4h5 g5h6 d8d7 h6h7 g8h7 d3e4 h5g6 h4f6 d7h3 g2h3 e8e5 f4h4 e5h5 h4h5 h7g8
+00:11:13.932 Stockfish 19< go movetime 10
+00:11:13.932 Stockfish 19> info string Available processors: 0-7
+00:11:13.932 Stockfish 19> info string Using 1 thread
+00:11:13.932 Stockfish 19> info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+00:11:13.932 Stockfish 19> info string Network replica 1: Shared memory.
+00:11:13.932 Stockfish 19> info depth 1 seldepth 4 multipv 1 score mate 1 nodes 59 nps 59000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 2 seldepth 2 multipv 1 score mate 1 nodes 110 nps 110000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 3 seldepth 2 multipv 1 score mate 1 nodes 161 nps 161000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 4 seldepth 2 multipv 1 score mate 1 nodes 212 nps 212000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 5 seldepth 2 multipv 1 score mate 1 nodes 263 nps 263000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 6 seldepth 2 multipv 1 score mate 1 nodes 314 nps 314000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 7 seldepth 2 multipv 1 score mate 1 nodes 365 nps 365000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 8 seldepth 2 multipv 1 score mate 1 nodes 416 nps 416000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 9 seldepth 2 multipv 1 score mate 1 nodes 467 nps 467000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 10 seldepth 2 multipv 1 score mate 1 nodes 518 nps 518000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 11 seldepth 2 multipv 1 score mate 1 nodes 569 nps 569000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 12 seldepth 2 multipv 1 score mate 1 nodes 620 nps 620000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 13 seldepth 2 multipv 1 score mate 1 nodes 671 nps 671000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 14 seldepth 2 multipv 1 score mate 1 nodes 722 nps 722000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 15 seldepth 2 multipv 1 score mate 1 nodes 773 nps 773000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 16 seldepth 2 multipv 1 score mate 1 nodes 824 nps 824000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 17 seldepth 2 multipv 1 score mate 1 nodes 875 nps 875000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 18 seldepth 2 multipv 1 score mate 1 nodes 926 nps 926000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 19 seldepth 2 multipv 1 score mate 1 nodes 977 nps 977000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 20 seldepth 2 multipv 1 score mate 1 nodes 1028 nps 1028000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 21 seldepth 2 multipv 1 score mate 1 nodes 1079 nps 1079000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 22 seldepth 2 multipv 1 score mate 1 nodes 1130 nps 1130000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 23 seldepth 2 multipv 1 score mate 1 nodes 1181 nps 1181000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 24 seldepth 2 multipv 1 score mate 1 nodes 1232 nps 1232000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 25 seldepth 2 multipv 1 score mate 1 nodes 1283 nps 1283000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 26 seldepth 2 multipv 1 score mate 1 nodes 1334 nps 1334000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 27 seldepth 2 multipv 1 score mate 1 nodes 1385 nps 1385000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 28 seldepth 2 multipv 1 score mate 1 nodes 1436 nps 1436000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 29 seldepth 2 multipv 1 score mate 1 nodes 1487 nps 1487000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 30 seldepth 2 multipv 1 score mate 1 nodes 1538 nps 1538000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 31 seldepth 2 multipv 1 score mate 1 nodes 1589 nps 1589000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 32 seldepth 2 multipv 1 score mate 1 nodes 1640 nps 1640000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 33 seldepth 2 multipv 1 score mate 1 nodes 1691 nps 1691000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 34 seldepth 2 multipv 1 score mate 1 nodes 1742 nps 1742000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 35 seldepth 2 multipv 1 score mate 1 nodes 1793 nps 1793000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 36 seldepth 2 multipv 1 score mate 1 nodes 1844 nps 1844000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 37 seldepth 2 multipv 1 score mate 1 nodes 1895 nps 1895000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 38 seldepth 2 multipv 1 score mate 1 nodes 1946 nps 1946000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 39 seldepth 2 multipv 1 score mate 1 nodes 1997 nps 1997000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 40 seldepth 2 multipv 1 score mate 1 nodes 2048 nps 2048000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 41 seldepth 2 multipv 1 score mate 1 nodes 2099 nps 2099000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 42 seldepth 2 multipv 1 score mate 1 nodes 2150 nps 2150000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.932 Stockfish 19> info depth 43 seldepth 2 multipv 1 score mate 1 nodes 2201 nps 2201000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 44 seldepth 2 multipv 1 score mate 1 nodes 2252 nps 2252000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 45 seldepth 2 multipv 1 score mate 1 nodes 2303 nps 2303000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 46 seldepth 2 multipv 1 score mate 1 nodes 2354 nps 2354000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 47 seldepth 2 multipv 1 score mate 1 nodes 2405 nps 2405000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 48 seldepth 2 multipv 1 score mate 1 nodes 2456 nps 2456000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 49 seldepth 2 multipv 1 score mate 1 nodes 2507 nps 2507000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 50 seldepth 2 multipv 1 score mate 1 nodes 2558 nps 2558000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 51 seldepth 2 multipv 1 score mate 1 nodes 2609 nps 2609000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 52 seldepth 2 multipv 1 score mate 1 nodes 2660 nps 2660000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 53 seldepth 2 multipv 1 score mate 1 nodes 2711 nps 2711000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 54 seldepth 2 multipv 1 score mate 1 nodes 2762 nps 2762000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 55 seldepth 2 multipv 1 score mate 1 nodes 2813 nps 2813000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 56 seldepth 2 multipv 1 score mate 1 nodes 2864 nps 2864000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 57 seldepth 2 multipv 1 score mate 1 nodes 2915 nps 2915000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 58 seldepth 2 multipv 1 score mate 1 nodes 2966 nps 2966000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 59 seldepth 2 multipv 1 score mate 1 nodes 3017 nps 3017000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 60 seldepth 2 multipv 1 score mate 1 nodes 3068 nps 3068000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 61 seldepth 2 multipv 1 score mate 1 nodes 3119 nps 3119000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 62 seldepth 2 multipv 1 score mate 1 nodes 3170 nps 3170000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 63 seldepth 2 multipv 1 score mate 1 nodes 3221 nps 3221000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 64 seldepth 2 multipv 1 score mate 1 nodes 3272 nps 3272000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 65 seldepth 2 multipv 1 score mate 1 nodes 3323 nps 3323000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 66 seldepth 2 multipv 1 score mate 1 nodes 3374 nps 3374000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 67 seldepth 2 multipv 1 score mate 1 nodes 3425 nps 3425000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 68 seldepth 2 multipv 1 score mate 1 nodes 3476 nps 3476000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 69 seldepth 2 multipv 1 score mate 1 nodes 3527 nps 3527000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 70 seldepth 2 multipv 1 score mate 1 nodes 3578 nps 3578000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 71 seldepth 2 multipv 1 score mate 1 nodes 3629 nps 3629000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 72 seldepth 2 multipv 1 score mate 1 nodes 3680 nps 3680000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 73 seldepth 2 multipv 1 score mate 1 nodes 3731 nps 3731000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 74 seldepth 2 multipv 1 score mate 1 nodes 3782 nps 3782000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 75 seldepth 2 multipv 1 score mate 1 nodes 3833 nps 3833000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 76 seldepth 2 multipv 1 score mate 1 nodes 3884 nps 3884000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 77 seldepth 2 multipv 1 score mate 1 nodes 3935 nps 3935000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 78 seldepth 2 multipv 1 score mate 1 nodes 3986 nps 3986000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 79 seldepth 2 multipv 1 score mate 1 nodes 4037 nps 4037000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 80 seldepth 2 multipv 1 score mate 1 nodes 4088 nps 4088000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 81 seldepth 2 multipv 1 score mate 1 nodes 4139 nps 4139000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 82 seldepth 2 multipv 1 score mate 1 nodes 4190 nps 4190000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 83 seldepth 2 multipv 1 score mate 1 nodes 4241 nps 4241000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 84 seldepth 2 multipv 1 score mate 1 nodes 4292 nps 4292000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 85 seldepth 2 multipv 1 score mate 1 nodes 4343 nps 4343000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 86 seldepth 2 multipv 1 score mate 1 nodes 4394 nps 4394000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 87 seldepth 2 multipv 1 score mate 1 nodes 4445 nps 4445000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 88 seldepth 2 multipv 1 score mate 1 nodes 4496 nps 4496000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 89 seldepth 2 multipv 1 score mate 1 nodes 4547 nps 4547000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 90 seldepth 2 multipv 1 score mate 1 nodes 4598 nps 4598000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 91 seldepth 2 multipv 1 score mate 1 nodes 4649 nps 4649000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 92 seldepth 2 multipv 1 score mate 1 nodes 4700 nps 4700000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 93 seldepth 2 multipv 1 score mate 1 nodes 4751 nps 4751000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 94 seldepth 2 multipv 1 score mate 1 nodes 4802 nps 4802000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 95 seldepth 2 multipv 1 score mate 1 nodes 4853 nps 4853000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 96 seldepth 2 multipv 1 score mate 1 nodes 4904 nps 4904000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 97 seldepth 2 multipv 1 score mate 1 nodes 4955 nps 4955000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 98 seldepth 2 multipv 1 score mate 1 nodes 5006 nps 5006000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 99 seldepth 2 multipv 1 score mate 1 nodes 5057 nps 5057000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 100 seldepth 2 multipv 1 score mate 1 nodes 5108 nps 5108000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 101 seldepth 2 multipv 1 score mate 1 nodes 5159 nps 5159000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 102 seldepth 2 multipv 1 score mate 1 nodes 5210 nps 5210000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 103 seldepth 2 multipv 1 score mate 1 nodes 5261 nps 5261000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 104 seldepth 2 multipv 1 score mate 1 nodes 5312 nps 5312000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 105 seldepth 2 multipv 1 score mate 1 nodes 5363 nps 5363000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 106 seldepth 2 multipv 1 score mate 1 nodes 5414 nps 5414000 hashfull 0 tbhits 0 time 1 pv h5h8
+00:11:13.933 Stockfish 19> info depth 107 seldepth 2 multipv 1 score mate 1 nodes 5465 nps 2732500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 108 seldepth 2 multipv 1 score mate 1 nodes 5516 nps 2758000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 109 seldepth 2 multipv 1 score mate 1 nodes 5567 nps 2783500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 110 seldepth 2 multipv 1 score mate 1 nodes 5618 nps 2809000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 111 seldepth 2 multipv 1 score mate 1 nodes 5669 nps 2834500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 112 seldepth 2 multipv 1 score mate 1 nodes 5720 nps 2860000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 113 seldepth 2 multipv 1 score mate 1 nodes 5771 nps 2885500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 114 seldepth 2 multipv 1 score mate 1 nodes 5822 nps 2911000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 115 seldepth 2 multipv 1 score mate 1 nodes 5873 nps 2936500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 116 seldepth 2 multipv 1 score mate 1 nodes 5924 nps 2962000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 117 seldepth 2 multipv 1 score mate 1 nodes 5975 nps 2987500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 118 seldepth 2 multipv 1 score mate 1 nodes 6026 nps 3013000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 119 seldepth 2 multipv 1 score mate 1 nodes 6077 nps 3038500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.933 Stockfish 19> info depth 120 seldepth 2 multipv 1 score mate 1 nodes 6128 nps 3064000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 121 seldepth 2 multipv 1 score mate 1 nodes 6179 nps 3089500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 122 seldepth 2 multipv 1 score mate 1 nodes 6230 nps 3115000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 123 seldepth 2 multipv 1 score mate 1 nodes 6281 nps 3140500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 124 seldepth 2 multipv 1 score mate 1 nodes 6332 nps 3166000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 125 seldepth 2 multipv 1 score mate 1 nodes 6383 nps 3191500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 126 seldepth 2 multipv 1 score mate 1 nodes 6434 nps 3217000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 127 seldepth 2 multipv 1 score mate 1 nodes 6485 nps 3242500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 128 seldepth 2 multipv 1 score mate 1 nodes 6536 nps 3268000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 129 seldepth 2 multipv 1 score mate 1 nodes 6587 nps 3293500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 130 seldepth 2 multipv 1 score mate 1 nodes 6638 nps 3319000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 131 seldepth 2 multipv 1 score mate 1 nodes 6689 nps 3344500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 132 seldepth 2 multipv 1 score mate 1 nodes 6740 nps 3370000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 133 seldepth 2 multipv 1 score mate 1 nodes 6791 nps 3395500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 134 seldepth 2 multipv 1 score mate 1 nodes 6842 nps 3421000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 135 seldepth 2 multipv 1 score mate 1 nodes 6893 nps 3446500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 136 seldepth 2 multipv 1 score mate 1 nodes 6944 nps 3472000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 137 seldepth 2 multipv 1 score mate 1 nodes 6995 nps 3497500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 138 seldepth 2 multipv 1 score mate 1 nodes 7046 nps 3523000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 139 seldepth 2 multipv 1 score mate 1 nodes 7097 nps 3548500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 140 seldepth 2 multipv 1 score mate 1 nodes 7148 nps 3574000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 141 seldepth 2 multipv 1 score mate 1 nodes 7199 nps 3599500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 142 seldepth 2 multipv 1 score mate 1 nodes 7250 nps 3625000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 143 seldepth 2 multipv 1 score mate 1 nodes 7301 nps 3650500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 144 seldepth 2 multipv 1 score mate 1 nodes 7352 nps 3676000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 145 seldepth 2 multipv 1 score mate 1 nodes 7403 nps 3701500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 146 seldepth 2 multipv 1 score mate 1 nodes 7454 nps 3727000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 147 seldepth 2 multipv 1 score mate 1 nodes 7505 nps 3752500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 148 seldepth 2 multipv 1 score mate 1 nodes 7556 nps 3778000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 149 seldepth 2 multipv 1 score mate 1 nodes 7607 nps 3803500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 150 seldepth 2 multipv 1 score mate 1 nodes 7658 nps 3829000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 151 seldepth 2 multipv 1 score mate 1 nodes 7709 nps 3854500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 152 seldepth 2 multipv 1 score mate 1 nodes 7760 nps 3880000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 153 seldepth 2 multipv 1 score mate 1 nodes 7811 nps 3905500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 154 seldepth 2 multipv 1 score mate 1 nodes 7862 nps 3931000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 155 seldepth 2 multipv 1 score mate 1 nodes 7913 nps 3956500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 156 seldepth 2 multipv 1 score mate 1 nodes 7964 nps 3982000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 157 seldepth 2 multipv 1 score mate 1 nodes 8015 nps 4007500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 158 seldepth 2 multipv 1 score mate 1 nodes 8066 nps 4033000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 159 seldepth 2 multipv 1 score mate 1 nodes 8117 nps 4058500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 160 seldepth 2 multipv 1 score mate 1 nodes 8168 nps 4084000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 161 seldepth 2 multipv 1 score mate 1 nodes 8219 nps 4109500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 162 seldepth 2 multipv 1 score mate 1 nodes 8270 nps 4135000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 163 seldepth 2 multipv 1 score mate 1 nodes 8321 nps 4160500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 164 seldepth 2 multipv 1 score mate 1 nodes 8372 nps 4186000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 165 seldepth 2 multipv 1 score mate 1 nodes 8423 nps 4211500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 166 seldepth 2 multipv 1 score mate 1 nodes 8474 nps 4237000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 167 seldepth 2 multipv 1 score mate 1 nodes 8525 nps 4262500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 168 seldepth 2 multipv 1 score mate 1 nodes 8576 nps 4288000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 169 seldepth 2 multipv 1 score mate 1 nodes 8627 nps 4313500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 170 seldepth 2 multipv 1 score mate 1 nodes 8678 nps 4339000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 171 seldepth 2 multipv 1 score mate 1 nodes 8729 nps 4364500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 172 seldepth 2 multipv 1 score mate 1 nodes 8780 nps 4390000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 173 seldepth 2 multipv 1 score mate 1 nodes 8831 nps 4415500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 174 seldepth 2 multipv 1 score mate 1 nodes 8882 nps 4441000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 175 seldepth 2 multipv 1 score mate 1 nodes 8933 nps 4466500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 176 seldepth 2 multipv 1 score mate 1 nodes 8984 nps 4492000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 177 seldepth 2 multipv 1 score mate 1 nodes 9035 nps 4517500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 178 seldepth 2 multipv 1 score mate 1 nodes 9086 nps 4543000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 179 seldepth 2 multipv 1 score mate 1 nodes 9137 nps 4568500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 180 seldepth 2 multipv 1 score mate 1 nodes 9188 nps 4594000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 181 seldepth 2 multipv 1 score mate 1 nodes 9239 nps 4619500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 182 seldepth 2 multipv 1 score mate 1 nodes 9290 nps 4645000 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 183 seldepth 2 multipv 1 score mate 1 nodes 9341 nps 4670500 hashfull 0 tbhits 0 time 2 pv h5h8
+00:11:13.934 Stockfish 19> info depth 184 seldepth 2 multipv 1 score mate 1 nodes 9392 nps 3130666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 185 seldepth 2 multipv 1 score mate 1 nodes 9443 nps 3147666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 186 seldepth 2 multipv 1 score mate 1 nodes 9494 nps 3164666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 187 seldepth 2 multipv 1 score mate 1 nodes 9545 nps 3181666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 188 seldepth 2 multipv 1 score mate 1 nodes 9596 nps 3198666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 189 seldepth 2 multipv 1 score mate 1 nodes 9647 nps 3215666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 190 seldepth 2 multipv 1 score mate 1 nodes 9698 nps 3232666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 191 seldepth 2 multipv 1 score mate 1 nodes 9749 nps 3249666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 192 seldepth 2 multipv 1 score mate 1 nodes 9800 nps 3266666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 193 seldepth 2 multipv 1 score mate 1 nodes 9851 nps 3283666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 194 seldepth 2 multipv 1 score mate 1 nodes 9902 nps 3300666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 195 seldepth 2 multipv 1 score mate 1 nodes 9953 nps 3317666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 196 seldepth 2 multipv 1 score mate 1 nodes 10004 nps 3334666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.934 Stockfish 19> info depth 197 seldepth 2 multipv 1 score mate 1 nodes 10055 nps 3351666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 198 seldepth 2 multipv 1 score mate 1 nodes 10106 nps 3368666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 199 seldepth 2 multipv 1 score mate 1 nodes 10157 nps 3385666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 200 seldepth 2 multipv 1 score mate 1 nodes 10208 nps 3402666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 201 seldepth 2 multipv 1 score mate 1 nodes 10259 nps 3419666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 202 seldepth 2 multipv 1 score mate 1 nodes 10310 nps 3436666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 203 seldepth 2 multipv 1 score mate 1 nodes 10361 nps 3453666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 204 seldepth 2 multipv 1 score mate 1 nodes 10412 nps 3470666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 205 seldepth 2 multipv 1 score mate 1 nodes 10463 nps 3487666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 206 seldepth 2 multipv 1 score mate 1 nodes 10514 nps 3504666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 207 seldepth 2 multipv 1 score mate 1 nodes 10565 nps 3521666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 208 seldepth 2 multipv 1 score mate 1 nodes 10616 nps 3538666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 209 seldepth 2 multipv 1 score mate 1 nodes 10667 nps 3555666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 210 seldepth 2 multipv 1 score mate 1 nodes 10718 nps 3572666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 211 seldepth 2 multipv 1 score mate 1 nodes 10769 nps 3589666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 212 seldepth 2 multipv 1 score mate 1 nodes 10820 nps 3606666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 213 seldepth 2 multipv 1 score mate 1 nodes 10871 nps 3623666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 214 seldepth 2 multipv 1 score mate 1 nodes 10922 nps 3640666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 215 seldepth 2 multipv 1 score mate 1 nodes 10973 nps 3657666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 216 seldepth 2 multipv 1 score mate 1 nodes 11024 nps 3674666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 217 seldepth 2 multipv 1 score mate 1 nodes 11075 nps 3691666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 218 seldepth 2 multipv 1 score mate 1 nodes 11126 nps 3708666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 219 seldepth 2 multipv 1 score mate 1 nodes 11177 nps 3725666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 220 seldepth 2 multipv 1 score mate 1 nodes 11228 nps 3742666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 221 seldepth 2 multipv 1 score mate 1 nodes 11279 nps 3759666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 222 seldepth 2 multipv 1 score mate 1 nodes 11330 nps 3776666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 223 seldepth 2 multipv 1 score mate 1 nodes 11381 nps 3793666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 224 seldepth 2 multipv 1 score mate 1 nodes 11432 nps 3810666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 225 seldepth 2 multipv 1 score mate 1 nodes 11483 nps 3827666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 226 seldepth 2 multipv 1 score mate 1 nodes 11534 nps 3844666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 227 seldepth 2 multipv 1 score mate 1 nodes 11585 nps 3861666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 228 seldepth 2 multipv 1 score mate 1 nodes 11636 nps 3878666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 229 seldepth 2 multipv 1 score mate 1 nodes 11687 nps 3895666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 230 seldepth 2 multipv 1 score mate 1 nodes 11738 nps 3912666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 231 seldepth 2 multipv 1 score mate 1 nodes 11789 nps 3929666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 232 seldepth 2 multipv 1 score mate 1 nodes 11840 nps 3946666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 233 seldepth 2 multipv 1 score mate 1 nodes 11891 nps 3963666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 234 seldepth 2 multipv 1 score mate 1 nodes 11942 nps 3980666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 235 seldepth 2 multipv 1 score mate 1 nodes 11993 nps 3997666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 236 seldepth 2 multipv 1 score mate 1 nodes 12044 nps 4014666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 237 seldepth 2 multipv 1 score mate 1 nodes 12095 nps 4031666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 238 seldepth 2 multipv 1 score mate 1 nodes 12146 nps 4048666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 239 seldepth 2 multipv 1 score mate 1 nodes 12197 nps 4065666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 240 seldepth 2 multipv 1 score mate 1 nodes 12248 nps 4082666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 241 seldepth 2 multipv 1 score mate 1 nodes 12299 nps 4099666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 242 seldepth 2 multipv 1 score mate 1 nodes 12350 nps 4116666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 243 seldepth 2 multipv 1 score mate 1 nodes 12401 nps 4133666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 244 seldepth 2 multipv 1 score mate 1 nodes 12452 nps 4150666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> info depth 245 seldepth 2 multipv 1 score mate 1 nodes 12503 nps 4167666 hashfull 0 tbhits 0 time 3 pv h5h8
+00:11:13.935 Stockfish 19> bestmove h5h8
+00:11:14.016 Arasan v24.2.2< quit
+00:11:14.016 Stockfish 19< quit

@@ -11,12 +11,12 @@
 
 # Wechsle in tournaments-Verzeichnis, damit config.json dort entsteht
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 cd "$PROJECT_DIR/tests/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Referenz-Engine mit Elo-Begrenzung
-STOCKFISH="$PROJECT_DIR/tests/tournaments/engines/stockfish/stockfish"
+STOCKFISH="$PROJECT_DIR/tests/validation/tournaments/engines/stockfish/stockfish"
 STOCKFISH_ELO=3000
 NUM_GAMES=10
 
