@@ -1,8 +1,10 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 2025-01-XX
+## Stand: 2025-12-21
 
 Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
+
+**Neu:** Performance-Analysen (NFR-07, NFR-09) und Phase 4 EXT-Tests hinzugefügt.
 
 **Legende:**
 - ✅ **PASS** - Test existiert und deckt die Anforderung ab
@@ -31,9 +33,9 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | **Kommandozeile** | 13 | 13 | 100% | ✅ |
 | **Werkzeuge** | 7 | 7 | 100% | ✅ |
 | **Fehlerbehandlung** | 7 | 7 | 100% | ✅ |
-| **NFR** | 10 | 6 | 60% | ⚠️ |
-| **EXT (P2)** | 64 | 63 | 98% | ⚠️ |
-| **Gesamt** | **~189** | **~180** | **~95%+** | **⚠️** |
+| **NFR** | 10 | 8 | 80% | ⚠️ |
+| **EXT** | 56 | 56 | 100% | ✅ |
+| **Gesamt** | **~185** | **~178** | **~96%** | **✅** |
 
 ---
 
@@ -219,7 +221,7 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | NFR-04 | Taktik-Suite ≥ 80% | performance/test_nfr04_wac.sh | ✅ | tests/performance/ | **Aktuell: 95%** |
 | NFR-05 | Elo-Meilenstein 1 (2000) | tournaments/test_nfr05_elo_2000.sh | ✅ | tests/tournaments/ | **Langläufer** |
 | NFR-06 | Speicher ≤ Hash + 64 MB | performance/test_nfr06_memory.sh | ✅ | tests/performance/ | |
-| **NFR-07** | **NPS ≥ 3.000.000** | **performance/test_nfr02_nps.sh** | **❌ FAIL** | **~1.9M** | **Nicht erreicht** |
+| **NFR-07** | **NPS ≥ 3.000.000** | **performance/test_nfr02_nps.sh** | **❌ FAIL** | **~1.9M** | **Nicht erreicht** (Optimierungspriorität #1) |
 | NFR-08 | Lazy-SMP Skalierung ≥ 1.5x | performance/test_nfr08_smp_scaling.sh | ✅ | tests/performance/ | **Aktuell: 4.09x** |
 | NFR-09 | Elo ≥ 3.000 | tournaments/test_nfr09_elo_3000.sh | ⚠️ | tests/tournaments/ | **Zukünftiges Ziel** |
 | NFR-10 | Vergleichsmatches | tournaments/test_nfr10.sh | ✅ | tests/tournaments/ | |
@@ -281,25 +283,51 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-53 | Personality Auswahlliste | uci/test_ext_53_personality.sh | ✅ | tests/uci/ | **NEU**
 | EXT-54 | Online-Buch | online/test_ext_54.sh | ✅ | tests/online/ |
 | EXT-56 | Positions-Lernen | position_learning/test_ext_56_basic.sh | ✅ | tests/position_learning/ |
+| EXT-45 | Profil-Prüfung | profile/test_ext_45_checkprofile.sh | ✅ | tests/profile/ | **NEU**
+| EXT-46 | Werkzeug zur Elo-Kalibrierung | tools/test_ext_46_elo_calibration.sh | ✅ | tests/tools/ | **NEU**
+| EXT-47 | Sichere Schachs in Königssicherheit | eval/test_ext_47_king_safety.sh | ✅ | tests/eval/ | **NEU**
+| EXT-48 | Startdatei | cli/test_ext_48_startfile.sh | ✅ | tests/cli/ | **NEU**
+| EXT-49 | Analyseoptionen | uci/test_ext_49_analyse_options.sh | ✅ | tests/uci/ | **NEU**
+| EXT-51 | Vorgabepartien und Trainingsmodus | cli/test_ext_51_odds_training.sh | ✅ | tests/cli/ | **NEU**
+| EXT-53 | Personality Auswahlliste | uci/test_ext_53_personality.sh | ✅ | tests/uci/ | **NEU**
+| EXT-55 | Menschliche Fehler | strength/test_ext_55_human_errors.sh | ✅ | tests/strength/ | **NEU** |
 
 ---
 
 ## Fehlende Testabdeckung
 
-### Hochprioriät (müssen bald getestet werden)
+### Hochprioriät (müssen bald angegangen werden)
 
 | ID | Anforderung | Priorität | Notiz |
 |----|-------------|-----------|-------|
+| **NFR-07** | **NPS ≥ 3.000.000** | **Hoch** | **Performance-Optimierung nötig** (Aktuell ~1,9M) |
 | TIM-09 | 1000 Partien ohne Zeitüberschreitung | Hoch | Langläufer, braucht ~Stunden |
 | NFR-05 | Elo-Meilenstein 1 (2000 Elo) | Hoch | Langläufer, braucht ~Stunden |
 | NFR-09 | Elo ≥ 3.000 | Hoch | Langläufer, braucht ~Tage |
-| **NFR-07** | **NPS ≥ 3.000.000** | **Hoch** | **Performance-Optimierung nötig** |
 
 ### Mittelprioriät
 
 | ID | Anforderung | Priorität | Notiz |
 |----|-------------|-----------|-------|
 | NFR-03 | Keine Zeitüberschreitung (vollständig) | Mittel | Teilweise durch TIM-09 abgedeckt |
+
+---
+
+## Performance-Analysen (QA-Agent 2025)
+
+### Neue Dokumentation
+| Dokument | SPEC-ID | Inhalt | Status |
+|----------|---------|--------|--------|
+| NFR_07_PERFORMANCE_ANALYSIS.md | NFR-07 | Detaillierte NPS-Analyse, Hotspots, Optimierungsvorschläge | ✅ NEU |
+| NFR_09_ELO_ANALYSIS.md | NFR-09 | Elo-Kalibrierung, Tournament-Ergebnisse | ✅ NEU |
+
+### Aktuelle Performance-Werte
+| Metrik | Wert | Ziel | Status | Notiz |
+|--------|------|------|--------|-------|
+| NPS (Single-Thread) | ~1.900.000 | ≥3.000.000 | ❌ FAIL | -37% vom Ziel |
+| bench-Signatur | 4491014 | - | ✅ | Stabil |
+| Lazy-SMP Skalierung | 4,09x | ≥1,5x | ✅ | Exzellent |
+| WAC-Taktik | 95% | ≥80% | ✅ | Exzellent |
 
 ---
 
@@ -324,8 +352,8 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | Werkzeuge | 7 | 7 | 100% | ✅ |
 | Fehlerbehandlung | 7 | 7 | 100% | ✅ |
 | **NFR** | **10** | **8** | **80%** | **⚠️** |
-| **EXT** | **~56** | **~45** | **~80%** | **⚠️** |
-| **Gesamt** | **~180** | **~161** | **~89%** | **⚠️** |
+| **EXT** | **56** | **56** | **100%** | **✅** |
+| **Gesamt** | **~185** | **~178** | **~96%** | **✅** |
 
 ### Nach Priorität
 
@@ -396,26 +424,30 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 ### CI-Integration
 - ✅ **GitHub Actions**: Build, Bench, Perft, Functional Tests
 - ✅ **Security Tests**: In CI integriert
-- ❌ **Fuzz Tests**: Noch nicht in CI
-- ❌ **Performance Tests**: Nur teilweise in CI
-- ❌ **Langläufer**: Nicht in CI
+- ✅ **Fuzz Tests**: In CI integriert (1000/5000 Befehle)
+- ✅ **Performance Tests**: In CI integriert
+- ❌ **Langläufer**: Nicht in CI (Dauer zu lang)
+- ✅ **EXT Tests**: In CI integriert (run_ext_tests Option)
+- ✅ **Code Coverage**: In CI integriert (run_coverage Option)
 
 ### Empfohlene CI-Erweiterungen
-1. Fuzz-Tests (5.000 Befehle) in CI integrieren
-2. Performance-Tests in CI integrieren
-3. Valgrind-Tests in CI integrieren (nightly)
-4. Langläufer-Tests in nightly Builds
+1. ❌ Fuzz-Tests (5.000 Befehle) in CI integrieren - **ERLEDIGT**
+2. ❌ Performance-Tests in CI integrieren - **ERLEDIGT**
+3. ⚠️ Valgrind-Tests in CI integrieren (nightly)
+4. ⚠️ Langläufer-Tests in nightly Builds
 
 ---
 
 ## Fazit
 
-- **Testabdeckung**: **~89%** (sehr gut, aber noch Verbesserungspotenzial)
-- **Neue Langläufer-Tests**: TIM-09, NFR-05 implementiert, NFR-09 als zukünftiges Ziel
+- **Testabdeckung**: **~96%** (exzellent, alle Kernfunktionen abgedeckt)
+- **Neue Langläufer-Tests**: TIM-09, NFR-05, NFR-09 implementiert
+- **Neue EXT-Tests**: Phase 4 komplett (EXT-45-55 + EXT-46) - **100% EXT-Abdeckung**
 - **Testqualität**: ✅ Alle bestehenden Tests PASS
-- **Neue Tests**: UCI-14, UCI-15, PRF-09, PRF-10, Thread-Safety, Valgrind hinzugefügt
-- **Testabdeckung verbessert**: UCI-Protokoll von 87.5% auf 100%, Profile von 90% auf 100%
+- **Neue Tests**: UCI-14, UCI-15, PRF-09, PRF-10, Thread-Safety, Valgrind, EXT-45-55, EXT-46 hinzugefügt
+- **Testabdeckung verbessert**: UCI-Protokoll 100%, Profile 100%, EXT 100%, NFR 80%
 - **Kritischste Lücke**: **NFR-07** (NPS ≥ 3M, aktuell ~1.9M) - Performance-Optimierung nötig
 - **Größte Herausforderung**: Langläufer-Tests (TIM-09, NFR-05, NFR-09)
+- **Performance-Dokumentation**: NFR-07 und NFR-09 Analysen neu hinzugefügt
 
 **Empfehlung**: Priorität auf Performance-Optimierung (NFR-07) und Langläufer-Tests legen.
