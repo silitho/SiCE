@@ -244,6 +244,17 @@ is kept as a download (program, profiles and documentation). For a tag `v*` the 
 are attached to a GitHub release as zip files. The same workflow then runs the test suites from
 `tests/` against the built programs.
 
+The workflow runs on every push, on pull requests, on `v*` tags and by hand (GitHub, *Actions*,
+*SiCE CI*, *Run workflow*; the switch `run_all_tests` adds the long-running tests). Its stages:
+
+1. **Build** on the four platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
+2. **Signature:** the `bench` node count must be the same on all platforms.
+3. **Functional tests** on Linux and macOS: perft, UCI, search, evaluation, book, Syzygy,
+   command line, profiles and timing.
+4. **Further tests:** security and Windows tests; performance (NPS, determinism, memory) on
+   `main` or on request; long-running tests only on request.
+5. **Release:** only for a `v*` tag, the packages are published as zip files.
+
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).
 
