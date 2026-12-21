@@ -109,6 +109,6 @@ tests/tournaments/config.json
 # Personal startup file (FR-128)
 sice.ini
 .sice.ini
-# Generated test output (tournament engine logs, clang-tidy report)
-tests/tournaments/results/**/logs/
+# Generated test output (tournament games, results and engine logs, clang-tidy report)
+tests/tournaments/results/
 tests/security/results/
