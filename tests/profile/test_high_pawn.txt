@@ -1,0 +1,1 @@
+setoption name PawnValueMg value 200

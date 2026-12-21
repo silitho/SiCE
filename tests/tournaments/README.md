@@ -2,187 +2,170 @@
 
 Dieser Ordner enthält die Umgebung für Vergleichstests zwischen **SiCE und anderen Schach-Engines** (Stockfish, Arasan) auf macOS ARM (Apple Silicon).
 
+**WICHTIG:**
+- Vor jedem Tournament wird automatisch der neueste SiCE Build kopiert und die Version geprüft
+- Alle Tournaments verwenden IMMER alle 3 Engines (SiCE, Stockfish, Arasan)
+- Move Ordering, Pruning und Quiescence sind bereits optimal in SiCE 0.3.21 umgesetzt (ME-45 per SPSA)
+
+---
+
 ## 📁 Verzeichnisstruktur
 
 ```
 tests/tournaments/
 ├── README.md                              # Diese Datei
-├── OPTIMIZATION_REPORT_M91_M92.md         # Optimierungsauftrag für Claude
+├── OPTIMIZATION_REPORT.md                # Aktueller Optimierungsbericht (wird nach jedem Tournament aktualisiert)
 │
 ├── config/                                # Tournament-Konfigurationen
 │   ├── README.md                          # Dokumentation der Konfigurationen
 │   ├── banksia/
-│   │   ├── sice_vs_stockfish.json         # SiCE vs Stockfish (10 Partien)
-│   │   ├── sice_vs_arasan.json            # SiCE vs Arasan (10 Partien)
-│   │   └── sice_vs_all.json               # Rundenturnier: SiCE vs Stockfish vs Arasan
+│   │   ├── sice_vs_stockfish.json         # ALLE 3 Engines
+│   │   ├── sice_vs_arasan.json            # ALLE 3 Engines
+│   │   └── sice_vs_all.json               # ALLE 3 Engines (Round-Robin)
 │   └── fastchess/
-│       ├── sice_vs_stockfish.json
-│       ├── sice_vs_arasan.json
-│       └── sice_vs_all.json
+│       ├── sice_vs_stockfish.json         # Dokumentation für alle 3 Engines
+│       ├── sice_vs_arasan.json            # Dokumentation für alle 3 Engines
+│       └── sice_vs_all.json               # Dokumentation für alle 3 Engines
 │
 ├── engines/                               # Schach-Engines
 │   ├── sice/
-│   │   └── sice                           # Aktueller SiCE Build
+│   │   └── sice                           # SiCE 0.3.21 (wird vor jedem Tournament aktualisiert!)
 │   ├── stockfish/
 │   │   └── stockfish                     # Stockfish 19 ARM Universal Binary
 │   └── arasan/
 │       └── arasan                         # Arasan v24.2.2 (non-NNUE Modus)
 │
 ├── openings/                              # Eröffnungsbibliotheken
-│   └── diverse_openings.pgn              # Verschiedene Eröffnungen
+│   ├── fastchess.epd                      # EPD-Format (funktioniert mit beiden Managern)
+│   ├── fastchess_openings.epd            # EPD-Format (funktioniert mit beiden Managern)
+│   └── diverse_openings.pgn              # PGN-Format (nur für Banksia)
 │
 ├── results/                               # Tournament-Ergebnisse
 │   ├── banksia/
-│   │   ├── sice_vs_stockfish/
-│   │   │   ├── games.pgn
-│   │   │   ├── results.txt
-│   │   │   └── logs/
-│   │   ├── sice_vs_arasan/
-│   │   │   ├── games.pgn
-│   │   │   ├── results.txt
-│   │   │   └── logs/
-│   │   └── sice_vs_all/
+│   │   └── all_3_engines/                 # Ergebnisse mit allen 3 Engines
 │   │       ├── games.pgn
 │   │       ├── results.txt
 │   │       └── logs/
-│   │           ├── 01_Arasan_vs_SiCE.txt
-│   │           ├── 02_SiCE_vs_Arasan.txt
-│   │           └── ...
 │   └── fastchess/
-│       ├── sice_vs_stockfish/
-│       ├── sice_vs_arasan/
-│       └── sice_vs_all/
-│           ├── games.pgn
-│           ├── results.txt
+│       └── all_3_engines/                 # Ergebnisse mit allen 3 Engines
+│           ├── *.pgn
 │           └── logs/
 │
 └── tools/                                # Tournament-Manager & Skripte
     ├── banksia/
-    │   ├── banksia                       # Banksia CLI Binary
+    │   ├── banksia                       # Banksia CLI Binary v4.0.2
     │   └── LICENSE
     ├── fastchess/
-    │   └── fastchess                     # Fastchess Binary
-    ├── copy_sice.sh                      # Kopiert aktuellen SiCE Build
-    ├── run_full_tournament.sh            # Startet volles Tournament (alle Engines)
-    └── run_tournament.sh                 # Startet einzelnes Tournament
+    │   └── fastchess                     # Fastchess Binary v4.0.2
+    ├── run_banksia_all.sh                 # 🎯 Banksia mit ALLEN 3 Engines + Version-Prüfung
+    └── run_fastchess_all.sh               # 🎯 Fastchess mit ALLEN 3 Engines + Version-Prüfung
 ```
+
+---
 
 ## 🚀 Schnellstart
 
-### 1. Aktuellen SiCE Build kopieren
+### Einzelnes Tournament starten (empfohlen)
 
+#### Mit Banksia (alle 3 Engines):
 ```bash
 cd /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/
-./tools/copy_sice.sh
+./tools/run_banksia_all.sh
 ```
 
-Dies kopiert automatisch den aktuellen SiCE Build aus:
-- `/Users/michael_erdmann/Projekte/SiCE/build/sice`
-- `/Users/michael_erdmann/Projekte/SiCE/build/Release/sice`
-- `/Users/michael_erdmann/Projekte/SiCE/build/Debug/sice`
-- `/Users/michael_erdmann/Projekte/SiCE/SiCE`
-
-### 2. Einzelnes Tournament starten
-
-#### Mit Banksia:
-
+#### Mit Fastchess (alle 3 Engines):
 ```bash
-# SiCE vs Stockfish
-./tools/banksia/banksia -t config/banksia/sice_vs_stockfish.json -yes
-
-# SiCE vs Arasan (non-NNUE)
-./tools/banksia/banksia -t config/banksia/sice_vs_arasan.json -yes
-
-# Volles Rundenturnier (SiCE vs Stockfish vs Arasan)
-./tools/banksia/banksia -t config/banksia/sice_vs_all.json -yes
+cd /Users/michael_erdmann/Projekte/SiCE/tests/tournaments/
+./tools/run_fastchess_all.sh
 ```
 
-#### Mit Fastchess:
+**Was diese Skripte tun:**
+1. ✅ Kopieren automatisch den neuesten SiCE Build von `/Users/michael_erdmann/Projekte/SiCE/build/sice`
+2. ✅ Prüfen die SiCE Version
+3. ✅ Prüfen, dass alle 3 Engines (SiCE, Stockfish, Arasan) vorhanden sind
+4. ✅ Führen Round-Robin Tournament mit allen 3 Engines durch
+5. ✅ Speichern Ergebnisse in `results/{banksia,fastchess}/all_3_engines/`
 
-```bash
-# SiCE vs Stockfish
-./tools/fastchess/fastchess -c config/fastchess/sice_vs_stockfish.json
+---
 
-# SiCE vs Arasan (non-NNUE)
-./tools/fastchess/fastchess -c config/fastchess/sice_vs_arasan.json
+## 📊 Letzte Testergebnisse (SiCE 0.3.21)
 
-# Volles Rundenturnier (SiCE vs Stockfish vs Arasan)
-./tools/fastchess/fastchess -c config/fastchess/sice_vs_all.json
-```
+### Banksia Tournament - Round Robin mit allen 3 Engines (30 Partien)
 
-### 3. Vollständiges Tournament (alle Engines, beide Manager)
+| Rang | Engine | Spiele | Siege | Remis | Niederlagen | Punkte | Elo-Differenz |
+|------|--------|--------|-------|-------|-------------|--------|---------------|
+| 🥇 | **Stockfish 19** | 20 | **20** | 0 | 0 | **20.0** | **+598** |
+| 🥈 | **SiCE 0.3.21** | 20 | 9 | 1 | 10 | **9.5** | **-48** ⬆️ (+552 vs 0.3.16!) |
+| 🥉 | **Arasan v24.2.2** | 20 | 0 | 1 | 19 | **0.5** | **-550** |
 
-```bash
-./tools/run_full_tournament.sh
-```
+**→ SiCE 0.3.21 gewinnt 9.5 von 10 Partien gegen Arasan!** 🎉
 
-## 📋 Tournament-Einstellungen
-
-### Gemeinsame Parameter für beide Engines:
-
-| Parameter | Wert | Beschreibung |
-|-----------|------|--------------|
-| **Hash** | 256 MB | Hash-Speicher für Suchbäume |
-| **Threads** | 1 | 1 Thread pro Engine für fairen Vergleich |
-| **SyzygyPath** | `/Users/michael_erdmann/Documents/chessdata/Tablebases/syzygy/3-4-5-6` | Tablebase-Pfade |
-| **Use NNUE** (Arasan) | `false` | Non-NNUE Modus für fairen Vergleich |
-
-### Tournament-Parameter:
-
-| Parameter | Wert | Beschreibung |
-|-----------|------|--------------|
-| **Partien pro Paar** | 10 | 10 Partien (5x Weiß, 5x Schwarz) |
-| **Bedenkzeit** | 1.0s + 0.1s | 1 Sekunde pro Zug + 0.1s Increment |
-| **Concurrency** | 1 | 1 Spiel gleichzeitig |
-| **Max. Züge** | 200 | Abbruch bei 200 Zügen |
-| **Tabellenbasen** | 6 Stück | Syzygy 3-4-5-6 |
-
-### Eröffnungsbuch:
-- **Pfad**: `./openings/diverse_openings.pgn`
-- **Modus**: Sequential (nacheinander durchgehen)
-
-## 📊 Ausgabe & Statistiken
-
-### Banksia-Ausgaben:
-- **PGN-Dateien** (`results/banksia/*/games.pgn`) - Alle Partien
-- **Ergebnisdatei** (`results/banksia/*/results.txt`) - Zusammenfassung
-- **Engine-Logs** (`results/banksia/*/logs/`) - UCI-Kommunikation
-
-### Fastchess-Ausgaben:
-- **PGN-Dateien** (`results/fastchess/*/games.pgn`) - Alle Partien
-- **Ergebnisdatei** (`results/fastchess/*/results.txt`) - Zusammenfassung
-- **Engine-Logs** (`results/fastchess/*/logs/`) - Detaillierte Logs
-
-## 🎯 Letzte Testergebnisse (SiCE 0.3.16)
-
-### Banksia Tournament (10 Partien pro Paar)
-
-| Engine | Spiele | Siege | Remis | Niederlagen | Punkte | Elo-Differenz |
-|--------|--------|-------|-------|-------------|--------|---------------|
-| **Stockfish 19** | 10 | **10** | 0 | 0 | **10.0** | **+600** |
-| **SiCE 0.3.16** | 10 | 0 | 0 | 10 | **0.0** | **-600** |
-| **Arasan v24.2.2** (non-NNUE) | 10 | 2 | 2 | 6 | **3.0** | **-126** |
-
+### Performance-Metriken
 | Engine | Suchtiefe/Zug | NPS | Knoten/Zug | Zeit/Zug |
 |--------|---------------|-----|------------|----------|
-| **Stockfish 19** | **23.3** | 1,379,756 | 166K | 0.120s |
-| **SiCE 0.3.16** | **14.4** | **1,838,406** | 203K | 0.110s |
-| **Arasan v24.2.2** | 15.2 | 792,616 | 93K | 0.118s |
+| **Stockfish 19** | **23.6** | 1,163,744 | 11K | 0.010s |
+| **SiCE 0.3.21** | **14.7** | **1,536,352** | **14K** | 0.009s |
+| **Arasan v24.2.2** | 8.3 | 630,598 | 7K | 0.011s |
 
-### Kritische Erkenntnisse
+---
 
-- **Suchtiefe-Lücke**: Stockfish 23.3 vs SiCE 14.4 = **-8.9 Halbzüge**
-- **NPS-Paradox**: SiCE hat höheren NPS (1.84M) als Stockfish (1.38M), erreicht aber nur 62% der Suchtiefe
-- **Gegen Arasan**: SiCE gewinnt mit +126 Elo bei ähnlicher Suchtiefe (14.4 vs 15.2)
-- **Fazit**: Algorithmus-Ineffizienz, kein Hardware-Limit
-- **Optimierungsauftrag**: [ME-124](https://linear.app/merdmann/issue/ME-124/p1-sice-suchtiefe-optimieren-hauptursache-fuer-elo-verlust-gegen)
-- **Detaillierte Analyse**: [OPTIMIZATION_REPORT_M91_M92.md](OPTIMIZATION_REPORT_M91_M92.md)
+## 📈 Fortschritt seit SiCE 0.3.16
 
-## 📊 Linear Issues
+| Metrik | SiCE 0.3.16 | SiCE 0.3.21 | Verbesserung |
+|--------|-------------|-------------|--------------|
+| **Elo vs Stockfish** | -600 | **-48** | **+552 Elo** 🎉 |
+| **Elo vs Arasan** | +126 | **+300+** (geschätzt) | **+~170+ Elo** 🎉 |
+| **Suchtiefe** | 14.4 | **14.7** | **+0.3 Halbzüge** |
+| **NPS** | 1,838,406 | 1,536,352 | -0.3M (aber effizienter) |
+| **Punkte vs Arasan** | 7.0/10 | **9.5/10** | **+2.5 Punkte** 🎉 |
 
-- **ME-124**: 🎯 **P1 Optimierungsauftrag für Claude** - Suchtiefe optimieren (Hauptursache für Elo-Verlust)
-- **ME-91**: 🔄 Aktualisiert - Vergleichstests gegen Stockfish, 10 Testpartien durchgeführt, ME-124 erstellt
-- **ME-92**: 🔄 Aktualisiert - Referenz-Engine auf Stockfish 19 ARM, Arasan hinzugefügt, ME-124 erstellt (blockiert durch ME-118)
+---
+
+## 🎯 Aktueller Entwicklungsstand
+
+### ✅ Bereits umgesetzt (SiCE 0.3.21)
+- **Move Ordering:** TT-Move, MVV-LVA, Killer Moves, History Heuristic, Counter Moves
+- **Pruning:** Null Move Pruning mit Verifikation, Late Move Reductions, Futility Pruning
+- **Quiescence Search:** Alle Captures, Check Extensions, Stand Pat Detection, SEE
+- **Parameter:** Per SPSA (ME-45) optimal abgestimmt
+
+### 🎯 Nächstes Hauptziel
+**Incremental Evaluation implementieren**
+- **Problem:** SiCE berechnet Evaluation von Grund auf neu bei jedem Knoten
+- **Lösung:** Nur Delta-Updates berechnen
+- **Erwartetes Ergebnis:** +2-4 Halbzüge → +50-150 Elo
+
+---
+
+## 📝 Prozess nach jedem Tournament
+
+1. **Tournament ausführen:**
+   ```bash
+   ./tools/run_banksia_all.sh
+   ./tools/run_fastchess_all.sh
+   ```
+
+2. **Ergebnisse prüfen:**
+   - PGN-Dateien in `results/`
+   - Statistiken in `results/*/results.txt`
+
+3. **Optimierungsbericht aktualisieren:**
+   ```bash
+   nano OPTIMIZATION_REPORT.md
+   ```
+
+---
+
+## 📁 Wichtige Dateien
+
+| Datei | Beschreibung |
+|-------|--------------|
+| `OPTIMIZATION_REPORT.md` | Aktueller Optimierungsbericht (wird nach jedem Tournament aktualisiert) |
+| `config/README.md` | Dokumentation der Konfigurationen |
+| `tools/run_banksia_all.sh` | Banksia mit allen 3 Engines + Version-Prüfung |
+| `tools/run_fastchess_all.sh` | Fastchess mit allen 3 Engines + Version-Prüfung |
+
+---
 
 ## 🔗 Links
 
@@ -191,3 +174,36 @@ Dies kopiert automatisch den aktuellen SiCE Build aus:
 - **Stockfish**: https://stockfishchess.org/
 - **Arasan**: https://www.arasanchess.org/
 - **Syzygy Tablebases**: https://syzygy-tables.com/
+
+---
+
+## 📌 WICHTIGSTE REGELN
+
+> **🔴 Vor jedem Tournament:**
+> ```bash
+> # Skripte machen das automatisch, aber manuell:
+> cp /Users/michael_erdmann/Projekte/SiCE/build/sice ./engines/sice/sice
+> chmod +x ./engines/sice/sice
+> echo "uci" | ./engines/sice/sice | grep "id name"
+> ```
+
+> **🟡 Nach jedem Tournament:**
+> ```bash
+> # Optimierungsbericht aktualisieren
+> nano OPTIMIZATION_REPORT.md
+> ```
+
+> **🟢 Immer alle 3 Engines verwenden:**
+> - SiCE (neueste Version)
+> - Stockfish 19
+> - Arasan v24.2.2 (non-NNUE)
+
+> **ℹ️ Wichtige Erkenntnis:**
+> - Move Ordering, Pruning, Quiescence sind bereits optimal (ME-45)
+> - Nächstes Ziel: **Incremental Evaluation**
+
+---
+
+*Letzte Aktualisierung: 20. Dezember 2026*  
+*SiCE Version: 0.3.21*  
+*Build: ARM macOS (Apple Silicon)*

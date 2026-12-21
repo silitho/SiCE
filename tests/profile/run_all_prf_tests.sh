@@ -51,14 +51,21 @@ run_test "test_prf_04_names.sh" "PRF-04: Namensformen"
 
 # PRF-05: Wirkung der Parameter
 echo "📊 PRF-05: Wirkung der Parameter"
-echo "   ℹ️  In EVL-Tests abgedeckt"
-echo ""
+run_test "test_prf_05_effects.sh" "PRF-05: Parameter-Wirkung"
 
 # PRF-06: Nicht auswertete Parameter
 # Wird durch PRF-03/06 Test abgedeckt
 echo "📊 PRF-06: Nicht auswertete Parameter (Space → PawnStructure)"
 echo "   ℹ️  In PRF-03/06 Test abgedeckt"
 echo ""
+
+# PRF-11: Vergleich unterschiedlicher Profile
+echo "📊 PRF-11: Vergleich unterschiedliche Rodent-Profile"
+run_test "test_prf_11_comparison.sh" "PRF-11: Profil-Vergleich"
+
+# PRF-12: Profilprüfung (EXT-45)
+echo "📊 PRF-12: Profilprüfung (checkprofile)"
+run_test "test_prf_12_checkprofile.sh" "EXT-45: checkprofile"
 
 # PRF-07: Suchpfad
 echo "📊 PRF-07: Suchpfad"
