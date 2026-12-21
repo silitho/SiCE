@@ -29,11 +29,12 @@ Move MovePicker::ScoredList::pickBest() {
 
 int MovePicker::quietScore(Move m) const {
     int s = t_.history ? t_.history->get(pos_.sideToMove(), m) : 0;
-    if (t_.cont1 || t_.cont2) {
+    if (t_.cont1 || t_.cont2 || t_.cont4) {
         const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
         const int to = m.to().index();
         if (t_.cont1) s += (*t_.cont1)[pc][to];
         if (t_.cont2) s += (*t_.cont2)[pc][to];
+        if (t_.cont4) s += (*t_.cont4)[pc][to];
     }
     return s;
 }

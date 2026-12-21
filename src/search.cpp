@@ -68,6 +68,8 @@ constexpr bool DynamicContempt = true;        // ME-128: contempt follows the sc
 // ME-174, ME-175: candidates from the architecture comparison (Ethereal, Igel, Berserk).
 constexpr bool NullMoveEval = false;          // ME-174: static eval after a null move from the parent's
 constexpr bool CounterMovePruning = false;    // ME-175: prune quiets with a bad counter/follow-up history
+constexpr bool ContHist4 = false;  // ME-182 (SF11): continuation history of the own move four plies
+                                   // back in move ordering, LMR statistics and the history update; off: -20 +- 28 Elo
 }  // namespace feature
 
 namespace {
@@ -729,11 +731,14 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     ContinuationHistory::Row* const emptyRow = contHist_->row(12, 0);
     ContinuationHistory::Row* const cont1 = feature::ContinuationHistory ? contRow_[ply + 1] : emptyRow;
     ContinuationHistory::Row* const cont2 = feature::ContinuationHistory ? contRow_[ply] : emptyRow;
+    ContinuationHistory::Row* const cont4 =
+        feature::ContinuationHistory && feature::ContHist4 && ply >= 2 ? contRow_[ply - 2] : emptyRow;
     OrderingTables tables;
     tables.killers = &killers_;
     tables.history = &history_;
     tables.cont1 = cont1;
     tables.cont2 = cont2;
+    if (cont4 != emptyRow) tables.cont4 = cont4;
     tables.captures = feature::CaptureHistory ? &captureHistory_ : nullptr;
     if (feature::CounterMoves && prevReal) tables.counterMove = counterMoves_.moves[prevPiece][prevMove.to().index()];
     MovePicker mp(pos_, ttMove, ply, tables);
@@ -771,6 +776,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         if (quiet) {
             const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
             statScore += (*cont1)[pc][m.to().index()] + (*cont2)[pc][m.to().index()];
+            if (cont4 != emptyRow) statScore += (*cont4)[pc][m.to().index()];
         }
         const bool prunable = histScore < histLimit;
         if (!root && bestScore > -VALUE_TB_WIN_IN_MAX_PLY) {
@@ -933,6 +939,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
             if (cont1 != emptyRow) gravityUpdate((*cont1)[pc][m.to().index()], b);
             if (cont2 != emptyRow) gravityUpdate((*cont2)[pc][m.to().index()], b);
+            if (cont4 != emptyRow && !inCheck) gravityUpdate((*cont4)[pc][m.to().index()], b);  // SF11: not in check
         };
         if (!pos_.isTactical(bestMove)) {
             killers_.update(ply, bestMove);
