@@ -234,11 +234,7 @@ command SiCE starts normally with these settings, so a GUI can pass them as engi
 e.g. `sice --hash 256 --threads 4 --profile aggressive.txt`. Exit codes: 0 success,
 1 command failed, 2 invalid arguments.
 
-## Development
-
-Tickets are tracked in Linear.
-
-### Automatic builds
+## Automatic builds
 
 The GitHub Actions workflow `.github/workflows/ci.yml` builds SiCE for every push and pull
 request on
