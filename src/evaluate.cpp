@@ -150,10 +150,10 @@ struct Distances {
         }
     }
 };
-const Distances& dist() {
-    static const Distances d;
-    return d;
-}
+// Built during static initialisation (the Rodent tables it reads are constant-initialised), so
+// the hot evaluation paths do not pay for the guard of a function-local static.
+const Distances kDistances;
+inline const Distances& dist() { return kDistances; }
 
 std::atomic<int> gProgramSide{0};
 std::atomic<int> gKnowledge{100};  // FR-121, see setEvalKnowledge
@@ -397,6 +397,11 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     const int kingSq = b.kingSq[op];
     const U64 kingZone = kingAtt(rodent::kRoot[kingSq]);
     int mobMg = 0, mobEg = 0, flatMg = 0, flatEg = 0, tropism = 0;
+    // Accumulated in locals and written back at the end, so that the compiler can keep them in
+    // registers instead of storing to EData after every piece.
+    U64 allAtt = e.allAttacks[sd], nbrqAtt = e.nbrqAttacks[sd], nbrAtt = e.nbrAttacks[sd];
+    U64 chk[4] = {e.checks[sd][0], e.checks[sd][1], e.checks[sd][2], e.checks[sd][3]};
+    int att = e.att[sd];
 
     // Minor pieces of the defender in the king zone.
     static const int defenders[5] = {-5, 0, 3, 6, 9};
@@ -410,8 +415,8 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     const U64 qChecks = rChecks | bChecks;
     const U64 excluded = b.pcs[sd][0] | e.pawnTakes[op];
     auto zoneAttack = [&](U64 attack, EvalValue a1, EvalValue a2) {
-        e.att[sd] += P[a1] * popcnt(attack & ~e.pawnTakes[op]);
-        e.att[sd] += P[a2] * popcnt(attack & e.pawnTakes[op]);
+        att += P[a1] * popcnt(attack & ~e.pawnTakes[op]);
+        att += P[a2] * popcnt(attack & e.pawnTakes[op]);
     };
 
     // Piece terms (EXT-35): lines and outposts are summed and weighted with Lines and Outposts.
@@ -446,15 +451,15 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.nTrop[sq][kingSq];
         const U64 control = knightAtt(sq) & ~b.own[sd];
-        e.allAttacks[sd] |= knightAtt(sq);
-        e.nbrqAttacks[sd] |= control;
-        e.nbrAttacks[sd] |= control;
+        allAtt |= knightAtt(sq);
+        nbrqAtt |= control;
+        nbrAtt |= control;
         if (!(control & ~e.pawnTakes[op] & away)) pieceAdd(P[N_OWH_MG], P[N_OWH_EG]);
         reach(control, N_REACH_MG, N_REACH_EG);
         shielded(sq, N_SH_MG, N_SH_EG);
         outpost(rodent::pstKnightOutpost, sq);
-        if (control & nChecks) e.att[sd] += P[N_CHK];
-        e.checks[sd][0] |= control & nChecks;
+        if (control & nChecks) att += P[N_CHK];
+        chk[0] |= control & nChecks;
         zoneAttack(knightAtt(sq) & kingZone, N_ATT1, N_ATT2);
         const int cnt = popcnt(control & ~e.pawnTakes[op]);
         mobMg += rodent::n_mob_mg_decreasing[cnt];
@@ -468,9 +473,9 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.bTrop[sq][kingSq];
         const U64 control = bishopAtt(sq, b.occ);
-        e.nbrqAttacks[sd] |= control;
-        e.nbrAttacks[sd] |= control;
-        e.allAttacks[sd] |= control;
+        nbrqAtt |= control;
+        nbrAtt |= control;
+        allAtt |= control;
         if (!(control & away)) pieceAdd(P[B_OWH_MG], P[B_OWH_EG]);
         reach(control, B_REACH_MG, B_REACH_EG);
         shielded(sq, B_SH_MG, B_SH_EG);
@@ -485,9 +490,11 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
             const int v = P[B_OWN_P] * own + P[B_OPP_P] * opp;
             pieceAdd(v, v);
         }
-        if (control & bChecks) e.att[sd] += P[B_CHK];
-        e.checks[sd][1] |= control & bChecks;
-        zoneAttack(bishopAtt(sq, b.occ ^ b.pcs[sd][4]) & kingZone, B_ATT1, B_ATT2);
+        if (control & bChecks) att += P[B_CHK];
+        chk[1] |= control & bChecks;
+        // X-ray through own queens; the attack set only changes if one of them blocks a ray.
+        const U64 xray = (control & b.pcs[sd][4]) ? bishopAtt(sq, b.occ ^ b.pcs[sd][4]) : control;
+        zoneAttack(xray & kingZone, B_ATT1, B_ATT2);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::b_mob_mg_decreasing[cnt];
         mobEg += rodent::b_mob_eg_decreasing[cnt];
@@ -500,11 +507,11 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.rTrop[sq][kingSq];
         const U64 control = rookAtt(sq, b.occ);
-        e.nbrqAttacks[sd] |= control;
-        e.nbrAttacks[sd] |= control;
-        e.allAttacks[sd] |= control;
-        if (control & ~b.own[sd] & rChecks) e.att[sd] += P[R_CHK];
-        e.checks[sd][2] |= control & ~b.own[sd] & rChecks;
+        nbrqAtt |= control;
+        nbrAtt |= control;
+        allAtt |= control;
+        if (control & ~b.own[sd] & rChecks) att += P[R_CHK];
+        chk[2] |= control & ~b.own[sd] & rChecks;
         const U64 file = fileBB(sq);
         if (file & b.pcs[op][4]) linesMg += P[ROQ_MG], linesEg += P[ROQ_EG];  // enemy queen on the file
         if (!(file & b.pcs[sd][0])) {
@@ -516,7 +523,9 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
             linesMg += P[RSR_MG], linesEg += P[RSR_EG];  // 7th rank: pawns or the king cut off
             ++rooksOn7th;
         }
-        zoneAttack(rookAtt(sq, b.occ ^ (b.pcs[sd][3] | b.pcs[sd][4])) & kingZone, R_ATT1, R_ATT2);
+        const U64 straightOwn = b.pcs[sd][3] | b.pcs[sd][4];  // x-ray through own rooks and queens
+        const U64 xray = (control & straightOwn) ? rookAtt(sq, b.occ ^ straightOwn) : control;
+        zoneAttack(xray & kingZone, R_ATT1, R_ATT2);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::r_mob_mg_decreasing[cnt];
         mobEg += rodent::r_mob_eg_decreasing[cnt];
@@ -529,16 +538,16 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.qTrop[sq][kingSq];
         const U64 control = bishopAtt(sq, b.occ) | rookAtt(sq, b.occ);
-        e.allAttacks[sd] |= control;
-        e.nbrqAttacks[sd] |= control;
-        e.checks[sd][3] |= control & qChecks & ~b.own[sd];
+        allAtt |= control;
+        nbrqAtt |= control;
+        chk[3] |= control & qChecks & ~b.own[sd];
         if (control & qChecks) {
-            e.att[sd] += P[Q_CHK];
+            att += P[Q_CHK];
             U64 contact = control & qChecks & kingAtt(kingSq);
             while (contact) {  // contact check that does not lose material
                 const int to = popFirst(contact);
                 if (pos.seeGe(Move::make<Move::NORMAL>(Square(sq), Square(to)), 0)) {
-                    e.att[sd] += P[Q_CONTACT];
+                    att += P[Q_CONTACT];
                     break;
                 }
             }
@@ -546,7 +555,9 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         if ((bit(sq) & relRankBB(sd, 6)) && ((b.pcs[op][0] & relRankBB(sd, 6)) || (b.pcs[op][5] & relRankBB(sd, 7))))
             linesMg += P[QSR_MG], linesEg += P[QSR_EG];
         const U64 diag = b.pcs[sd][2] | b.pcs[sd][4], straight = b.pcs[sd][3] | b.pcs[sd][4];
-        zoneAttack((bishopAtt(sq, b.occ ^ diag) | rookAtt(sq, b.occ ^ straight)) & kingZone, Q_ATT1, Q_ATT2);
+        const U64 xray =
+            (control & (diag | straight)) ? bishopAtt(sq, b.occ ^ diag) | rookAtt(sq, b.occ ^ straight) : control;
+        zoneAttack(xray & kingZone, Q_ATT1, Q_ATT2);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::q_mob_mg_decreasing[cnt];
         mobEg += rodent::q_mob_eg_decreasing[cnt];
@@ -570,6 +581,11 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     if (rooksOn7th > 1) linesMg += P[RS2_MG], linesEg += P[RS2_EG];
     pieceAdd(percent(P[W_LINES], linesMg), percent(P[W_LINES], linesEg));
     pieceAdd(percent(P[W_OUTPOSTS], outpostMg), percent(P[W_OUTPOSTS], outpostEg));
+    e.allAttacks[sd] = allAtt;
+    e.nbrqAttacks[sd] = nbrqAtt;
+    e.nbrAttacks[sd] = nbrAtt;
+    for (int i = 0; i < 4; ++i) e.checks[sd][i] = chk[i];
+    e.att[sd] = att;
 }
 
 // Patterns (Rodent eval_patterns.cpp and EvalPin, EXT-35), all from fixed squares.
@@ -1182,11 +1198,11 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         egT[T_COMPLEXITY] = complexity(b, egSum);
     }
     const int knowledge = gKnowledge.load(std::memory_order_relaxed);
-    for (int t = 0; t < T_NUM; ++t) {
-        bl[t] = taper(mgT[t], egT[t], phase);
-        if (knowledge < 100 && t != T_MATERIAL && t != T_PST) bl[t] = bl[t] * knowledge / 100;  // FR-121
-        total += bl[t];
-    }
+    for (int t = 0; t < T_NUM; ++t) bl[t] = taper(mgT[t], egT[t], phase);
+    if (knowledge < 100)  // FR-121
+        for (int t = 0; t < T_NUM; ++t)
+            if (t != T_MATERIAL && t != T_PST) bl[t] = bl[t] * knowledge / 100;
+    for (int t = 0; t < T_NUM; ++t) total += bl[t];
     // Draw scaling of the stronger side (EXT-36).
     const int scale = !feature::DrawScaling ? 64
                       : total > 0           ? drawFactor(b, 0, rawPhase)
