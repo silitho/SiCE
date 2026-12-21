@@ -80,7 +80,8 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --target sice --parallel
 
-      - name: Build tuner (optional)
+      - name: Build tuner (optional, skip on Windows)
+        if: runner.os != 'Windows'
         run: cmake --build build --config Release --target tuner 2>/dev/null || echo "Tuner target not available"
 
       - name: Locate program
