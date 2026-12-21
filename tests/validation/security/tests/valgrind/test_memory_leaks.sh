@@ -5,9 +5,8 @@
 # Tool: Valgrind --leak-check=full
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-TIMEOUT=60
+source "$SCRIPT_DIR/../common.sh"
+TIMEOUT=120
 
 # Farben für Ausgabe
 RED='\033[0;31m'
@@ -20,7 +19,22 @@ PASSED=0
 FAILED=0
 TOTAL=0
 
+# Run the engine under Valgrind. A timeout or crash must never count as "no leak found".
+VG_BROKEN=""
+vg() {
+    timeout "$TIMEOUT" valgrind "$@"
+    local rc=$?
+    VG_BROKEN=""
+    if [ $rc -ne 0 ] && [ $rc -ne 1 ]; then VG_BROKEN="Exit-Code $rc (124 = Zeitüberschreitung)"; fi
+    return $rc
+}
+
 pass() {
+    if [ -n "$VG_BROKEN" ]; then
+        fail "$1" "Lauf nicht verwertbar: $VG_BROKEN"
+        VG_BROKEN=""
+        return
+    fi
     PASSED=$((PASSED + 1))
     TOTAL=$((TOTAL + 1))
     echo -e "${GREEN}✅ PASS${NC}: $1"
@@ -47,7 +61,7 @@ if ! command -v valgrind &> /dev/null; then
     echo "Valgrind ist nicht installiert."
     echo "Installation auf Ubuntu/Debian: sudo apt-get install valgrind"
     echo "Installation auf macOS: brew install valgrind"
-    exit 1
+    exit $SKIP_CODE
 fi
 
 # Prüfe ob Engine existiert
@@ -65,7 +79,7 @@ echo ""
 log "Test 1: Speicherleaks bei uci-Kommando"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< "uci\nquit" 2>&1
+vg --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nquit' 2>&1
 
 # Prüfe Exit-Code von Valgrind
 if [ $? -eq 1 ]; then
@@ -73,8 +87,8 @@ if [ $? -eq 1 ]; then
     log "Valgrind hat Speicherprobleme gefunden"
     
     # Prüfe auf Definitely Lost
-    if grep -q "definitely lost" "$VALGRIND_LOG"; then
-        fail "Definitely lost Speicher gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+    if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+        fail "Definitely lost Speicher gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
     else
         pass "Keine definitely lost Speicherlecks (nur possibly lost)"
     fi
@@ -93,11 +107,11 @@ echo ""
 log "Test 2: Speicherleaks bei Suche (go depth 10)"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< "uci\nsetoption name Threads value 1\nposition startpos\ngo depth 10\nquit" 2>&1
+vg --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nposition startpos\ngo depth 10\nquit' 2>&1
 
 if [ $? -eq 1 ]; then
-    if grep -q "definitely lost" "$VALGRIND_LOG"; then
-        fail "Definitely lost Speicher bei Suche gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+    if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+        fail "Definitely lost Speicher bei Suche gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
     else
         pass "Keine definitely lost Speicherlecks bei Suche"
     fi
@@ -112,11 +126,11 @@ echo ""
 log "Test 3: Speicherleaks bei mehreren Suchen"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 5\ngo depth 5\ngo depth 5\nquit' 2>&1
+vg --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo depth 5\ngo depth 5\ngo depth 5\nquit' 2>&1
 
 if [ $? -eq 1 ]; then
-    if grep -q "definitely lost" "$VALGRIND_LOG"; then
-        fail "Definitely lost Speicher bei mehreren Suchen gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+    if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+        fail "Definitely lost Speicher bei mehreren Suchen gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
     else
         pass "Keine definitely lost Speicherlecks bei mehreren Suchen"
     fi
@@ -131,11 +145,11 @@ echo ""
 log "Test 4: Speicherleaks bei ucinewgame"
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Hash value 64\nposition startpos\ngo depth 10\nucinewgame\nposition startpos\ngo depth 10\nquit' 2>&1
+vg --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name Hash value 64\nposition startpos\ngo depth 10\nucinewgame\nposition startpos\ngo depth 10\nquit' 2>&1
 
 if [ $? -eq 1 ]; then
-    if grep -q "definitely lost" "$VALGRIND_LOG"; then
-        fail "Definitely lost Speicher bei ucinewgame gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+    if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+        fail "Definitely lost Speicher bei ucinewgame gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
     else
         pass "Keine definitely lost Speicherlecks bei ucinewgame"
     fi
@@ -152,13 +166,13 @@ log "Test 5: Speicherleaks bei Buchladung"
 # Erstelle ein Test-Buch
 TEST_BOOK=$(mktemp).bin
 # Verwende ein bestehendes Buch oder überspringe
-if [ -f "$PROJECT_DIR/tests/data/test_book.bin" ]; then
+if [ -f "$PROJECT_DIR/tests/data/book_e4.bin" ]; then
     VALGRIND_LOG=$(mktemp)
-    timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name OwnBook value true\nsetoption name MainBookFile value tests/data/test_book.bin\nsetoption name Hash value 16\nposition startpos\ngo depth 5\nquit' 2>&1
+    vg --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name OwnBook value true\nsetoption name MainBookFile value '"$PROJECT_DIR"$'/tests/data/book_e4.bin\nsetoption name Hash value 16\nposition startpos\ngo depth 5\nquit' 2>&1
 
     if [ $? -eq 1 ]; then
-        if grep -q "definitely lost" "$VALGRIND_LOG"; then
-            fail "Definitely lost Speicher bei Buchladung gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+        if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+            fail "Definitely lost Speicher bei Buchladung gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
         else
             pass "Keine definitely lost Speicherlecks bei Buchladung"
         fi
@@ -168,8 +182,7 @@ if [ -f "$PROJECT_DIR/tests/data/test_book.bin" ]; then
     
     rm -f "$VALGRIND_LOG"
 else
-    log "Test-Buch nicht gefunden, überspringe Buchladungstest"
-    pass "Buchladungstest übersprungen (kein Test-Buch)"
+    log "SKIP: Test-Buch nicht gefunden"
 fi
 
 rm -f "$TEST_BOOK"
@@ -187,11 +200,11 @@ setoption name BishopValueMg value 330
 EOF
 
 VALGRIND_LOG=$(mktemp)
-timeout $TIMEOUT valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name PersonalityFile value '$TEST_PROFILE'\neval\nquit' 2>&1
+vg --leak-check=full --show-leak-kinds=all --error-exitcode=1 --log-file="$VALGRIND_LOG" "$ENGINE" <<< $'uci\nsetoption name PersonalityFile value '"$TEST_PROFILE"$'\neval\nquit' 2>&1
 
 if [ $? -eq 1 ]; then
-    if grep -q "definitely lost" "$VALGRIND_LOG"; then
-        fail "Definitely lost Speicher bei Profil-Ladung gefunden" "$(grep "definitely lost" "$VALGRIND_LOG")"
+    if grep -q "definitely lost: [1-9]" "$VALGRIND_LOG"; then
+        fail "Definitely lost Speicher bei Profil-Ladung gefunden" "$(grep "definitely lost: [1-9]" "$VALGRIND_LOG")"
     else
         pass "Keine definitely lost Speicherlecks bei Profil-Ladung"
     fi

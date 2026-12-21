@@ -3,7 +3,7 @@
 # Führt alle Valgrind-basierten Tests aus
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+source "$SCRIPT_DIR/../common.sh"
 
 # Farben für Ausgabe
 RED='\033[0;31m'
@@ -30,6 +30,7 @@ run_test() {
     
     if [ ! -f "$full_path" ]; then
         echo -e "${YELLOW}⚠️  Testskript nicht gefunden: $full_path${NC}"
+        FAILED=$((FAILED + 1))
         return
     fi
     
@@ -51,7 +52,7 @@ if ! command -v valgrind &> /dev/null; then
     echo "Installation auf macOS: brew install valgrind"
     echo ""
     echo -e "${YELLOW}⚠️  Valgrind-Tests können nicht ausgeführt werden${NC}"
-    exit 0
+    exit $SKIP_CODE
 fi
 
 # Führe alle Valgrind-Tests aus

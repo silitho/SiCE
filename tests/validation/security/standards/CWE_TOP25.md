@@ -104,7 +104,7 @@ if (square >= 0 && square < 64) {
 - Never pass user input directly to system() or exec()
 
 **Tests**:
-- `tests/validation/security/tests/input/test_file_path_validation.sh`
+- `tests/validation/security/tests/input/test_file_path_validation.sh` (not written yet)
 
 ---
 
@@ -203,8 +203,8 @@ if (piece) {
 
 **Tests**:
 - `tests/validation/security/tests/input/test_fen_validation.sh`
-- `tests/validation/security/tests/input/test_uci_validation.sh`
-- `tests/validation/security/tests/input/test_file_path_validation.sh`
+- `tests/validation/security/tests/input/test_uci_validation.sh` (not written yet)
+- `tests/validation/security/tests/input/test_file_path_validation.sh` (not written yet)
 - `fuzz_uci.cpp` (fuzzing)
 
 ---
@@ -251,7 +251,7 @@ if (piece) {
 - Restrict to allowed directories
 
 **Tests**:
-- `tests/validation/security/tests/input/test_file_path_validation.sh`
+- `tests/validation/security/tests/input/test_file_path_validation.sh` (not written yet)
 
 **Code Examples (Vulnerable)**:
 ```cpp
@@ -344,7 +344,7 @@ bool is_path_safe(const std::string& path) {
 - UndefinedBehaviorSanitizer for detection
 
 **Tests**:
-- `tests/validation/security/tests/integer/test_overflow.sh`
+- `tests/validation/security/tests/integer/test_overflow.sh` (not written yet)
 - `tests/validation/security/tests/static_analysis/run_sanitizers.sh`
 
 **Code Examples (Vulnerable)**:
@@ -431,7 +431,7 @@ int sum = a + b;
 - AddressSanitizer for detection
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_use_after_free.sh`
+- `tests/validation/security/tests/memory/test_use_after_free.sh` (not written yet)
 - `tests/validation/security/tests/static_analysis/run_sanitizers.sh`
 
 **Code Examples (Vulnerable)**:
@@ -511,7 +511,7 @@ pos->initialize();
 - Use environment variables or config files for sensitive data
 
 **Tests**:
-- `tests/validation/security/tests/static_analysis/run_secret_scan.sh`
+- `tests/validation/security/tests/static_analysis/run_secret_scan.sh` (not written yet)
 
 ---
 
@@ -544,7 +544,7 @@ pos->initialize();
 
 **Tests**:
 - `tests/validation/security/tests/concurrency/test_race_conditions.sh`
-- `tests/validation/security/tests/concurrency/test_deadlocks.sh`
+- `tests/validation/security/tests/concurrency/test_deadlocks.sh` (not written yet)
 - `tests/validation/security/tests/static_analysis/run_sanitizers.sh`
 
 **Code Examples (Vulnerable)**:

@@ -6,15 +6,14 @@
 #   ./run_security_tests.sh              # Alle Tests ausführen
 #   ./run_security_tests.sh --category input     # Nur Input-Tests
 #   ./run_security_tests.sh --category memory   # Nur Memory-Tests
-#   ./run_security_tests.sh --category static   # Nur Static Analysis-Tests
+#   ./run_security_tests.sh --category static_analysis   # Nur Static Analysis-Tests
 #   ./run_security_tests.sh --list       # Alle verfügbaren Tests auflisten
 
 # set -euo pipefail  # Kommentiert, um alle Tests auszufuehren auch wenn einer fehlschlaegt
 
 # Konfiguration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-ENGINE="$PROJECT_ROOT/build/sice"
+source "$SCRIPT_DIR/tests/common.sh"
 
 # Farben für Ausgabe
 RED='\033[0;31m'
@@ -28,21 +27,7 @@ TOTAL_TESTS=0
 PASSED_TESTS=0
 FAILED_TESTS=0
 SKIPPED_TESTS=0
-CRITICAL_ISSUES=0
-HIGH_ISSUES=0
-MEDIUM_ISSUES=0
-LOW_ISSUES=0
-
-# Test-Verzeichnisse
-TEST_DIRS=(
-    "input"
-    "memory"
-    "integer"
-    "concurrency"
-    "static_analysis"
-    "valgrind"
-    "fuzzing"
-)
+FAILED_IDS=""
 
 # Test-Definitionen (nur existierende Skripte, bash 3.2 kompatibel)
 # Format: "TestID|Titel|Kategorie|Priorität|Skriptpfad"
@@ -83,59 +68,41 @@ log_warning() {
 }
 
 # Funktion zum Ausführen eines einzelnen Tests
+# Exit-Code des Skripts: 0 = bestanden, 77 = übersprungen, sonst fehlgeschlagen
 run_test() {
     local test_id="$1"
     local test_title="$2"
     local test_category="$3"
     local test_priority="$4"
-    local test_script="$5"
-    local full_path="$SCRIPT_DIR/$test_script"
-    
-    # Prüfen ob das Skript existiert
-    if [ ! -f "$full_path" ]; then
-        log_warning "Testskript nicht gefunden: $full_path"
-        SKIPPED_TESTS=$((SKIPPED_TESTS + 1))
-        return 1
-    fi
-    
-    # Prüfen ob die Kategorie passt (falls angefordert)
+    local full_path="$SCRIPT_DIR/$5"
+    local rc
+
     if [ -n "$CATEGORY" ] && [ "$test_category" != "$CATEGORY" ]; then
         return 0
     fi
-    
+
     echo ""
     echo "=========================================="
     echo "Test: $test_id - $test_title"
     echo "Category: $test_category | Priority: $test_priority"
     echo "=========================================="
-    
-    TOTAL_TESTS=$((TOTAL_TESTS + 1))
-    
-    # Test ausführen
-    if [ -x "$full_path" ]; then
-        if bash "$full_path" 2>&1 | tee "$SCRIPT_DIR/results/${test_id}.log"; then
-            log_success "$test_id: $test_title - PASSED"
-            PASSED_TESTS=$((PASSED_TESTS + 1))
-            return 0
-        else
-            log_error "$test_id: $test_title - FAILED"
-            FAILED_TESTS=$((FAILED_TESTS + 1))
-            return 1
-        fi
-    else
-        log_error "$test_id: $test_title - NOT EXECUTABLE"
-        FAILED_TESTS=$((FAILED_TESTS + 1))
-        return 1
-    fi
-}
 
-# Funktion zum Erstellen des Results-Verzeichnisses
-init_results() {
-    if [ ! -d "$SCRIPT_DIR/results" ]; then
-        mkdir -p "$SCRIPT_DIR/results"
-    fi
-    if [ ! -d "$SCRIPT_DIR/results/logs" ]; then
-        mkdir -p "$SCRIPT_DIR/results/logs"
+    TOTAL_TESTS=$((TOTAL_TESTS + 1))
+
+    # PIPESTATUS: der Exit-Code des Tests zählt, nicht der von tee
+    bash "$full_path" </dev/null 2>&1 | tee "$SCRIPT_DIR/results/${test_id}.log"
+    rc=${PIPESTATUS[0]}
+
+    if [ "$rc" -eq 0 ]; then
+        log_success "$test_id: $test_title - PASSED"
+        PASSED_TESTS=$((PASSED_TESTS + 1))
+    elif [ "$rc" -eq "$SKIP_CODE" ]; then
+        log_warning "$test_id: $test_title - SKIPPED"
+        SKIPPED_TESTS=$((SKIPPED_TESTS + 1))
+    else
+        log_error "$test_id: $test_title - FAILED (exit code $rc)"
+        FAILED_TESTS=$((FAILED_TESTS + 1))
+        FAILED_IDS="$FAILED_IDS $test_id"
     fi
 }
 
@@ -184,24 +151,29 @@ list_tests() {
 parse_args() {
     CATEGORY=""
     LIST_ONLY=false
-    
-    for arg in "$@"; do
-        case "$arg" in
+
+    while [ $# -gt 0 ]; do
+        case "$1" in
             --category)
-                shift
-                CATEGORY="$1"
+                CATEGORY="${2:-}"
+                [ "$CATEGORY" = "static" ] && CATEGORY="static_analysis"
+                if ! printf '%s\n' "${TESTS[@]}" | cut -d'|' -f3 | grep -qx "$CATEGORY"; then
+                    log_error "Keine Tests in Kategorie '$CATEGORY'. Übersicht: $0 --list"
+                    exit 2
+                fi
+                shift 2
                 ;;
             --list)
                 LIST_ONLY=true
+                shift
                 ;;
             --help)
-                echo "Usage: $0 [OPTIONS]"
-                echo ""
-                echo "Options:"
-                echo "  --category <cat>   Run tests from specific category (input, memory, etc.)"
-                echo "  --list              List all available tests"
-                echo "  --help              Show this help"
+                echo "Usage: $0 [--category <name>] [--list] [--help]"
                 exit 0
+                ;;
+            *)
+                log_error "Unbekannte Option: $1"
+                exit 2
                 ;;
         esac
     done
@@ -216,7 +188,7 @@ main() {
         exit 0
     fi
     
-    init_results
+    mkdir -p "$SCRIPT_DIR/results"
     
     echo "=========================================="
     echo "SiCE - Security Test Runner"
@@ -254,13 +226,15 @@ main() {
     echo "Übersprungen:  $SKIPPED_TESTS ⚠️"
     echo "=========================================="
     
+    echo ""
     if [ $FAILED_TESTS -gt 0 ]; then
-        echo ""
-        log_error "Einige Security-Tests fehlgeschlagen!"
+        log_error "Fehlgeschlagen:$FAILED_IDS"
         exit 1
+    elif [ $PASSED_TESTS -eq 0 ]; then
+        log_warning "Kein Test wurde ausgeführt, es gibt kein Ergebnis."
+        exit $SKIP_CODE
     else
-        echo ""
-        log_success "Alle Security-Tests bestanden!"
+        log_success "Alle ausgeführten Security-Tests bestanden."
         exit 0
     fi
 }

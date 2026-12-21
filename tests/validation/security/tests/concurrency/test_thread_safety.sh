@@ -6,8 +6,7 @@
 # CERT: CONC01-CPP, CONC04-CPP
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
+source "$SCRIPT_DIR/../common.sh"
 TIMEOUT=30
 
 # Farben für Ausgabe
@@ -92,7 +91,7 @@ log "Test 3: Gleichzeitige Suchen (CON-001: Race Condition Detection)"
 
 # Starte zwei Suchen parallel und prüfe, ob beide erfolgreich enden
 # Dies ist ein einfacher Test für Race Conditions
-(
+{
     echo -e "uci\nsetoption name Threads value 2\nsetoption name Hash value 32\nposition startpos\ngo depth 8" | timeout $TIMEOUT "$ENGINE" > /tmp/sice_test1.log 2>&1 &
     PID1=$!
     echo -e "uci\nsetoption name Threads value 2\nsetoption name Hash value 32\nposition startpos\ngo depth 8" | timeout $TIMEOUT "$ENGINE" > /tmp/sice_test2.log 2>&1 &
@@ -114,7 +113,7 @@ log "Test 3: Gleichzeitige Suchen (CON-001: Race Condition Detection)"
     fi
     
     rm -f /tmp/sice_test1.log /tmp/sice_test2.log
-)
+}
 
 # Test 4: Thread-Voting (EXT-03)
 echo ""
@@ -145,11 +144,11 @@ log "Test 6: Lazy SMP Skalierung (SRC-07)"
 
 # NPS mit Threads=1
 output_1_nps=$(echo -e "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nposition startpos\ngo movetime 3000" | timeout $TIMEOUT "$ENGINE" 2>&1)
-nps_1=$(echo "$output_1_nps" | grep -oP 'nps \K[0-9]+' | tail -1)
+nps_1=$(echo "$output_1_nps" | sed -n 's/.* nps \([0-9]*\).*/\1/p' | tail -1)
 
 # NPS mit Threads=4
 output_4_nps=$(echo -e "uci\nsetoption name Threads value 4\nsetoption name Hash value 64\nposition startpos\ngo movetime 3000" | timeout $TIMEOUT "$ENGINE" 2>&1)
-nps_4=$(echo "$output_4_nps" | grep -oP 'nps \K[0-9]+' | tail -1)
+nps_4=$(echo "$output_4_nps" | sed -n 's/.* nps \([0-9]*\).*/\1/p' | tail -1)
 
 if [ -n "$nps_1" ] && [ -n "$nps_4" ] && [ "$nps_4" -gt "$nps_1" ]; then
     # Prüfe Skalierung (sollte mindestens 1.5x sein für NFR-08)
@@ -183,22 +182,18 @@ echo ""
 log "Test 8: Thread-Safety bei Hash-Änderung während Suche"
 
 # Starte Suche und ändere Hash währenddessen
-output_hash=$(echo -e "uci\nsetoption name Threads value 4\nsetoption name Hash value 64\nposition startpos\ngo infinite\n" | (
+output_hash=$( (
+    echo -e "uci\nsetoption name Threads value 4\nsetoption name Hash value 64\nposition startpos\ngo infinite"
     sleep 1
     echo "setoption name Hash value 128"
     sleep 1
-    echo "stop"
+    echo -e "stop\nisready\nquit"
 ) | timeout $TIMEOUT "$ENGINE" 2>&1)
 
-if echo "$output_hash" | grep -q "bestmove"; then
+if echo "$output_hash" | grep -q "bestmove" && echo "$output_hash" | grep -q "readyok"; then
     pass "Hash-Änderung während Suche funktioniert"
 else
-    # stop sollte trotzdem bestmove ausgeben
-    if echo "$output_hash" | grep -q "stop"; then
-        pass "Hash-Änderung während Suche (stop erkannt)"
-    else
-        fail "Hash-Änderung während Suche fehlgeschlagen" "$output_hash"
-    fi
+    fail "Hash-Änderung während Suche fehlgeschlagen" "$(echo "$output_hash" | tail -3)"
 fi
 
 # Zusammenfassung

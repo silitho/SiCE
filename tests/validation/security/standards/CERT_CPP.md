@@ -50,7 +50,7 @@ uint64_t node_count = 0;
 
 **Tests**:
 - `tests/validation/security/tests/static_analysis/run_clang_tidy.sh` (implicit-conversion)
-- `tests/validation/security/tests/integer/test_signed_unsigned.sh`
+- `tests/validation/security/tests/integer/test_signed_unsigned.sh` (not written yet)
 
 ---
 
@@ -154,7 +154,7 @@ std::vector<int> buffer(100);
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_type_safety.sh`
+- `tests/validation/security/tests/memory/test_type_safety.sh` (not written yet)
 - `tests/validation/security/tests/static_analysis/run_clang_tidy.sh`
 
 #### EXP35-C: Do not modify objects with temporary lifetime
@@ -189,7 +189,7 @@ size_t hash = hasher(pos);
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_pointer_casting.sh`
+- `tests/validation/security/tests/memory/test_pointer_casting.sh` (not written yet)
 
 #### EXP37-C: Call functions with the correct number and type of arguments
 **SiCE Relevance**: Medium  
@@ -240,7 +240,7 @@ uint64_t shifted = bitboard << 1; // Well-defined
 ```
 
 **Tests**:
-- `tests/validation/security/tests/integer/test_bitwise_signed.sh`
+- `tests/validation/security/tests/integer/test_bitwise_signed.sh` (not written yet)
 - `tests/validation/security/tests/static_analysis/run_clang_tidy.sh`
 
 #### EXP46-C: Do not use a value of a signed integer type in a bitwise operation
@@ -342,7 +342,7 @@ std::ifstream file(path, std::ios::binary);
 ```
 
 **Tests**:
-- `tests/validation/security/tests/input/test_file_path_validation.sh`
+- `tests/validation/security/tests/input/test_file_path_validation.sh` (not written yet)
 
 #### FIO01-C: Be careful using functions that use file names for identification
 **SiCE Relevance**: **High** (Same as FIO00-C)
@@ -356,7 +356,7 @@ std::ifstream file(path, std::ios::binary);
 - Log file writing
 
 **Tests**:
-- `tests/validation/security/tests/concurrency/test_file_locks.sh`
+- `tests/validation/security/tests/concurrency/test_file_locks.sh` (not written yet)
 
 #### FIO03-C: Do not use file names as entry points into the program
 **SiCE Relevance**: Medium  
@@ -388,7 +388,7 @@ if (!file.is_open()) return;
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_resource_leaks.sh`
+- `tests/validation/security/tests/memory/test_resource_leaks.sh` (not written yet)
 
 #### FIO05-C: Identify files using multiple file descriptors
 **SiCE Relevance**: Low  
@@ -424,7 +424,7 @@ int fd = open("sice.hash", O_CREAT | O_WRONLY, 0600);
 **SiCE Impact**: All file operations
 
 **Tests**:
-- `tests/validation/security/tests/input/test_file_path_validation.sh`
+- `tests/validation/security/tests/input/test_file_path_validation.sh` (not written yet)
 
 #### FIO10-C: Use a safe and secure method for handling file names
 **SiCE Relevance**: **High**  
@@ -494,7 +494,7 @@ void set_threads(int threads) {
 ```
 
 **Tests**:
-- `tests/validation/security/tests/integer/test_range_validation.sh`
+- `tests/validation/security/tests/integer/test_range_validation.sh` (not written yet)
 
 #### INT01-C: Use explicit signedness for integers
 **SiCE Relevance**: **Critical**  
@@ -721,7 +721,7 @@ ptr = nullptr; // Prevent double free
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_double_free.sh`
+- `tests/validation/security/tests/memory/test_double_free.sh` (not written yet)
 
 #### MEM06-C: Do not use invalid pointer, reference, or handle values
 **SiCE Relevance**: **Critical**  
@@ -756,7 +756,7 @@ void func() {
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_memory_leaks.sh`
+- `tests/validation/security/tests/memory/test_memory_leaks.sh` (not written yet)
 
 #### MEM08-C: Ensure that pointer arithmetic does not reference invalid memory
 **SiCE Relevance**: **High** (Same as MEM02-C)
@@ -839,7 +839,7 @@ ptr = nullptr;
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_use_after_free.sh`
+- `tests/validation/security/tests/memory/test_use_after_free.sh` (not written yet)
 
 #### MEM31-C: Ensure that memory is not freed until all references are invalidated
 **SiCE Relevance**: **Critical** (Same as MEM30-C)
@@ -923,7 +923,7 @@ auto arr = std::make_unique<int[]>(10);
 ```
 
 **Tests**:
-- `tests/validation/security/tests/memory/test_new_delete.sh`
+- `tests/validation/security/tests/memory/test_new_delete.sh` (not written yet)
 
 #### MEM51-CPP: Properly handle allocation failures
 **SiCE Relevance**: Medium  
@@ -995,7 +995,7 @@ buffer[sizeof(buffer) - 1] = '\0';
 ```
 
 **Tests**:
-- `tests/validation/security/tests/input/test_string_safety.sh`
+- `tests/validation/security/tests/input/test_string_safety.sh` (not written yet)
 
 #### STR01-CPP: Do not use `std::sprintf`
 **SiCE Relevance**: **High**  
@@ -1306,7 +1306,7 @@ void thread2() {
 ```
 
 **Tests**:
-- `tests/validation/security/tests/concurrency/test_deadlocks.sh`
+- `tests/validation/security/tests/concurrency/test_deadlocks.sh` (not written yet)
 
 #### CONC01-CPP: Lock the correct mutex
 **SiCE Relevance**: **High**  

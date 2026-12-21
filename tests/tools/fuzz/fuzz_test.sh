@@ -4,7 +4,7 @@
 # SPEC: ERR-07 - Robustheit: 10.000 zufällige, teils ungültige Befehlszeilen
 # führen zu keinem Absturz; danach antwortet `isready` mit `readyok`.
 
-PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TIMEOUT=60
 
@@ -33,15 +33,14 @@ echo ""
 echo "🧪 Testing engine robustness..."
 START_TIME=$(date +%s)
 
-# Führe alle Befehle aus und prüfe auf Absturz
-if timeout $TIMEOUT bash -c "cat $COMMAND_FILE | $ENGINE > /dev/null 2>&1"; then
-    EXIT_CODE=$?
-    
-    # Nach allen Befehlen: isready senden
-    echo ""
-    echo "📋 Sending 'isready' after fuzz test..."
-    isready_output=$(echo "isready" | timeout 5 "$ENGINE" 2>&1)
-    
+# Alle Befehle in einer Sitzung ausführen und danach isready senden (ERR-07).
+# "quit" wird entfernt, sonst endet die Engine schon nach wenigen Befehlen.
+OUTPUT_FILE=$(mktemp)
+trap 'rm -f "$COMMAND_FILE" "$OUTPUT_FILE"' EXIT
+if { echo uci; grep -vx "quit" "$COMMAND_FILE"; printf 'stop\nisready\nquit\n'; } |
+    timeout $TIMEOUT "$ENGINE" > "$OUTPUT_FILE" 2>&1; then
+    isready_output=$(tail -1 "$OUTPUT_FILE")
+
     if echo "$isready_output" | grep -q "readyok"; then
         END_TIME=$(date +%s)
         ELAPSED=$((END_TIME - START_TIME))
