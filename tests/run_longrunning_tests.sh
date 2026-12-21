@@ -1,10 +1,10 @@
 #!/bin/bash
-# SiCE - Langlebige Tests Runner (Performance + Timing)
+# SiCE - Long-running Tests Runner (Performance + Timing)
 # Führt alle Langläufer-Tests aus, die zu lange für den Haupt-Test-Runner dauern
-# Ausführung: ./tests/run_langlebige_tests.sh
+# Ausführung: ./tests/run_longrunning_tests.sh
 
 echo "=============================================="
-echo "SiCE - Langlebige Tests (Performance + Timing)"
+echo "SiCE - Long-running Tests (Performance + Timing)"
 echo "=============================================="
 echo ""
 echo "Hinweis: Diese Tests dauern mehrere Minuten pro Test"
@@ -43,7 +43,7 @@ else
 fi
 
 echo "=============================================="
-echo "Langlebige Tests - Zusammenfassung"
+echo "Long-running Tests - Summary"
 echo "=============================================="
 echo "Performance-Tests und Timing-Tests wurden getrennt ausgeführt."
 echo "Prüfen Sie die einzelnen Ausgaben oben für Details."
