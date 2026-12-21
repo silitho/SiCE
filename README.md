@@ -214,6 +214,7 @@ sice [options] [command [arguments]]
 | `--book <file>` | Opening book (`MainBookFile`, sets `OwnBook` = true). |
 | `--syzygy <path>` | Syzygy tablebase folder(s) (`SyzygyPath`). |
 | `--option "<name>=<value>"` | Set any UCI option; repeatable. |
+| `--config <file>` | Read this startup file instead of `sice.ini` / `~/.sice.ini`; exit code 2 if it cannot be read. |
 | `--no-ini` | Do not read the startup file `sice.ini` (next to the program) or `~/.sice.ini`. |
 
 | Command | Effect |

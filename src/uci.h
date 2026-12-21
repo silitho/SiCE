@@ -37,7 +37,8 @@ class Engine {
     int commandLine(int argc, char** argv);
     // FR-128: reads sice.ini next to the program or ~/.sice.ini (first found) before the command
     // line is applied; its values become the reported defaults. Returns the file read or "".
-    std::string loadStartupFile();
+    // FR-167: with a path (--config <file>) only that file is read.
+    std::string loadStartupFile(const std::string& path = std::string());
 
     Position& position() { return pos_; }
     SearchManager& search() { return search_; }

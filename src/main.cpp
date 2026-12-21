@@ -13,15 +13,30 @@ int main(int argc, char** argv) {
     sice::setExecutablePath(argc > 0 ? argv[0] : nullptr);
     sice::Engine engine;
     bool readIni = true;  // FR-128: sice.ini unless --no-ini (--help and --version never need it)
+    bool helpOrVersion = false;
+    bool hasConfig = false;  // FR-167: --config <file> replaces the automatic search
+    std::string configFile;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a.empty() || a[0] != '-') break;  // a command: its arguments are not options
-        if (a == "--no-ini" || a == "-h" || a == "--help" || a == "-v" || a == "--version") readIni = false;
+        if (a == "--no-ini") readIni = false;
+        if (a == "-h" || a == "--help" || a == "-v" || a == "--version") helpOrVersion = true;
+        if (a == "--config" && i + 1 < argc) {
+            hasConfig = true;
+            configFile = argv[i + 1];
+        }
         if (a == "--hash" || a == "--threads" || a == "--profile" || a == "--book" || a == "--syzygy" ||
-            a == "--option")
+            a == "--option" || a == "--config")
             ++i;  // skip the value
     }
-    if (readIni) engine.loadStartupFile();
+    if (!helpOrVersion && hasConfig) {
+        if (configFile.empty() || engine.loadStartupFile(configFile).empty()) {
+            std::cerr << "error: cannot read config file " << configFile << "\ntry 'sice --help'" << std::endl;
+            return 2;
+        }
+    } else if (!helpOrVersion && readIni) {
+        engine.loadStartupFile();
+    }
     if (argc > 1) {
         const int rc = engine.commandLine(argc, argv);
         if (rc >= 0) return rc;
