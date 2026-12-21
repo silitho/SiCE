@@ -9,7 +9,7 @@
 # Usage: ./test_nfr09_elo_3000.sh [games, default 1000] [concurrency, default 1]
 # Fewer than 1000 games give no verdict. Exit code: 0 pass, 1 fail, 2 no verdict.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-python3 "$DIR/tools/run_match.py" sice_vs_stockfish --opponent-elo 3000 --target-elo 3000 \
+python3 "$DIR/tools/run_match.py" sice_vs_stockfish --manager fastchess --opponent-elo 3000 --target-elo 3000 \
     --tc 10+0.1 --games "${1:-1000}" --concurrency "${2:-1}"
 RESULT=$?
 case $RESULT in
