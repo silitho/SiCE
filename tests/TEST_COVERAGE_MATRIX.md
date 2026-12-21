@@ -32,8 +32,8 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | **Werkzeuge** | 7 | 7 | 100% | ✅ |
 | **Fehlerbehandlung** | 7 | 7 | 100% | ✅ |
 | **NFR** | 10 | 6 | 60% | ⚠️ |
-| **EXT (P2)** | 56+ | 45+ | 80%+ | ⚠️ |
-| **Gesamt** | **~180** | **~161** | **~89%** | **⚠️** |
+| **EXT (P2)** | 64 | 53 | 83% | ⚠️ |
+| **Gesamt** | **~189** | **~170** | **~90%** | **⚠️** |
 
 ---
 
@@ -253,7 +253,18 @@ Diese Matrix zeigt, welche SPEC-Anforderungen durch welche Tests abgedeckt sind.
 | EXT-23 | XBoard/CECP | xboard/test_ext23_xboard.sh | ✅ | tests/xboard/ |
 | EXT-24 | Buch aus PGN | book_from_pgn/test_ext24.sh | ✅ | tests/book_from_pgn/ |
 | EXT-25 | annotate-Befehl | annotate/test_ext_25_basic.sh | ✅ | tests/annotate/ |
+| EXT-26 | History-Tabellen | search/test_ext_26_history.sh | ✅ | tests/search/ | **NEU**
 | EXT-27 | Syzygy-Steuerung | syzygy/test_ext_27_syzygy_control.sh | ✅ | tests/syzygy/ | **NEU**
+| EXT-28 | Tuner-Daten & Gradienten-Tuning | tuner/test_ext_28_tuner.sh | ❌ | — | **FEHLT**
+| EXT-29 | Singular Extensions | search/test_ext_29_singular.sh | ✅ | tests/search/ | **NEU**
+| EXT-30 | ProbCut | search/test_ext_30_probcut.sh | ✅ | tests/search/ | **NEU**
+| EXT-31 | Internal Iterative Reduction | search/test_ext_31_iir.sh | ✅ | tests/search/ | **NEU**
+| EXT-34 | Drohungen und Raum | eval/test_ext_34_threats.sh | ✅ | tests/eval/ | **NEU**
+| EXT-35 | Figurenterme und Muster | eval/test_ext_35_pieces.sh | ✅ | tests/eval/ | **NEU**
+| EXT-36 | Remis-Skalierung und Matthilfe | eval/test_ext_36_draw.sh | ✅ | tests/eval/ | **NEU**
+| EXT-37 | Erkennung kommender Wiederholungen | search/test_ext_37_repetition.sh | ✅ | tests/search/ | **NEU**
+| EXT-38 | Komplexität im Endspiel | eval/test_ext_38_complexity.sh | ✅ | tests/eval/ | **NEU**
+| EXT-39 | Bullet-Korrektur | timing/test_ext_39_bullet.sh | ✅ | tests/timing/ | **NEU**
 | EXT-40 | Analysemodus | uci/test_ext_40_analyse_mode.sh | ✅ | tests/uci/ | **NEU**
 | EXT-43 | Buch-Lernen | book_learning/test_ext_43_basic.sh | ✅ | tests/book_learning/ |
 | EXT-50 | Swindle | swindle/test_ext_50_basic.sh | ✅ | tests/swindle/ |
