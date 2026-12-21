@@ -21,7 +21,7 @@
   },
   "engine configurations" : 
   {
-    "path" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/engines.json",
+    "path" : "./engines.json",
     "update" : false
   },
   "game adjudication" : 
@@ -47,7 +47,7 @@
       "guide" : "one file: if false, games are stored in multi files using game indexes as surfix; game title surfix: use players names, results for file name surfix, affective only when 'one file' is false; separate by sides: each side has different logs",
       "mode" : true,
       "one file" : false,
-      "path" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/logengine.txt",
+      "path" : "logengine.txt",
       "separate by sides" : false,
       "show time" : true
     },
@@ -57,13 +57,13 @@
       "guide" : "one file: if false, games are stored in multi files using game indexes as surfix; game title surfix: use players names, results for file name surfix, affective only when 'one file' is false; rich info: log more info such as scores, depths, elapses",
       "mode" : true,
       "one file" : true,
-      "path" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/games.pgn",
+      "path" : "games.pgn",
       "rich info" : true
     },
     "result" : 
     {
       "mode" : true,
-      "path" : "/Users/michael_erdmann/Projekte/SiCE/tests/tournaments/logresult.txt"
+      "path" : "logresult.txt"
     }
   },
   "openings" : 
@@ -133,9 +133,9 @@
   },
   "players" : 
   [
-    "Arasan v24.2.2",
-    "SiCE 0.3.21",
-    "Stockfish 19"
+    "Arasan",
+    "SiCE",
+    "Stockfish"
   ],
   "time control" : 
   {

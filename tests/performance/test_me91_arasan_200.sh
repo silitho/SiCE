@@ -2,8 +2,8 @@
 # SiCE - ME-91: 200 Partien gegen Arasan
 # User-Anforderung: "spiele auch 200 partien gegen arasan"
 
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tournaments" || exit 1
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$PROJECT_DIR/tests/validation/tournaments" || exit 1
 ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TOURNAMENT_ENGINES_DIR="$PROJECT_DIR/tests/validation/tournaments/engines"
 ARASAN="$TOURNAMENT_ENGINES_DIR/arasan/arasan"
