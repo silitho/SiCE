@@ -1,14 +1,14 @@
 #!/bin/bash
 # SiCE - Long-running Tests Runner (Performance + Timing)
-# Führt alle Langläufer-Tests aus, die zu lange für den Haupt-Test-Runner dauern
-# Ausführung: ./tests/run_longrunning_tests.sh
+# Executes all long-running tests that take too long for the main test runner
+# Usage: ./tests/run_longrunning_tests.sh
 
 echo "=============================================="
 echo "SiCE - Long-running Tests (Performance + Timing)"
 echo "=============================================="
 echo ""
-echo "Hinweis: Diese Tests dauern mehrere Minuten pro Test"
-echo "Sie wurden aus dem Haupt-Test-Runner entfernt, um automatisierte Läufe zu beschleunigen."
+echo "Note: These tests take several minutes per test"
+echo "They have been removed from the main test runner to speed up automated runs."
 echo ""
 
 # Performance-Tests
@@ -38,12 +38,12 @@ if [ -f "./tests/timing/run_all_timing_tests.sh" ]; then
     fi
     echo ""
 else
-    echo "⚠️  Timing-Tests: Skript nicht gefunden (./tests/timing/run_all_timing_tests.sh)"
+    echo "⚠️  Timing-Tests: Script not found (./tests/timing/run_all_timing_tests.sh)"
     echo ""
 fi
 
 echo "=============================================="
 echo "Long-running Tests - Summary"
 echo "=============================================="
-echo "Performance-Tests und Timing-Tests wurden getrennt ausgeführt."
-echo "Prüfen Sie die einzelnen Ausgaben oben für Details."
+echo "Performance tests and timing tests were executed separately."
+echo "Check the individual outputs above for details."
