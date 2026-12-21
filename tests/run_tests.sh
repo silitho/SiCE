@@ -363,6 +363,18 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 run_test "EXT-39: Bullet-Korrektur" "$PROJECT_DIR/tests/timing/test_ext_39_bullet.sh" "EXT-39"
 
 # ========================================================================
+# EXT-Tests: Phase 2 - Mittelpriorität
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Phase 2 - Mittelpriorität (EXT-28, EXT-42, EXT-44)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-28: Tuner-Daten & Gradienten-Tuning" "$PROJECT_DIR/tests/tuner/test_ext_28_tuner.sh" "EXT-28"
+run_test "EXT-42: Modus ohne Syzygy" "$PROJECT_DIR/tests/syzygy/test_ext_42_no_syzygy.sh" "EXT-42"
+run_test "EXT-44: Bitbases in Suche" "$PROJECT_DIR/tests/bitbases/test_ext_44_bitbases.sh" "EXT-44"
+
+# ========================================================================
 # Stellungslernen (EXT-56)
 # ========================================================================
 echo ""
