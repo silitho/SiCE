@@ -399,6 +399,16 @@ run_test "EXT-51: Vorgabepartien und Trainingsmodus" "$PROJECT_DIR/tests/cli/tes
 run_test "EXT-55: Menschliche Fehler" "$PROJECT_DIR/tests/strength/test_ext_55_human_errors.sh" "EXT-55"
 
 # ========================================================================
+# EXT-Tests: Phase 4 - 100% Abdeckung
+# ========================================================================
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "EXT-TESTS: Phase 4 - 100% Abdeckung (EXT-46)"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+run_test "EXT-46: Werkzeug zur Elo-Kalibrierung" "$PROJECT_DIR/tests/tools/test_ext_46_elo_calibration.sh" "EXT-46"
+
+# ========================================================================
 # Stellungslernen (EXT-56)
 # ========================================================================
 echo ""
