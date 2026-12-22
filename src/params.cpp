@@ -184,6 +184,7 @@ void EvalParams::setDefaults() {
     secondaryPstStyle = 1;
     tempoMg = 14;
     tempoEg = 7;
+    dynamism = 100;
     recalculate();
 }
 
@@ -295,6 +296,8 @@ void registerEvalOptions(Options& opts) {
         const auto v = static_cast<EvalValue>(i);
         addSpin(opts, p.profileName, p.def, p.min, p.max, false, [v](int x) { evalParams.values[v] = x; });
     }
+    // Not a Rodent parameter: one weight for all dynamic terms (FR-153, SPEC EXT-77).
+    addSpin(opts, "Dynamism", 100, 0, 200, false, [](int x) { evalParams.dynamism = x; });
     addSpin(opts, "PrimaryPstStyle", 0, 0, 4, false, [](int x) { evalParams.primaryPstStyle = x; });
     addSpin(opts, "SecondaryPstStyle", 1, 0, 4, false, [](int x) { evalParams.secondaryPstStyle = x; });
 
