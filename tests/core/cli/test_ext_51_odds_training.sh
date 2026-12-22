@@ -1,67 +1,32 @@
 #!/bin/bash
+# EXT-51 odds games and training mode
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-# SiCE - EXT-51: Vorgabepartien und Trainingsmodus Test
-# 
-# Testet: new odds und train Befehle im Konsolenmodus
-# SPEC: EXT-51 (FR-123, FR-133, ME-114)
-# AK: new odds setzt Figur vor, train on/off funktioniert
-
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
-
-ENGINE="${SICE_ENGINE:-${PROJECT_ROOT}/build/sice}"
-
-# Farben für Ausgabe
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Test-Header
-TEST_NAME="EXT-51: Vorgabepartien und Trainingsmodus"
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: ${TEST_NAME}${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-# Prüfe ob Binary existiert
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: odds Befehle verfügbar
-echo -e "${YELLOW}Test: odds Befehle verfügbar${NC}"
-output=$("${ENGINE}" 2>&1)
-if echo "$output" | grep -q "odds\|new odds"; then
-    echo -e "${GREEN}PASS: odds Befehle verfügbar${NC}"
-else
-    echo -e "${YELLOW}INFO: odds Befehle nicht in Hilfe gelistet${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-51  new odds"
+while IFS='|' read -r p f c; do
+    out="$(con "new odds $p")"
+    has "$p: position" "$out" "^Fen: $f\$"
+    has "$p: contempt +$c" "$out" "^Odds game: SiCE plays Black without the .*, contempt \\+$c"
+done <<'T'
+queen|rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1|150
+rook|1nbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQk - 0 1|100
+knight|r1bqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1|60
+pawn|rnbqkbnr/ppppp1pp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1|20
+T
+has "unknown piece" "$(con "new odds king")" '^Unknown odds piece: '
+eq "new ends the odds game" "$(con "new odds queen" new fen | tail -1)" "$STARTFEN"
+section "EXT-51  train"
+py <<'P'
+from uciclient import *
+e = Engine(args=("--option", "RandomSeed=1"), std=False)   # the answer to e4 is random otherwise
+e.send("new odds knight"); e.send("level depth 6")
+e.send("e4"); _, l, _ = e.wait("^SiCE plays", 15); check("SiCE answers e4", l is not None)
+e.send("train on ms 400")   # not earlier: its search would change the answer to e4
+e.wait("^Side to move", 3); e.send("fen"); before = e.wait("^[^ ]*/[^ ]* w ", 5)[1]
+e.send("Ba6"); _, l, _ = e.wait("^(Training: this move loses about|SiCE plays)", 15)
+check("Ba6 is reported and not answered", l is not None and l.startswith("Training:"), l)
+e.send("undo"); e.wait("^Side to move", 5); e.send("fen"); after = e.wait("^[^ ]*/[^ ]* w ", 5)[1]
+check("undo gives the position before Ba6", before is not None and before == after, after)
+e.quit()
+P
+finish

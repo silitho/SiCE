@@ -1,68 +1,13 @@
 #!/bin/bash
+# EXT-47 safe checks in king safety
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-# SiCE - EXT-47: Sichere Schachs in der Königssicherheit Test
-# 
-# Testet: Sichere Schachfelder in King Safety Term
-# SPEC: EXT-47 (FR-25, ME-104)
-# AK: eval zeigt den Effekt im Term King, Elo nicht schwächer
-
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
-
-ENGINE="${SICE_ENGINE:-${PROJECT_ROOT}/build/sice}"
-
-# Farben für Ausgabe
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Test-Header
-TEST_NAME="EXT-47: Sichere Schachs in Königssicherheit"
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: ${TEST_NAME}${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-# Prüfe ob Binary existiert
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: eval Befehl verfügbar
-echo -e "${YELLOW}Test: eval Befehl verfügbar${NC}"
-output=$("${ENGINE}" eval 2>&1 || true)
-exit_code=$?
-if [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 1 ]; then
-    echo -e "${GREEN}PASS: eval Befehl führt aus (Exit-Code: $exit_code)${NC}"
-else
-    echo -e "${YELLOW}INFO: eval Befehl - Exit-Code: $exit_code${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-47"
+has "compile switch is on" "$(cat "$PROJECT_DIR/src/evaluate.cpp")" 'constexpr bool SafeChecks = true;'
+# The white queen has safe checks on the open black king; without the queen there are none.
+F="r4rk1/pp6/8/8/8/3Q4/PP3PPP/R4RK1 w - - 0 1"
+a="$(term "$(sice eval "$F")" "King safety" mg)"
+b="$(term "$(sice --option "OwnAttack=0" --option "OppAttack=0" eval "$F")" "King safety" mg)"
+ok "the attack is part of King safety ($a with, $b without attack weight)" test "$a" -gt "$b"
+skip "effect on playing strength: SPEC asks for 300 games"
+finish

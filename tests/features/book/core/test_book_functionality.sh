@@ -1,187 +1,55 @@
 #!/bin/bash
-# SiCE - Buch-Tests (BOK-01 bis BOK-08)
-# Teste alle Polyglot-Buch-Funktionen mit den neuen Büchern
-# SPEC: §8
+# BOK-01 to BOK-08 opening book
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/common.sh"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
-ENGINE="$PROJECT_DIR/build/sice"
-BOOKS_DIR="$PROJECT_DIR/books"
-# The big books are not in Git. Without them (GitHub) the small test book is used.
-MAIN_BOOK="$BOOKS_DIR/Perfect2019.bin"
-[ -f "$MAIN_BOOK" ] || MAIN_BOOK="$PROJECT_DIR/tests/data/book_e4.bin"
-TIMEOUT=10
+E4=("setoption name OwnBook value true" "setoption name MainBookFile value $DATA/book_e4.bin")
+A3=("setoption name OwnBook value true" "setoption name MainBookFile value $DATA/book_e4_a3.bin")
+section "BOK-01  keys of Anhang D"
+while IFS='|' read -r moves key; do
+    case "$moves" in \#*) continue ;; esac
+    key="$(echo $key)"; moves="$(echo $moves)"; [ -z "$key" ] && continue
+    eq "${moves:-start position}" "$(uci "position startpos${moves:+ moves $moves}" d | sed -n 's/^Key: //p')" "$key"
+done < "$DATA/polyglot_keys.txt"
 
-PASS=0
-FAIL=0
-SKIP=0
-TOTAL=0
-
-pass() {
-    echo "  ✅ PASS: $1"
-    ((PASS++))
-    ((TOTAL++))
-}
-
-fail() {
-    echo "  ❌ FAIL: $1"
-    ((FAIL++))
-    ((TOTAL++))
-}
-
-skip() {
-    echo "  ⚠️  SKIP: $1"
-    ((SKIP++))
-}
-
-send_uci() {
-    printf "uci\n$1\n" | timeout $TIMEOUT $ENGINE 2>&1
-}
-
-echo "========================================"
-echo "SiCE - Buch-Tests (BOK-01 bis BOK-08)"
-echo "========================================"
-echo ""
-
-# BOK-01: Buch-Optionen existieren
-echo "--- BOK-01: Buch-Optionen ---"
-output=$(printf "uci\n" | timeout $TIMEOUT $ENGINE 2>&1)
-if echo "$output" | grep -q "OwnBook"; then
-    pass "OwnBook Option gefunden"
-else
-    fail "OwnBook Option nicht gefunden"
-fi
-
-if echo "$output" | grep -q "MainBookFile"; then
-    pass "MainBookFile Option gefunden"
-else
-    fail "MainBookFile Option nicht gefunden"
-fi
-
-if echo "$output" | grep -q "GuideBookFile"; then
-    pass "GuideBookFile Option gefunden"
-else
-    fail "GuideBookFile Option nicht gefunden"
-fi
-
-if echo "$output" | grep -q "BookFilter"; then
-    pass "BookFilter Option gefunden"
-else
-    fail "BookFilter Option nicht gefunden"
-fi
-
-if echo "$output" | grep -q "BookBestMove"; then
-    pass "BookBestMove Option gefunden"
-else
-    fail "BookBestMove Option nicht gefunden"
-fi
-
-# BOK-02: Buch laden (Perfect2019.bin)
-echo ""
-echo "--- BOK-02: Buch laden ---"
-if [ -f "$BOOKS_DIR/Perfect2019.bin" ]; then
-    output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Perfect2019.bin\nposition startpos\ngo depth 1")
-    if echo "$output" | grep -q "bestmove"; then
-        pass "Perfect2019.bin geladen und funktioniert"
-    else
-        fail "Perfect2019.bin nicht geladen"
-    fi
-else
-    skip "Perfect2019.bin nicht vorhanden"
-fi
-
-# BOK-02: Elo2400.bin laden
-if [ -f "$BOOKS_DIR/Elo2400.bin" ]; then
-    output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/Elo2400.bin\nposition startpos\ngo depth 1")
-    if echo "$output" | grep -q "bestmove"; then
-        pass "Elo2400.bin geladen und funktioniert"
-    else
-        fail "Elo2400.bin nicht geladen"
-    fi
-else
-    skip "Elo2400.bin nicht vorhanden"
-fi
-
-# BOK-02: gm2600.bin laden
-if [ -f "$BOOKS_DIR/gm2600.bin" ]; then
-    output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/gm2600.bin\nposition startpos\ngo depth 1")
-    if echo "$output" | grep -q "bestmove"; then
-        pass "gm2600.bin geladen und funktioniert"
-    else
-        fail "gm2600.bin nicht geladen"
-    fi
-else
-    skip "gm2600.bin nicht vorhanden"
-fi
-
-# BOK-02: varied.bin laden
-if [ -f "$BOOKS_DIR/varied.bin" ]; then
-    output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $BOOKS_DIR/varied.bin\nposition startpos\ngo depth 1")
-    if echo "$output" | grep -q "bestmove"; then
-        pass "varied.bin geladen und funktioniert"
-    else
-        fail "varied.bin nicht geladen"
-    fi
-else
-    skip "varied.bin nicht vorhanden"
-fi
-
-# BOK-06: Buch-Zug ausführen
-echo ""
-echo "--- BOK-06: Buch-Zug ausführen ---"
-output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nposition startpos\ngo depth 1")
-bestmove=$(echo "$output" | grep "bestmove" | awk '{print $2}')
-if [ -n "$bestmove" ]; then
-    pass "Buch-Zug ausgeführt: $bestmove"
-else
-    fail "Kein Buch-Zug ausgeführt"
-fi
-
-# BOK-07: BookBestMove Option
-echo ""
-echo "--- BOK-07: BookBestMove ---"
-output_with_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookBestMove value true\nposition startpos\ngo depth 1")
-output_without_bestmove=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookBestMove value false\nposition startpos\ngo depth 1")
-if echo "$output_with_bestmove" | grep -q "bestmove" && echo "$output_without_bestmove" | grep -q "bestmove"; then
-    pass "BookBestMove funktioniert (true und false)"
-else
-    fail "BookBestMove funktioniert nicht"
-fi
-
-# BOK-05: BookFilter
-echo ""
-echo "--- BOK-05: BookFilter ---"
-output=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nsetoption name BookFilter value true\nposition startpos\ngo depth 1")
-if echo "$output" | grep -q "bestmove"; then
-    pass "BookFilter funktioniert"
-else
-    fail "BookFilter funktioniert nicht"
-fi
-
-# Test: Ohne Buch vs. Mit Buch (unterschiedliche Züge)
-echo ""
-echo "--- Buch vs. Kein Buch ---"
-output_no_book=$(send_uci "setoption name OwnBook value false\nposition startpos moves e2e4\ngo depth 1")
-output_with_book=$(send_uci "setoption name OwnBook value true\nsetoption name MainBookFile value $MAIN_BOOK\nposition startpos moves e2e4\ngo depth 1")
-
-bestmove_no_book=$(echo "$output_no_book" | grep "bestmove" | awk '{print $2}')
-bestmove_with_book=$(echo "$output_with_book" | grep "bestmove" | awk '{print $2}')
-
-if [ ! -f "$BOOKS_DIR/Perfect2019.bin" ]; then
-    skip "Testbuch kennt die Stellung nach e2e4 nicht"
-elif [ "$bestmove_no_book" != "$bestmove_with_book" ]; then
-    pass "Buch und Nicht-Buch geben unterschiedliche Züge (Buch: $bestmove_with_book, Kein Buch: $bestmove_no_book)"
-else
-    fail "Buch und Nicht-Buch geben gleiche Züge"
-fi
-
-echo ""
-echo "=== Buch-Tests Ergebnis: $PASS/$TOTAL Tests bestanden, $SKIP übersprungen ==="
-
-if [ $FAIL -eq 0 ] && [ $PASS -gt 0 ]; then
-    echo "✅ ALLE BUCH-TESTS BESTANDEN!"
-    exit 0
-else
-    echo "❌ $FAIL TESTS FEHLGESCHLAGEN"
-    exit 1
-fi
+section "BOK-02 to BOK-05"
+export DATA
+py <<'P'
+import os
+from uciclient import *
+d = os.environ["DATA"]
+e = Engine({"OwnBook": "true", "MainBookFile": d + "/book_e4.bin"})
+ms, move, lines = e.go("startpos", "wtime 60000 btime 60000")
+check("BOK-02: e2e4 within 50 ms", move == "e2e4" and ms <= 50, f"{move}, {ms:.1f} ms")
+check("BOK-02: no info depth lines", not any(l.startswith("info depth") for l in lines))
+e.option("GuideBookFile", d + "/book_e4.bin"); e.option("MainBookFile", d + "/book_e4_a3.bin"); e.option("BookFilter", 0)
+check("BOK-02: guide book before main book", all((e.option("RandomSeed", s), e.go("startpos", "depth 1")[1])[1] == "e2e4" for s in range(1, 41)))
+e.option("GuideBookFile", "<empty>")
+def draw(n=100):
+    c = {}
+    for s in range(1, n + 1):
+        e.option("RandomSeed", s); e.send("ucinewgame")
+        m = e.go("startpos", "depth 1")[1]; c[m] = c.get(m, 0) + 1
+    return c
+e.option("BookFilter", 20); c = draw(); check("BOK-03: BookFilter 20, 100 seeds: never a2a3", c == {"e2e4": 100}, c)
+e.option("BookFilter", 0); c = draw()
+check("BOK-03: BookFilter 0: both moves, e2e4 far more often", set(c) == {"e2e4", "a2a3"} and c["e2e4"] > 3 * c["a2a3"], c)
+e.option("BookBestMove", "true"); c = draw(); check("BOK-04: BookBestMove: always e2e4", c == {"e2e4": 100}, c)
+e.option("BookBestMove", "false")
+same = True
+for s in range(1, 21):
+    r = []
+    for _ in range(2):
+        e.option("RandomSeed", s); e.send("ucinewgame"); r.append(e.go("startpos", "depth 1")[1])
+    same &= r[0] == r[1]
+check("BOK-05: the same RandomSeed gives the same move", same)
+e.quit()
+P
+section "BOK-06"
+out="$(uci "setoption name OwnBook value true" "setoption name MainBookFile value /gibtsnicht.bin" "position startpos" "go depth 4")"
+has "message" "$out" '^info string error: book not found: /gibtsnicht.bin$'
+has "SiCE searches" "$out" '^info depth 4 '
+section "BOK-08"
+L=("setoption name UCI_LimitStrength value true")
+has "Elo 800: search instead of book" "$(uci "${E4[@]}" "${L[@]}" "setoption name UCI_Elo value 800" "position startpos" "go movetime 1000")" '^info depth'
+hasnt "Elo 2800: book move" "$(uci "${E4[@]}" "${L[@]}" "setoption name UCI_Elo value 2800" "position startpos" "go movetime 200")" '^info depth'
+finish

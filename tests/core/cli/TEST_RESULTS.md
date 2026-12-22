@@ -1,5 +1,7 @@
 # SiCE – CLI Tests - Testergebnisse
 
+> Historischer Bericht vom 20.12.2026. Dateinamen und Zahlen sind überholt, aktuell ist [TEST_STATUS.md](../../TEST_STATUS.md).
+
 ## Testdatum
 20. Dezember 2026
 

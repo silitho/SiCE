@@ -1,56 +1,34 @@
 #!/bin/bash
-# EXT-43 Test: Buch-Lernen
-# SPEC: EXT-43 - Buch-Lernen: BookLearning, BookLearnFile
+# EXT-43 book learning
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: EXT-43: Buch-Lernen${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: BookLearning-Option in UCI
-echo -e "${YELLOW}Test: BookLearning-Option verfügbar${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "BookLearning"; then
-    echo -e "${GREEN}PASS: BookLearning-Option gefunden${NC}"
-else
-    echo -e "${YELLOW}INFO: BookLearning-Option nicht sichtbar (kann versteckt sein)${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-43"
+export DATA
+py "$TMP" <<'P'
+import os, sys
+from uciclient import *
+f = sys.argv[1] + "/t.lrn"
+def game(learn, searches=2):
+    e = Engine({"OwnBook": "true", "MainBookFile": os.environ["DATA"] + "/book_e4.bin", "BookLearning": learn, "BookLearnFile": f})
+    moves = "e2e4 e7e5"
+    first = e.go("startpos", "movetime 100")[1]
+    for _ in range(searches):
+        m = e.go("startpos moves " + moves, "movetime 150")[1]
+        moves += " " + m
+        # any legal answer of Black
+        e.send("position startpos moves " + moves); e.send("divide 1"); _, _, l = e.wait("^Nodes: ")
+        moves += " " + [x.split(":")[0] for x in l if re.match(r"^[a-h][1-8][a-h][1-8]", x)][0]
+    e.send("ucinewgame"); e.ready(); e.quit()
+    return first
+check("BookLearning false: no file", game("false") == "e2e4" and not os.path.exists(f))
+game("true")   # the SPEC asks for two searches after the book, then ucinewgame
+rows = [l.split() for l in open(f)] if os.path.exists(f) else []
+check("two searches: one line for the one book move, count 1", len(rows) == 1 and len(rows[0]) == 4 and rows[0][3] == "1", rows)
+if not rows:
+    game("true", 3); rows = [l.split() for l in open(f)] if os.path.exists(f) else []
+    check("three searches: one line, count 1", len(rows) == 1 and rows[0][3] == "1", rows)
+check("key of the start position", bool(rows) and rows[0][0].lower().endswith("463b96181691fc9c"))
+before = open(f).read() if rows else None
+game("false"); check("BookLearning false: file unchanged", rows and open(f).read() == before)
+P
+finish

@@ -1,56 +1,29 @@
 #!/bin/bash
-# EXT-25 Test: Zugannotierung (annotate)
-# SPEC: EXT-25 - annotate-Befehl: annotate <pgn> <out> [time <ms>] [margin <cp>]
+# EXT-25 hint, analyze, annotate
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: EXT-25: Zugannotierung (annotate)${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: annotate-Befehl wird erkannt
-echo -e "${YELLOW}Test: annotate-Befehl wird erkannt${NC}"
-output=$(echo "annotate" | timeout 5 "$ENGINE" 2>&1 || true)
-if echo "$output" | grep -qi "usage\|annotate\|command"; then
-    echo -e "${GREEN}PASS: annotate-Befehl wird erkannt${NC}"
-else
-    echo -e "${YELLOW}INFO: annotate-Befehl - Ausgabe vorhanden${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-25  hint"
+has "mate in 1" "$(con "fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1" hint)" '^Hint: Ra8# \(a1a8\), score #1'
+section "EXT-25  analyze"
+py <<'P'
+from uciclient import *
+e = Engine(std=False); row = r"^ *\d+ +[+-]?[#\d.-]+ +[\d.]+s +\d+ +\S+"
+e.send("new"); e.send("analyze"); _, l, ls = e.wait(r"^ *8 +[+-]", 20)
+d = [int(x.split()[0]) for x in ls if re.match(row, x)]
+check("lines with rising depth", l and len(d) > 3 and d == sorted(d), d)
+e.send("e4"); _, l, _ = e.wait("^Side to move: black", 5); check("e4: board, Black to move", l)
+_, l, _ = e.wait(r"^ *6 +[+-].*s +\d+ +(\d+\.+ *)?\S+", 20); check("analysis goes on", l)
+e.send("exit"); _, l, _ = e.wait("^Analysis stopped", 5); check("exit: Analysis stopped", l)
+e.quit()
+P
+section "EXT-25  annotate"
+printf '[Event "t"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0\n' > "$TMP/t.pgn"
+out="$(sice annotate "$TMP/t.pgn" "$TMP/o.pgn" time 300 2>&1)"; eq "exit code" "$?" "0"
+has "message" "$out" '^info string annotate: wrote .* games 1 marked [1-9]'
+pgn="$(tr '\n' ' ' < "$TMP/o.pgn")"
+has "3... Nf6 is marked with \$4 and a line" "$pgn" 'Nf6 \$4 \{#1\} \('
+has "4. Qxf7# {#1}" "$pgn" '4\. Qxf7# \{#1\}'
+has "annotator" "$pgn" '\[Annotator "SiCE [0-9.]+"\]'
+sice annotate "$TMP/gibtsnicht.pgn" "$TMP/x.pgn" > /dev/null 2>&1; eq "missing PGN file: exit code" "$?" "1"
+sice annotate "$TMP/t.pgn" "$TMP/x.pgn" margin x > /dev/null 2>&1; eq "margin x: exit code" "$?" "2"
+finish

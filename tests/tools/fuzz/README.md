@@ -37,9 +37,9 @@ Generiert zufällige UCI-Befehle für Fuzz-Testing:
 
 ### 2. generate_random_fen.sh
 
-Generiert zufällige, aber valide FEN-Positionen:
-- Zufällige Brettkonfigurationen
-- Garantiert, dass beide Könige vorhanden sind
+Generiert zufällige FEN-Zeilen für Robustheitstests (von keinem Test benutzt):
+- Zufällige Brettkonfigurationen, meist keine legalen Stellungen
+- Beide Könige sind vorhanden
 - Zufällige Seite am Zug, Rochade-Rechte, etc.
 
 **Usage:**
@@ -65,9 +65,7 @@ Führt den eigentlichen Fuzz-Test durch:
 ### 4. run_all_fuzz_tests.sh
 
 Runner für alle Fuzz-Tests:
-- Fuzz-Test mit 1.000 Befehlen (schnell)
-- Fuzz-Test mit 5.000 Befehlen (mittel)
-- Fuzz-Test mit 10.000 Befehlen (vollständig, SPEC ERR-07)
+- Fuzz-Test mit 10.000 Befehlen (SPEC ERR-07, wenige Sekunden)
 
 **Usage:**
 ```bash
