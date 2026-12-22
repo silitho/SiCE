@@ -9,5 +9,5 @@ a="$(nodes "$(sice bench)")"
 b="$(nodes "$(sice bench)")"
 eq "bench is reproducible" "$a" "$b"
 eq "bench node count of this version" "$a" "$BENCH_NODES"
-skip "effect on playing strength: SPEC asks for 300 games"
+skip "effect on playing strength, 300 games: validation/selfplay/selfplay.py EXT-31"
 finish

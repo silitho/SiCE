@@ -1,6 +1,7 @@
 #!/bin/bash
 # EXT-08 online services. No request leaves the computer: a local proxy that never answers stands in for the
-# services. SICE_NETWORK=1 additionally asks chessdb.cn and the Lichess tablebase once each.
+# services. SICE_NETWORK=1 additionally asks chessdb.cn and the Lichess tablebase, up to three times each: an answer
+# that takes longer than 1 s is dropped without a message, as the SPEC wants it.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -54,7 +55,10 @@ if os.environ.get("SICE_NETWORK") != "1": skip("answers of the real services (SI
 else:
     os.environ.clear(); os.environ.update(clean); e = Engine({"OnlineBook": "true", "OnlineSyzygy": "true"})
     for name, pos, want in (("online book", "startpos", r"^info string online book: [a-h][1-8]"), ("online syzygy", KQK, r"^info string online syzygy: .* dtz -?\d+")):
-        _, m, ls = e.go(pos, "movetime 3000"); check(name, m and any(re.match(want, l) for l in ls), [l for l in ls if "online" in l])
+        for n in range(1, 4):
+            e.send("ucinewgame"); _, m, ls = e.go(pos, "movetime 3000"); hit = [l for l in ls if re.match(want, l)]
+            if m and hit: break
+        check(name, m and hit, f"attempt {n}: {hit}")
     e.quit()
 P
 finish

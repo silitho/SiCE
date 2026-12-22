@@ -4,6 +4,40 @@
 
 Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.2026 gezeigt hat (`build/sice`, `bench` 4491014 Knoten, Syzygy-Tabellen bis 6 Steine). Welche Anforderung welcher Test belegt, steht in [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md), die Bedienung in [README.md](README.md).
 
+## Lücken geschlossen (ME-249, ME-250, ME-254)
+
+Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). Gelaufen am 22.12.2026 mit SiCE 0.3.33 auf Michaels Mac und unter Linux (4 Kerne, Cloud), alle ohne Fehlschlag der Engine:
+
+| Test | Belegt | Ergebnis |
+| :-- | :-- | :-- |
+| `core/uci/test_opt_01_option_table.sh` | OPT-01, ZIEL-01 | 132 Optionen, alle in der SPEC oder in einem Rodent-Profil |
+| `core/build/test_ziel_01_project.sh` | ZIEL-01, ZIEL-03, VER-02 (teilweise) | C++17, Text der GPL-3, Eintrag im CHANGELOG |
+| `core/eval/test_ext_66_incremental_pst.sh` | EXT-64, EXT-66 | 162 Stellungen mit drei Profilen wie 0.3.25 |
+| `core/search/test_ext_05_movegen.sh` | EXT-05 (teilweise) | kein legaler Zug fehlt |
+| `core/timing/test_tim_04_time_adjustment.sh` | TIM-04 | stabiler bester Zug 525 ms, wechselnder 627 ms (Mac) |
+| `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384 |
+| `core/build/full/test_bld_05_compilers.sh` | BLD-01 (teilweise), BLD-05 | gleiche Knotenzahl mit GCC, Clang und als `sice.exe` unter Wine |
+| `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68 (teilweise) | nur unter Linux gelaufen, braucht das Python-Modul yaml |
+| `core/build/full/test_ext_08_online.sh` | EXT-08 | mit `SICE_NETWORK=1` auf dem Mac: Lichess dreimal von drei, chessdb.cn zweimal von drei |
+| `tools/test_ext_46_elo_calibration.sh` | EXT-46 | Lauf mit zwei Stufen, 60 Partien |
+| `tools/test_ext_69_sprt.sh` | EXT-69 | nur unter Linux gelaufen |
+| `features/annotate/test_ext_25_summary.sh` | EXT-25, Partiebewertung (ME-256) | 49 Prüfungen, mit 0.3.34 nur unter Linux gelaufen |
+| `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert und `--lambda` (ME-255) | 25 Prüfungen, mit 0.3.34 nur unter Linux gelaufen |
+
+Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
+
+| Anforderung | ohne | Ergebnis | Elo (95 %) | Zeitüberschreitungen |
+| :-- | :-- | :-- | :-- | --: |
+| EXT-26 | `CounterMoves`, `ContinuationHistory`, `CaptureHistory` | +89 =160 −51 | +44,2 (+15,9 bis +73,2) | 0 |
+| EXT-29 | `SingularExtension` | +84 =143 −73 | +12,7 (−17,5 bis +43,2) | 0 |
+| EXT-30 | `ProbCut` | +83 =141 −76 | +8,1 (−20,2 bis +36,6) | 0 |
+| EXT-31 | `InternalIterativeReduction` | +79 =160 −61 | +20,9 (−6,3 bis +48,3) | 0 |
+| EXT-33 | `CorrectionHistory` | +75 =157 −68 | +8,1 (−20,1 bis +36,4) | 0 |
+
+Noch nicht gespielt: EXT-34, EXT-35, EXT-36, EXT-37, EXT-38, EXT-39, EXT-47 und EXT-60. Das Zeitlimit der Cloud hat den Lauf nach fünf Matches beendet.
+
+„Nicht schlechter“ gilt als erfüllt, solange das obere Ende des 95-%-Bereichs nicht unter 0 liegt. Kleine Verluste lassen sich mit 300 Partien nicht ausschließen.
+
 ## Neue Tests (ME-205 bis ME-209)
 
 28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.33 auf Michaels Mac (Apple M1, macOS 27.2.1) und unter Linux (4 Kerne, Cloud). Die Tabellen weiter unten stammen aus dem Lauf mit 0.3.31 und enthalten sie nicht.
@@ -32,7 +66,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | mit den neuen Tests und TIM-09 175 von 214 voll belegt, 28 teilweise, 2 ohne Test |
+| Anforderungen der SPEC | 194 von 215 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
@@ -97,8 +131,6 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 ## Nicht geprüft
 
 - **Partien:** STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
-- **Selbstspiel mit 300 Partien** zu EXT-26, EXT-29 bis EXT-31, EXT-34 bis EXT-39 und EXT-47: Dafür fehlen Vergleichsprogramme ohne das jeweilige Merkmal.
-- **TIM-04 (SOLL):** Die Messung bestätigt nicht, dass SiCE in ruhigen Stellungen schneller zieht. Die SPEC nennt keinen Grenzwert.
 - **Valgrind:** auf diesem Mac nicht vorhanden, der Test meldet sich als übersprungen.
 - **CI:** nicht gestartet, das Kontingent von GitHub Actions ist aufgebraucht. Die geänderten Skripte sind dort noch nicht gelaufen.
 
@@ -114,6 +146,5 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 ## Vorschläge
 
-1. **SPEC klären:** Für TIM-04 fehlt ein Grenzwert.
-2. **Partien spielen:** NFR-05, NFR-09 und STR-07.
-3. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).
+1. **Partien spielen:** NFR-05, NFR-09 und STR-07.
+2. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).

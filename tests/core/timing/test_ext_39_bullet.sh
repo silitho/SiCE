@@ -12,5 +12,5 @@ for pos in ["startpos"] + ["fen " + f for f in wac(3)]:
     check("1 s left: bestmove within 150 ms", ms is not None and ms <= 150, f"{ms:.0f} ms")
 e.quit()
 P
-skip "time losses in games with 1 s + 0.01 s (long run)"
+skip "time losses in 300 games with 1 s + 0.01 s: validation/selfplay/selfplay.py EXT-39"
 finish

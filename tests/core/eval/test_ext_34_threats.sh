@@ -11,5 +11,5 @@ eq "mirror image" "$(term "$out" Threats mg) $(term "$out" Threats eg)" "-11 -16
 O="r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
 eq "Space 0 keeps the term 0" "$(term "$(sice eval "$O")" Space mg)" "0"
 ok "Space 150 changes the term" test "$(term "$(sice --option "Space=150" eval "$O")" Space mg)" -ne 0
-skip "effect on playing strength: SPEC asks for 300 games"
+skip "effect on playing strength, 300 games: validation/selfplay/selfplay.py EXT-34"
 finish
