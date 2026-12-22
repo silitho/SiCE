@@ -757,7 +757,7 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
         else if (t == "movetime") lim.movetime = std::max<std::int64_t>(1, num(i));
         else if (t == "depth") lim.depth = static_cast<int>(std::clamp<std::int64_t>(num(i), 1, MAX_PLY - 1));
         else if (t == "nodes") lim.nodes = static_cast<std::uint64_t>(std::max<std::int64_t>(1, num(i)));
-        else if (t == "mate") lim.mate = static_cast<int>(std::max<std::int64_t>(1, num(i)));
+        else if (t == "mate") lim.mate = static_cast<int>(std::clamp<std::int64_t>(num(i), 1, MAX_PLY / 2));
         else if (t == "infinite") lim.infinite = true;
         else if (t == "ponder") lim.ponder = true;
         else if (t == "searchmoves") {
@@ -790,8 +790,8 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     if (options.getBool("Bitbases")) bitbase::prepare(pos_);  // FR-105: tables for this endgame
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
     const TimePoint ownTime = lim.time[lastSearchSide_];
-    // Book probe before the search (BOK-02); not for analysis (infinite) or pondering.
-    if (!lim.infinite && !lim.ponder) {
+    // Book probe before the search (BOK-02); not for analysis (infinite), pondering or a mate search.
+    if (!lim.infinite && !lim.ponder && lim.mate == 0) {
         const Move bm = bookMove();
         if (bm != Move::NO_MOVE) {
             if (learn && gameSearch) {
@@ -818,7 +818,13 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     lastWasGameSearch_ = gameSearch;
     learnPending_ = learn && gameSearch;
     SearchSettings set = currentSettings();
-    applyTimeTrouble(set, lim, pos_.sideToMove(), ownTime, true);
+    if (lim.mate > 0) {  // FR-165: a mate search answers a question, so it is never weakened
+        const int multiPV = set.multiPV;
+        set = fullStrength(set);
+        set.multiPV = multiPV;
+    } else {
+        applyTimeTrouble(set, lim, pos_.sideToMove(), ownTime, true);
+    }
     search_.start(pos_, lim, set);
 }
 

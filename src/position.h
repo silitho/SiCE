@@ -136,6 +136,8 @@ class Position {
 
     // Moves played since the last setFen (game history for "undo").
     const std::vector<Move>& history() const { return history_; }
+    // Keys of the positions before each of these moves, oldest first.
+    const std::vector<Key>& earlierKeys() const { return keys_; }
 
     // Notation. UCI: Chess960 castling as "king takes own rook", otherwise e1g1.
     std::string toUci(Move m) const { return chess::uci::moveToUci(m, chess960()); }
