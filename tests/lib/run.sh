@@ -9,7 +9,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export SICE_PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$TESTS_DIR/.." && pwd)}"
 [ -n "$SICE_ENGINE" ] && export SICE_ENGINE
 LOGS="${SICE_TEST_LOGS:-$(mktemp -d)}"; mkdir -p "$LOGS"
-LONG_RUNS=" test_tim_09.sh test_nfr05_elo_2000.sh test_nfr09_elo_3000.sh test_nfr10_top5_engines.sh test_me91_arasan_200.sh test_me91_combined_200.sh test_str07_elo_calibration.sh "
+LONG_RUNS=" test_tim_09.sh test_nfr05_elo_2000.sh test_nfr09_elo_3000.sh test_nfr10_top5_engines.sh test_str07_elo_calibration.sh "
 R_PASS=0; R_FAIL=0; R_SKIP=0; R_CHECKS=0; R_CHECKS_SKIPPED=0; R_FAILED=""
 
 run_files() {
@@ -40,7 +40,7 @@ run_files() {
 run_dir() {
     local d="$TESTS_DIR/$1" files=() f
     for f in "$d"/test_*.sh "$d"/fuzz_test.sh; do
-        [ -f "$f" ] && [ "$(basename "$f")" != test_utils.sh ] && files+=("$f")
+        [ -f "$f" ] && files+=("$f")
     done
     if [ ${#files[@]} -eq 0 ]; then
         echo; echo "== $1"; echo "  FAIL  no tests found in $1"; R_FAIL=$((R_FAIL + 1)); R_FAILED="$R_FAILED $1"; return
