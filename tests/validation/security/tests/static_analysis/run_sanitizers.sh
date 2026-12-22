@@ -1,7 +1,7 @@
 #!/bin/bash
 # Test: STAT-003/004/005 - AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer
 #
-# Builds SiCE with each sanitizer (build/sanitizer-<name>, SPEC EXT-59) and runs normal and
+# Builds SiCE with each sanitizer (build/checks/<name>, SPEC EXT-59) and runs normal and
 # invalid UCI input. Fails on any sanitizer report, crash, timeout or missing answer.
 # MemorySanitizer (STAT-006) is not run: it needs clang on Linux and a C++ standard library built
 # with MemorySanitizer, otherwise it reports errors that do not exist.
@@ -35,7 +35,7 @@ run_case() {
 for san in address undefined thread; do
     echo ""
     echo "=== $san ==="
-    dir="$PROJECT_DIR/build/sanitizer-$san"
+    dir="$PROJECT_DIR/build/checks/$san"
     log="$dir/build.log"
     mkdir -p "$dir"
     if ! { cmake -S "$PROJECT_DIR" -B "$dir" -DCMAKE_BUILD_TYPE=Release -DSICE_SANITIZE="$san" \
