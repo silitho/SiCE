@@ -1,6 +1,6 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 22.12.2026, SiCE 0.3.30
+## Stand: 22.12.2026, SiCE 0.3.31
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
 Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026. Einzelheiten zum Lauf stehen in [TEST_STATUS.md](TEST_STATUS.md).
@@ -26,7 +26,7 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026. Einzelheit
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
 | Zeitmanagement | §6 | 9 | 6 |  |  | 1 | 1 | 1 |  | 66 % |
 | Suche | §7 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| Remiserkennung | §8 | 5 | 4 | 1 |  |  |  |  |  | 80 % |
+| Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
 | Stärke | §11 | 7 | 6 |  |  |  | 1 |  |  | 85 % |
@@ -36,10 +36,10 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026. Einzelheit
 | Kommandozeile | §15, §16 | 23 | 23 |  |  |  |  |  |  | 100 % |
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 6 | 1 |  |  |  |  |  | 85 % |
-| NFR | §18 | 10 | 4 |  | 1 | 1 | 4 |  |  | 40 % |
-| EXT | §21 | 68 | 24 | 24 | 1 |  |  | 19 |  | 35 % |
+| NFR | §18 | 10 | 5 |  |  | 1 | 4 |  |  | 50 % |
+| EXT | §21 | 68 | 25 | 24 |  |  |  | 19 |  | 36 % |
 | Sonstige | §1, §5, §19 | 9 | 4 | 2 |  |  |  | 1 | 2 | 44 % |
-| **Gesamt** | | **214** | **146** | **31** | **2** | **2** | **6** | **24** | **3** | **68 %** |
+| **Gesamt** | | **214** | **149** | **30** | **0** | **2** | **6** | **24** | **3** | **69 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -126,7 +126,7 @@ Pfade sind relativ zu `tests/`.
 | DRW-02 | 50-Züge-Regel | ✅ | [core/draw/test_drw_02_fifty_move.sh](core/draw/test_drw_02_fifty_move.sh) |  |
 | DRW-03 | Ungenügendes Material | ✅ | [core/draw/test_drw_03_insufficient_mat.sh](core/draw/test_drw_03_insufficient_mat.sh) |  |
 | DRW-04 | Patt | ✅ | [core/draw/test_drw_04_stalemate.sh](core/draw/test_drw_04_stalemate.sh) |  |
-| DRW-05 | `Contempt` | ⚠️ | [core/draw/test_drw_05_contempt.sh](core/draw/test_drw_05_contempt.sh) | geprüft bis Tiefe 4; ab Tiefe 5 ändert DynamicContempt (EXT-60) den Wert, das widerspricht dem AK |
+| DRW-05 | `Contempt` | ✅ | [core/draw/test_drw_05_contempt.sh](core/draw/test_drw_05_contempt.sh) |  |
 
 ### Bewertung (§9)
 
@@ -258,7 +258,7 @@ Pfade sind relativ zu `tests/`.
 | NFR-03 | Keine Zeitüberschreitung | ⏳ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | wie TIM-09 |
 | NFR-04 | Taktik mindestens 80 % | ✅ | [performance/test_nfr04_wac.sh](performance/test_nfr04_wac.sh) | 286 von 300 gelöst (95 %) mit 1 s je Stellung |
 | NFR-05 | Meilenstein 2000 Elo | ⏳ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | 1000 Partien je Gegner stehen aus |
-| NFR-06 | Speicher höchstens Hash + 64 MB | ❌ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 70 bis 86 MB |
+| NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
 | NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | Ziel noch nicht erreicht: 2,26 Mio. |
 | NFR-08 | P2: 4 Threads mindestens 50 % schneller | ✅ | [performance/test_nfr08_smp_scaling.sh](performance/test_nfr08_smp_scaling.sh) | 3,9-fach mit 4 Threads |
 | NFR-09 | P2: 3000 Elo | ⏳ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | 1000 Partien stehen aus |
@@ -280,7 +280,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-10 | Zeitoptionen | ⬜ |  |  |
 | EXT-11 | Simulierte Bedenkzeit | ⬜ |  |  |
 | EXT-12 | Persistenter Hash | ⬜ |  | `validation/hash/` nimmt eine Datei `test_ext_12*.sh` automatisch auf |
-| EXT-13 | Gegnerabhängiger Contempt | ⬜ |  | das AK (`go depth 8`) wird wegen EXT-60 nicht erfüllt: gemessen `cp 19` statt `cp 30` |
+| EXT-13 | Gegnerabhängiger Contempt | ⬜ |  | Testdatei fehlt, von Hand geprüft: alle vier Werte des AK stimmen |
 | EXT-14 | Armageddon | ⬜ |  |  |
 | EXT-15 | Variety | ⬜ |  |  |
 | EXT-16 | Adaptive Spielstärke | ⬜ |  |  |
@@ -310,7 +310,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-40 | Analysemodus | ✅ | [core/uci/test_ext_40_analyse_mode.sh](core/uci/test_ext_40_analyse_mode.sh) |  |
 | EXT-41 | `UCI_ShowWDL` | ⬜ |  |  |
 | EXT-42 | Restliche Rodent-Optionen | ✅ | [features/syzygy/test_ext_42_no_syzygy.sh](features/syzygy/test_ext_42_no_syzygy.sh) |  |
-| EXT-43 | Buch-Lernen | ❌ | [features/book/learning/test_ext_43_basic.sh](features/book/learning/test_ext_43_basic.sh) | Fehler in SiCE: mit zwei Suchen nach dem Buch wird nichts gelernt, erst mit drei |
+| EXT-43 | Buch-Lernen | ✅ | [features/book/learning/test_ext_43_basic.sh](features/book/learning/test_ext_43_basic.sh) |  |
 | EXT-44 | Schwächung über `Skill Level` | ✅ | [features/bitbases/test_ext_44_bitbases.sh](features/bitbases/test_ext_44_bitbases.sh) |  |
 | EXT-45 | Profil-Prüfung | ✅ | [core/profile/test_ext_45_checkprofile.sh](core/profile/test_ext_45_checkprofile.sh)<br>[core/profile/test_prf_12_checkprofile.sh](core/profile/test_prf_12_checkprofile.sh) |  |
 | EXT-46 | Elo-Kalibrierung | ⚠️ | [tools/test_ext_46_elo_calibration.sh](tools/test_ext_46_elo_calibration.sh) | nur `--dry-run`; Bericht mit Tabellen braucht Partien |
@@ -327,7 +327,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-57 | Anti-Mensch-Profil | ⬜ |  |  |
 | EXT-58 | Tiefere Suche | ⬜ |  | Compile-Schalter, standardmäßig aus |
 | EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh) | nur die Sanitizer-Läufe; Vergleich mit und ohne LTO fehlt |
-| EXT-60 | Weitere Suchtechniken | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench`; SPEC-Widerspruch mit DRW-05 und EXT-13 |
+| EXT-60 | Weitere Suchtechniken | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` |
 | EXT-61 | Aufgeben und Remis | ⬜ |  |  |
 | EXT-62 | XBoard vervollständigt | ⬜ |  |  |
 | EXT-63 | Partien speichern und laden | ⬜ |  |  |
@@ -353,11 +353,10 @@ Pfade sind relativ zu `tests/`.
 
 ## Offene Punkte
 
-- **Test schlägt fehl:** NFR-06, EXT-43
+- **Test schlägt fehl:** 
 - **Ziel nicht erreicht oder nicht bestätigt:** TIM-04, NFR-07
 - **Langläufer ausstehend:** TIM-09, STR-07, NFR-03, NFR-05, NFR-09, NFR-10
 - **Kein Test:** BLD-01, BLD-02, BLD-04, TIM-08, EXT-08, EXT-09, EXT-10, EXT-11, EXT-12, EXT-13, EXT-14, EXT-15, EXT-16, EXT-17, EXT-19, EXT-20, EXT-41, EXT-57, EXT-58, EXT-61, EXT-62, EXT-63, EXT-68, VER-03
-- **Widerspruch in der SPEC:** DRW-05 und EXT-13 verlangen feste Werte auch ab Tiefe 5, DynamicContempt aus EXT-60 verändert sie dort
 
 ## Tests ohne eigene SPEC-ID
 

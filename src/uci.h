@@ -167,6 +167,9 @@ class Engine {
     // Book learning (FR-63): loaded on first use and after BookLearnFile changes.
     BookLearning learning_;
     bool learnLoaded_ = false;
+    bool learnPending_ = false;  // the last game search is not yet counted for learning_
+    int learnSide_ = 0;          // side that played the last book move (0 white, 1 black)
+    void countSearchForLearning(int side);
     // FR-120 position learning
     PositionLearning posLearning_;
     bool posLearnLoaded_ = false;
