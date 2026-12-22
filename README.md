@@ -42,7 +42,7 @@ own search and evaluation.
 - Position learning (`PositionLearning`): positions where SiCE's score fell are remembered and avoided in later games
 - Armageddon mode (`Armageddon`: a draw counts as a loss for White or Black)
 - Opponent-dependent contempt (`UCI_Opponent`, `UCI_RatingAdv`)
-- Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`
+- Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`, hint at a possible fortress (`Detect Fortress`)
 - Time management with a bullet reserve for very short time controls
 - Large pages for the hash table and NUMA binding of the search threads on large machines (`Large Pages`, `NumaPolicy`)
 - Persistent hash: save and load the hash table (`Hash File`, `Save Hash to File`, `Load Hash from File`, `Never Clear Hash`)
