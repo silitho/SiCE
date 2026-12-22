@@ -1,10 +1,12 @@
 // SiCE – tools: PGN annotation (FR-112, SPEC EXT-25). Searches every main-line move of the
 // games in a PGN file and writes them with evaluations, marks and better lines.
+// Puzzle export (FR-162, SPEC EXT-80): writes the positions with a single good move as EPD.
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <fstream>
 #include <functional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -21,6 +23,8 @@ namespace {
 
 constexpr std::size_t MAX_BEST_LINE = 8;  // plies of the better line in a variation
 constexpr int LOSS_SCORE_CAP = 1000;      // cp: scores beyond +-10 pawns count as equal for the average loss
+constexpr int PUZZLE_WON = 300;           // cp: no puzzle if the second-best move still wins like this
+constexpr int PUZZLE_LOST = -100;         // cp: no puzzle if even the best move leaves less than this
 
 // FR-170: what the summary at the end of a game says about one side.
 struct SideStats {
@@ -109,17 +113,25 @@ std::string number(const Position& p, bool forceBlack) {
     return forceBlack ? std::to_string(n) + "..." : std::string();
 }
 
-}  // namespace
-
-// FR-112, FR-170, SPEC EXT-25: "annotate <pgn> <out> [time <ms>] [margin <cp>]".
-int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
-    const char* usage = "info string error: usage: annotate <pgn> <out> [time <ms>] [margin <cp>]";
-    if (tok.size() < 3 || tok.size() % 2 == 0) {
-        out::line(usage);
-        return 2;
+// Sets up the start position of a game. False for an unsupported variant or an invalid FEN.
+bool setUpGame(const GameCollector::Game& g, Position& pos) {
+    std::string fen, variant;
+    for (const auto& [k, v] : g.headers) {
+        if (k == "FEN") fen = v;
+        else if (k == "Variant") variant = toLower(v);
     }
-    std::int64_t ms = 1000;
-    int margin = 50;
+    const bool c960 = variant == "chess960" || variant == "fischerandom";
+    if (!variant.empty() && variant != "standard" && !c960) return false;
+    if (fen.empty()) {
+        pos.setStartpos(c960);
+        return true;
+    }
+    return pos.setFen(fen, c960 || Position::fenLooksLike960(fen));
+}
+
+// Reads "[time <ms>] [margin <cp>]" from the fourth token on. False for invalid arguments.
+bool parseTimeAndMargin(const std::vector<std::string>& tok, std::int64_t& ms, int& margin) {
+    if (tok.size() < 3 || tok.size() % 2 == 0) return false;
     for (std::size_t i = 3; i + 1 < tok.size(); i += 2) {
         const std::string key = toLower(tok[i]);
         const std::string& val = tok[i + 1];
@@ -127,10 +139,45 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
                             std::all_of(val.begin(), val.end(), [](char c) { return c >= '0' && c <= '9'; });
         if (key == "time" && number) ms = std::clamp<std::int64_t>(std::stoll(val), 1, 3600000);
         else if (key == "margin" && number) margin = std::clamp(std::stoi(val), 1, 10000);
-        else {
-            out::line(usage);
-            return 2;
-        }
+        else return false;
+    }
+    return true;
+}
+
+// The four position fields of a FEN, as used by EPD.
+std::string epdPosition(const Position& p) {
+    const std::string fen = p.fen();
+    std::size_t end = 0;
+    for (int i = 0; i < 4; ++i) end = fen.find(' ', end + 1);
+    return fen.substr(0, end);
+}
+
+// EPD "id" of a puzzle: players, date and move number. Quotes and semicolons would end the operation.
+std::string puzzleId(const GameCollector::Game& g, const Position& p) {
+    std::string white = "?", black = "?", date;
+    for (const auto& [k, v] : g.headers) {
+        if (k == "White") white = v;
+        else if (k == "Black") black = v;
+        else if (k == "Date") date = v;
+    }
+    std::string id = white + " - " + black + (date.empty() ? "" : ", " + date) + ", move " + number(p, true);
+    while (id.back() == '.') id.pop_back();
+    if (p.sideToMove() == Color::BLACK) id += "...";
+    std::replace(id.begin(), id.end(), '"', '\'');
+    std::replace(id.begin(), id.end(), ';', ',');
+    return id;
+}
+
+}  // namespace
+
+// FR-112, FR-170, SPEC EXT-25: "annotate <pgn> <out> [time <ms>] [margin <cp>]".
+int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
+    const char* usage = "info string error: usage: annotate <pgn> <out> [time <ms>] [margin <cp>]";
+    std::int64_t ms = 1000;
+    int margin = 50;
+    if (!parseTimeAndMargin(tok, ms, margin)) {
+        out::line(usage);
+        return 2;
     }
     std::ifstream in(tok[1], std::ios::binary);
     if (!in) {
@@ -166,22 +213,11 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
 
     GameCollector collector([&](const GameCollector::Game& g) {
         ++gameNo;
-        std::string fen, variant, result = "*";
-        for (const auto& [k, v] : g.headers) {
-            if (k == "FEN") fen = v;
-            else if (k == "Variant") variant = v;
-            else if (k == "Result") result = v;
-        }
-        std::string lowVariant = toLower(variant);
+        std::string result = "*";
+        for (const auto& [k, v] : g.headers)
+            if (k == "Result") result = v;
         Position pos;
-        bool ok = lowVariant.empty() || lowVariant == "standard" || lowVariant == "chess960" ||
-                  lowVariant == "fischerandom";
-        const bool c960 = lowVariant == "chess960" || lowVariant == "fischerandom";
-        if (ok) {
-            if (fen.empty()) pos.setStartpos(c960);
-            else ok = pos.setFen(fen, c960 || Position::fenLooksLike960(fen));
-        }
-        if (!ok) {
+        if (!setUpGame(g, pos)) {
             out::line("info string error: annotate: game " + std::to_string(gameNo) +
                       ": unsupported variant or invalid FEN, skipped");
             return;
@@ -283,6 +319,147 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
     }
     out::line("info string annotate: wrote " + tok[2] + " games " + std::to_string(annotated) + " marked " +
               std::to_string(totalMistakes) + " time " + std::to_string(sec) + " ms");
+    return 0;
+}
+
+// FR-162, SPEC EXT-80: "puzzles <pgn> <out> [time <ms>] [margin <cp>]". Finds the turning points
+// of the games, where a mistake was just made or is about to be made, and writes those with a
+// single good move as EPD with "bm".
+int Engine::cmdPuzzles(const std::vector<std::string>& tok) {
+    std::int64_t ms = 1000;
+    int margin = 200;
+    if (!parseTimeAndMargin(tok, ms, margin)) {
+        out::line("info string error: usage: puzzles <pgn> <out> [time <ms>] [margin <cp>]");
+        return 2;
+    }
+    std::ifstream in(tok[1], std::ios::binary);
+    if (!in) {
+        out::line("info string error: puzzles: cannot read " + tok[1]);
+        return 1;
+    }
+    std::ofstream outFile(tok[2], std::ios::binary | std::ios::trunc);
+    if (!outFile) {
+        out::line("info string error: puzzles: cannot write " + tok[2]);
+        return 1;
+    }
+    if (search_.searching()) {
+        search_.stop();
+        search_.wait();
+    }
+    if (pendingHash_) {
+        TT.resize(static_cast<std::size_t>(options.getInt("Hash")));
+        pendingHash_ = false;
+    }
+    SearchSettings set = fullStrength(currentSettings());
+    set.useMcts = false;
+
+    const auto t0 = std::chrono::steady_clock::now();
+    int gameNo = 0, usedGames = 0, total = 0;
+    std::set<std::string> written;  // the same position can occur in several games
+    auto search = [&](const Position& p, const std::vector<Move>& only) {
+        SearchLimits lim;
+        lim.movetime = ms;
+        lim.searchmoves = only;
+        search_.start(p, lim, set);
+        search_.wait();
+        return search_.lastRootMoves();
+    };
+    auto capped = [](const RootMove& rm) { return std::clamp(scoreOf(rm), -LOSS_SCORE_CAP, LOSS_SCORE_CAP); };
+
+    GameCollector collector([&](const GameCollector::Game& g) {
+        ++gameNo;
+        Position pos;
+        if (!setUpGame(g, pos)) {
+            out::line("info string error: puzzles: game " + std::to_string(gameNo) +
+                      ": unsupported variant or invalid FEN, skipped");
+            return;
+        }
+        TT.clear();
+        search_.clear();
+        int plies = 0, found = 0;
+        std::string stopNote;
+        int before = 0;                    // best score before the last move, from its player's view
+        bool haveBefore = false;
+        Move last(Move::NO_MOVE);          // the last move of the game
+        bool lastCaptured = false;
+        // The position after the last move counts as well: the answer to a final mistake.
+        for (std::size_t i = 0; i <= g.moves.size() && pos.hasLegalMove(); ++i) {
+            Move played(Move::NO_MOVE);
+            if (i < g.moves.size()) {
+                played = pos.parseSan(g.moves[i]);
+                if (played == Move::NO_MOVE) {
+                    stopNote = "illegal move " + g.moves[i];
+                    break;
+                }
+            }
+            // Searched as "epd" will see it: without the earlier moves of the game.
+            const std::string epd = epdPosition(pos);
+            Position p;
+            p.setFen(epd + " 0 1", pos.chess960());
+            const auto rms = search(p, {});
+            if (rms.empty()) break;
+            const RootMove& best = rms[0];
+            const int bestScore = capped(best);
+            const bool missed = played != Move::NO_MOVE && played != best.move;
+            // After a mistake of the opponent; simply taking back is no puzzle.
+            const bool punish = haveBefore && before + bestScore >= margin &&
+                                !(lastCaptured && best.move.to() == last.to());
+            std::vector<Move> others;
+            Movelist legal;
+            p.legalMoves(legal);
+            for (const auto& m : legal)
+                if (m != best.move) others.push_back(m);
+            if ((missed || punish) && !others.empty() && bestScore >= PUZZLE_LOST && !written.count(epd)) {
+                const auto rmsOthers = search(p, others);
+                const int second = rmsOthers.empty() ? bestScore : capped(rmsOthers[0]);
+                if (bestScore - second >= margin && second < PUZZLE_WON) {
+                    std::string line = epd + " bm " + p.toSan(best.move) + ";";
+                    const int v = scoreOf(best);
+                    if (v >= VALUE_MATE_IN_MAX_PLY) line += " dm " + std::to_string((VALUE_MATE - v + 1) / 2) + ";";
+                    else line += " ce " + std::to_string(v) + ";";
+                    line += " pv";
+                    Position q = p;
+                    std::size_t n = 0;
+                    for (Move m : best.pv) {
+                        if (n++ >= MAX_BEST_LINE || !q.isLegal(m)) break;
+                        line += " " + q.toSan(m);
+                        q.makeMove(m);
+                    }
+                    outFile << line << "; id \"" << puzzleId(g, pos) << "\";\n";
+                    written.insert(epd);
+                    ++found;
+                }
+            }
+            if (played == Move::NO_MOVE) break;
+            before = bestScore;
+            haveBefore = true;
+            last = played;
+            lastCaptured = pos.isCapture(played);
+            pos.makeMove(played);
+            ++plies;
+        }
+        ++usedGames;
+        total += found;
+        out::line("info string puzzles: game " + std::to_string(gameNo) + " plies " + std::to_string(plies) +
+                  " found " + std::to_string(found) + (stopNote.empty() ? "" : " (" + stopNote + ")"));
+    });
+
+    search_.setSilent(true);
+    chess::pgn::StreamParser parser(in);
+    parser.readGames(collector);
+    search_.setSilent(false);
+    outFile.close();
+    const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    if (usedGames == 0) {
+        out::line("info string error: puzzles: no usable game in " + tok[1]);
+        return 1;
+    }
+    if (!outFile) {
+        out::line("info string error: puzzles: cannot write " + tok[2]);
+        return 1;
+    }
+    out::line("info string puzzles: wrote " + tok[2] + " games " + std::to_string(usedGames) + " puzzles " +
+              std::to_string(total) + " time " + std::to_string(took) + " ms");
     return 0;
 }
 

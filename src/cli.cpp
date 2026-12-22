@@ -105,6 +105,7 @@ static void showHelp() {
         "  analyze              endless search with output; moves and undo keep it running,",
         "                       exit (or any other command) ends it",
         "  annotate <pgn> <out> [time ms] [margin cp]   comment the games of a PGN file",
+        "  puzzles <pgn> <out> [time ms] [margin cp]    training positions from the games as EPD",
         "  eval                 evaluation of the current position",
         "  perft <d> | divide <d> | bench [d]   tools",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
@@ -121,7 +122,7 @@ static void showHelp() {
 }
 
 // The settings for a neutral answer: full strength, one line, no style, no human errors.
-static SearchSettings fullStrength(SearchSettings set) {
+SearchSettings fullStrength(SearchSettings set) {
     set.multiPV = 1;
     set.npsLimit = 0;
     set.evalBlur = 0;
@@ -581,6 +582,8 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         startAnalysis();
     } else if (cmd == "annotate") {
         cmdAnnotate(tok);
+    } else if (cmd == "puzzles") {
+        cmdPuzzles(tok);
     } else if (cmd == "help") showHelp();
     else if (cmd == "eval") cmdEval();
     else if (cmd == "perft") cmdPerft(tok, false);

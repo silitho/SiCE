@@ -24,6 +24,7 @@ Suche und Bewertung.
 - Polyglot-Eröffnungsbücher (`.bin`): erst Leitbuch, dann Hauptbuch, Auswahl zufällig nach Gewicht;
   `makebook` erzeugt eigene Bücher aus PGN-Partien
 - PGN-Kommentierung (`annotate`): Bewertung je Zug, Fehler mit besserer Fortsetzung, Zusammenfassung je Seite (mittlerer Verlust, `?` und `??`)
+- Puzzle-Export (`puzzles`): Trainingsaufgaben mit einem einzigen guten Zug aus eigenen Partien, als EPD
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
   `SyzygyProbeDepth`, `SyzygyProbeLimit` und `Syzygy50MoveRule`
@@ -234,6 +235,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | PGN-Partien kommentieren: Bewertung je Zug, Fehler mit `?`/`??` und besserer Fortsetzung, Zusammenfassung je Seite am Ende. |
+| `puzzles <pgn> <out> [time ms] [margin cp]` | Trainingsaufgaben aus PGN-Partien als EPD mit `bm`: Wendepunkte, an denen ein Zug klar besser ist als alle anderen. |
 | `datagen <out> <games> [depth n] [random n] [seed n]` | Trainingsdaten für den Tuner aus Selbstspielpartien (EPD mit Ergebnis und Suchbewertung). |
 | `tune` | Tunebare Suchkonstanten im SPSA-Format von OpenBench. |
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |

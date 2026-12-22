@@ -1236,6 +1236,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "epd") cmdEpd(tok);
     else if (cmd == "makebook") cmdMakeBook(tok);
     else if (cmd == "annotate") cmdAnnotate(tok);
+    else if (cmd == "puzzles") cmdPuzzles(tok);
     else if (cmd == "datagen") cmdDatagen(tok);
     else if (cmd == "tune") cmdTune();
     else if (cmd == "checkprofile") cmdCheckProfile(tok);
@@ -1309,6 +1310,8 @@ const char* const kUsage =
     "                          build a Polyglot book from PGN games\n"
     "  annotate <pgn> <out> [time ms] [margin cp]\n"
     "                          annotate the games of a PGN file\n"
+    "  puzzles <pgn> <out> [time ms] [margin cp]\n"
+    "                          training positions from the games of a PGN file as EPD (bm)\n"
     "  datagen <out> <games> [depth n] [random n] [seed n]\n"
     "                          self-play training data for the tuner (EPD with result and search score)\n"
     "  checkprofile <file>     check a personality profile (unknown keys, ranges, duplicates)\n"
@@ -1433,7 +1436,7 @@ int Engine::commandLine(int argc, char** argv) {
         tok.assign(args.begin() + static_cast<std::ptrdiff_t>(cmdIndex), args.end());
         tok[0] = cmd;
         if (cmd != "bench" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "epd" && cmd != "tune" &&
-            cmd != "makebook" && cmd != "annotate" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
+            cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
             return argError("unknown command: " + args[cmdIndex]);
         if ((cmd == "perft" || cmd == "divide") && (tok.size() < 2 || !isNumber(tok[1])))
             return argError(cmd + " needs a depth: sice " + cmd + " <depth> [FEN]");
@@ -1501,6 +1504,7 @@ int Engine::commandLine(int argc, char** argv) {
     if (cmd == "epd") return cmdEpd(tok) ? 0 : 1;
     if (cmd == "makebook") return cmdMakeBook(tok);
     if (cmd == "annotate") return cmdAnnotate(tok);
+    if (cmd == "puzzles") return cmdPuzzles(tok);
     if (cmd == "datagen") return cmdDatagen(tok);
     if (cmd == "checkprofile") return cmdCheckProfile(tok) == 0 ? 0 : 1;
     if (cmd == "fingerprint") return cmdFingerprint(tok);

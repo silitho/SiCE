@@ -35,6 +35,7 @@ command starts the console mode.
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
 | `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
 | `sice annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). Exit code 1 if nothing could be annotated, 2 for invalid arguments. |
+| `sice puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Writes training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). Exit code 1 if no game could be used, 2 for invalid arguments. |
 | `sice datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
 | `sice checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). Exit code 0 if it has no problems, 1 otherwise. |
 | `sice fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). Exit code 0, 1 if the profile is missing, 2 for wrong arguments. |
@@ -124,7 +125,8 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
-| `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
+| `puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). |
+| `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `puzzles`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
 | `uci` | Switches to the UCI protocol. |
 | `help` | Lists all commands. |
 | `quit` | Exits. |
@@ -175,6 +177,44 @@ overwritten.
 sice annotate mygames.pgn mygames-annotated.pgn time 2000 margin 70
 ```
 
+### Puzzles from your games
+
+**`puzzles <pgn> <out> [time <ms>] [margin <cp>]`** (console mode, UCI mode or `sice puzzles …`
+on the command line) looks for turning points in the games of a PGN file and writes them to
+`<out>` as EPD, one position per line:
+
+```
+r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - bm Qxf7#; dm 1; pv Qxf7#; id "Smith - Jones, 2026.12.20, move 4";
+```
+
+`bm` is the solution, `pv` the line that follows (up to 8 half-moves) and `id` names the game
+and the move. `ce` is the evaluation in centipawns for the side to move; for a mate `dm` gives
+the number of moves instead. A position becomes a puzzle when
+
+- the opponent's last move lost at least `margin` centipawns (default 200), or the player missed
+  the best move; the position after the last move of the game counts as well;
+- the best move is at least `margin` better than every other move (evaluations count as at most
+  ±10 pawns, mates included);
+- the second-best move does not win anyway (below +3.00), and the best move does not leave a
+  lost position (at least −1.00);
+- the player missed it, or it is more than simply taking back on the square where the opponent
+  just captured.
+
+`time` is the time per search in milliseconds (default 1000). Every position is searched once and
+the turning points a second time, so a game of 80 half-moves takes about 80 to 160 times `time`.
+SiCE always searches at full strength. The same position is written only once. Chess960 games,
+other variants and illegal moves are treated as in `annotate`. An existing file is overwritten.
+SiCE reports `info string puzzles: game <n> plies <n> found <n>` for every game and finally
+`info string puzzles: wrote <out> games <n> puzzles <n> time <ms> ms`.
+
+The file works with [`epd`](#epd-test-suites), which checks how many of the puzzles an engine
+setting solves:
+
+```
+sice puzzles mygames.pgn puzzles.epd time 2000
+sice --option UCI_LimitStrength=true --option UCI_Elo=1500 epd puzzles.epd 1000
+```
+
 ## UCI commands
 
 SiCE implements the UCI protocol (April 2006): `uci`, `isready`, `ucinewgame`,
@@ -199,6 +239,7 @@ Extra commands, also in UCI mode:
 | `epd <file> [ms]` | EPD test suite, see [EPD test suites](#epd-test-suites). |
 | `makebook <pgn> <bin> […]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). |
 | `annotate <pgn> <out> […]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
+| `puzzles <pgn> <out> […]` | Training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). |
 | `datagen <out> <games> […]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
 | `checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). |
 | `fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). |
