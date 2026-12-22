@@ -864,7 +864,7 @@ python3 tools/sprt/sprt.py resume      # continue with all results
 
 The match runs in the background and survives closing the terminal; on macOS it keeps the
 computer from idle sleep. `status`, `stop` and `resume` use the latest run or the folder given
-after the command. Every run has its own folder `sprt/<name>_<time>/` with copies of both
+after the command. The numbers in `status` are updated after every 10 game pairs. Every run has its own folder `sprt/<name>_<time>/` with copies of both
 programs, the games and `summary.txt` (written by `status`), so SiCE can be rebuilt meanwhile.
 
 | `--test` | Bounds | Question | Games if the change is worth elo0 or elo1 / in between |
