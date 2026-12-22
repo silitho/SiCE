@@ -30,6 +30,7 @@ command starts the console mode.
 | Command | Effect |
 | :-- | :-- |
 | `sice bench [depth]` | Benchmark: searches 34 fixed positions to the given depth (default 13), prints `Nodes:`, `NPS:`, `Time:` and exits. |
+| `sice speedtest [seconds]` | Nodes per second with 1 thread and with all threads, see [Speed test](#speed-test). Exit code 2 for wrong arguments. |
 | `sice perft <depth> [FEN]` | Counts the leaf nodes of the legal move tree (move generator check). Ends with `Nodes: <n>`. |
 | `sice divide <depth> [FEN]` | Like `perft`, plus one line `<move>: <n>` per root move. |
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
@@ -124,7 +125,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
-| `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
+| `eval`, `perft`, `divide`, `bench`, `speedtest`, `epd`, `makebook`, `annotate`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
 | `uci` | Switches to the UCI protocol. |
 | `help` | Lists all commands. |
 | `quit` | Exits. |
@@ -196,6 +197,7 @@ Extra commands, also in UCI mode:
 | `eval` | Static evaluation of the current position, broken down by term (see below). |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check on the current (or given) position. |
 | `bench [depth]` | Benchmark, see [Benchmark](#benchmark). |
+| `speedtest [seconds]` | Nodes per second with 1 thread and with all threads, see [Speed test](#speed-test). |
 | `epd <file> [ms]` | EPD test suite, see [EPD test suites](#epd-test-suites). |
 | `makebook <pgn> <bin> […]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). |
 | `annotate <pgn> <out> […]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
@@ -759,9 +761,8 @@ Eval (side to move): 14
 book and tablebases. The transposition table and the history are cleared before every position,
 so the node count is the same on every run, platform and `SICE_ARCH` build.
 Your `Hash` setting is restored afterwards. The number is the depth, not the thread count:
-`bench 4` searches to depth 4. To measure the speed with several threads, use a normal search,
-e.g. `setoption name Threads value 4`, `position startpos`, `go movetime 10000`, and read the
-`nps` value of the last `info` line (on an otherwise idle computer).
+`bench 4` searches to depth 4. To measure the speed with several threads, use
+[`speedtest`](#speed-test).
 If `Threads` is set above 1, `bench` prints a line `Note: bench always searches with 1 thread …`
 before the positions as a reminder; the `Nodes:` and `NPS:` lines are unchanged.
 
@@ -775,6 +776,32 @@ Time: 2606
 
 `Nodes` is a fingerprint of the search: every change to search or evaluation changes it.
 `bench` is also the training run of the profile-guided build (`tools/pgo-build.sh`, see README).
+
+## Speed test
+
+`speedtest [seconds]` (UCI mode, console mode or `sice --threads 4 speedtest` on the command
+line) measures how fast SiCE searches with several threads. It searches the 34 positions of
+`bench` twice: first with 1 thread, then with the number of threads set in `Threads`. Each run
+takes `seconds` seconds (1 to 3600, default 10), shared equally by the positions.
+
+```
+Speedtest: 34 positions, 10 s per run, Hash 256 MB
+Threads 1: Nodes 11170847  Time 9525  NPS 1172792
+Threads 4: Nodes 45143406  Time 9532  NPS 4735984
+Speedup: 4.04
+NPS: 4735984
+```
+
+`Speedup` is the `NPS` of the second run divided by that of the first. The last line is the
+`NPS` with all threads.
+
+- With `Threads` = 1 there is only one run and a note instead of `Speedup`.
+- The hash table has 256 MB, or your `Hash` setting if that is larger. Both runs start with an
+  empty table. Your setting is restored afterwards; the contents of the table are lost.
+- SiCE always searches at full strength, without book, tablebases and bitbases.
+- Run it on an otherwise idle computer. The numbers differ by several percent from run to run,
+  so `Speedup` can come out slightly above the number of threads. Unlike `bench`, the node
+  counts are not reproducible.
 
 ## EPD test suites
 

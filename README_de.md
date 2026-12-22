@@ -229,6 +229,7 @@ sice [Optionen] [Befehl [Argumente]]
 | Befehl | Wirkung |
 | :-- | :-- |
 | `bench [Tiefe]` | Benchmark (Standardtiefe 13), endet mit `Nodes:`, `NPS:`, `Time:`. |
+| `speedtest [Sekunden]` | Knoten pro Sekunde mit 1 Thread und mit allen Threads (`Threads`) samt Beschleunigung; Standard 10 s je Durchlauf. |
 | `perft <Tiefe> [FEN]`, `divide <Tiefe> [FEN]` | Prüfung des Zuggenerators. |
 | `eval [FEN]` | Statische Bewertung je Term (ohne FEN: Startstellung). |
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |

@@ -50,6 +50,7 @@ class Engine {
     void cmdPrint(bool flipped, bool unicode);
     void cmdEval();
     void cmdBench(int depth);
+    int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments
     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.
     bool cmdEpd(const std::vector<std::string>& tok);
     int cmdMakeBook(const std::vector<std::string>& tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments
