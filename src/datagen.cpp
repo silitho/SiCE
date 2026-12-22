@@ -74,7 +74,10 @@ bool probeTables(const Position& pos, const SearchSettings& set, bool bitbases, 
         if (!set.tbRule50 && wdl != tb::PROBE_FAILED) wdl = wdl > 0 ? 2 : wdl < 0 ? -2 : 0;
     }
     game.source = TbSource::Syzygy;
-    if (wdl == tb::PROBE_FAILED && bitbases && pos.pieceCount() <= bitbase::MAX_PIECES) {
+    // Tables with 4 pieces and pawns take up to 90 s to compute, so only the quick ones are used.
+    const bool quick = pos.pieceCount() < bitbase::MAX_PIECES ||
+                       (pos.pieceCount() == bitbase::MAX_PIECES && pos.pieces(PieceType::PAWN).empty());
+    if (wdl == tb::PROBE_FAILED && bitbases && quick) {
         bitbase::prepareAndWait(pos);  // waiting keeps the data reproducible
         const int b = bitbase::probe(pos);
         if (b != bitbase::PROBE_FAILED) wdl = b;

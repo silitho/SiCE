@@ -893,13 +893,13 @@ while it evaluates it, block by block. 3.35 million positions need about 0.7 GB 
   after 400 plies (draw) or by adjudication: 4 plies with a score of at least 15 pawns for one
   side (win), or from ply 80 on 12 plies within ±0.10 (draw).
 - A game also ends as soon as the tablebases know the result: with `SyzygyPath` set, at the size
-  of the largest table (at most `SyzygyProbeLimit` pieces), otherwise at 4 pieces through the
-  built-in bitbases. Wins that the 50-move rule prevents count as draws with Syzygy (unless
+  of the largest table (at most `SyzygyProbeLimit` pieces), otherwise through the built-in
+  bitbases at 3 pieces, or at 4 pieces without pawns. Wins that the 50-move rule prevents count as draws with Syzygy (unless
   `Syzygy50MoveRule` is off); the bitbases do not know this rule. `SyzygyProbeLimit` 0 and
   `Bitbases` off switch this off.
-- Without Syzygy, SiCE computes each bitbase when a game first needs it. That takes up to about a
-  minute per material with pawns and can dominate short runs; use Syzygy or switch `Bitbases`
-  off there.
+- Without Syzygy, SiCE computes each bitbase when a game first needs it. That takes up to about
+  10 seconds per material and can dominate short runs; use Syzygy or switch `Bitbases` off there.
+  Tables with 4 pieces and pawns would take up to 90 seconds each, so `datagen` does not use them.
 - `threads <n>` (default 1, up to 256) plays n games at the same time. The file is the same for
   every n. Each of these games has a hash table of `Hash` MB, so n × `Hash` MB are needed.
 - The current options apply (`Hash`, `Threads`, evaluation parameters, profile). `Threads` is the
