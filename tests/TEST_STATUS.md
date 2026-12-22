@@ -23,6 +23,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `tools/test_ext_69_sprt.sh` | EXT-69 | nur unter Linux gelaufen |
 | `features/annotate/test_ext_25_summary.sh` | EXT-25, Partiebewertung (ME-256) | 49 Prüfungen, mit 0.3.34 nur unter Linux gelaufen |
 | `core/cli/test_ext_72_threat.sh` | EXT-72 (ME-258) | 34 Prüfungen, mit 0.3.35 nur unter Linux gelaufen |
+| `features/strength/test_ext_73_time_trouble.sh` | EXT-73 (ME-259) | 28 Prüfungen, mit 0.3.36 nur unter Linux gelaufen; fand ME-261 |
 | `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert und `--lambda` (ME-255) | 25 Prüfungen, mit 0.3.34 nur unter Linux gelaufen |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
@@ -67,7 +68,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 195 von 216 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | 196 von 217 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
