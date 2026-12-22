@@ -1,7 +1,7 @@
 name: SiCE CI
 
 # Comprehensive CI/CD workflow for SiCE chess engine
-# - build: Cross-platform builds (Linux x86-64/generic, macOS ARM, Windows)
+# - build: Cross-platform builds (Linux and Windows for all x86-64 processors, macOS ARM)
 # - signature: Bench signature consistency check across platforms
 # - test-functional: Core functionality tests (UCI, perft, search, eval, etc.)
 # - test-ext: EXT feature tests (Phase 1-4)
@@ -55,11 +55,7 @@ jobs:
         include:
           - name: linux-x86-64
             os: ubuntu-latest
-            arch: x86-64-avx2
-            exe: sice
-          - name: linux-generic
-            os: ubuntu-latest
-            arch: generic
+            arch: universal
             exe: sice
           - name: macos-apple-silicon
             os: macos-latest
@@ -67,37 +63,48 @@ jobs:
             exe: sice
           - name: windows-x86-64
             os: windows-latest
-            arch: x86-64-avx2
+            arch: universal
             exe: sice.exe
     steps:
       - uses: actions/checkout@v4
 
-      # Windows (MSVC): plain Release build.
-      - name: Configure
+      # Windows: check that MSVC still builds SiCE. This program is not published.
+      - name: Configure (MSVC check)
         if: runner.os == 'Windows'
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=${{ matrix.arch }}
+        run: cmake -B build-msvc -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=x86-64-avx2
 
-      - name: Build
+      - name: Build (MSVC check)
         if: runner.os == 'Windows'
-        run: cmake --build build --config Release --target sice --parallel
+        run: cmake --build build-msvc --config Release --target sice --parallel
 
-      # Linux and macOS: profile-guided build (ME-186, FR-106). tools/pgo-build.sh builds an
+      # Linux and Windows: one program for all x86-64 processors (ME-246, FR-179). On Windows
+      # with the preinstalled MinGW-w64 and without a training run.
+      - name: Build universal program (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: PGO=0 JOBS=4 CXX=g++ sh tools/universal-build.sh build -G "MinGW Makefiles" -DCMAKE_EXE_LINKER_FLAGS=-static
+
+      - name: Build universal program with PGO (Linux)
+        if: runner.os == 'Linux'
+        run: JOBS=4 sh tools/universal-build.sh build
+
+      # macOS: profile-guided build (ME-186, FR-106). tools/pgo-build.sh builds an
       # instrumented engine, trains it with bench and rebuilds it with the profile in build/.
       # The node counts are the same as without PGO; only the speed differs.
       - name: Build with PGO
-        if: runner.os != 'Windows'
+        if: runner.os == 'macOS'
         run: JOBS=4 sh tools/pgo-build.sh build -DSICE_ARCH=${{ matrix.arch }}
 
-      - name: Build tuner (optional, skip on Windows)
-        if: runner.os != 'Windows'
+      - name: Build tuner (optional, macOS only)
+        if: runner.os == 'macOS'
         run: cmake --build build --config Release --target tuner 2>/dev/null || echo "Tuner target not available"
 
       - name: Locate program
         id: exe
         shell: bash
         run: |
-          f=$(find build -type f -name '${{ matrix.exe }}' | head -n 1)
-          test -n "$f" || { echo "program not found"; exit 1; }
+          f=build/${{ matrix.exe }}
+          test -f "$f" || { echo "program not found"; exit 1; }
           echo "path=$f" >> "$GITHUB_OUTPUT"
 
       - name: Bench
@@ -106,10 +113,15 @@ jobs:
         run: |
           "${{ steps.exe.outputs.path }}" --version
           "${{ steps.exe.outputs.path }}" bench | tee bench.txt
-          nodes=$(grep '^Nodes:' bench.txt | awk '{print $2}')
+          nodes=$(tr -d '\r' < bench.txt | grep '^Nodes:' | awk '{print $2}')
           test -n "$nodes" || { echo "no bench signature"; exit 1; }
           mkdir -p signature
           echo "$nodes" > "signature/${{ matrix.name }}.txt"
+          if [ "${{ matrix.arch }}" = universal ]; then
+            "${{ steps.exe.outputs.path }}" --cpu
+            SICE_CPU=generic "${{ steps.exe.outputs.path }}" bench | tr -d '\r' | awk '/^Nodes:/ {print $2}' \
+              > "signature/${{ matrix.name }}-generic.txt"
+          fi
           echo "Bench signature: $nodes" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Perft check
@@ -149,7 +161,7 @@ jobs:
         run: |
           set -e
           for f in signature/*.txt; do echo "$(basename "$f" .txt): $(cat "$f")"; done
-          test "$(ls signature/*.txt | wc -l)" -eq 4
+          test "$(ls signature/*.txt | wc -l)" -eq 5
           test "$(cat signature/*.txt | sort -u | wc -l)" -eq 1
 
   release:
@@ -647,7 +659,6 @@ jobs:
           echo "" >> summary.md
           echo "## Build Status" >> summary.md
           echo "- Linux x86-64: ✅" >> summary.md
-          echo "- Linux generic: ✅" >> summary.md
           echo "- macOS Apple Silicon: ✅" >> summary.md
           echo "- Windows x86-64: ✅" >> summary.md
           echo "" >> summary.md

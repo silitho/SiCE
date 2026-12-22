@@ -97,6 +97,19 @@ CPU target with `-DSICE_ARCH=<value>`:
 
 Example: `cmake -B build-generic -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=generic`.
 
+**One program for all x86-64 processors** (Linux, and Windows with MinGW-w64):
+
+```sh
+tools/universal-build.sh      # builds build-universal/sice
+```
+
+The program holds the engine twice, for `x86-64-avx2` and for `generic`, and picks the right one
+at start. Both are as fast as the separately built programs and give the same `bench` node count.
+`sice --cpu` shows which one runs; the environment variable `SICE_CPU=generic` selects the slower
+one on newer processors too. It needs GCC 12 or newer and GNU binutils, and a computer with AVX2
+for the training run (`PGO=0` builds without training). On Macs with Apple Silicon this build has
+no use.
+
 Release builds use link-time optimisation where the compiler supports it (about +4 % nodes
 per second on Apple Silicon, same `bench` node count). `-DSICE_LTO=OFF` switches it off;
 sanitizer builds never use it.
@@ -117,7 +130,7 @@ steps can also be run by hand with `-DSICE_PGO=GENERATE`, `sice bench` and `-DSI
 (profile folder `-DSICE_PGO_DIR`, default `<build>/pgo`). The gain depends on compiler and
 CPU; `bench` shows the same `Nodes` as the normal build. Measured: Apple Clang 21 on an iMac
 about +9 % nodes per second, GCC on Linux about +1 % to +6 %. The release packages for Linux
-and macOS are built this way; Windows packages are plain Release builds.
+and macOS are built this way, the Windows package without a training run.
 
 ### Tuning build
 
@@ -301,10 +314,10 @@ The template is divided into these sections:
 
 ## Automatic builds
 
-The GitHub Actions workflow `.github/workflows/ci.yml` is started by hand. It builds SiCE on
-Linux (`x86-64-avx2` and `generic`), macOS (`apple-silicon`) and Windows (`x86-64-avx2`), runs
+The GitHub Actions workflow `.github/workflows/ci.yml` is started by hand. It builds SiCE for
+Linux and Windows (one program each for all x86-64 processors) and for macOS (`apple-silicon`), runs
 `perft 5` and `bench` and checks that the bench signature is the same on all platforms. Each build
-is kept as a download (program, profiles and documentation). For a tag `v*` the four packages
+is kept as a download (program, profiles and documentation). For a tag `v*` the three packages
 are attached to a GitHub release as zip files. The same workflow then runs the test suites from
 `tests/` against the built programs.
 
@@ -312,7 +325,7 @@ The workflow never starts by itself, not on a push, pull request or tag either. 
 under *Actions*, *SiCE CI*, *Run workflow*; the switch `run_all_tests` adds the performance and
 long-running tests. For a release, choose the `v*` tag there instead of a branch. Its stages:
 
-1. **Build** on the four platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
+1. **Build** on the three platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
 2. **Signature:** the `bench` node count must be the same on all platforms.
 3. **Functional tests** on Linux and macOS: perft, UCI, search, evaluation, book, Syzygy,
    command line, profiles and timing.

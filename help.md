@@ -993,6 +993,10 @@ White's pieces are more mobile: 26 safe squares against 22 (+0.17).
 34 fixed positions to a fixed depth (default 13) with `Threads` = 1 and `Hash` = 16 MB, without
 book and tablebases. The transposition table and the history are cleared before every position,
 so the node count is the same on every run, platform and `SICE_ARCH` build.
+The Linux and Windows downloads hold two engines, for processors with and without AVX2, and pick
+one at start. `sice --cpu` shows which one runs (`x86-64-avx2` or `generic`). To compare their
+speed, set the environment variable `SICE_CPU=generic`, for example `SICE_CPU=generic sice bench`
+on Linux. A program built without `tools/universal-build.sh` does not know `--cpu`.
 Your `Hash` setting is restored afterwards. The number is the depth, not the thread count:
 `bench 4` searches to depth 4. To measure the speed with several threads, use
 [`speedtest`](#speed-test).
