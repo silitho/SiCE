@@ -29,6 +29,8 @@ bash tests/performance/test_nfr09_elo_3000.sh 1000 1                    # NFR-09
 bash tests/performance/test_nfr10_top5_engines.sh 1000 1                # NFR-10
 ```
 
+Alle zusammen, fortsetzbar: `tests/validation/tournaments/run_long_matches.sh` (STR-07, NFR-05, NFR-10, etwa 8,5 Stunden mit vier Partien gleichzeitig).
+
 Sie brauchen fastchess, Stockfish und Arasan, siehe [validation/tournaments/README.md](validation/tournaments/README.md).
 
 Selbstspiel mit und ohne ein Merkmal (EXT-26, 29 bis 31, 33 bis 39, 47, 60): `python3 tests/validation/selfplay/selfplay.py [EXT-nn …] --concurrency 4`. Das Skript baut SiCE mit und ohne den Compile-Schalter und spielt je 300 Partien, etwa 25 Minuten je Merkmal mit vier Partien gleichzeitig. Ein abgebrochener Lauf wird beim nächsten Start fortgesetzt.
