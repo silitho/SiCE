@@ -26,7 +26,7 @@ Suche und Bewertung.
 - PGN-Kommentierung (`annotate`): Bewertung je Zug, Fehler mit besserer Fortsetzung, Zusammenfassung je Seite (mittlerer Verlust, `?` und `??`)
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
-  `SyzygyProbeDepth`, `SyzygyProbeLimit` und `Syzygy50MoveRule`
+  `SyzygyProbeDepth` (weniger Zugriffe auf langsamen Laufwerken), `SyzygyProbeLimit` und `Syzygy50MoveRule`
 - Eingebaute Bitbases für alle Endspiele bis 4 Steine, im Speicher berechnet, ohne Dateien (`Bitbases`)
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert
 - Stilregler `Dynamism`: ein Gewicht für den dynamischen Teil der Bewertung (Mobilität, Königssicherheit, Drohungen, Raum), von ruhigem bis zu aktivem Spiel
