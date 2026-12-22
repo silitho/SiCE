@@ -13,7 +13,7 @@ f = " ".join(x for x in ls if x.startswith("feature "))
 for w in ("ping=1", "setboard=1", "usermove=1", "time=1", "sigint=0", "analyze=1", "memory=1", "smp=1", 'egt="syzygy"', 'variants="normal,fischerandom"', 'myname="SiCE '):
     check(w, w in f)
 check("feature option lines", f.count('feature option="') > 10)
-for o in ("Hash", "Threads", "SyzygyPath", "Ponder", "UCI_Chess960"): check(f"no feature option for {o}", f'option="{o} -' not in f)
+for o in ("Hash", "Threads", "SyzygyPath", "Ponder", "UCI_Chess960", "UCI_EngineAbout"): check(f"no feature option for {o}", f'option="{o} -' not in f)
 e.send("ping 7"); check("ping 7", e.wait("^pong 7$", 5)[1])
 for x in ("new", "post", "level 40 1 0", "time 6000", "otim 6000", "usermove e2e4"): e.send(x)
 _, l, ls = e.wait("^move [a-h][1-8][a-h][1-8]", 20)
