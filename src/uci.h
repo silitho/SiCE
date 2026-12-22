@@ -140,6 +140,9 @@ class Engine {
     };
     Strength strength_;
     void updateStrength(bool report);
+    // FR-169: more human errors when the own clock runs low (HumanErrors only).
+    // ownTime is the clock as received: lim.time is at least 1 ms and may lack the online query time.
+    void applyTimeTrouble(SearchSettings& s, const SearchLimits& lim, Color us, TimePoint ownTime, bool report) const;
 
     // FR-103 Adaptive Strength: Elo offset to UCI_Elo, changed after each of SiCE's own moves
     // from the score of its last search; reset by ucinewgame.
