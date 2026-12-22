@@ -344,7 +344,9 @@ void Worker::checkTime() {
         }
     }
 
-    if (mgr_.ponderMode.load(std::memory_order_relaxed)) return;
+    // Acquire: after ponderhit() the new start time must be visible here, or the time spent
+    // pondering would count and end the search at once (ME-268).
+    if (mgr_.ponderMode.load(std::memory_order_acquire)) return;
     if (mgr_.timeLimits.active && mgr_.tmElapsed() >= mgr_.iterationLimit(rootDepth_)) mgr_.stopFlag.store(true);
 }
 
@@ -1147,7 +1149,7 @@ std::uint64_t SearchManager::totalTbHits() const {
 void SearchManager::start(const Position& pos, const SearchLimits& lim, const SearchSettings& set,
                           std::function<void(Move, Move)> onDone) {
     wait();
-    startTime = nowMs();
+    startTime.store(nowMs(), std::memory_order_relaxed);
     limits = lim;
     settings = set;
     stopFlag.store(false);
@@ -1171,7 +1173,7 @@ void SearchManager::ponderhit() {
     {
         std::lock_guard<std::mutex> lock(mtx_);
         // The time budget starts now; the search continues with the normal limits.
-        startTime = nowMs();
+        startTime.store(nowMs(), std::memory_order_relaxed);
         ponderMode.store(false);
     }
     cv_.notify_all();
