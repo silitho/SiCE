@@ -259,11 +259,13 @@ class SearchManager {
     SearchLimits limits;
     SearchSettings settings;
     TimeLimits timeLimits;
-    TimePoint startTime = 0;
+    // Written by ponderhit() while the workers read it (ME-268). ponderhit() sets it before it clears
+    // ponderMode, so a worker that sees ponderMode == false also sees the new start time.
+    std::atomic<TimePoint> startTime{0};
     std::atomic<bool> stopFlag{false};
     std::atomic<bool> ponderMode{false};
     bool silent() const { return silent_; }
-    TimePoint elapsed() const { return nowMs() - startTime; }
+    TimePoint elapsed() const { return nowMs() - startTime.load(std::memory_order_relaxed); }
     // Elapsed time for the time management: with nodestime (FR-97) and a clock, searched nodes
     // divided by nodestime, otherwise the real time.
     TimePoint tmElapsed() const {

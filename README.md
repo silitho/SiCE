@@ -28,7 +28,7 @@ own search and evaluation.
 - PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
-  `SyzygyProbeDepth`, `SyzygyProbeLimit` and `Syzygy50MoveRule`
+  `SyzygyProbeDepth` (fewer accesses on slow drives), `SyzygyProbeLimit` and `Syzygy50MoveRule`
 - Built-in bitbases for all endgames with up to 4 pieces, computed in memory without files (`Bitbases`)
 - Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
@@ -228,6 +228,7 @@ sice [options] [command [arguments]]
 | Command | Effect |
 | :-- | :-- |
 | `bench [depth]` | Benchmark (default depth 13), ends with `Nodes:`, `NPS:`, `Time:`. |
+| `speedtest [seconds]` | Nodes per second with 1 thread and with all threads (`Threads`), and the speedup; default 10 s per run. |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |

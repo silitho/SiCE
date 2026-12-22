@@ -947,7 +947,7 @@ void Engine::cmdBench(int depth) {
     // because bench with Threads = 4 is easily mistaken for a Lazy SMP measurement (ME-118).
     if (set.threads > 1)
         out::line("Note: bench always searches with 1 thread (Threads = " + std::to_string(set.threads) +
-                  " is ignored). To measure Lazy SMP use: position startpos, go movetime 10000 (SPEC NFR-08).");
+                  " is ignored). To measure Lazy SMP use: speedtest.");
     set.threads = 1;
     set.multiPV = 1;
     set.npsLimit = 0;
@@ -984,6 +984,96 @@ void Engine::cmdBench(int depth) {
     out::line("Nodes: " + std::to_string(nodes));
     out::line("NPS: " + std::to_string(nodes * 1000 / static_cast<std::uint64_t>(ms)));
     out::line("Time: " + std::to_string(ms));
+}
+
+// FR-161, SPEC EXT-78: "speedtest [seconds]" measures the nodes per second over the bench
+// positions, first with 1 thread and then with all threads of the option Threads (NFR-08).
+// Every run gets the same time (default 10 s), shared equally by the positions. The hash table
+// has at least 256 MB, so that a small Hash setting does not slow down many threads.
+int Engine::cmdSpeedtest(const std::vector<std::string>& tok) {
+    int seconds = 10;
+    if (tok.size() > 1) {
+        const std::string& v = tok[1];
+        const bool number = v.size() <= 4 && std::all_of(v.begin(), v.end(), [](char c) { return c >= '0' && c <= '9'; });
+        seconds = number ? std::atoi(v.c_str()) : 0;
+    }
+    if (tok.size() > 2 || seconds < 1 || seconds > 3600) {
+        out::line("info string error: usage: speedtest [seconds per run, 1 to 3600]");
+        return 2;
+    }
+    if (search_.searching()) {
+        search_.stop();
+        search_.wait();
+    }
+    // Full strength and the normal search, so that only the speed counts.
+    SearchSettings set = currentSettings();
+    set.multiPV = 1;
+    set.npsLimit = 0;
+    set.evalBlur = 0;
+    set.maxDepth = 0;
+    set.skillLevel = 20;
+    set.knowledge = 100;
+    set.moveError = 0;
+    set.blunderError = 0;
+    set.variety = 0;
+    set.useMcts = false;
+    set.useSyzygy = false;
+    set.useBitbases = false;
+
+    const int allThreads = set.threads;
+    const auto hashMb = std::max<std::size_t>(256, static_cast<std::size_t>(options.getInt("Hash")));
+    const auto& fens = benchPositions();
+    SearchLimits lim;
+    lim.movetime = std::max<TimePoint>(1, static_cast<TimePoint>(seconds) * 1000 / static_cast<TimePoint>(fens.size()));
+
+    // Searches position i and returns the time it took in microseconds.
+    auto searchPosition = [&](std::size_t i) {
+        Position p;
+        p.setFen(fens[i]);
+        const auto start = std::chrono::steady_clock::now();
+        search_.start(p, lim, set);
+        search_.wait();
+        return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count();
+    };
+    // One run over all positions; returns the nodes per second.
+    auto run = [&](int threads) {
+        set.threads = threads;
+        searchPosition(0);  // not counted: creates the threads
+        TT.clear();
+        search_.clear();
+        std::uint64_t nodes = 0;
+        long long us = 0;
+        for (std::size_t i = 0; i < fens.size(); ++i) {
+            us += searchPosition(i);
+            nodes += search_.totalNodes();
+        }
+        const auto ms = static_cast<std::uint64_t>(std::max<long long>(1, us / 1000));
+        const std::uint64_t nps = nodes * 1000 / ms;
+        out::line("Threads " + std::to_string(threads) + ": Nodes " + std::to_string(nodes) + "  Time " +
+                  std::to_string(ms) + "  NPS " + std::to_string(nps));
+        return nps;
+    };
+
+    TT.resize(hashMb);
+    out::line("Speedtest: " + std::to_string(fens.size()) + " positions, " + std::to_string(seconds) +
+              " s per run, Hash " + std::to_string(hashMb) + " MB");
+    search_.setSilent(true);
+    const std::uint64_t single = run(1);
+    const std::uint64_t nps = allThreads > 1 ? run(allThreads) : single;
+    search_.setSilent(false);
+    search_.clear();
+    TT.resize(static_cast<std::size_t>(options.getInt("Hash")));
+    pendingHash_ = false;
+
+    if (allThreads > 1) {
+        const std::uint64_t speedup = (nps * 100 + single / 2) / std::max<std::uint64_t>(1, single);  // hundredths
+        const std::string cents = std::to_string(speedup % 100);
+        out::line("Speedup: " + std::to_string(speedup / 100) + "." + (cents.size() < 2 ? "0" : "") + cents);
+    } else {
+        out::line("Note: Threads = 1, so there is no speedup to measure. Set Threads to the number of cores first.");
+    }
+    out::line("NPS: " + std::to_string(nps));
+    return 0;
 }
 
 // FR-111, SPEC EXT-24: "makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]".
@@ -1233,6 +1323,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
+    else if (cmd == "speedtest") cmdSpeedtest(tok);
     else if (cmd == "epd") cmdEpd(tok);
     else if (cmd == "makebook") cmdMakeBook(tok);
     else if (cmd == "annotate") cmdAnnotate(tok);
@@ -1252,6 +1343,15 @@ static bool first_token_is(const std::string& line, const char* word) {
     return !t.empty() && toLower(t[0]) == word;
 }
 
+void Engine::finishSearch(bool abort) {
+    // The lock keeps the ponder starter (XBoard "hard") from starting or joining a search at the same
+    // time: a ponder search started after the check below would never end (ME-268).
+    std::lock_guard<std::mutex> cmd(xbCmdMutex_);
+    if (abort || search_.limits.infinite || search_.ponderMode.load()) search_.stop();
+    search_.wait();
+    xb_.ponder = false;  // a ponder request that is still waiting starts nothing
+}
+
 int Engine::loop(const std::string& firstLine) {
     std::string line = firstLine;
     bool first = true;
@@ -1262,8 +1362,7 @@ int Engine::loop(const std::string& firstLine) {
                 // allowed to finish and print its bestmove, so that piped input such as
                 // "position startpos\ngo depth 5" works without a trailing quit.
                 // Only "go infinite" and pondering are stopped, as they would never end.
-                if (search_.limits.infinite || search_.ponderMode.load()) search_.stop();
-                search_.wait();
+                finishSearch(false);
                 return 0;
             }
         }
@@ -1274,8 +1373,7 @@ int Engine::loop(const std::string& firstLine) {
         if (!xboardMode_ && first_token_is(line, "uci")) uciMode_ = true;
         const bool goOn = xboardMode_ ? xboardCommand(line) : uciMode_ ? uciCommand(line) : consoleCommand(line);
         if (!goOn) {
-            search_.stop();
-            search_.wait();
+            finishSearch(true);
             return 0;
         }
     }
@@ -1303,6 +1401,8 @@ const char* const kUsage =
     "\n"
     "Commands (SiCE exits afterwards):\n"
     "  bench [depth]           benchmark, default depth 13\n"
+    "  speedtest [seconds]     nodes per second with 1 thread and with all threads (Threads),\n"
+    "                          default 10 s per run\n"
     "  epd <file> [ms]         EPD test suite (bm/am), ms per position, default 1000\n"
     "  tune                    tunable search constants (SPSA input, OpenBench format)\n"
     "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]\n"
@@ -1432,7 +1532,7 @@ int Engine::commandLine(int argc, char** argv) {
         cmd = toLower(args[cmdIndex]);
         tok.assign(args.begin() + static_cast<std::ptrdiff_t>(cmdIndex), args.end());
         tok[0] = cmd;
-        if (cmd != "bench" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "epd" && cmd != "tune" &&
+        if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "epd" && cmd != "tune" &&
             cmd != "makebook" && cmd != "annotate" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
             return argError("unknown command: " + args[cmdIndex]);
         if ((cmd == "perft" || cmd == "divide") && (tok.size() < 2 || !isNumber(tok[1])))
@@ -1498,6 +1598,7 @@ int Engine::commandLine(int argc, char** argv) {
         cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
         return 0;
     }
+    if (cmd == "speedtest") return cmdSpeedtest(tok);
     if (cmd == "epd") return cmdEpd(tok) ? 0 : 1;
     if (cmd == "makebook") return cmdMakeBook(tok);
     if (cmd == "annotate") return cmdAnnotate(tok);
