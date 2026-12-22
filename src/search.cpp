@@ -4,6 +4,7 @@
 // NMP, LMR (history/PV/improving), futility pruning, reverse futility pruning, razoring,
 // late move pruning, mate distance pruning, check extension, SEE pruning (search and qsearch).
 #include "search.h"
+#include "matesolver.h"
 #include "taunt.h"
 
 #include <algorithm>
@@ -492,7 +493,7 @@ void Worker::checkFortress(int depth) {
               ", the advantage may not be winnable");
 }
 
-void Worker::iterativeDeepening() {
+void Worker::iterativeDeepening(int maxIteration) {
     const bool mainThread = id_ == 0;
     const bool fortress = fortressWanted();
     // Up to the depth of an earlier search of this position the scores come from the hash table
@@ -505,6 +506,7 @@ void Worker::iterativeDeepening() {
     bool shown = false;  // a complete line was printed (not skipped by Minimal Reporting)
 
     for (rootDepth_ = 1; rootDepth_ < MAX_PLY; ++rootDepth_) {
+        if (rootDepth_ > maxIteration) break;
         if (mgr_.limits.depth && rootDepth_ > mgr_.limits.depth) break;
         if (mgr_.settings.maxDepth && rootDepth_ > mgr_.settings.maxDepth) break;
         // Lazy SMP: helper threads skip some depths to diversify the search.
@@ -576,6 +578,87 @@ void Worker::iterativeDeepening() {
         pvIdx_ = 0;
         reportPv(std::max(lastReportedDepth, 1), -VALUE_INF, VALUE_INF, 0, true);
     }
+}
+
+// Mate search for "go mate n" (FR-165, SPEC EXT-83). A short alpha-beta search first gives a move
+// for the case that there is no mate or that time runs out; the answer about the mate comes from
+// the proof-number search in matesolver.cpp alone.
+void Worker::mateSearch() {
+    constexpr int FIRST_DEPTH = 8;
+    constexpr std::uint64_t FIRST_BUDGET = 200000;  // nodes
+    constexpr std::size_t MIN_TABLE_MB = 64;
+
+    iterativeDeepening(FIRST_DEPTH);
+    rootDepth_ = std::max(rootDepth_, 2);  // from now on stop and the limits end the search at once
+
+    const auto& lim = mgr_.limits;
+    int limit = std::min(2 * std::min(lim.mate, MAX_PLY / 2) - 1, MAX_PLY - 1);
+    if (lim.depth) limit = std::min(limit, lim.depth);
+    if (limit % 2 == 0) --limit;  // a mate takes an odd number of plies
+
+    const bool text = !mgr_.silent() && !mgr_.xboard();
+    int plies = 1;  // all shorter mates are excluded
+    TimePoint lastReport = mgr_.elapsed();
+    auto tick = [&] {
+        addNode();
+        checkTime();
+        if (text && mgr_.settings.printPv && (nodes.load(std::memory_order_relaxed) & 1023) == 0) {
+            const TimePoint ms = mgr_.elapsed();
+            if (ms - lastReport >= 1000) {
+                lastReport = ms;
+                const std::uint64_t n = mgr_.totalNodes();
+                out::line("info depth " + std::to_string(plies) + " nodes " + std::to_string(n) + " nps " +
+                          std::to_string(n * 1000 / static_cast<std::uint64_t>(ms)) + " time " + std::to_string(ms));
+            }
+        }
+        return stopped();
+    };
+    std::vector<Move> moves;
+    for (const auto& rm : rootMoves) moves.push_back(rm.move);
+    MateSolver solver(pos_, moves, mgr_.settings.fiftyPlies, std::max(MIN_TABLE_MB, tt_.sizeMb()), tick);
+
+    // The limit grows move by move, so the first mate is the shortest. Where that takes long, the
+    // full limit gets the same effort in turn: long forced mates are often found there at once.
+    const std::size_t lines = std::min<std::size_t>(static_cast<std::size_t>(std::max(1, mgr_.settings.multiPV)), rootMoves.size());
+    std::size_t found = 0;
+    bool shortest = true, none = false;
+    std::uint64_t budget = FIRST_BUDGET;
+    while (found < lines && !none && !stopped()) {
+        MateSolver::Result r = solver.solve(plies, budget);
+        bool atLimit = plies == limit;
+        if (r.status == MateSolver::Status::NoMate && !atLimit) {
+            plies += 2;
+            continue;
+        }
+        if (r.status == MateSolver::Status::Unknown) {
+            if (!atLimit && !solver.aborted()) {
+                r = solver.solve(limit, budget);
+                if (r.status == MateSolver::Status::Mate && r.plies > plies) shortest = false;
+            }
+            budget *= 2;
+        }
+        if (r.status == MateSolver::Status::NoMate) none = true;
+        if (r.status != MateSolver::Status::Mate) continue;
+
+        const auto it = std::find_if(rootMoves.begin(), rootMoves.end(), [&](const RootMove& rm) { return rm.move == r.pv[0]; });
+        it->score = it->previousScore = VALUE_MATE - r.plies;
+        it->pv = r.pv;
+        it->seldepth = r.plies;
+        std::rotate(rootMoves.begin() + static_cast<std::ptrdiff_t>(found), it, it + 1);
+        if (found == 0) completedDepth = r.plies;
+        ++found;
+        solver.exclude(r.pv[0]);
+        budget = FIRST_BUDGET;
+    }
+
+    if (text && found == 0) {
+        if (none) out::line("info string no mate in " + std::to_string((limit + 1) / 2));
+        else out::line("info string mate search stopped" + (plies > 1 ? ", no mate in " + std::to_string((plies - 1) / 2) : std::string()));
+    } else if (text && !shortest) {
+        out::line("info string a shorter mate is not excluded" + (plies > 1 ? ", no mate in " + std::to_string((plies - 1) / 2) : std::string()));
+    }
+    pvIdx_ = static_cast<int>(lines) - 1;
+    reportPv(std::max(completedDepth, 1), -VALUE_INF, VALUE_INF, -1, true);
 }
 
 template <bool PV>
@@ -1267,7 +1350,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         rootTbWdl_ = NO_TB;
         swindleActive_ = false;
         bool rootTbHit = false;
-        if (settings.useSyzygy && limits.searchmoves.empty()) {
+        if (settings.useSyzygy && limits.searchmoves.empty() && limits.mate == 0) {
             std::vector<Move> keep;
             int wdl = 0;
             if (tb::probeRoot(pos, keep, wdl, settings.tbRule50, settings.tbProbeLimit)) {
@@ -1286,7 +1369,9 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         for (auto& w : workers_) w->startSearch(pos, moves);
         if (rootTbHit) workers_[0]->tbHits.fetch_add(moves.size(), std::memory_order_relaxed);
         std::vector<NativeThread> helpers;
-        if (settings.useMcts) {
+        if (limits.mate > 0) {
+            workers_[0]->mateSearch();
+        } else if (settings.useMcts) {
             // MCTS (FR-96) runs on the main thread only.
             workers_[0]->mcts();
         } else {

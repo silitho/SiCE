@@ -13,7 +13,7 @@ Suche und Bewertung.
 | 1. Steuerung | `main.cpp`, `uci.cpp`, `xboard.cpp`, `cli.cpp`, `pgngame.cpp`, `profile_parser.cpp` | Eigenbau | UCI- und XBoard-Protokoll, Konsolenmodus, Eröffnungsbuch, Iterative Deepening, Lazy SMP, Rodent-Persönlichkeitsprofile |
 | 2. Brett | `chess-library` | Open Source (MIT), C++17 | 64-Bit-Bitboards, Zobrist-Hash, Make/Unmake, Chess960 |
 | 3. Zuggenerator | `chess-library` + eigene Zugsortierung | Open Source | Nur legale Züge; gestufte Zugauswahl: TT-Zug, gute Schläge (SEE, Capture History), Killer-Züge, Counter Move, ruhige Züge nach History und Continuation History, schlechte Schläge |
-| 4. Suche | `search.cpp` | Eigenbau | Principal Variation Search, geteilte lock-freie Transposition Table, LMR, Null Move Pruning mit Verifikation, Futility Pruning, Razoring, zusätzliche Erweiterungen, Singular Extensions mit Multi-Cut, ProbCut, Internal Iterative Reduction, Correction History, Erkennung kommender Wiederholungen (Cuckoo-Tabellen), ttPv, Abstimmung der Threads in Lazy SMP, Syzygy DTZ an der Wurzel |
+| 4. Suche | `search.cpp`, `mcts.cpp`, `matesolver.cpp` | Eigenbau | Principal Variation Search, geteilte lock-freie Transposition Table, LMR, Null Move Pruning mit Verifikation, Futility Pruning, Razoring, zusätzliche Erweiterungen, Singular Extensions mit Multi-Cut, ProbCut, Internal Iterative Reduction, Correction History, Erkennung kommender Wiederholungen (Cuckoo-Tabellen), ttPv, Abstimmung der Threads in Lazy SMP, Syzygy DTZ an der Wurzel |
 | 5. Bewertung | `evaluate.cpp` | Eigenbau | Syzygy WDL, Ruhesuche, Material, Piece-Square Tables, Mobilität, Königssicherheit, Bauernstruktur, Freibauern, Drohungen, Raum, Vorposten, offene Linien, Figurenmuster, Komplexität und Remis-Skalierung im Endspiel mit Rodent-kompatiblen Namen |
 | Werkzeuge | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Eröffnungsbuch lesen und erzeugen, PGN-Kommentierung, Syzygy-Anbindung, eingebaute Bitbases (bis 4 Steine), Offline-Texel-Tuning (lokale Suche oder Adagrad) mit Selbstspieldaten (`datagen`), SPSA-Tuning der Suchkonstanten, Elo-Kalibrierung der `UCI_Elo`-Stufen, SPRT-Matches zwischen zwei Builds |
 
@@ -26,6 +26,7 @@ Suche und Bewertung.
 - PGN-Kommentierung (`annotate`): Bewertung je Zug, Fehler mit besserer Fortsetzung, Zusammenfassung je Seite (mittlerer Verlust, `?` und `??`)
 - Puzzle-Export (`puzzles`): Trainingsaufgaben mit einem einzigen guten Zug aus eigenen Partien, als EPD
 - Endspieltraining in der Konsole (`new endgame KBNK`): zufällige gewonnene Stellungen, SiCE verteidigt
+- Mattlöser (`go mate <n>`): Proof-Number-Suche, die das Matt gegen jede Verteidigung beweist oder zeigt, dass es in n Zügen keines gibt
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
   `SyzygyProbeDepth` (weniger Zugriffe auf langsamen Laufwerken), `SyzygyProbeLimit` und `Syzygy50MoveRule`

@@ -137,7 +137,8 @@ class Worker {
     Worker(SearchManager& mgr, int id);
     void clear();  // history and killers (ucinewgame)
     void startSearch(const Position& root, const std::vector<Move>& rootMoves);
-    void iterativeDeepening();
+    void iterativeDeepening(int maxIteration = MAX_PLY);
+    void mateSearch();  // "go mate n" (FR-165), main thread only
     void mcts();  // alternative search mode (FR-96), main thread only
     // Prints the line of rootMoves[0] (used when another thread's move is played, FR-92).
     void reportBestLine();
