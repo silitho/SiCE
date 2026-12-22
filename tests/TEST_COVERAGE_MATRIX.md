@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 74 | 63 | 11 |  |  |  |  |  | 85 % |
+| EXT | §21 | 75 | 64 | 11 |  |  |  |  |  | 85 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **220** | **199** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
+| **Gesamt** | | **221** | **200** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -341,6 +341,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | nur unter Linux gelaufen; geprüft sind die gemeldeten Werte, nicht ihre Wirkung auf die Züge |
 | EXT-74 | Festungserkennung | ✅ | [core/search/test_ext_74_fortress.sh](core/search/test_ext_74_fortress.sh) | nur unter Linux gelaufen, der Teil mit Syzygy braucht Tabellen |
 | EXT-75 | Bedenkzeit bei begrenzter Knotenzahl | ✅ | [core/timing/test_ext_75_weak_levels.sh](core/timing/test_ext_75_weak_levels.sh) | nur unter Linux gelaufen, braucht einen ruhigen Rechner |
+| EXT-76 | Aggressivitätswerte im `fingerprint` | ✅ | [features/fingerprint/test_ext_76_aggressiveness.sh](features/fingerprint/test_ext_76_aggressiveness.sh) | nur unter Linux gelaufen; geprüft sind Format, Anteile und Grenzen, nicht die Zählung der Opfer selbst (`fingerprint` gibt die Partien nicht aus) |
 | EXT-77 | Option `Dynamism` | ✅ | [core/eval/test_ext_77_dynamism.sh](core/eval/test_ext_77_dynamism.sh) | nur unter Linux gelaufen |
 
 ### Sonstige (§1, §5, §19)
