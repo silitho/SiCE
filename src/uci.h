@@ -166,6 +166,8 @@ class Engine {
     // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book
     // depth of a limited strength, or no usable entry).
     Move bookMove() const;
+    std::string bookOffReason() const;  // why bookMove() asks no book here, empty if it does
+    void cmdBook() const;               // FR-164: console "book"
     std::vector<std::string> bookLines() const;  // FR-141: book moves of pos_ as "e2e4 45%"
     // Online book / online tablebase move (ME-54); true if "bestmove" was printed.
     bool onlineMove(const SearchLimits& lim);
