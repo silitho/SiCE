@@ -273,6 +273,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `Selectivity` | spin | 175 | 10–500 | Strength of the search reductions (Rodent default 175). |
 | `SlowMover` | spin | 100 | 10–500 % | Scales the thinking time. |
 | `Contempt` | spin | 0 | −500–500 cp | Value of a draw from SiCE's point of view is −Contempt. |
+| `Dynamism` | spin | 100 | 0–200 % | Weight of the dynamic part of the evaluation (piece activity, king safety, threats). Higher = more active, lower = more static play; see *Evaluation parameters*. |
 | `UCI_AnalyseMode` | check | false | – | Set by the GUI during analysis: no opening book (local or online) and no contempt (`Contempt`, `UCI_Opponent`, `UCI_RatingAdv` are ignored). |
 | `PrintPv` | check | true | – | Rodent option: false suppresses the `info depth … pv` and `currmove` lines (only `bestmove` is sent). |
 | `Taunting` | check | false | – | After each search a short comment on the game as `info string` (see *Playing strength and style*). |
@@ -679,6 +680,15 @@ original names. The defaults are Rodent's values after Texel tuning on SiCE self
 | Threats and space | `PiecePressure` (hanging and attacked pieces), `Space` (central squares, default 0) |
 | Pieces and patterns | `Lines` (rooks on open files and the 7th rank), `Outposts`, `FianchBase`, `FianchKing`, `ReturningB`, `blockedcpawn` |
 | Stored, no effect | `PawnStructure` (unused in Rodent IV as well) |
+
+`Dynamism` is a single control for the style, modelled on Komodo and not a Rodent parameter. It
+scales four terms of the evaluation together: mobility, king safety, threats and space. Material,
+piece-square tables, pawn structure, passed pawns and endgame knowledge keep their weight. 100
+leaves the evaluation unchanged, 200 doubles these terms and 0 switches them off. It works on top
+of the weights in the table, so it can also make a personality profile sharper or calmer; set it
+after loading the profile, because loading a profile resets it to 100 unless the profile contains
+its own `Dynamism` line. `eval` shows the scaled values. The default is tuned; other values are
+meant for style, not for strength.
 
 "Own" and "Opp" refer to the side SiCE plays (the side to move when the search starts; for
 `eval`, the side to move). The short forms `PawnValue`, `KnightValue`, `BishopValue`,
