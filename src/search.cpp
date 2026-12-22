@@ -212,6 +212,9 @@ void Worker::setContRow(int ply, Move m) {
 void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     nmpMinPly_ = 0;
     lastMateLine_.clear();
+    fortressScores_.clear();
+    fortressFrom_ = 1;
+    fortressHint_ = VALUE_NONE;
     pos_ = root;
     rootColor_ = root.sideToMove();
     rootMoves.clear();
@@ -443,8 +446,55 @@ void Worker::reportXboard(int depth, int alpha, int beta, int onlyIdx) {
     out::line(os.str());
 }
 
+// Detect Fortress (FR-172, SPEC EXT-74), after Guid and Bratko: in a won position the score grows
+// with the depth, in a fortress it stands still. Only for analysis, and not where tablebases or
+// bitbases already know the result.
+constexpr int FORTRESS_ITERATIONS = 12;  // completed iterations that must agree
+constexpr int FORTRESS_MIN_DEPTH = 20;
+constexpr int FORTRESS_MIN_SCORE = 100;  // cp: smaller advantages are not called won
+constexpr int FORTRESS_SPREAD = 10;      // cp between the lowest and the highest score
+constexpr int FORTRESS_WITHDRAW = 20;    // cp: a later change of this size takes the hint back
+
+bool Worker::fortressWanted() const {
+    const SearchSettings& s = mgr_.settings;
+    if (id_ != 0 || !s.detectFortress || mgr_.silent() || (mgr_.xboard() && !mgr_.consoleStyle())) return false;
+    if (!mgr_.limits.infinite && !s.analyseMode) return false;
+    if (mgr_.rootTbWdl() != SearchManager::NO_TB) return false;
+    return !(s.useBitbases && pos_.pieceCount() <= bitbase::MAX_PIECES && bitbase::probe(pos_) != bitbase::PROBE_FAILED);
+}
+
+void Worker::checkFortress(int depth) {
+    if (depth < fortressFrom_) return;
+    int v = rootMoves[0].score;
+    if (std::abs(v) < VALUE_TB_WIN_IN_MAX_PLY) v -= rootMoves[0].varietyBonus;
+    const std::string prefix = mgr_.xboard() ? "" : "info string ";
+
+    if (fortressHint_ != VALUE_NONE) {
+        if (std::abs(v - fortressHint_) <= FORTRESS_WITHDRAW) return;
+        out::line(prefix + "possible fortress withdrawn: score changed at depth " + std::to_string(depth));
+        fortressHint_ = VALUE_NONE;
+        fortressScores_.clear();
+    }
+    fortressScores_.push_back(v);
+    if (fortressScores_.size() > FORTRESS_ITERATIONS) fortressScores_.erase(fortressScores_.begin());
+    if (depth < FORTRESS_MIN_DEPTH || fortressScores_.size() < FORTRESS_ITERATIONS) return;
+    const auto [lo, hi] = std::minmax_element(fortressScores_.begin(), fortressScores_.end());
+    if (*hi - *lo > FORTRESS_SPREAD) return;
+    if (std::min(std::abs(*lo), std::abs(*hi)) < FORTRESS_MIN_SCORE) return;
+    if (std::max(std::abs(*lo), std::abs(*hi)) >= VALUE_TB_WIN_IN_MAX_PLY) return;
+    fortressHint_ = v;
+    out::line(prefix + "possible fortress: score almost unchanged from depth " +
+              std::to_string(depth - FORTRESS_ITERATIONS + 1) + " to " + std::to_string(depth) +
+              ", the advantage may not be winnable");
+}
+
 void Worker::iterativeDeepening() {
     const bool mainThread = id_ == 0;
+    const bool fortress = fortressWanted();
+    // Up to the depth of an earlier search of this position the scores come from the hash table
+    // and stand still in won positions as well, so only deeper iterations count.
+    TTData known;
+    if (fortress && TT.probe(pos_.key(), known)) fortressFrom_ = std::max(1, known.depth + 1);
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     int lastReportedDepth = 0;
     Move lastReportedBest(Move::NO_MOVE);
@@ -510,6 +560,7 @@ void Worker::iterativeDeepening() {
                 lastReportedBest = rootMoves[0].move;
                 shown = true;
             }
+            if (fortress) checkFortress(rootDepth_);
             if (mgr_.shouldStopAfterIteration(rootDepth_, rootMoves[0].move, rootMoves[0].score)) break;
         }
     }

@@ -227,6 +227,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `MultiPV_cp` | spin | 0 | 0–10000 | With `MultiPV` > 1: lines more than this many centipawns worse than the best line are not shown. 0 = show all. |
 | `FiftyMoveDistance` | spin | 50 | 5–50 | For analysis: the search treats a position as drawn after this many moves without capture or pawn move (50 = the normal rule). Shows early which advantages cannot be converted. |
 | `White Contempt` | check | false | – | `Contempt` counts from White's point of view instead of SiCE's side, so the evaluation does not jump between the moves of an analysis. It then also applies with `UCI_AnalyseMode`. |
+| `Detect Fortress` | check | false | – | For analysis: reports when an advantage can probably not be won because the defender has a fortress (see *Search output*). Search and evaluation stay the same. |
 | `Ponder` | check | false | – | Tells the GUI that SiCE can ponder. |
 | `Can resign` | check | false | – | In console and XBoard mode SiCE resigns when its last three searches all scored at or below −`Resign threshold`. In UCI mode the GUI decides. |
 | `Resign threshold` | spin | 700 | 100–10000 cp | Score for `Can resign`. |
@@ -1014,6 +1015,20 @@ tablebase scores stay as they are; `wdl` still uses the raw score.
 After one second `info currmove … currmovenumber …` is shown. Without a legal move SiCE
 answers `info depth 0 score mate 0` (checkmate) or `info depth 0 score cp 0` (stalemate)
 and `bestmove 0000`.
+
+**`Detect Fortress`** (default false) gives a hint in analysis (`go infinite`, `UCI_AnalyseMode`
+or the console command `analyze`) when an advantage of at least one pawn does not grow any more:
+
+    info string possible fortress: score almost unchanged from depth 9 to 20, the advantage may not be winnable
+
+In a won position the score normally rises with the depth; in a fortress it stands still. SiCE
+reports it from depth 20 on, when the last 12 depths differ by at most 10 centipawns. If the
+score moves by more than 20 centipawns later, SiCE takes the hint back
+(`possible fortress withdrawn: score changed at depth …`). It is only a hint: a win that needs a
+very long plan can look like a fortress, and a fortress with a moving score is missed. If the
+position is already in the hash table from an earlier analysis, only depths beyond that one
+count, so the hint comes later. There is no hint when the tablebases or bitbases know the
+result, with `Use MCTS`, or in XBoard mode.
 
 **`Minimal Reporting`** (default 0) reduces the output for slow GUIs and tournament servers:
 `info` lines (including `currmove`) for depths below the value are not printed. Before

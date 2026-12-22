@@ -62,6 +62,7 @@ struct SearchSettings {
     int multiPvCp = 0;           // MultiPV_cp (FR-116): hide MultiPV lines this much worse; 0 = off
     bool swindle = false;        // Swindle (FR-113): in TB draws and losses search without TB below the root
     bool analyseMode = false;    // UCI_AnalyseMode: Swindle stays off in analysis
+    bool detectFortress = false;  // Detect Fortress (FR-172): hint in analysis, the search stays the same
     bool showWdl = false;  // UCI_ShowWDL (FR-54)
     bool normalizeEval = false;  // NormalizeEval (FR-117): +1.00 = 50 % win chance in the output
     bool printPv = true;   // PrintPv (Rodent, FR-56): info lines with the PV
@@ -160,6 +161,8 @@ class Worker {
     // Lines with depth below Minimal Reporting (FR-104) are skipped unless force is set.
     void reportPv(int depth, int alpha, int beta, int pvIdx, bool force = false);
     void reportXboard(int depth, int alpha, int beta, int onlyIdx);
+    bool fortressWanted() const;
+    void checkFortress(int depth);
     void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
 
     SearchManager& mgr_;
@@ -201,6 +204,11 @@ class Worker {
     EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
     std::vector<MctsNode> mctsTree_;
     std::string lastMateLine_;  // console analysis: a known mate line is printed once
+    // Detect Fortress (FR-172): scores of the last iterations, first depth that counts, and the
+    // score at the time of the hint (VALUE_NONE = no hint is active)
+    std::vector<int> fortressScores_;
+    int fortressFrom_ = 1;
+    int fortressHint_ = VALUE_NONE;
 };
 
 class SearchManager {
