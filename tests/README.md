@@ -1,6 +1,6 @@
 # SiCE - Tests
 
-Alle Tests prüfen das Verhalten von SiCE gegen die Akzeptanzkriterien (AK) in [docs/SPEC.md](../docs/SPEC.md).
+Alle Tests prüfen das Verhalten von SiCE gegen die Akzeptanzkriterien in [docs/SPEC.md](../docs/SPEC.md).
 
 - [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md): welche Anforderung durch welchen Test belegt ist
 - [TEST_STATUS.md](TEST_STATUS.md): Ergebnis des letzten vollständigen Laufs, Lücken und bekannte Fehler

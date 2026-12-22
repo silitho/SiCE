@@ -1,5 +1,0 @@
-#!/bin/bash
-# SiCE - all tests of tests/performance
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/run.sh"
-run_dir performance
-run_summary

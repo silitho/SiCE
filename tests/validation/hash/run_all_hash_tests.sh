@@ -17,7 +17,7 @@ echo "SiCE - Hash-Tests, Engine: $SICE_ENGINE"
 
 TESTS=(
     "$PROJECT_DIR/tests/core/cli/test_arg_03_hash.sh"             # ARG-03
-    "$PROJECT_DIR/tests/features/fingerprint/test_fp_01_hash.sh"  # EXT-52
+    "$PROJECT_DIR/tests/features/fingerprint/test_ext_52_fingerprint.sh"  # EXT-52
 )
 EXT12=0
 for f in "$HASH_DIR"/test_ext_12*.sh; do

@@ -1,5 +1,5 @@
 #!/bin/bash
-# UCI-08 ponderhit (the file name says TIM-08, which is SlowMover)
+# UCI-08 ponderhit
 . "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
 section "UCI-08"

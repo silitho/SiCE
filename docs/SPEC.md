@@ -12,9 +12,9 @@ Bei Widersprüchen gilt: `docs/GUIDELINES.md` vor Architektur vor dieser SPEC. E
 
 - **Anforderungs-IDs:** Jede Anforderung hat eine ID (z. B. `UCI-03`). Tests und Issues verweisen auf diese ID.
 - **MUSS** ist verpflichtend, **SOLL** ist empfohlen und wird nur als Hinweis getestet.
-- **AK** steht für Akzeptanzkriterium. Jedes AK ist so formuliert, dass es von außen prüfbar ist (über stdin/stdout, Kommandozeile oder erzeugte Dateien).
-- **Testumgebung (Standard):** Wenn ein AK nichts anderes sagt, gilt: frisch gestartetes Programm, `uci`, `setoption name Threads value 1`, `setoption name Hash value 16`, `setoption name RandomSeed value 1`, kein Buch, kein `SyzygyPath`, kein Profil, `ucinewgame`, `isready` → `readyok`.
-- **Langläufer:** AKs mit der Kennzeichnung *(Langläufer)* brauchen Minuten bis Stunden (z. B. Turniere mit fastchess oder banksia) und gehören nicht in einen schnellen Testlauf. Alle anderen AKs brauchen je höchstens etwa eine Minute; Messungen von Geschwindigkeit (NFR-02, NFR-08, SRC-07) gelten nur auf einem sonst unbelasteten Rechner.
+- Jedes **Akzeptanzkriterium** ist so formuliert, dass es von außen prüfbar ist (über stdin/stdout, Kommandozeile oder erzeugte Dateien).
+- **Testumgebung (Standard):** Wenn ein Akzeptanzkriterium nichts anderes sagt, gilt: frisch gestartetes Programm, `uci`, `setoption name Threads value 1`, `setoption name Hash value 16`, `setoption name RandomSeed value 1`, kein Buch, kein `SyzygyPath`, kein Profil, `ucinewgame`, `isready` → `readyok`.
+- **Langläufer:** Akzeptanzkriterien mit der Kennzeichnung *(Langläufer)* brauchen Minuten bis Stunden (z. B. Turniere mit fastchess oder banksia) und gehören nicht in einen schnellen Testlauf. Alle anderen Akzeptanzkriterien brauchen je höchstens etwa eine Minute; Messungen von Geschwindigkeit (NFR-02, NFR-08, SRC-07) gelten nur auf einem sonst unbelasteten Rechner.
 - **FR-Nummern** verweisen auf `docs/FEATURE_Requests.md`.
 
 ---
@@ -30,7 +30,7 @@ Bei Widersprüchen gilt: `docs/GUIDELINES.md` vor Architektur vor dieser SPEC. E
 
 ## 2. Plattformen und Build
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | BLD-01 | MUSS auf macOS (Clang), Linux (GCC oder Clang) und Windows (MSVC oder Clang/MinGW) bauen. | `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release` endet auf allen drei Plattformen ohne Fehler und erzeugt das Programm `sice` (Windows: `sice.exe`). |
 | BLD-02 | MUSS die CMake-Option `SICE_ARCH` mit den Werten `native` (Standard), `apple-silicon`, `x86-64-avx2`, `generic` unterstützen. | Jeder Wert konfiguriert ohne Fehler auf einer passenden Plattform. Ein unbekannter Wert bricht `cmake` mit einer Fehlermeldung ab. Mit MSVC und `apple-silicon` bricht `cmake` mit einer Fehlermeldung ab. |
@@ -42,7 +42,7 @@ Bei Widersprüchen gilt: `docs/GUIDELINES.md` vor Architektur vor dieser SPEC. E
 
 ## 3. Programmstart und Betriebsarten
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | MOD-01 | Beim Start ohne Argumente MUSS SiCE nichts ausgeben und auf die erste Eingabezeile warten. | Nach dem Start ohne Eingabe erscheint innerhalb von 1 s keine Ausgabe auf stdout. |
 | MOD-02 | Ist die erste Eingabezeile `uci`, MUSS SiCE in den UCI-Modus wechseln (Abschnitt 4). | Antwort enthält `id name`, `id author`, alle Optionen und endet mit `uciok`. |
@@ -58,7 +58,7 @@ Bei Widersprüchen gilt: `docs/GUIDELINES.md` vor Architektur vor dieser SPEC. E
 
 Grundlage ist das UCI-Protokoll (Stefan Meyer-Kahlen, Stand April 2006). Jede Ausgabe endet mit einem Zeilenumbruch und wird sofort geschrieben (kein Puffern bis Programmende).
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | UCI-01 | `uci` MUSS mit `id name SiCE <Version>`, `id author Silitho`, allen Optionen aus Abschnitt 5 und `uciok` antworten. | `<Version>` folgt SemVer (z. B. `0.1.0`). Jede Option aus Abschnitt 5 erscheint genau einmal mit dem angegebenen Typ, Standardwert und Bereich. Letzte Zeile ist `uciok`. |
 | UCI-02 | `isready` MUSS mit `readyok` antworten, auch während einer Suche. | Während `go infinite` läuft, kommt auf `isready` innerhalb von 100 ms `readyok`, die Suche läuft weiter. |
@@ -121,7 +121,7 @@ Alle Namen sind unabhängig von Groß-/Kleinschreibung (UCI-10). Rodent-Profilop
 
 ## 6. Zeitmanagement (FR-30 bis FR-32, FR-34)
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | TIM-01 | `go depth n`, `go nodes n`, `go mate n`, `go movetime t` und `go infinite` MÜSSEN als feste Grenzen wirken. | `depth`: letzte `info depth` = n. `nodes`: gemeldete Knoten ≤ n + 1 % (Threads = 1). `movetime`: `bestmove` nach t ± 50 ms. `mate n`: Suche endet, sobald ein Matt in ≤ n Zügen gefunden ist. `infinite`: kein `bestmove` vor `stop`. |
 | TIM-02 | Mit `wtime/btime` MUSS SiCE ein weiches Zeitbudget (Sollzeit) und ein hartes Limit (Maximalzeit) berechnen (FR-31). Das harte Limit ist höchstens 1/5 der Restzeit plus Inkrement und nie größer als Restzeit − `Move Overhead`. | Bei `go wtime 60000 btime 60000` (Weiß am Zug) kommt `bestmove` nach höchstens 12 000 ms. Bei `go wtime 1000 btime 1000 winc 0` nach höchstens 950 ms. |
@@ -139,7 +139,7 @@ Alle Namen sind unabhängig von Groß-/Kleinschreibung (UCI-10). Rodent-Profilop
 
 Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und Spielstärke geprüft. Direkt prüfbar sind Korrektheit, Determinismus und die Ausgabe.
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | SRC-01 | Principal Variation Search mit Iterative Deepening, Quiescence Search (Schläge und Schachgebote) und lock-freier, von allen Threads geteilter Transposition Table. | B1, B2 werden mit `go depth 3` gelöst. Taktik-Suite (Anhang C): siehe NFR-04. |
 | SRC-02 | Kürzungen und Erweiterungen von Version 1: Null Move Pruning, Late Move Reductions mit History-/PV-/„improving“-Kopplung (FR-06), Futility Pruning, Reverse Futility Pruning (FR-04), Razoring, Late Move Pruning (FR-05), Mate Distance Pruning (FR-07), Check Extension (FR-08), SEE-Pruning in Suche und Quiescence (FR-02). | Jede Technik ist im Code abschaltbar (Compile-Schalter oder interne Konstante) und im CHANGELOG dokumentiert. Abnahme über NFR-03/NFR-05. |
@@ -155,7 +155,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 8. Remiserkennung
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | DRW-01 | Dreifache Wiederholung; in der Suche gilt bereits die erste Wiederholung einer Stellung als Remis. | B7 mit `go depth 6 searchmoves f6g8`: `score cp 0` (bei `Contempt` 0), denn der Zug wiederholt die Startstellung zum dritten Mal. |
 | DRW-02 | 50-Züge-Regel: Ab Halbzugzähler 100 ist die Stellung remis, außer der letzte Zug setzt matt. | B8 (Halbzugzähler 99, kein Matt in 1, keine Schläge oder Bauernzüge möglich): `go depth 6` meldet `score cp 0`. |
@@ -167,7 +167,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 9. Bewertung
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | EVL-01 | Tapered Eval: Jeder Term hat einen Mittelspiel- und einen Endspielwert; gemischt wird nach Spielphase (FR-20). | `eval` (TOOL-03) zeigt für jeden Term Mg, Eg und den gemischten Wert sowie die Phase. |
 | EVL-02 | Terme in Version 1: Material, Piece-Square Tables, Mobilität, Königssicherheit, Bauernstruktur, Freibauern, Tempo-Bonus (FR-29). Seit EXT-34 bis EXT-36 und EXT-38 zusätzlich Drohungen, Raum, Figurenterme und Muster, Matthilfe, Komplexität sowie die Remis-Skalierung. | `eval` listet genau diese Terme (zuzüglich Summe, bei Skalierung zusätzlich `Draw scale`). |
@@ -181,7 +181,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 10. Rodent-Profile
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | PRF-01 | `PersonalityFile` lädt ein Profil im Original-Format von Rodent IV: Textdatei, je Option eine Zeile `setoption name <Name> value <Wert>`; Zeilen, die (nach Leerzeichen) mit `;` oder `#` beginnen, und Leerzeilen werden ignoriert. | Unveränderte Rodent-IV-Profile (z. B. `ampere.txt`, `tal.txt` aus `nescitus/rodent-iv/personalities`) laden ohne Fehlermeldung. |
 | PRF-02 | Vor dem Laden werden alle Profilparameter auf Standardwerte zurückgesetzt. | Profil A setzt `PawnValueMg` 90, danach Profil B ohne `PawnValueMg` → Wert ist wieder Standard. |
@@ -198,7 +198,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 11. Stärke und Stil (FR-80)
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | STR-01 | Ohne Profil und mit `UCI_LimitStrength` = false spielt SiCE mit voller Stärke (alle Stiloptionen neutral). | `bench` ohne Optionen = `bench` nach `PersonalityFile <empty>`. |
 | STR-02 | Mit `UCI_LimitStrength` = true steuert `UCI_Elo` gemeinsam `NpsLimit`, `EvalBlur` und die Buchtiefe nach Rodent IV: `nodes = 128 · 1.0069555500567^((⌊Elo/1200⌋ − 1) + (Elo − 1200))`, `NpsLimit = nodes/7 + Elo/60` (ganzzahlig), `EvalBlur = (1500 − Elo)/3` für Elo < 1500, sonst 0, `Buchtiefe = NpsLimit · 256 / 100000` Halbzüge (unbegrenzt bei NpsLimit > 100 000). Der Elo-Wert wird vor der Berechnung um bis zu ±25 zufällig gestreut (über `RandomSeed`). | Mit `RandomSeed` 1: gemeldete `nps` bei `go movetime 3000` liegt für Elo 1500 unter 200, für Elo 2000 unter 5 500. |
@@ -212,7 +212,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 12. Eröffnungsbuch
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | BOK-01 | Polyglot-Format (`.bin`). Der Stellungsschlüssel entspricht der Polyglot-Spezifikation. | Anhang D: Für jede Zugfolge liefert der interne Schlüssel (sichtbar über `d`, CLI-07) den Referenzwert. |
 | BOK-02 | Ist `OwnBook` = true, wird vor jeder Suche zuerst `GuideBookFile`, dann `MainBookFile` befragt. Bei Treffer wird sofort `bestmove` ausgegeben, ohne Suche. | Mit einem Testbuch, das für die Startstellung nur `e2e4` enthält: `go wtime 60000 btime 60000` → `bestmove e2e4` innerhalb von 50 ms, ohne `info depth`-Zeilen. |
@@ -227,7 +227,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 13. Endspieltabellen (Syzygy)
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | TB-01 | `SyzygyPath` lädt Syzygy-Tabellen (WDL und DTZ) über Fathom bis 7 Steine. Nach dem Setzen meldet SiCE `info string syzygy: <n> tables, max <k> pieces`. | Mit den 5-Steiner-Tabellen: `max 5`. Mit ungültigem Pfad: `info string error: …`, Tablebases aus. |
 | TB-02 | In der Suche ersetzt WDL die Bewertung in Stellungen mit ≤ k Steinen; `tbhits` zählt die Zugriffe. | B10 (KQ gegen K) mit Tabellen: `go depth 5` meldet `tbhits` > 0 und `score cp` ≥ 10 000 oder `score mate n` mit n > 0. |
@@ -238,7 +238,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 ## 14. Chess960
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | C960-01 | Mit `UCI_Chess960` = true MÜSSEN FEN in X-FEN und Shredder-FEN angenommen werden. | Anhang A, Stellung A7, in beiden Schreibweisen: Perft wie angegeben. |
 | C960-02 | Rochaden werden im Chess960-Modus in UCI-Notation als „König schlägt eigenen Turm“ ein- und ausgegeben (z. B. `e1h1`); im Standardmodus als Königszug (`e1g1`). | Chess960-Modus, A8: `divide 1` enthält die Zeilen `g1h1: 1` und `g1b1: 1`; nach `position fen <A8> moves g1b1` zeigt `d` die FEN `1r4kr/8/8/8/8/8/8/2KR3R b hb - 1 1`. Standardmodus, A2: `divide 1` enthält `e1g1: 1` und `e1c1: 1`. |
@@ -250,7 +250,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 Im Kommandozeilenmodus zeigt SiCE nach jedem Zug das Brett an. SiCE antwortet automatisch mit einem eigenen Zug, außer im Modus `force`.
 
-| ID | Befehl | Verhalten | AK |
+| ID | Befehl | Verhalten | Akzeptanzkriterium |
 | :-- | :-- | :-- | :-- |
 | CLI-01 | `new` | Neue Partie, Startstellung, SiCE spielt Schwarz. | Brett der Startstellung wird angezeigt. |
 | CLI-02 | `<Zug>` | Zug in SAN (`Nf3`, `exd5`, `O-O`, `e8=Q`) oder UCI (`g1f3`). Danach rechnet SiCE und spielt seinen Zug. | Nach `new` und `e4` zeigt das Brett den weißen Bauern auf e4 und einen schwarzen Antwortzug. Ein illegaler Zug wird mit `Illegal move: <Eingabe>` abgelehnt, die Stellung bleibt gleich. |
@@ -272,7 +272,7 @@ Die Befehle `perft`, `bench` und `eval` (Abschnitt 16) stehen in beiden Modi zur
 
 ## 16. Werkzeuge
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | TOOL-01 | `bench [Tiefe]` (FR-70): sucht eine feste Liste von mindestens 30 Stellungen mit fester Tiefe (Standard 13) und Threads = 1, Hash = 16, ohne Buch und Tablebases. Letzte Zeilen: `Nodes: <n>`, `NPS: <n>`, `Time: <ms>`. Ist `Threads` größer als 1, steht vor den Stellungen ein Hinweis `Note: bench always searches with 1 thread …`, weil `bench` keine Lazy-SMP-Messung ist (dafür NFR-08). | Zwei Läufe liefern dieselbe Knotenzahl. Die Knotenzahl hängt nicht von Plattform oder `SICE_ARCH` ab (BLD-05). Jeder Commit, der die Suche ändert, nennt die neue Knotenzahl im Commit-Text. |
 | TOOL-02 | `perft <Tiefe> [FEN]` und `divide <Tiefe>` (FR-71): Zahl der Blattknoten; `divide` zusätzlich pro Wurzelzug. Ausgabe endet mit `Nodes: <n>`. | Alle Werte aus Anhang A stimmen exakt. |
@@ -282,7 +282,7 @@ Die Befehle `perft`, `bench` und `eval` (Abschnitt 16) stehen in beiden Modi zur
 
 Aufbau: `sice [Parameter …] [Befehl [Argumente …]]`. Parameter beginnen mit `-`, der erste Text ohne `-` ist der Befehl; alles danach gehört zum Befehl. Exit-Codes: 0 = Erfolg, 1 = Befehl fehlgeschlagen (z. B. ungültige FEN), 2 = ungültiger Aufruf.
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | ARG-01 | `--help` / `-h`: Gebrauchsanweisung auf stdout, Exit-Code 0, kein Lesen von stdin. | Ausgabe beginnt mit `usage: sice` und nennt jeden Parameter und Befehl dieses Abschnitts. Exit-Code 0. |
 | ARG-02 | `--version` / `-v`: genau eine Zeile `SiCE <Version>`, Exit-Code 0. | Die Zeile ist gleich der `id name`-Zeile von `uci` ohne `id name `. |
@@ -317,7 +317,7 @@ Aufbau: `sice [Parameter …] [Befehl [Argumente …]]`. Parameter beginnen mit 
 
 ## 18. Nichtfunktionale Anforderungen und messbare Ziele
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | NFR-01 | Perft exakt | Alle Werte aus Anhang A stimmen. |
 | NFR-02 | Geschwindigkeit: mindestens 1 Mio. Knoten pro Sekunde auf einem Kern. | `bench` meldet `NPS` ≥ 1 000 000 auf dem Referenzrechner des Projekts (Michaels Mac, Build `SICE_ARCH=native`). |
@@ -355,7 +355,7 @@ Features, die nach Version 1 aufgenommen werden, stehen in Abschnitt 21.
 
 Features aus `docs/FEATURE_Requests.md`, die nach Version 1 aufgenommen werden (Freigabe durch Michael am 19.12.2026: Issues ME-26 ff. der Reihe nach). Jede Technik ist wie in SRC-02 per Compile-Schalter abschaltbar.
 
-| ID | Anforderung | AK |
+| ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
 | EXT-01 | Null-Move-Verifikation (FR-90, ME-26): Ab einer Resttiefe von 13 wird ein Null-Move-Cutoff durch eine Suche mit Tiefe `depth − R` ohne Null Move für die verifizierende Seite bestätigt (wie Stockfish 11). | `bench` (TOOL-01) bleibt reproduzierbar. Im Code abschaltbar (`feature::NullMoveVerification`). Nachweis der Wirkung nur über NFR-05, nicht als eigener Test. |
 | EXT-02 | Weitere Erweiterungen (FR-91, ME-27), je Zug höchstens ein Halbzug und nur bis Ply < 2 × Iterationstiefe: Rochade; Vorstoß eines Freibauern auf die 6. oder 7. Reihe (aus Sicht der ziehenden Seite), wenn er der erste Killer-Zug ist; Schlag einer Figur (kein Bauer), nach dem höchstens Figurenmaterial im Wert von zwei Türmen (2 × 500, SEE-Werte) auf dem Brett bleibt. | `bench` (TOOL-01) bleibt reproduzierbar, neue Knotenzahl im CHANGELOG. Jede der drei Erweiterungen ist im Code abschaltbar (`feature::CastlingExtension`, `feature::PassedPawnExtension`, `feature::LastCaptureExtension`). Wirkung nur über NFR-05. |
