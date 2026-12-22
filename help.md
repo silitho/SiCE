@@ -756,12 +756,12 @@ result as a personality profile that `PersonalityFile` can load.
 
 ```
 tuner --data <file> --out <file> [--method local|adagrad] [--iterations <n>] [--epochs <n>]
-      [--rate <x>] [--params <list>] [--threads <n>]
+      [--rate <x>] [--params <list>] [--threads <n>] [--lambda <x>]
 ```
 
 | Argument | Effect |
 | :-- | :-- |
-| `--data <file>` | Training data, one position per line: `<FEN> c9 "1-0";`, `"0-1";` or `"1/2-1/2";`. Invalid lines are counted and skipped. |
+| `--data <file>` | Training data, one position per line: `<FEN> c9 "1-0";`, `"0-1";` or `"1/2-1/2";`, optionally followed by the search score `ce <n>;`. Invalid lines are counted and skipped. |
 | `--out <file>` | Result file, lines `setoption name <Parameter> value <n>` (Rodent names). |
 | `--method <m>` | `local` (default): local search, each parameter ±step. `adagrad`: gradient descent (see below), much faster on large data. |
 | `--iterations <n>` | `local`: passes over all parameters; `adagrad`: linearisations (default 10). |
@@ -769,6 +769,7 @@ tuner --data <file> --out <file> [--method local|adagrad] [--iterations <n>] [--
 | `--rate <x>` | `adagrad` only: learning rate in parameter units (default 2.0); halved when an iteration does not lower the error. |
 | `--params <list>` | Comma separated parameter names (profile names such as `PawnValueMg` or internal names such as `N_ATT1`). Default: all evaluated parameters except the weights. |
 | `--threads <n>` | Threads for the error computation (default: all cores). |
+| `--lambda <x>` | Share of the game result in the target, 0 to 1 (default 1: game result only), see below. |
 | `--help` | Usage. |
 
 Without `--data` or `--out` the tuner prints an error and the usage and exits with code 2.
@@ -782,6 +783,15 @@ real error. A change is kept only if the real error goes down. Example on 20 000
 with one thread: one `local` pass took 10 s and lowered the error from 0.0912 to 0.0900, one
 `adagrad` iteration took 3 s and reached 0.0858.
 
+**Mixed target:** a single game result says little about one position of the game. With
+`--lambda <x>` the tuner learns from x · game result + (1 − x) · win rate of the search score.
+The search score is the operation `ce <n>;` that `datagen` writes (centipawns, side to move).
+Its win rate comes from the same curve and constant K that the tuner uses for the evaluation;
+K itself is always fitted to the game results. Positions without `ce` keep the game result as
+their target; if no position has one, the tuner stops with exit code 1. `Error before` and
+`Error after` refer to the mixed target, so compare them only between runs with the same
+`--lambda`.
+
 **Memory:** the tuner keeps each training position as its FEN line and sets up the board only
 while it evaluates it, block by block. 3.35 million positions need about 0.7 GB with
 `--method adagrad`, so several million positions fit on an ordinary computer.
@@ -794,7 +804,8 @@ while it evaluates it, block by block. 3.35 million positions need about 0.7 GB 
 - Each game starts with `random` (default 8) random legal moves, then both sides search to
   `depth` (default 6). `seed` (default 1) makes the openings reproducible.
 - From ply 16 on, every quiet position (not in check, best move neither capture nor
-  promotion, score below 20 pawns) is written as `<FEN> c9 "<result>";` with the game result.
+  promotion, score below 20 pawns) is written as `<FEN> c9 "<result>"; ce <score>;` with the game result and the
+  search score in centipawns from the side to move.
 - A game ends by the rules (mate, stalemate, 50 moves, repetition, insufficient material),
   after 400 plies (draw) or by adjudication: 4 plies with a score of at least 15 pawns for one
   side (win), or from ply 80 on 12 plies within ±0.10 (draw).
@@ -806,7 +817,7 @@ while it evaluates it, block by block. 3.35 million positions need about 0.7 GB 
 
 ```
 sice datagen data.epd 2000 depth 8
-tuner --data data.epd --out tuned.txt --method adagrad
+tuner --data data.epd --out tuned.txt --method adagrad --lambda 0.7
 ```
 
 ## Tuning the search (SPSA)

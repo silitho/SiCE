@@ -1,12 +1,13 @@
 // SiCE – tools: training data for the Texel tuner from self-play (FR-74, SPEC EXT-28).
-// Writes quiet positions of fixed-depth self-play games with the game result as EPD lines
-// "<FEN> c9 \"1-0\";", the format the tuner reads (TUN-01).
+// Writes quiet positions of fixed-depth self-play games with the game result and the search score
+// (side to move, FR-159) as EPD lines "<FEN> c9 \"1-0\"; ce 35;", the format the tuner reads (TUN-01).
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "options.h"
@@ -92,7 +93,7 @@ int Engine::cmdDatagen(const std::vector<std::string>& tok) {
         }
         TT.clear();
         search_.clear();
-        std::vector<std::string> fens;
+        std::vector<std::pair<std::string, int>> samples;  // FEN, search score of the side to move
         double result = 0.5;  // White's view
         int winRun = 0, lossRun = 0, drawRun = 0;
         for (int ply = randomPlies;; ++ply) {
@@ -130,12 +131,12 @@ int Engine::cmdDatagen(const std::vector<std::string>& tok) {
             }
             // Quiet positions only: not in check, best move neither capture nor promotion.
             if (ply >= MIN_PLY && !pos.inCheck() && !pos.isTactical(best) && std::abs(score) < MAX_SAMPLE_SCORE)
-                fens.push_back(pos.fen());
+                samples.emplace_back(pos.fen(), score);
             pos.makeMove(best);
         }
         const char* res = result == 1.0 ? "1-0" : result == 0.0 ? "0-1" : "1/2-1/2";
-        for (const auto& f : fens) file << f << " c9 \"" << res << "\";\n";
-        positions += fens.size();
+        for (const auto& [fen, score] : samples) file << fen << " c9 \"" << res << "\"; ce " << score << ";\n";
+        positions += samples.size();
         ++played;
         (result == 1.0 ? wins : result == 0.0 ? losses : draws)++;
         if (played % 10 == 0 || played == games)

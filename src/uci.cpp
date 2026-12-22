@@ -1291,7 +1291,7 @@ const char* const kUsage =
     "  annotate <pgn> <out> [time ms] [margin cp]\n"
     "                          annotate the games of a PGN file\n"
     "  datagen <out> <games> [depth n] [random n] [seed n]\n"
-    "                          self-play training data for the tuner (EPD with result)\n"
+    "                          self-play training data for the tuner (EPD with result and search score)\n"
     "  checkprofile <file>     check a personality profile (unknown keys, ranges, duplicates)\n"
     "  fingerprint <profile> [games n] [depth n] [seed n]\n"
     "                          style numbers from self-play, profile next to the defaults\n"

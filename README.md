@@ -231,7 +231,7 @@ sice [options] [command [arguments]]
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Build a Polyglot book from PGN games, weighted by result. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line. |
-| `datagen <out> <games> [depth n] [random n] [seed n]` | Self-play training data for the tuner (EPD with result). |
+| `datagen <out> <games> [depth n] [random n] [seed n]` | Self-play training data for the tuner (EPD with result and search score). |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
