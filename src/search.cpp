@@ -1165,8 +1165,9 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
         factor *= falling;
     }
     prevIterScore_ = score;
-    const TimePoint limit = std::min<TimePoint>(timeLimits.maximum, static_cast<TimePoint>(timeLimits.optimum * factor));
-    return tmElapsed() >= limit;
+    // The factors above must not undercut Minimum Thinking Time (FR-97, ME-210); the hard limit still wins.
+    const TimePoint soft = std::max<TimePoint>(settings.minThinkingTime, static_cast<TimePoint>(timeLimits.optimum * factor));
+    return tmElapsed() >= std::min<TimePoint>(timeLimits.maximum, soft);
 }
 
 void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
