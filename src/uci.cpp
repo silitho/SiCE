@@ -642,6 +642,19 @@ void Engine::updateStrength(bool report) {
                        : std::string()));
 }
 
+void Engine::applyTimeTrouble(SearchSettings& s, const SearchLimits& lim, Color us, bool report) const {
+    if (!strength_.limited || !options.getBool("HumanErrors")) return;
+    if (!lim.clockGiven || lim.movetime > 0 || lim.infinite) return;
+    const int side = us == Color::BLACK ? 1 : 0;
+    const int trouble = timeTrouble(lim.time[side], lim.inc[side], lim.movestogo);
+    // Up to twice the error window and three times the blunder rate. Values set by hand stay.
+    if (options.getInt("MoveError") == 0) s.moveError += s.moveError * trouble / 100;
+    if (options.getInt("BlunderPercent") == 0) s.blunderPercent += s.blunderPercent * 2 * trouble / 100;
+    if (report && (s.moveError != strength_.moveError || s.blunderPercent != strength_.blunderPercent))
+        out::line("info string time trouble: moveerror " + std::to_string(s.moveError) + " blunderpercent " +
+                  std::to_string(s.blunderPercent));
+}
+
 void Engine::cmdUci() {
     uciMode_ = true;
     out::line(std::string("id name SiCE ") + SICE_VERSION);
@@ -791,7 +804,9 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     }
     lastWasGameSearch_ = gameSearch;
     learnPending_ = learn && gameSearch;
-    search_.start(pos_, lim, currentSettings());
+    SearchSettings set = currentSettings();
+    applyTimeTrouble(set, lim, pos_.sideToMove(), true);
+    search_.start(pos_, lim, set);
 }
 
 // FR-120 position learning, before every search: (1) if SiCE's previous own game search scored

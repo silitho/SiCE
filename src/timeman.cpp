@@ -60,4 +60,12 @@ TimeLimits computeTimeLimits(TimePoint time, TimePoint inc, int movestogo, TimeP
     return tl;
 }
 
+int timeTrouble(TimePoint time, TimePoint inc, int movestogo) {
+    constexpr TimePoint CALM = 30000;  // ms in reserve from which there is no time trouble
+    TimePoint reserve = std::clamp<TimePoint>(time, 0, CALM);
+    if (movestogo > 0 && movestogo < 30) reserve = reserve * 30 / movestogo;  // the clock is refilled soon
+    reserve += 10 * std::clamp<TimePoint>(inc, 0, CALM);
+    return reserve >= CALM ? 0 : static_cast<int>(100 * (CALM - reserve) / CALM);
+}
+
 }  // namespace sice

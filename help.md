@@ -236,7 +236,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `UCI_Chess960` | check | false | – | Chess960 mode (X-FEN and Shredder-FEN, castling as "king takes rook"). |
 | `UCI_LimitStrength` | check | false | – | Limit the playing strength to `UCI_Elo`. |
 | `UCI_Elo` | spin | 2800 | 800–2800 | Target Elo when the strength is limited. |
-| `HumanErrors` | check | false | – | With limited strength: human-like errors by `UCI_Elo` (knowledge loss and an error window for the move choice, see *Playing strength and style*). |
+| `HumanErrors` | check | false | – | With limited strength: human-like errors by `UCI_Elo` (knowledge loss and an error window for the move choice, more errors in time trouble, see *Playing strength and style*). |
 | `MoveError` | spin | 0 | 0–1000 | Error window in cp for the move choice; 0 = by `HumanErrors` (or off). |
 | `BlunderError` | spin | 0 | 0–2000 | Larger error window in cp, used with probability `BlunderPercent`; 0 = by `HumanErrors` (or off). |
 | `BlunderPercent` | spin | 0 | 0–100 | Probability in % of using `BlunderError` instead of `MoveError`; 0 = by `HumanErrors` (or off). |
@@ -324,8 +324,18 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
     `BlunderPercent`, else `MoveError`), and the line with the highest sum is played. So a
     weaker move is only played if it lies within the window; never when a mate is on the
     board. The choice is reproducible with `RandomSeed`.
+  - *Time trouble:* with a clock (`wtime`/`btime`) and `HumanErrors`, the errors grow when SiCE's
+    own time runs low. Below a reserve of 30 s (remaining time plus 10 increments), `MoveError`
+    rises linearly to twice and `BlunderPercent` to three times its value at 0 s. With fewer than
+    30 moves to the next time control (`movestogo`) the remaining time counts 30 / `movestogo`
+    times. With 3 s or more increment there is no time trouble. SiCE then reports
+    `info string time trouble: moveerror <m> blunderpercent <p>`. Measured
+    against the same level without this effect, both sides in full time trouble for the whole
+    game (300 games each): about −120 Elo at 800, −115 at 1200, −55 at 1600 and −30 at 2000
+    (each ±35 to ±40, so the value at 2000 is within the margin of error).
   `MoveError`, `BlunderError` and `BlunderPercent` above 0 replace the values from the Elo and
-  also work without `UCI_LimitStrength` (e.g. in a profile). The strength line then also shows
+  also work without `UCI_LimitStrength` (e.g. in a profile); time trouble does not change a
+  `MoveError` or `BlunderPercent` set this way. The strength line then also shows
   `knowledge <k> moveerror <m> blundererror <b> blunderpercent <p>`. `eval`, `bench`, `hint`,
   `why`, `train` and `montecarlo` always use the full evaluation. The calibration of the Elo levels
   holds without `HumanErrors`; with it the levels play somewhat weaker.
