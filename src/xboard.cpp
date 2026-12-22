@@ -88,7 +88,8 @@ void Engine::xbFeatures() {
 void Engine::xbStop(bool discard) {
     if (xb_.pondering) discard = true;  // a ponder search never plays its move after a stop
     xb_.pondering = false;
-    if (!search_.searching()) return;
+    // Not skipped when searching() is false: the search counts as finished before its callback has
+    // sent the move and the result (ME-267). Without a search this returns at once.
     xbDiscard_.store(discard);
     search_.stop();
     search_.wait();
@@ -211,6 +212,9 @@ void Engine::xbAfterPositionChange() {
 bool Engine::xboardCommandLocked(const std::string& line) {
     const auto tok = split(line);
     if (tok.empty()) return true;
+    // A finished search may still be sending its move and the result. No command may overtake
+    // that, or "pong" would arrive before the result (ME-267).
+    if (!search_.searching()) search_.wait();
     const std::string cmd = lower(tok[0]);
     auto arg = [&](std::size_t i) { return i < tok.size() ? tok[i] : std::string(); };
     auto rest = [&](std::size_t from) {
