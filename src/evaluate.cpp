@@ -1048,6 +1048,10 @@ int matingHelp(const Board& b, int phase) {
     return result;
 }
 
+// Dynamism (FR-153, SPEC EXT-77): the terms that depend on piece activity and initiative. Material,
+// piece-square tables, pawns, passed pawns, piece patterns and endgame knowledge are static.
+constexpr EvalTerm DYNAMIC_TERMS[] = {T_MOBILITY, T_KING, T_THREATS, T_SPACE};
+
 int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     const EvalParams& P = evalParams;
     Board b;
@@ -1182,17 +1186,20 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     // Lazy evaluation (ME-126, Stockfish 11 LazyThreshold): if material, pawn structure and
     // piece-square tables alone are far from equal, the expensive terms (mobility, king attack,
     // threats, patterns) cannot change the outcome; return the partial score with draw scaling.
-    // The threshold grows with the attack and mobility weights of a profile.
+    // The threshold grows with the attack and mobility weights of a profile and with Dynamism.
     if (feature::LazyEval && !trace && gKnowledge.load(std::memory_order_relaxed) == 100) {
         int mg = pstMg, eg = pstEg;
-        for (int t : {T_MATERIAL, T_PAWNS, T_KING}) {
+        for (int t : {T_MATERIAL, T_PAWNS}) {
             mg += e.mg[t][0] - e.mg[t][1];
             eg += e.eg[t][0] - e.eg[t][1];
         }
+        mg += percent(e.mg[T_KING][0] - e.mg[T_KING][1], P.dynamism);
+        eg += percent(e.eg[T_KING][0] - e.eg[T_KING][1], P.dynamism);
         int v = taper(mg, eg, phase);
         const int npm = 300 * (b.cnt[0][1] + b.cnt[1][1] + b.cnt[0][2] + b.cnt[1][2]) +
                         500 * (b.cnt[0][3] + b.cnt[1][3]) + 900 * (b.cnt[0][4] + b.cnt[1][4]);
-        const int weight = std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]});
+        const int weight = std::max(
+            100, percent(std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]}), P.dynamism));
         const int threshold = (feature::LazyMargin + npm / 30) * weight / 100;
         if (std::abs(v) > threshold) {
             const int scale = !feature::DrawScaling ? 64 : drawFactor(b, v > 0 ? 0 : 1, rawPhase);
@@ -1229,6 +1236,11 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     }
     mgT[T_PST] = pstMg;
     egT[T_PST] = pstEg;
+    if (P.dynamism != 100)
+        for (int t : DYNAMIC_TERMS) {
+            mgT[t] = percent(mgT[t], P.dynamism);
+            egT[t] = percent(egT[t], P.dynamism);
+        }
     if (feature::Complexity) {
         int egSum = 0;
         for (int t = 0; t < T_NUM; ++t) egSum += egT[t];
