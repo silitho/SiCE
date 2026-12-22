@@ -43,7 +43,3 @@ Valgrind: Linux only in practice, it does not run on Apple Silicon.
 ## CI
 
 The jobs "Security Tests" and "Valgrind Memory Tests" in `.github/workflows/ci.yml` run these scripts on Linux.
-
-## Standards
-
-`standards/CWE_TOP25.md` and `standards/CERT_CPP.md` map the rules to SiCE. Tests marked "not written yet" there do not exist.
