@@ -17,6 +17,18 @@ Daraus etwa 3000 bis 3030 auf Stockfishs `UCI_Elo`-Skala. Arasans begrenzte Stä
 
 NFR-05 und NFR-09 verlangen 1000 Partien. Ein solcher Lauf steht noch aus.
 
+## TIM-09 und NFR-03: 1000 Partien ohne Zeitüberschreitung
+
+SiCE 0.3.31, fastchess, 10 s + 0,1 s, `Move Overhead` 50, 3 Partien gleichzeitig, Gegner Stockfish 19 mit `UCI_Elo` 2900, 500 Eröffnungen, 22.12.2026:
+
+| | Ergebnis |
+| :-- | :-- |
+| Partien | 1000, alle regulär beendet |
+| Durch Zeit verloren | SiCE 0, Stockfish 14 |
+| Ergebnis | +527 =202 −271, 62,8 %, Elo-Differenz +91 (95 %: +72 bis +111) |
+
+Der Lauf wurde nach 872 Partien unterbrochen. Die restlichen 128 liefen mit demselben Programm, denselben Einstellungen und den noch nicht gespielten Eröffnungen. Während der ersten etwa 55 Partien lief auf dem Rechner noch eine andere Partie. Das Ergebnis gilt für 0.3.31, spätere Versionen ändern `Minimum Thinking Time` (0.3.32).
+
 ## Funktionstests mit 10 ms je Zug
 
 SiCE 0.3.29, Banksia, 21.12.2026, 10 Partien je Paar, alle aus der Grundstellung (die Eröffnungen wurden damals ignoriert). Für Elo-Aussagen nicht geeignet:

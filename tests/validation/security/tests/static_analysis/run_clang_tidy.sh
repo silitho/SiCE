@@ -21,7 +21,7 @@ if ! command -v clang-tidy >/dev/null; then
 fi
 
 # Own build folder, so the normal build/ is never reconfigured
-DB_DIR="$PROJECT_DIR/build/clang-tidy"
+DB_DIR="$PROJECT_DIR/build/checks/clang-tidy"
 if ! cmake -S "$PROJECT_DIR" -B "$DB_DIR" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null; then
     echo "FAIL: cmake could not create compile_commands.json"
     exit 1
