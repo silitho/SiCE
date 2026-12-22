@@ -148,6 +148,9 @@ PGN file and writes the games to `<out>`:
 - if the move was worse than SiCE's choice by at least `margin` centipawns (default 50), the
   mark `$2` (`?`), from three times the margin `$4` (`??`), and SiCE's better line (up to 8
   half-moves) as a variation with its evaluation;
+- at the end of the game a summary for each side, e.g.
+  `{White: avg loss 17 cp, 7 ?, 5 ?? | Black: avg loss 14 cp, 6 ?, 3 ??}`: the average loss
+  per move against SiCE's choice in centipawns and the number of moves marked `?` and `??`;
 - the original headers, plus `[Annotator "SiCE <version>"]`. Original comments and variations
   are not copied.
 
@@ -155,7 +158,10 @@ PGN file and writes the games to `<out>`:
 best one is searched a second time on its own, so a game of 80 half-moves takes up to about
 `2 × 80 × time`. Chess960 games (`Variant "Chess960"`) are supported; games with another
 variant or an invalid FEN are skipped. An illegal move ends the game there with a comment.
-SiCE reports `info string annotate: game <n> plies <n> marked <n>` for every game and finally
+For the average loss, evaluations count as at most ±10 pawns, mates included, so one missed
+mate does not decide the whole figure. The figure depends on `time`: compare only games
+annotated with the same setting.
+SiCE reports `info string annotate: game <n> plies <n> marked <n>` and the summary for every game and finally
 `info string annotate: wrote <out> games <n> marked <n> time <ms> ms`. An existing file is
 overwritten.
 
