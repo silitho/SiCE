@@ -95,6 +95,19 @@ Für einen portablen Build wählt man das CPU-Ziel mit `-DSICE_ARCH=<Wert>`:
 
 Beispiel: `cmake -B build-generic -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=generic`.
 
+**Ein Programm für alle x86-64-Prozessoren** (Linux, und Windows mit MinGW-w64):
+
+```sh
+tools/universal-build.sh      # erzeugt build-universal/sice
+```
+
+Das Programm enthält die Engine zweimal, für `x86-64-avx2` und für `generic`, und wählt beim
+Start die passende. Beide sind so schnell wie die getrennt gebauten Programme und liefern
+dieselbe `bench`-Knotenzahl. `sice --cpu` zeigt, welche läuft; mit der Umgebungsvariable
+`SICE_CPU=generic` läuft die langsamere auch auf neuen Prozessoren. Nötig sind GCC ab Version 12
+und GNU binutils, für den Trainingslauf außerdem ein Rechner mit AVX2 (`PGO=0` baut ohne
+Training). Auf Macs mit Apple Silicon bringt dieser Build nichts.
+
 Release-Builds nutzen Link-Time-Optimierung, wo der Compiler sie unterstützt (etwa +4 % Knoten
 pro Sekunde auf Apple Silicon, gleiche `bench`-Knotenzahl). `-DSICE_LTO=OFF` schaltet sie ab;
 Sanitizer-Builds nutzen sie nie.
@@ -116,7 +129,7 @@ Schritte gehen auch einzeln mit `-DSICE_PGO=GENERATE`, `sice bench` und `-DSICE_
 (Profilordner `-DSICE_PGO_DIR`, Standard `<build>/pgo`). Der Gewinn hängt von Compiler und
 CPU ab; `bench` zeigt dieselben `Nodes` wie der normale Build. Gemessen: Apple Clang 21 auf
 einem iMac etwa +9 % Knoten pro Sekunde, GCC unter Linux etwa +1 % bis +6 %. Die Release-Pakete
-für Linux und macOS werden so gebaut, die Windows-Pakete sind normale Release-Builds.
+für Linux und macOS werden so gebaut, das Windows-Paket ohne Trainingslauf.
 
 ### Tuning-Build
 
@@ -306,10 +319,10 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 ## Automatische Builds
 
 Der GitHub-Actions-Workflow `.github/workflows/ci.yml` wird von Hand gestartet. Er baut SiCE für Linux
-(`x86-64-avx2` und `generic`), macOS (`apple-silicon`) und Windows (`x86-64-avx2`), führt
+und Windows (je ein Programm für alle x86-64-Prozessoren) und für macOS (`apple-silicon`), führt
 `perft 5` und `bench` aus und prüft, dass die Bench-Signatur auf allen Plattformen gleich ist.
 Jeder Build bleibt als Download erhalten (Programm, Profile und Dokumentation). Bei einem Tag
-`v*` werden die vier Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
+`v*` werden die drei Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
 Der Workflow startet nie von selbst, auch nicht bei Push, Pull Request oder Tag. Gestartet wird er
@@ -317,7 +330,7 @@ auf GitHub unter *Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tes
 Performance-Tests und Langläufer mit. Für ein Release wählst du dort statt eines Branches das Tag `v*`.
 Seine Stufen:
 
-1. **Build** auf den vier Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
+1. **Build** auf den drei Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
 2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
 3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.
