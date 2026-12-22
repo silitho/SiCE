@@ -1,6 +1,6 @@
 #!/bin/bash
 # SiCE - all hash related tests. The tests themselves live in core/cli and features/fingerprint.
-# EXT-12 (saved hash table) has no test yet: add tests/validation/hash/test_ext_12*.sh, it runs automatically.
+# The tests of EXT-12 (saved hash table) are in this folder, every test_ext_12*.sh runs automatically.
 # Exit code: 0 = all passed, 1 = a test failed or is missing.
 
 HASH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

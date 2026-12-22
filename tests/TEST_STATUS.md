@@ -4,17 +4,40 @@
 
 Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.2026 gezeigt hat (`build/sice`, `bench` 4491014 Knoten, Syzygy-Tabellen bis 6 Steine). Welche Anforderung welcher Test belegt, steht in [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md), die Bedienung in [README.md](README.md).
 
-## Zusammenfassung
+## Neue Tests (ME-205 bis ME-209)
+
+28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.33 auf Michaels Mac (Apple M1, macOS 27.2.1) und unter Linux (4 Kerne, Cloud). Die Tabellen weiter unten stammen aus dem Lauf mit 0.3.31 und enthalten sie nicht.
+
+| | Mac | Linux |
+| :-- | :-- | :-- |
+| Testskripte | 28 bestanden, 0 fehlgeschlagen | 28 bestanden, 0 fehlgeschlagen |
+| Einzelprüfungen | 337 von 337 bestanden, dazu 7 als übersprungen gemeldet | 341 von 341 bestanden, dazu 6 als übersprungen gemeldet |
+
+Übersprungen sind auf dem Mac: BLD-01 auf Linux und Windows, BLD-02 mit `x86-64-avx2` und MSVC, die echten Online-Dienste (EXT-08), Transparent Huge Pages (EXT-20) und der Vergleich der CI-Builds (EXT-59). Während des Laufs lief auf dem Mac ein Virenscanner mit, die Zeitprüfungen bestanden trotzdem.
+
+Mit 0.3.32 schlugen vier Skripte fehl. Die Abweichungen von der SPEC sind in 0.3.33 behoben:
+
+| Test | Abweichung | Issue |
+| :-- | :-- | :-- |
+| `core/cli/test_ext_61_resign_draw.sh` | XBoard-Option `Can resign=1` wird abgelehnt, nur `true` wird angenommen | ME-213 |
+| `validation/hash/test_ext_12_after_bestmove.sh` | direkt nach `bestmove` wird das Speichern der Hashtabelle auf einem ausgelasteten Rechner oft abgelehnt | ME-214 |
+| `core/draw/test_ext_13_opponent_contempt.sh` | der Elo-Vorsprung enthält die zufällige Streuung aus STR-02 | ME-215 |
+| `features/strength/test_ext_16_adaptive_strength.sh` | wirksame Elo 2820 statt höchstens 2800 | ME-215 |
+
+Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Gegenprobe: Mit einem nachgebauten Programm, das nur `uciok`, `readyok` und immer denselben Zug ausgibt, bestand keiner der 21 Tests außerhalb von `core/build`.
+
+## Zusammenfassung (Lauf auf dem Mac mit 0.3.31)
 
 | | Ergebnis |
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 149 von 214 voll belegt, 30 teilweise, 24 ohne Test |
+| Anforderungen der SPEC | mit den neuen Tests und TIM-09 175 von 214 voll belegt, 28 teilweise, 2 ohne Test |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
-| Partien (TIM-09, STR-07, NFR-05, NFR-09, NFR-10) | nicht gespielt, nur mit je 2 Partien ausprobiert |
+| Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
 
-Kein Test schlägt fehl. Die beiden Abweichungen aus dem Lauf mit 0.3.30 sind in 0.3.31 behoben: Buchlernen zählt jetzt auch die letzte Suche der Partie (EXT-43, ME-201), und eine ersetzte Hashtabelle belegt unter macOS keinen Speicher mehr (NFR-06, ME-202).
+In diesem Lauf schlug kein Test fehl. Die beiden Abweichungen aus dem Lauf mit 0.3.30 sind in 0.3.31 behoben: Buchlernen zählt jetzt auch die letzte Suche der Partie (EXT-43, ME-201), und eine ersetzte Hashtabelle belegt unter macOS keinen Speicher mehr (NFR-06, ME-202).
 
 ## Testkategorien
 
@@ -50,8 +73,8 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | **tuner** | ✅ PASS | TUN-01 bis TUN-04, EXT-28 | 2 / 0 / 0 | 22 von 22 |  |
 | **uci** | ✅ PASS | UCI-01 bis UCI-16, MOD-01 bis MOD-07, EXT-40, EXT-49, EXT-53 | 8 / 0 / 0 | 112 von 112 |  |
 | **xboard** | ✅ PASS | EXT-23 | 1 / 0 / 0 | 31 von 31 |  |
-| **build** | ⬜ kein Test | BLD-01, BLD-02, BLD-04 | | | Der Ordner `core/build` fehlt. Die alte `.gitignore`-Regel `build/` hatte ihn vom Repository ausgeschlossen, die Regel ist korrigiert. |
-| **hash** | ✅ PASS | ARG-03, EXT-52 | 2 / 0 / 0 | | EXT-12 (gespeicherter Hash) hat keinen Test |
+| **build** | neu | BLD-01 bis BLD-05, EXT-08, EXT-19, EXT-59 | | | siehe „Neue Tests“ |
+| **hash** | ✅ PASS | ARG-03, EXT-52 | 2 / 0 / 0 | | EXT-12 (gespeicherter Hash): siehe „Neue Tests“ |
 | **concurrency** | ✅ PASS | CON-001 | 1 / 0 / 0 | | Suchen mit mehreren Threads |
 | **race_conditions** | ✅ PASS | CON-002 | 1 / 0 / 0 | | Optionen und Partien während der Suche ändern |
 | **input** | ✅ PASS | INP-001 | 1 / 0 / 0 | | FEN-Prüfung |
@@ -68,12 +91,12 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | 4 Threads gegen 1 Thread, 10 s | 3,9-fach | NFR-08: 1,5-fach ✅ |
 | WAC, 1 s je Stellung | 286 von 300 (95 %) | NFR-04: 80 % ✅ |
 | Speicher bei `Hash` 16 / 64 / 256 | 22 / 70 / 262 MB | NFR-06: höchstens 80 / 128 / 320 MB ✅ |
-| Coverage der funktionalen Tests (`run_full_coverage.sh`) | 83,6 % der Zeilen, 89,0 % der Funktionen (gemessen mit 0.3.30) | kein Ziel in der SPEC. Ganz ohne Abdeckung: `mcts.cpp` (EXT-09) und `pgngame.cpp` (EXT-63) |
+| Coverage der funktionalen Tests (`run_full_coverage.sh`) | 83,6 % der Zeilen, 89,0 % der Funktionen (gemessen mit 0.3.30) | kein Ziel in der SPEC. Damals ganz ohne Abdeckung: `mcts.cpp` (EXT-09) und `pgngame.cpp` (EXT-63), beide haben jetzt Tests |
 | Zufällige Befehlszeilen | 10 000 ohne Absturz | ERR-07 ✅ |
 
 ## Nicht geprüft
 
-- **Partien:** TIM-09 (1000), STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
+- **Partien:** STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
 - **Selbstspiel mit 300 Partien** zu EXT-26, EXT-29 bis EXT-31, EXT-34 bis EXT-39 und EXT-47: Dafür fehlen Vergleichsprogramme ohne das jeweilige Merkmal.
 - **TIM-04 (SOLL):** Die Messung bestätigt nicht, dass SiCE in ruhigen Stellungen schneller zieht. Die SPEC nennt keinen Grenzwert.
 - **Valgrind:** auf diesem Mac nicht vorhanden, der Test meldet sich als übersprungen.
@@ -92,6 +115,5 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 ## Vorschläge
 
 1. **SPEC klären:** Für TIM-04 fehlt ein Grenzwert.
-2. **Fehlende Tests schreiben:** zuerst EXT-12 (gespeicherter Hash), EXT-13, EXT-14, EXT-41, EXT-61 bis EXT-63, TIM-08 und `why` aus EXT-52, dann BLD-01, BLD-02, BLD-04, VER-03 und die übrigen Zeilen mit ⬜ in der Matrix.
-3. **Partien spielen:** TIM-09 zuerst, weil derselbe Lauf auch NFR-03 belegt, dann NFR-05, NFR-09 und STR-07.
-4. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).
+2. **Partien spielen:** NFR-05, NFR-09 und STR-07.
+3. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).

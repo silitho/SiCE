@@ -11,9 +11,9 @@ Zuerst bauen (im Projektordner): `cmake -B build -DCMAKE_BUILD_TYPE=Release && c
 
 | Aufruf | Inhalt | Dauer (Michaels Mac) |
 | :-- | :-- | :-- |
-| `tests/run_tests.sh` | alle funktionalen Tests | etwa 4 Minuten |
-| `tests/run_tests.sh --all` | dazu Zeitmanagement und Leistung, der Rechner muss unbelastet sein | etwa 13 Minuten |
-| `tests/run_longrunning_tests.sh` | nur Zeitmanagement und Leistung | etwa 9 Minuten |
+| `tests/run_tests.sh` | alle funktionalen Tests | etwa 4 Minuten, mit den Tests aus ME-205 bis ME-209 einige Minuten mehr |
+| `tests/run_tests.sh --all` | dazu Zeitmanagement, Leistung und die Builds aus `core/build/full`, der Rechner muss unbelastet sein | etwa 13 Minuten |
+| `tests/run_longrunning_tests.sh` | nur Zeitmanagement, Leistung und Builds | etwa 9 Minuten |
 | `tests/run_all_suite_tests.sh` | wie `--all`, dazu die Hash-Suite | etwa 14 Minuten |
 | `tests/<Ordner>/run_all_….sh` | ein Ordner | Sekunden bis Minuten |
 | `tests/run_full_coverage.sh` | funktionale Tests mit Coverage-Build | etwa 22 Minuten |
@@ -38,6 +38,7 @@ Sie brauchen fastchess, Stockfish und Arasan, siehe [validation/tournaments/READ
 | `SICE_ENGINE` | anderes Programm statt `build/sice` |
 | `SICE_SYZYGY_PATH` | Ordner mit Syzygy-Tabellen; ohne ihn werden Tablebase-Tests übersprungen |
 | `SICE_TUNER`, `SICE_TUNE_ENGINE` | anderer Tuner; Programm mit `-DSICE_TUNE=ON` (EXT-22) |
+| `SICE_NETWORK=1` | EXT-08 fragt auch die echten Online-Dienste (chessdb.cn, Lichess) |
 | `SICE_TEST_LOGS` | Ordner für die Protokolle |
 | `SICE_LONG=1` | die Startskripte spielen auch die Partien |
 
@@ -52,13 +53,13 @@ Die ersten beiden können dauerhaft in `tests/local.env` stehen (`SICE_SYZYGY_PA
 ## Aufbau
 
 ```
-core/        cli draw eval perft profile search timing uci
+core/        build (schnell) und build/full (baut SiCE mehrfach nach build/checks), cli draw eval perft profile search timing uci
 features/    annotate bitbases book chess960 epd fingerprint montecarlo position_learning strength swindle syzygy xboard
 tools/       bench, perft, eval, fuzz, spsa, tuner
 performance/ Geschwindigkeit, Speicher, Threads, Taktik, Partien
 validation/  hash security tournaments
 data/        Teststellungen, Perft-Werte, Testbücher, WAC (Quellen: data/BOOKS.md)
-lib/         common.sh (Prüffunktionen), uciclient.py (UCI-Client), run.sh (Startskripte), match.sh (Partien)
+lib/         common.sh (Prüffunktionen), uciclient.py (UCI-Client), run.sh (Startskripte), match.sh (Partien), build.sh (Builds für core/build)
 ```
 
 ## Neuen Test schreiben
