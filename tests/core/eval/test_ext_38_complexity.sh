@@ -19,5 +19,5 @@ check("endgame term only", mg == 0)
 check("never changes the sign of the endgame sum", sign == 0, f"{sign} cases")
 e.quit()
 P
-skip "effect on playing strength: SPEC asks for 300 games"
+skip "effect on playing strength, 300 games: validation/selfplay/selfplay.py EXT-38"
 finish

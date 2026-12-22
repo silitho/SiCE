@@ -18,5 +18,8 @@ configure "$TMP/std"
 eq "default" "$(sed -n 's/^SICE_ARCH:[A-Z]*=//p' "$TMP/std/CMakeCache.txt")" native
 if configure "$TMP/unknown" -DSICE_ARCH=gibtsnicht; then fail "unknown value stops cmake" "$CMAKE_OUT"
 else has "unknown value stops cmake with a message" "$CMAKE_OUT" 'SICE_ARCH'; fi
-skip "MSVC with apple-silicon: needs Windows"
+# without MSVC here: the variable that cmake sets for MSVC is set by hand
+if configure "$TMP/msvc" -DSICE_ARCH=apple-silicon -DMSVC=1; then fail "MSVC (simulated) with apple-silicon stops cmake" "$CMAKE_OUT"
+else has "MSVC (simulated) with apple-silicon stops cmake with a message" "$CMAKE_OUT" 'apple-silicon.*MSVC|MSVC.*apple-silicon'; fi
+skip "MSVC itself: needs Windows"
 finish
