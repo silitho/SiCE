@@ -81,6 +81,11 @@ SyzygyPath = /Users/me/syzygy
 MainBookFile = books/main.bin
 ```
 
+`sice.example.ini` in the main folder is a template with all options, their defaults and ranges.
+Every setting in it is commented out and SiCE does not load it under this name: copy it to
+`sice.ini` and remove the `;` in front of the settings you want to change. If `sice.ini` exists next
+to the program, `~/.sice.ini` is not read, even if every line in `sice.ini` is commented out.
+
 The values become the defaults that `uci` reports, like command line parameters. Command line
 parameters are applied afterwards and win, and a `setoption` from the GUI wins over both.
 Unknown options and unreadable lines give `info string warning: <file> line <n>: …`.

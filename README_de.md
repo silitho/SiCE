@@ -166,6 +166,7 @@ SiCE braucht kein Installationsprogramm. Programm und Datenordner kommen in eine
 ```
 SiCE/
   sice            (Windows: sice.exe)
+  sice.ini        optional: eigene Standardwerte, siehe „Startdatei“
   profiles/       Rodent-Persönlichkeitsprofile (*.txt) und basic.ini
   books/          Polyglot-Eröffnungsbücher (*.bin)
 ```
@@ -243,6 +244,53 @@ Die Optionen werden von links nach rechts ausgeführt, danach läuft der Befehl 
 sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche kann sie also als
 Engine-Argumente übergeben, z. B. `sice --hash 256 --threads 4 --profile aggressive.txt`.
 Exit-Codes: 0 Erfolg, 1 Befehl fehlgeschlagen, 2 ungültiger Aufruf.
+
+## Startdatei (sice.ini)
+
+SiCE kann seine Einstellungen beim Start aus einer Textdatei lesen. Das ist praktisch ohne
+Oberfläche oder um in jeder Oberfläche dieselben Standardwerte zu haben.
+[sice.example.ini](sice.example.ini) ist eine Vorlage mit allen Optionen, jeweils mit kurzer
+Erklärung (auf Englisch), Standardwert und Bereich. Alle Einstellungen darin sind auskommentiert.
+Die Datei ändert also nichts, solange man sie nicht bearbeitet, und unter diesem Namen lädt SiCE
+sie nie von selbst.
+
+1. `sice.example.ini` als `sice.ini` in den Ordner des Programms kopieren (bei einem selbst
+   gebauten SiCE ist das `build/`) oder als `~/.sice.ini` ins Benutzerverzeichnis (Windows:
+   `%USERPROFILE%\sice.ini`). SiCE liest nur die erste dieser Dateien, die es findet.
+2. Das `;` vor einer Einstellung entfernen und den Wert ändern:
+
+   ```ini
+   Hash = 256
+   Threads = 4
+   SyzygyPath = /pfad/zu/syzygy
+   ;Contempt = 0
+   ```
+
+3. SiCE neu starten. `uci` zeigt die eigenen Werte jetzt als Standardwerte.
+
+Die Vorlage ist in diese Abschnitte gegliedert:
+
+| Abschnitt | Inhalt |
+| :-- | :-- |
+| Personality profile | `Personality`, `PersonalityFile`. Bleibt am Anfang, weil das Laden eines Profils andere Optionen zurücksetzt. |
+| Memory, processor, saved hash table | `Hash`, `Threads`, große Speicherseiten, Speichern und Laden der Hashtabelle |
+| Time management | Zeiteinteilung: `Move Overhead`, `SlowMover`, `Ponder` und weitere |
+| Playing strength and style | Spielstärke und Stil: `UCI_Elo`, `Skill Level`, menschliche Fehler, `Contempt`, `Dynamism`, `Variety` und weitere |
+| Opponent, opening book, position learning | Angaben zum Gegner, Buchdateien und Buchauswahl, Lerndateien |
+| Endgame tablebases, online services | `SyzygyPath` und Abfrage, eingebaute Bitbases, Online-Abfragen (nur mit `SICE_ONLINE`) |
+| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, Chess960, Ausgabeformat, Protokolldatei |
+| Search | Reduktionen, Null Move, Monte-Carlo-Baumsuche |
+| Evaluation parameters | Figurenwerte, Gewichte und Bauernterme mit den Namen aus Rodent IV |
+| For developers | interne Bewertungswerte und Suchkonstanten für das Tuning |
+
+- **Format:** `<Name> = <Wert>` oder `setoption name <Name> value <Wert>`, je Zeile eine
+  Einstellung. Zeilen mit `;` oder `#` am Anfang werden ignoriert. Ein Kommentar hinter einem Wert
+  ist nicht möglich.
+- **Reihenfolge:** Spätere Zeilen gewinnen. Kommandozeilenparameter gehen vor der Datei, und
+  Einstellungen der Oberfläche gehen vor beidem.
+- **Mehrere Einstellungen:** `sice --config analyse.ini` liest stattdessen die angegebene Datei.
+- **Matches und Tests:** `sice --no-ini` ignoriert jede Startdatei, damit eine persönliche
+  `sice.ini` das Ergebnis nicht beeinflussen kann.
 
 ## Automatische Builds
 

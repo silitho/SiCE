@@ -123,7 +123,7 @@ jobs:
         run: |
           mkdir -p dist/sice-${{ matrix.name }}
           cp "${{ steps.exe.outputs.path }}" dist/sice-${{ matrix.name }}/
-          cp -r profiles README.md README_de.md help.md LICENSE THIRD_PARTY.md dist/sice-${{ matrix.name }}/
+          cp -r profiles sice.example.ini README.md README_de.md help.md LICENSE THIRD_PARTY.md dist/sice-${{ matrix.name }}/
 
       - uses: actions/upload-artifact@v4
         with:
