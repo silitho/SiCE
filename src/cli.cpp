@@ -106,6 +106,7 @@ static void showHelp() {
         "  profile <file>       load a Rodent personality profile",
         "  force                SiCE does not move automatically (enter both sides)",
         "  hint                 SiCE suggests a move for the side to move",
+        "  book                 book moves of this position with weight and share",
         "  threat               what the opponent would play if it were their turn",
         "  why [<move>]         why the best move is better than <move> (default: the last move)",
         "  analyze              endless search with output; moves and undo keep it running,",
@@ -292,6 +293,32 @@ void Engine::cmdThreat() {
         p.makeMove(m);
     }
     out::line(text);
+}
+
+// FR-164: "book" lists the moves of both opening books for the current position with weight and
+// share, heaviest first. It also works while SiCE itself plays without a book.
+void Engine::cmdBook() const {
+    if (!guideBook_.isOpen() && !mainBook_.isOpen()) {
+        out::line("No book open. Set one with: setoption name MainBookFile value <file>");
+        return;
+    }
+    for (const PolyglotBook* b : {&guideBook_, &mainBook_}) {
+        if (!b->isOpen()) continue;
+        out::line(std::string(b == &guideBook_ ? "Guide" : "Main") + " book: " + b->path());
+        auto entries = b->probe(pos_);
+        if (entries.empty()) out::line("  no moves for this position");
+        std::stable_sort(entries.begin(), entries.end(),
+                         [](const auto& x, const auto& y) { return x.weight > y.weight; });
+        const long long total = totalWeight(entries);
+        for (const auto& e : entries) {
+            char row[64];
+            std::snprintf(row, sizeof(row), "  %-7s %-6s weight %5d  %3d%%", pos_.toSan(e.move).c_str(),
+                          pos_.toUci(e.move).c_str(), e.weight, weightPercent(e.weight, total));
+            out::line(row);
+        }
+    }
+    const std::string off = bookOffReason();
+    if (!off.empty()) out::line("SiCE does not use the book here: " + off);
 }
 
 // FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has
@@ -616,6 +643,9 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             if (std::abs(v) < VALUE_MATE_IN_MAX_PLY) line2 += ", depth " + std::to_string(search_.lastDepth());
         }
         out::line(line2);
+    } else if (cmd == "book") {
+        if (tok.size() > 1) out::line("Usage: book (set the file with: setoption name MainBookFile value <file>)");
+        else cmdBook();
     } else if (cmd == "threat") {
         cmdThreat();
     } else if (cmd == "why") {
