@@ -262,7 +262,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `PositionLearnFile` | string | `sice-positions.lrn` | path | File with the learned positions (created when needed). |
 | `PositionLearnMargin` | spin | 50 | 10–1000 cp | Score drop between two own moves from which a position is learned. |
 | `SyzygyPath` | string | `<empty>` | path(s) | Syzygy folders, separated by `:` (macOS/Linux) or `;` (Windows). |
-| `SyzygyProbeDepth` | spin | 1 | 1–100 | Minimum remaining depth for probes in the search with as many pieces as the largest usable table. |
+| `SyzygyProbeDepth` | spin | 1 | 1–100 | Minimum remaining depth for probes in the search with as many pieces as the largest usable table; smaller endgames are always probed. 8 is a good value for slow drives. |
 | `SyzygyProbeLimit` | spin | 7 | 0–7 | Largest number of pieces that is probed; 0 switches the tablebases off without unloading them. |
 | `Syzygy50MoveRule` | check | true | | Respect the 50-move rule; off: cursed wins and blessed losses count as wins and losses. |
 | `Swindle` | check | false | | In a tablebase draw or loss, pick among the moves that hold the result (or resist longest) the one with the most practical chances. Games only, not in analysis. See [Endgame tablebases](#endgame-tablebases-syzygy). |
@@ -509,7 +509,11 @@ up to 7 pieces) via Fathom. Several folders are separated by `:` (macOS, Linux) 
 - **Controlling the probes** (useful on slow drives): `SyzygyProbeLimit` caps the number of
   pieces (e.g. 5 to use only the 5-piece tables of a 6-piece set). `SyzygyProbeDepth` lets the
   search probe positions with as many pieces as the largest usable table only at that remaining
-  depth or more; smaller endgames are always probed. `Syzygy50MoveRule` off treats wins that
+  depth or more; smaller endgames are always probed. For tables on a hard disk set
+  `SyzygyProbeDepth` to 8: this is what Komodo calls "Smart Syzygy". The many probes at low depth
+  then go only to the smaller tables, which are small enough to stay in memory, and the large
+  tables are read much less often. 100 keeps them out of the search almost completely. On an SSD
+  keep the default 1. The root is always probed. `Syzygy50MoveRule` off treats wins that
   need more than 50 moves (cursed wins) as wins, for games without the 50-move rule.
 - **Swindle mode** (`Swindle` = true): if the root position is a tablebase draw, SiCE still
   plays only moves that keep the draw, but chooses among them by a normal search without
