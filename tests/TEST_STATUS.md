@@ -6,12 +6,14 @@ Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.202
 
 ## Neue Tests (ME-205 bis ME-209)
 
-28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.33 unter Linux (4 Kerne, Cloud). **Der Lauf auf Michaels Mac steht noch aus**, die Tabellen weiter unten enthalten sie deshalb nicht.
+28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.33 auf Michaels Mac (Apple M1, macOS 27.2.1) und unter Linux (4 Kerne, Cloud). Die Tabellen weiter unten stammen aus dem Lauf mit 0.3.31 und enthalten sie nicht.
 
-| | Ergebnis |
-| :-- | :-- |
-| Testskripte | 28 bestanden, 0 fehlgeschlagen |
-| Einzelprüfungen | 341 von 341 bestanden, dazu 6 als übersprungen gemeldet |
+| | Mac | Linux |
+| :-- | :-- | :-- |
+| Testskripte | 28 bestanden, 0 fehlgeschlagen | 28 bestanden, 0 fehlgeschlagen |
+| Einzelprüfungen | 337 von 337 bestanden, dazu 7 als übersprungen gemeldet | 341 von 341 bestanden, dazu 6 als übersprungen gemeldet |
+
+Übersprungen sind auf dem Mac: BLD-01 auf Linux und Windows, BLD-02 mit `x86-64-avx2` und MSVC, die echten Online-Dienste (EXT-08), Transparent Huge Pages (EXT-20) und der Vergleich der CI-Builds (EXT-59). Während des Laufs lief auf dem Mac ein Virenscanner mit, die Zeitprüfungen bestanden trotzdem.
 
 Mit 0.3.32 schlugen vier Skripte fehl. Die Abweichungen von der SPEC sind in 0.3.33 behoben:
 
@@ -113,6 +115,5 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 ## Vorschläge
 
 1. **SPEC klären:** Für TIM-04 fehlt ein Grenzwert.
-2. **Neue Tests auf dem Mac laufen lassen** und ihre Ergebnisse in die Tabelle übernehmen.
-3. **Partien spielen:** NFR-05, NFR-09 und STR-07.
-4. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).
+2. **Partien spielen:** NFR-05, NFR-09 und STR-07.
+3. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).

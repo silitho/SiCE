@@ -3,7 +3,7 @@
 ## Stand: 22.12.2026, SiCE 0.3.31
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
-Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31. Die 28 Tests aus ME-205 bis ME-209 sind mit 0.3.33 unter Linux (4 Kerne, Cloud) gelaufen, der Lauf auf dem Mac steht noch aus. Einzelheiten zum Lauf stehen in [TEST_STATUS.md](TEST_STATUS.md).
+Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31. Die 28 Tests aus ME-205 bis ME-209 sind am selben Tag mit 0.3.33 auf dem Mac und unter Linux (4 Kerne, Cloud) gelaufen. Einzelheiten zum Lauf stehen in [TEST_STATUS.md](TEST_STATUS.md).
 
 **Legende**
 
