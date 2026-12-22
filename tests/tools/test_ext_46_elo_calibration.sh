@@ -11,7 +11,8 @@ for l in 1200 1600; do eq "UCI_Elo=$l" "$(printf '%s\n' "$out" | grep -c "UCI_El
 
 section "EXT-46  run with two levels and one opponent"
 FC="$(command -v fastchess || echo "$TESTS_DIR/validation/tournaments/tools/fastchess/fastchess")"
-if [ ! -x "$FC" ]; then skip "fastchess is not installed (validation/tournaments/README.md)"
+if [ -n "$SICE_QUICK" ]; then skip "games: only with run_tests.sh --all or started alone"
+elif [ ! -x "$FC" ]; then skip "fastchess is not installed (validation/tournaments/README.md)"
 else
     # the opponent is SiCE itself, limited to 1600: this checks the tool, not the playing strength.
     # At 1 s + 0.01 s nearby levels play almost alike, therefore the levels are far apart.
