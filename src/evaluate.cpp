@@ -823,7 +823,17 @@ std::uint64_t pawnKey(const Board& b) {
            mix(static_cast<std::uint64_t>(b.kingSq[0] * 64 + b.kingSq[1]) + 0x1234567ULL);
 }
 
+// Material hash key (FR-151): 6 bits per piece count, so that any legal or odd FEN is unique, the
+// program side in bit 60 and bit 63 always set, so that no key equals an empty entry.
+std::uint64_t materialKey(const Board& b, int prog) {
+    std::uint64_t k = (1ULL << 63) | (static_cast<std::uint64_t>(prog) << 60);
+    for (int sd = 0; sd < 2; ++sd)
+        for (int pt = 0; pt < 5; ++pt) k |= static_cast<std::uint64_t>(b.cnt[sd][pt]) << (6 * (5 * sd + pt));
+    return k;
+}
+
 constexpr std::size_t PAWN_HASH_SIZE = 1 << 14;
+constexpr std::size_t MATERIAL_HASH_SIZE = 1 << 12;
 constexpr std::size_t EVAL_HASH_SIZE = 1 << 15;
 
 // ---------------------------------------------------------------------------------------------
@@ -1052,24 +1062,10 @@ int matingHelp(const Board& b, int phase) {
 // piece-square tables, pawns, passed pawns, piece patterns and endgame knowledge are static.
 constexpr EvalTerm DYNAMIC_TERMS[] = {T_MOBILITY, T_KING, T_THREATS, T_SPACE};
 
-int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
+// Material: piece values, pairs and the Rodent imbalance terms. Depends only on the piece counts,
+// the program side (Keep*) and the parameters, so the result fits into the material hash.
+void evalMaterial(const Board& b, EData& e, int prog) {
     const EvalParams& P = evalParams;
-    Board b;
-    loadBoard(pos, b);
-    EData e;
-    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
-    const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
-    const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
-
-    e.pawnTakes[0] = pawnAttacksW(b.pcs[0][0]);
-    e.pawnTakes[1] = pawnAttacksB(b.pcs[1][0]);
-    e.twoPawnsTake[0] = pawnDoubleW(b.pcs[0][0]);
-    e.twoPawnsTake[1] = pawnDoubleB(b.pcs[1][0]);
-    e.pawnCanTake[0] = fillNorth(e.pawnTakes[0]);
-    e.pawnCanTake[1] = fillSouth(e.pawnTakes[1]);
-    for (int sd = 0; sd < 2; ++sd) e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
-
-    // Material.
     for (int sd = 0; sd < 2; ++sd) {
         const int op = sd ^ 1;
         for (int pt = 0; pt < 5; ++pt) e.add(T_MATERIAL, sd, P.mgMat[pt] * b.cnt[sd][pt], P.egMat[pt] * b.cnt[sd][pt]);
@@ -1112,6 +1108,41 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         }
         const int d = imb[0] - imb[1];
         e.add(T_MATERIAL, 0, d * P.mgMat[0] / (32 * 128), d * P.egMat[0] / (32 * 213));  // half weight
+    }
+}
+
+int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
+    const EvalParams& P = evalParams;
+    Board b;
+    loadBoard(pos, b);
+    EData e;
+    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
+    const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
+    const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
+
+    e.pawnTakes[0] = pawnAttacksW(b.pcs[0][0]);
+    e.pawnTakes[1] = pawnAttacksB(b.pcs[1][0]);
+    e.twoPawnsTake[0] = pawnDoubleW(b.pcs[0][0]);
+    e.twoPawnsTake[1] = pawnDoubleB(b.pcs[1][0]);
+    e.pawnCanTake[0] = fillNorth(e.pawnTakes[0]);
+    e.pawnCanTake[1] = fillSouth(e.pawnTakes[1]);
+    for (int sd = 0; sd < 2; ++sd) e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
+
+    // Material (material hash). The breakdown per side is only needed as a difference.
+    {
+        EvalCache::MaterialEntry* me = nullptr;
+        const std::uint64_t mk = cache ? materialKey(b, prog) : 0;
+        if (cache) me = &cache->materials[mix(mk) & (MATERIAL_HASH_SIZE - 1)];
+        if (me && me->key == mk) {
+            e.add(T_MATERIAL, 0, me->mg, me->eg);
+        } else {
+            evalMaterial(b, e, prog);
+            if (me) {
+                me->key = mk;
+                me->mg = e.mg[T_MATERIAL][0] - e.mg[T_MATERIAL][1];
+                me->eg = e.eg[T_MATERIAL][0] - e.eg[T_MATERIAL][1];
+            }
+        }
     }
 
     // Pawn structure and shelter (pawn hash).
@@ -1276,11 +1307,12 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
 
 }  // namespace
 
-EvalCache::EvalCache() : pawns(PAWN_HASH_SIZE), evals(EVAL_HASH_SIZE) {}
+EvalCache::EvalCache() : pawns(PAWN_HASH_SIZE), evals(EVAL_HASH_SIZE), materials(MATERIAL_HASH_SIZE) {}
 
 void EvalCache::clear() {
     std::fill(pawns.begin(), pawns.end(), PawnEntry{});
     std::fill(evals.begin(), evals.end(), EvalEntry{});
+    std::fill(materials.begin(), materials.end(), MaterialEntry{});
 }
 
 void EvalCache::checkVersion() {
