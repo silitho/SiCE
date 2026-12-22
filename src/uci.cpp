@@ -642,11 +642,12 @@ void Engine::updateStrength(bool report) {
                        : std::string()));
 }
 
-void Engine::applyTimeTrouble(SearchSettings& s, const SearchLimits& lim, Color us, bool report) const {
+void Engine::applyTimeTrouble(SearchSettings& s, const SearchLimits& lim, Color us, TimePoint ownTime,
+                              bool report) const {
     if (!strength_.limited || !options.getBool("HumanErrors")) return;
     if (!lim.clockGiven || lim.movetime > 0 || lim.infinite) return;
     const int side = us == Color::BLACK ? 1 : 0;
-    const int trouble = timeTrouble(lim.time[side], lim.inc[side], lim.movestogo);
+    const int trouble = timeTrouble(ownTime, lim.inc[side], lim.movestogo);
     // Up to twice the error window and three times the blunder rate. Values set by hand stay.
     if (options.getInt("MoveError") == 0) s.moveError += s.moveError * trouble / 100;
     if (options.getInt("BlunderPercent") == 0) s.blunderPercent += s.blunderPercent * 2 * trouble / 100;
@@ -777,6 +778,7 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     adaptStrength();
     if (options.getBool("Bitbases")) bitbase::prepare(pos_);  // FR-105: tables for this endgame
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
+    const TimePoint ownTime = lim.time[lastSearchSide_];
     // Book probe before the search (BOK-02); not for analysis (infinite) or pondering.
     if (!lim.infinite && !lim.ponder) {
         const Move bm = bookMove();
@@ -805,7 +807,7 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     lastWasGameSearch_ = gameSearch;
     learnPending_ = learn && gameSearch;
     SearchSettings set = currentSettings();
-    applyTimeTrouble(set, lim, pos_.sideToMove(), true);
+    applyTimeTrouble(set, lim, pos_.sideToMove(), ownTime, true);
     search_.start(pos_, lim, set);
 }
 

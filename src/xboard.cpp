@@ -140,7 +140,7 @@ void Engine::xbThink(Move ponderMove) {
     xb_.pondering = pondering;
     xb_.ponderMove = ponderMove;
     SearchSettings set = currentSettings();
-    applyTimeTrouble(set, lim, root.sideToMove(), false);
+    applyTimeTrouble(set, lim, root.sideToMove(), xb_.timeMs, false);
     search_.start(root, lim, set, [this, analysis](Move best, Move ponder) {
         if (analysis || xbDiscard_.load() || best == Move::NO_MOVE) return;
         std::lock_guard<std::mutex> lk(xbMutex_);
