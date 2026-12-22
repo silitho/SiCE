@@ -1,8 +1,11 @@
 // SiCE – layer 1: console mode for playing without a GUI (SPEC section 15, FR-73).
 #include <algorithm>
 #include <cstdio>
+#include <random>
 #include <sstream>
 
+#include "bitbase.h"
+#include "endgame.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -70,6 +73,7 @@ int levelDepth = 0;        // > 0: fixed depth
 TimePoint levelMs = 3000;  // time per move otherwise
 bool analyzing = false;    // FR-112: "analyze" runs until "exit"
 int oddsContempt = 0;      // FR-123: extra contempt while SiCE gives odds
+bool endgame = false;      // FR-163: endgame training, SiCE defends to the end
 bool training = false;     // FR-133: report clearly weaker moves of the human
 TimePoint trainMs = 1000;  // search time per check
 int trainMargin = 100;     // loss in cp that counts as a mistake
@@ -83,6 +87,8 @@ static void showHelp() {
         "Console commands:",
         "  new                  new game, SiCE plays Black",
         "  new odds <piece>     new game, SiCE plays Black without queen, rook, knight or pawn (f7)",
+        "  new endgame <pieces> endgame training from a random position: you play White, SiCE defends",
+        "                       (KQK, KRK, KBNK, KPK, KRPKR ...: White's pieces, then Black's)",
         "  train on|off [ms n] [margin cp]   training: weaker moves of yours are reported",
         "  <move>               your move in SAN (Nf3, exd5, O-O, e8=Q) or UCI (g1f3); SiCE answers",
         "  undo                 take back the last half move",
@@ -288,6 +294,33 @@ void Engine::cmdThreat() {
     out::line(text);
 }
 
+// FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has
+// White and the move, SiCE defends. An invalid material leaves the current game unchanged.
+void Engine::newEndgame(const std::string& material) {
+    const std::int64_t fixed = options.getInt("RandomSeed");
+    const std::uint64_t seed = fixed ? static_cast<std::uint64_t>(fixed) : std::random_device{}();
+    const endgame::Start start = endgame::randomStart(material, currentSettings(), seed);
+    if (start.status == endgame::Status::BadMaterial) {
+        out::line("Unknown endgame: " + material + " (White's pieces, then Black's, 3 to " +
+                  std::to_string(endgame::MAX_PIECES) + " in all, e.g. KQK, KRK, KBNK, KPK, KRPKR)");
+        return;
+    }
+    if (start.status == endgame::Status::NoPosition) {
+        out::line("No position found that White wins with " + start.material);
+        return;
+    }
+    pos_.setFen(start.fen, false);
+    console::oddsContempt = 0;
+    console::endgame = true;
+    console::engineColor = Color::BLACK;
+    console::force = false;
+    newGame();
+    out::line("Endgame " + start.material + ": you play White, SiCE defends. " +
+              (start.status == endgame::Status::Won ? "White wins with best play."
+                                                    : "Result unknown: no table for this material."));
+    cmdPrint(console::flipped, console::unicode);
+}
+
 bool Engine::consoleCommand(const std::string& rawLine) {
     std::string line = rawLine;
     while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
@@ -325,7 +358,8 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (cmd == "undo") {
             if (pos_.history().empty()) out::line("Nothing to undo");
             else pos_.unmakeMove(pos_.history().back());
-        } else if (cmd == "new") {
+        } else if (cmd == "new" && tok.size() == 1) {
+            console::endgame = false;
             pos_.setStartpos(options.getBool("UCI_Chess960"));
         } else if ((m = pos_.parseMove(tok[0])) != Move::NO_MOVE) {
             pos_.makeMove(m);
@@ -349,6 +383,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             out::line(over);
             return;
         }
+        if (options.getBool("Bitbases")) bitbase::prepare(pos_);  // FR-105, as for go in UCI mode
         SearchLimits lim;
         if (console::levelDepth > 0) lim.depth = console::levelDepth;
         else lim.movetime = console::levelMs;
@@ -368,7 +403,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (best == Move::NO_MOVE) return;
         // FR-141 (ME-132): resignation ("Can resign") and draw offers, as in XBoard mode.
         if (!search_.lastRootMoves().empty()) recordOwnScore(search_.lastRootMoves()[0].score);
-        if (wantsResign()) {
+        if (!console::endgame && wantsResign()) {
             out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
                                                         : "SiCE resigns. Result: 1-0 (Black resigns)");
             return;
@@ -405,6 +440,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             if (n < 1) out::line("Usage: loadgame <file> [n], n >= 1");
             else if (loadGame(tok[1], n)) {
                 console::force = true;
+                console::endgame = false;
                 console::autosaved = false;
                 out::line("Force mode: enter moves for both sides, or go to let SiCE play the side to move");
                 show();
@@ -465,10 +501,14 @@ bool Engine::consoleCommand(const std::string& rawLine) {
                 out::line("Unknown odds piece: " + tok[2] + " (queen, rook, knight or pawn)");
                 return true;
             }
+        } else if (tok.size() == 3 && toLower(tok[1]) == "endgame") {
+            newEndgame(tok[2]);
+            return true;
         } else if (tok.size() >= 2) {
-            out::line("Usage: new | new odds queen|rook|knight|pawn");
+            out::line("Usage: new | new odds queen|rook|knight|pawn | new endgame <pieces>, e.g. new endgame KRK");
             return true;
         }
+        console::endgame = false;
         if (contempt) pos_.setFen(fen, false);
         else pos_.setStartpos(options.getBool("UCI_Chess960"));
         console::oddsContempt = contempt;
@@ -506,7 +546,10 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             const std::string fen = line.substr(line.find_first_not_of(" \t", line.find(tok[0]) + tok[0].size()));
             if (!pos_.setFen(fen, options.getBool("UCI_Chess960") || Position::fenLooksLike960(fen)))
                 out::line("Invalid FEN: " + fen);
-            else show();
+            else {
+                console::endgame = false;
+                show();
+            }
         }
     } else if (cmd == "go") {
         console::force = false;
