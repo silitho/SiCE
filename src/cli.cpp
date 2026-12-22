@@ -135,10 +135,12 @@ static void showHelp() {
         "  perft <d> | divide <d> | bench [d]   tools",
         "  speedtest [seconds]  nodes per second with 1 thread and with all threads (Threads)",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
-        "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]   Polyglot book from PGN",
+        "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both] [player name]",
+        "                       Polyglot book from PGN games, on request only the moves of one player",
         "  datagen <out> <games> [depth n] [random n] [seed n] [threads n]   training data for the tuner",
         "  checkprofile <file>  check a personality profile without loading it",
         "  fingerprint <profile> [games n] [depth n]   style numbers of a profile from self-play",
+        "  playerstyle <pgn> <player> [positions n] [depth n]   style of a player and similar profiles",
         "  montecarlo [games n] [depth n]   self-play games from this position: win/draw/loss",
         "  uci                  switch to the UCI protocol",
         "  help                 this list",
@@ -735,6 +737,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     else if (cmd == "tune") cmdTune();
     else if (cmd == "checkprofile") cmdCheckProfile(tok);
     else if (cmd == "fingerprint") cmdFingerprint(tok);
+    else if (cmd == "playerstyle") cmdPlayerStyle(tok);
     else if (cmd == "montecarlo") cmdMonteCarlo(tok);
     else if (cmd == "setoption") cmdSetOption(line);
     else {

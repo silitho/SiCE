@@ -35,12 +35,13 @@ command starts the console mode.
 | `sice divide <depth> [FEN]` | Like `perft`, plus one line `<move>: <n>` per root move. |
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
 | `sice explain [FEN]` | The position in words (see [The `explain` command](#the-explain-command)); without FEN the start position. |
-| `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
+| `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both] [player <name>]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
 | `sice annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). Exit code 1 if nothing could be annotated, 2 for invalid arguments. |
 | `sice puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Writes training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). Exit code 1 if no game could be used, 2 for invalid arguments. |
 | `sice datagen <out> <games> [depth <n>] [random <plies>] [seed <n>] [threads <n>]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
 | `sice checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). Exit code 0 if it has no problems, 1 otherwise. |
 | `sice fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). Exit code 0, 1 if the profile is missing, 2 for wrong arguments. |
+| `sice playerstyle <pgn> <player> [positions <n>] [depth <n>]` | Playing style of a player and the most similar profiles, see [Style of a player](#style-of-a-player). Exit code 0, 1 if the file or a game of the player is missing, 2 for wrong arguments. |
 | `sice tune` | Prints the tunable search constants in the OpenBench SPSA format, see [Tuning the search](#tuning-the-search-spsa). |
 | `sice epd <file> [ms]` | EPD test suite: searches every position for `ms` milliseconds (default 1000), prints one line per position and `Solved: <n>/<total> (<p> %)`, see [EPD test suites](#epd-test-suites). Exit code 1 if the file cannot be read or has no usable position. |
 
@@ -132,7 +133,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
 | `puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). |
-| `eval`, `perft`, `divide`, `bench`, `speedtest`, `epd`, `makebook`, `annotate`, `puzzles`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
+| `eval`, `perft`, `divide`, `bench`, `speedtest`, `epd`, `makebook`, `annotate`, `puzzles`, `datagen`, `checkprofile`, `fingerprint`, `playerstyle`, `montecarlo` | Tools, as in UCI mode. |
 | `uci` | Switches to the UCI protocol. |
 | `help` | Lists all commands. |
 | `quit` | Exits. |
@@ -305,6 +306,7 @@ Extra commands, also in UCI mode:
 | `datagen <out> <games> […]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
 | `checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). |
 | `fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). |
+| `playerstyle <pgn> <player> […]` | Playing style of a player and the most similar profiles, see [Style of a player](#style-of-a-player). |
 | `montecarlo [games <n>] [depth <n>] [seed <n>]` | Monte Carlo analysis of the current position: SiCE plays `games` fast self-play games (default 100) at fixed `depth` (default 6) from it, choosing at random among moves within 0.25 pawns of the best one during the first 16 plies, and reports the win, draw and loss rates for the side to move and the eight most frequent continuations (three plies) with their results, e.g. `3...Nf6 4.Nc3 Bc5  5 games  +1 =3 -1  score 50.0 %`. Full strength, no book; `seed` (default 1) makes runs repeatable. A second opinion for unclear positions and opening lines, not a search mode (compare the option `Use MCTS`). |
 
 Errors are reported as `info string …` and never stop the engine: unknown commands
@@ -598,7 +600,7 @@ SiCE does not use the book here: OwnBook is off
 
 ### Building a book from PGN
 
-`makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]` (UCI mode, console mode
+`makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both] [player <name>]` (UCI mode, console mode
 or `sice makebook …` on the command line) builds a Polyglot book from the main lines of the
 games in a PGN file, for example your own personality book:
 
@@ -609,6 +611,11 @@ sice makebook games.pgn books/mybook.bin plies 24 min 5 side white
 - `plies` (default 30): how many half-moves of each game go into the book.
 - `min` (default 3): a move needs at least this many games to be kept.
 - `side` (default `both`): only White's or only Black's moves, e.g. for a repertoire book.
+- `player` (default all players): only the moves of this player, with the name written as
+  explained in [Style of a player](#style-of-a-player). The book then contains what the player
+  scored with, so SiCE can play the openings of your next opponent against you:
+  `sice makebook games.pgn books/opponent.bin min 1 player Carlsen, Magnus`. Together with `side`
+  it covers only the games with that colour. Games without the player count as skipped.
 - **Weights:** every game gives the move that was played 2 points for a win and 1 for a draw
   of the side that played it, nothing for a loss. Moves that never scored are left out. If a
   weight is larger than 65535, all weights are scaled down in proportion.
@@ -841,6 +848,39 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
   name from `profiles/` with or without `.txt`. The profile that was active before is
   restored afterwards. Progress lines `info string fingerprint: <profile> game <n>/<games>`.
   Example: `sice fingerprint tal games 40`.
+
+### Style of a player
+
+`playerstyle <pgn> <player> [positions <n>] [depth <n>]` (UCI, console or `sice playerstyle …`)
+helps you to prepare for an opponent. It measures how a player plays in the games of a PGN file
+and names the personality profiles that come closest:
+
+```
+sice playerstyle games.pgn "Carlsen, Magnus"
+```
+
+- **Name:** upper and lower case, punctuation and the order of the words do not matter, but every
+  word must occur in the name of the PGN file. An initial stands for the full word:
+  `Carlsen, M` finds `Carlsen, Magnus`, and the other way round. The line `Player:` lists the
+  spellings found, so you see at once if the games of a second player slipped in.
+- **Style numbers:** the rows of `fingerprint`, once for the player and once for the opponents in
+  the same games. The rates count per 100 of their own moves.
+- **Similar profiles:** SiCE takes up to `positions` positions (default 1000) evenly from the
+  games, after move 8 and only where the player had a choice. Every profile in `profiles/`
+  searches them at fixed `depth` (default 5). The list shows the five profiles that choose the
+  player's move most often, and the average of all profiles for comparison. `positions 0` skips
+  this part.
+- **How sure is it?** Profiles agree with each other in most positions, so the values lie close
+  together. The last line says over how many profiles the lead of the first one may be chance.
+  In a test with eight profiles that each played 24 games (800 positions), the right profile
+  came first three times out of eight and was among the first two five times; Marshall ended up
+  in the middle of the list. So read the result as a hint, and use as many games as you can.
+  How well it works for human players has not been measured.
+- Games without a result, Chess960 games and games with another variant are skipped. The profile
+  that was active before is restored afterwards; the hash table is cleared.
+
+To practise, load the profile (`setoption name PersonalityFile value …`) together with a book of
+the player's openings (`makebook … player …`).
 
 ## Evaluation parameters (Rodent IV names)
 
