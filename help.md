@@ -112,7 +112,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `profile <file>` | Loads a Rodent personality profile (like `PersonalityFile`). |
 | `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
-| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, `SiCEProfile`, `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
+| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
 | `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
 | `autosave <file>` / `autosave off` | Appends every finished game to the PGN file. `autosave` alone shows the setting. |
 | `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
@@ -325,7 +325,8 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
 - **`Adaptive Strength`** (default off): with `UCI_LimitStrength`, the strength follows the game.
   After each of SiCE's own searched moves with a clock or `movetime`, a score above +150 cp
   lowers the Elo by 50, a score below −150 cp raises it by 50, and otherwise the Elo moves 25
-  back towards `UCI_Elo`. The change stays within ±600 Elo (and 800–2800) and is reported as
+  back towards `UCI_Elo`. The change stays within ±600 Elo (and 800–2800) and is reported with
+  the next `go` as
   `info string adaptive strength: score <cp> elo <elo> (offset <±n>)`. `ucinewgame` starts again
   at `UCI_Elo`. Book moves, analysis (`infinite`) and `depth`/`nodes` searches do not count.
 - **`NpsLimit`:** limits the nodes per second (from root depth 2 on; the search then runs on one
@@ -903,7 +904,7 @@ same as in UCI mode.
 - Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
   moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
   `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`
-  (`Threads`), `egtpath syzygy <path>` (`SyzygyPath`), `option <name>=<value>`, `quit`.
+  (`Threads`), `egtpath syzygy <path>` (`SyzygyPath`), `option <name>=<value>` (check options: `1` or `0`), `quit`.
   `computer`, `name`, `rating`, `random` are accepted and ignored.
 - `hard` switches pondering on, `easy` off. While the opponent thinks, SiCE searches the
   expected reply; if it comes, the search simply continues (ponder hit), otherwise it stops

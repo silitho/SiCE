@@ -440,7 +440,7 @@ void Engine::newGame() {
 
 void Engine::applyProfile(const std::string& file) {
     loadingProfile_ = true;
-    loadProfile(options, file);
+    if (loadProfile(options, file)) activeProfile_ = file;
     loadingProfile_ = false;
     // Profile options were reset without callbacks: bring books and strength in line.
     openBook(guideBook_, options.getString("GuideBookFile"), true);
@@ -576,7 +576,8 @@ int Engine::ratingAdvantage(bool* known) const {
         return 0;  // "none" or no number
     }
     if (known) *known = true;
-    const int own = strength_.limited ? strength_.elo : 2800;
+    // The option itself, not the randomly scattered Elo of STR-02 (ME-215).
+    const int own = strength_.limited ? static_cast<int>(options.getInt("UCI_Elo")) : 2800;
     return own - rating;
 }
 
@@ -604,7 +605,8 @@ void Engine::updateStrength(bool report) {
         if (options.find("Adaptive Strength") && options.getBool("Adaptive Strength"))
             eloIn = std::clamp(eloIn + adaptiveOffset_, 800, 2800);
         std::mt19937_64 rng(gameSeed_ ^ 0x5DEECE66DULL);
-        const int use = eloIn - 25 + static_cast<int>(rng() % 51);
+        const int use = std::clamp(eloIn - 25 + static_cast<int>(rng() % 51), 800, 2800);
+        st.baseElo = eloIn;
         const int nodes = static_cast<int>(std::pow(1.0069555500567, (use / 1200 - 1) + (use - 1200)) * 128);
         st.elo = use;
         st.nps = nodes / 7 + eloIn / 60;
@@ -849,7 +851,7 @@ void Engine::adaptStrength() {
     adaptiveOffset_ = next;
     updateStrength(false);
     out::line("info string adaptive strength: score " + std::to_string(score) + " elo " +
-              std::to_string(strength_.elo) + " (offset " + std::to_string(adaptiveOffset_) + ")");
+              std::to_string(strength_.baseElo) + " (offset " + std::to_string(adaptiveOffset_) + ")");
 }
 
 void Engine::cmdPerft(const std::vector<std::string>& tok, bool divide) {

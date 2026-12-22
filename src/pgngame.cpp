@@ -3,6 +3,7 @@
 // game n of a PGN file with its moves (so "undo" steps back through it), "autosave <file>|off"
 // appends every finished console game.
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <string>
@@ -91,7 +92,8 @@ bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
     pgn += "[Event \"SiCE console game\"]\n[Site \"?\"]\n[Date \"" + today() + "\"]\n[Round \"-\"]\n";
     pgn += "[White \"" + escapeTag(white) + "\"]\n[Black \"" + escapeTag(black) + "\"]\n";
     pgn += "[Result \"" + result + "\"]\n";
-    const std::string profile = options.getString("PersonalityFile");
+    // Only the file name: the folder is of no use to others who read the game (ME-216).
+    const std::string profile = std::filesystem::path(activeProfile_).filename().string();
     if (!profile.empty()) pgn += "[SiCEProfile \"" + escapeTag(profile) + "\"]\n";
     if (options.getBool("UCI_LimitStrength")) pgn += "[SiCEElo \"" + std::to_string(options.getInt("UCI_Elo")) + "\"]\n";
     if (c960) pgn += "[Variant \"Chess960\"]\n";
