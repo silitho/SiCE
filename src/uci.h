@@ -63,6 +63,7 @@ class Engine {
     int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
+    void newEndgame(const std::string& material);  // FR-163: console "new endgame"
     void cmdThreat();  // FR-171: the opponent's best move after a null move
     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
     bool saveGame(const std::string& file, Color engineColor, bool force);

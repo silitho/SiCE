@@ -106,6 +106,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | :-- | :-- |
 | `new` | New game from the start position, SiCE plays Black. |
 | `new odds queen\|rook\|knight\|pawn` | Odds game: SiCE plays Black without its queen, the rook on a8, the knight on b8 or the pawn on f7 (short forms `q`, `r`, `n`, `p`). It plays for a win with extra contempt (+150, +100, +60, +20 cp) for this game; a plain `new` ends it. |
+| `new endgame <pieces>` | Endgame training from a random position, e.g. `new endgame KRK`. You play White, SiCE defends; see [Endgame training](#endgame-training). |
 | `train on\|off [ms <n>] [margin <cp>]` | Training mode: after each of your moves SiCE checks it at full strength (`ms` search time, default 1000) and, if it is at least `margin` cp (default 100) worse than the best move, reports `Training: this move loses about 1.25 pawns …` without telling the better move. Then `undo` takes the move back and `continue` lets SiCE answer. `train` alone shows the settings. |
 | `why [<move>]` | Explains a move: SiCE searches the position before the move (the last played move if none is given, otherwise `<move>` in the current position), compares it with its best move and lists the evaluation terms that differ most at the end of both lines, e.g. `Best: Nc6 +0.71, Nf6: +0.10 (side to move's view)` and `Difference at the end of both lines: Material +1.02, Piece-square tables -0.64, …` (positive values favour the best move). Search depth or time as set with `level` (half the time). If no term differs by 0.05 or more, the difference comes from tactics. |
 | `<move>` | Your move in SAN (`Nf3`, `exd5`, `O-O`, `e8=Q`) or UCI (`g1f3`). An illegal move is rejected with `Illegal move: <input>`. |
@@ -139,13 +140,40 @@ With `Can resign` SiCE resigns lost games (`SiCE resigns. Result: 0-1`). It offe
 (`SiCE offers a draw (type draw to accept)`) when the tablebases show a draw, or from move 40
 when its last five scores were all within ±0.10; at most once every 20 half moves.
 
+### Endgame training
+
+**`new endgame <pieces>`** starts a new game from a random legal position. Name White's pieces
+first, then Black's, both with the king: `KQK`, `KRK`, `KBBK`, `KBNK`, `KPK`, `KQKR`, `KRPKR`,
+with 3 to 7 pieces in all (upper or lower case). You play White and move first, SiCE defends:
+
+```
+new endgame KBNK
+Endgame KBNK: you play White, SiCE defends. White wins with best play.
+```
+
+- White wins every position that SiCE can look up: in the Syzygy tables (`SyzygyPath`) or else in
+  the [built-in bitbases](#built-in-bitbases) for up to 4 pieces. The bitbases for 4 pieces without
+  pawns take a few seconds the first time.
+- Otherwise SiCE says `Result unknown: no table for this material.`, and the position may be a
+  draw. This applies to 5 and more pieces without Syzygy. With 4 pieces and pawns (e.g. `KPKP`) the
+  bitbases are computed in the background, which can take more than a minute; repeat the command
+  later to get a won position.
+- No side is in check, and White cannot capture, promote or give mate with the first move.
+- For a material that White cannot win, such as `KNNK`, SiCE reports
+  `No position found that White wins with KNNK` and the current game goes on.
+- SiCE plays on to the end, even with `Can resign`. It uses the current `level` and strength; for
+  the toughest defence leave `UCI_LimitStrength` off.
+- `train on` works here as well: SiCE then reports a move that gives the win away, and `undo` takes
+  it back. `hint` shows a good move.
+- With a fixed `RandomSeed` the same material always gives the same position.
+
 ### Analysis and annotation
 
 **`analyze`** searches the current position without end and prints one line per iteration:
 depth, score, time, nodes and the best line in SAN, e.g.
 `14  +0.34  0.2s  335560  e4 e5 Nf3 Nc6 Bc4`. The score is from the view of the side to
 move, in pawns; `#3` means mate in 3, `-#2` mated in 2. While the analysis runs, a move,
-`undo` or `new` changes the position and the analysis goes on there. `exit` (or `analyze`
+`undo` or `new` (without arguments) changes the position and the analysis goes on there. `exit` (or `analyze`
 again) ends it; any other command ends it as well and is then carried out.
 
 **`annotate <pgn> <out> [time <ms>] [margin <cp>]`** (console mode, UCI mode or

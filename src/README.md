@@ -8,6 +8,6 @@ Engine sources by layer (see README.md for the layer model).
 | 2/3 Board and move generation | `position.cpp/.h` (wrapper around chess-library, incremental piece-square sums), `movepick.cpp/.h` (move ordering) |
 | 4 Search | `search.cpp/.h`, `tt.cpp/.h`, `mcts.cpp`, `tune.h`, `nativethread.cpp/.h`, `sysmem.cpp/.h` |
 | 5 Evaluation | `evaluate.cpp/.h`, `params.cpp/.h`, `rodent_tables.h`, `bitbase.cpp/.h`, `syzygy.cpp/.h`, `fathom.cpp` |
-| Tools | `book.cpp/.h`, `booklearn.cpp/.h`, `bookmaker.cpp`, `poslearn.cpp/.h`, `annotate.cpp`, `datagen.cpp`, `fingerprint.cpp`, `montecarlo.cpp`, `tools.cpp/.h`, `online.cpp/.h` (optional, `SICE_ONLINE`) |
+| Tools | `book.cpp/.h`, `booklearn.cpp/.h`, `bookmaker.cpp`, `poslearn.cpp/.h`, `annotate.cpp`, `datagen.cpp`, `endgame.cpp/.h`, `fingerprint.cpp`, `montecarlo.cpp`, `tools.cpp/.h`, `online.cpp/.h` (optional, `SICE_ONLINE`) |
 
 The Texel tuner is a separate program in `tools/tuner/`.
