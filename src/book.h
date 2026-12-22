@@ -30,6 +30,10 @@ class PolyglotBook {
     std::string path_;
 };
 
+// Sum of the weights, and the rounded share of one weight in percent (0 if the total is 0).
+long long totalWeight(const std::vector<PolyglotBook::Entry>& entries);
+int weightPercent(int weight, long long total);
+
 // Chooses a move from the entries: drops moves below `filterPercent` of the total weight, then
 // takes the heaviest move (bestMove) or a weighted random one. NO_MOVE if nothing is left.
 Move chooseBookMove(const std::vector<PolyglotBook::Entry>& entries, int filterPercent, bool bestMove,

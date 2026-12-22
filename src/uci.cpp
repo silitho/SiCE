@@ -465,25 +465,30 @@ std::vector<std::string> Engine::bookLines() const {
     for (const PolyglotBook* b : {&guideBook_, &mainBook_}) {
         if (!b->isOpen()) continue;
         const auto entries = b->probe(pos_);
-        long total = 0;
-        for (const auto& e : entries) total += e.weight;
+        const long long total = totalWeight(entries);
         for (const auto& e : entries)
-            lines.push_back(pos_.toUci(e.move) + " " +
-                            std::to_string(total > 0 ? (e.weight * 100 + total / 2) / total : 0) + "%");
+            lines.push_back(pos_.toUci(e.move) + " " + std::to_string(weightPercent(e.weight, total)) + "%");
         if (!lines.empty()) break;
     }
     return lines;
 }
 
-Move Engine::bookMove() const {
+std::string Engine::bookOffReason() const {
+    if (!options.getBool("OwnBook")) return "OwnBook is off";
     // UseBook (Rodent, FR-56, SPEC EXT-42) switches the book off as well, e.g. from a profile.
-    if (!options.getBool("OwnBook") || !options.getBool("UseBook") || options.getBool("UCI_AnalyseMode") ||
-        options.getBool("UCI_Chess960") || pos_.chess960())
-        return Move(Move::NO_MOVE);
+    if (!options.getBool("UseBook")) return "UseBook is off";
+    if (options.getBool("UCI_AnalyseMode")) return "UCI_AnalyseMode is on";
+    if (options.getBool("UCI_Chess960") || pos_.chess960()) return "Chess960";
     const int ply = (pos_.fullmoveNumber() - 1) * 2 + (pos_.sideToMove() == Color::BLACK ? 1 : 0);
-    if (strength_.bookDepth < 256 && ply >= strength_.bookDepth) return Move(Move::NO_MOVE);  // BOK-08
-    const std::int64_t maxPly = options.getInt("BookDepth");                                     // FR-60
-    if (maxPly > 0 && ply >= maxPly) return Move(Move::NO_MOVE);
+    if (strength_.bookDepth < 256 && ply >= strength_.bookDepth)  // BOK-08
+        return "book depth of the limited strength reached";
+    const std::int64_t maxPly = options.getInt("BookDepth");  // FR-60
+    if (maxPly > 0 && ply >= maxPly) return "BookDepth reached";
+    return {};
+}
+
+Move Engine::bookMove() const {
+    if (!bookOffReason().empty()) return Move(Move::NO_MOVE);
     const int filter = static_cast<int>(options.getInt("BookFilter"));
     const bool best = options.getBool("BookBestMove");
     const bool verbose = options.getBool("VerboseBook");
@@ -492,12 +497,11 @@ Move Engine::bookMove() const {
         const auto entries = b->probe(pos_);
         if (verbose && !entries.empty()) {
             // VerboseBook: all book moves of this position with weight and share.
-            long total = 0;
-            for (const auto& e : entries) total += e.weight;
+            const long long total = totalWeight(entries);
             std::string line = "info string book " + std::string(b == &guideBook_ ? "guide" : "main") + ":";
             for (const auto& e : entries)
                 line += " " + pos_.toUci(e.move) + " " + std::to_string(e.weight) + " (" +
-                        std::to_string(total > 0 ? (e.weight * 100 + total / 2) / total : 0) + "%)";
+                        std::to_string(weightPercent(e.weight, total)) + "%)";
             out::line(line);
         }
         auto weighted = entries;
