@@ -15,7 +15,7 @@ Suche und Bewertung.
 | 3. Zuggenerator | `chess-library` + eigene Zugsortierung | Open Source | Nur legale Züge; gestufte Zugauswahl: TT-Zug, gute Schläge (SEE, Capture History), Killer-Züge, Counter Move, ruhige Züge nach History und Continuation History, schlechte Schläge |
 | 4. Suche | `search.cpp` | Eigenbau | Principal Variation Search, geteilte lock-freie Transposition Table, LMR, Null Move Pruning mit Verifikation, Futility Pruning, Razoring, zusätzliche Erweiterungen, Singular Extensions mit Multi-Cut, ProbCut, Internal Iterative Reduction, Correction History, Erkennung kommender Wiederholungen (Cuckoo-Tabellen), ttPv, Abstimmung der Threads in Lazy SMP, Syzygy DTZ an der Wurzel |
 | 5. Bewertung | `evaluate.cpp` | Eigenbau | Syzygy WDL, Ruhesuche, Material, Piece-Square Tables, Mobilität, Königssicherheit, Bauernstruktur, Freibauern, Drohungen, Raum, Vorposten, offene Linien, Figurenmuster, Komplexität und Remis-Skalierung im Endspiel mit Rodent-kompatiblen Namen |
-| Werkzeuge | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/` | Polyglot, `Fathom` | Eröffnungsbuch lesen und erzeugen, PGN-Kommentierung, Syzygy-Anbindung, eingebaute Bitbases (bis 4 Steine), Offline-Texel-Tuning (lokale Suche oder Adagrad) mit Selbstspieldaten (`datagen`), SPSA-Tuning der Suchkonstanten, Elo-Kalibrierung der `UCI_Elo`-Stufen |
+| Werkzeuge | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Eröffnungsbuch lesen und erzeugen, PGN-Kommentierung, Syzygy-Anbindung, eingebaute Bitbases (bis 4 Steine), Offline-Texel-Tuning (lokale Suche oder Adagrad) mit Selbstspieldaten (`datagen`), SPSA-Tuning der Suchkonstanten, Elo-Kalibrierung der `UCI_Elo`-Stufen, SPRT-Matches zwischen zwei Builds |
 
 ## Funktionen
 
@@ -115,6 +115,12 @@ für Linux und macOS werden so gebaut, die Windows-Pakete sind normale Release-B
 `-DSICE_TUNE=ON` zeigt die tunebaren Suchkonstanten als UCI-Optionen an, für SPSA-Tuning mit
 OpenBench oder `tools/spsa/spsa.py` (siehe `help.md`, *Tuning the search*). Zum Spielen den
 normalen Build verwenden.
+
+### Zwei Builds vergleichen
+
+`python3 tools/sprt/sprt.py start --new build/sice --base <alter Build>/sice` lässt den neuen
+Build mit fastchess gegen den alten spielen, bis ein statistischer Test (SPRT) entscheidet, ob
+die Änderung ein Gewinn ist (siehe `help.md`, *Testing a change*).
 
 ### Sanitizer-Build
 

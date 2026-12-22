@@ -100,6 +100,8 @@ tests/performance/coverage*.info
 
 # Elo calibration work folder (PGN files and logs)
 /elo-calibration/
+# SPRT matches (programs, PGN files and logs)
+/sprt/
 
 # Tournament manager settings written into the project root
 /config.json
