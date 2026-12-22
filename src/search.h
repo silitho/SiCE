@@ -183,8 +183,19 @@ class Worker {
     static constexpr int CORR_SIZE = 16384, CORR_GRAIN = 256, CORR_MAX = 64 * CORR_GRAIN;
     std::unique_ptr<int[]> corrHist_;
     int& corrEntry();
-    int correctedEval(int raw);
-    void updateCorrection(int raw, int best, int depth);
+    // FR-156: further correction tables, empty unless their compile switch is on: by the pieces
+    // of each colour, by the minor pieces and kings, by the last two moves (piece and target).
+    static constexpr int CONT_CORR_SLOTS = 13 * 64;
+    // Weights in 1/64, from a least-squares fit of the entries to search results. The pawn table
+    // counts fully when it is alone.
+    static constexpr int CORR_WEIGHT_PAWN_ALONE = 64, CORR_WEIGHT_PAWN = 36, CORR_WEIGHT_NONPAWN = 28;
+    static constexpr int CORR_WEIGHT_MINOR = 13, CORR_WEIGHT_CONT = 14;
+    std::vector<int> nonPawnCorr_, minorCorr_, contCorr_;
+    int& nonPawnCorrEntry(Color c);
+    int& minorCorrEntry();
+    int& contCorrEntry(int ply);
+    int correctedEval(int raw, int ply);
+    void updateCorrection(int raw, int best, int depth, int ply);
     ContinuationHistory::Row* contRow_[MAX_PLY + 6];
     int movedPiece_[MAX_PLY + 6];  // piece (0-11, 12 = none) of the move made at ply, at [ply + 2]
     void setContRow(int ply, Move m);
