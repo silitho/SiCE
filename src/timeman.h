@@ -27,4 +27,9 @@ struct TimeLimits {
 TimeLimits computeTimeLimits(TimePoint time, TimePoint inc, int movestogo, TimePoint movetime, TimePoint overhead,
                              int slowMover, bool clockGiven, TimePoint minThinking = 0);
 
+// Time trouble (FR-169, SPEC EXT-73) in percent: 0 with a reserve of at least 30 s, rising linearly
+// to 100 with none. The reserve is the remaining time plus ten increments; with fewer than 30 moves
+// to go the remaining time counts 30 / movestogo times.
+int timeTrouble(TimePoint time, TimePoint inc, int movestogo);
+
 }  // namespace sice

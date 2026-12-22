@@ -34,7 +34,7 @@ own search and evaluation.
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
 - Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games; `eval` shows the score per term (see `help.md`)
 - Analysis switches as UCI options: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
-- Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`) with simulated thinking time (`SimulateThinkingTime`) and optional human-like errors (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
+- Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`) with simulated thinking time (`SimulateThinkingTime`) and optional human-like errors, more of them in time trouble (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive strength during the game (`Adaptive Strength`: weaker when clearly ahead, stronger when behind)
 - Variety at full strength (`Variety`: random choice among nearly equal moves)
 - Weakening by choosing among several lines (`Skill Level`)
