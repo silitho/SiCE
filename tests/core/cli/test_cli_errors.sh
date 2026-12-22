@@ -16,7 +16,7 @@ else
     fi
 fi
 # Bestimme Engine-Pfad
-ENGINE="$PROJECT_DIR/build/sice"
+ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Falls Engine nicht existiert, versuche alternative Pfade
 if [[ ! -f "$ENGINE" ]]; then
@@ -305,29 +305,29 @@ echo "Additional: CLI illegal move handling"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 # CLI: Illegal move handling
-test_error "EXT-01: CLI illegal move shows error" \
+test_error "Extra: CLI illegal move shows error" \
     "new
 e9e9" \
     "Illegal move: e9e9" \
-    "EXT-01"
+    "Extra"
 
-test_error "EXT-02: CLI illegal move doesn't change position" \
+test_error "Extra: CLI illegal move doesn't change position" \
     "new
 e9e9
 d" \
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" \
-    "EXT-02"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Additional: Invalid FEN in CLI"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-test_error "EXT-03: CLI invalid FEN in fen command" \
+test_error "Extra: CLI invalid FEN in fen command" \
     "new
 fen invalid_fen" \
     "Invalid FEN: invalid_fen" \
-    "EXT-03"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

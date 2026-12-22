@@ -16,7 +16,7 @@ else
     fi
 fi
 # Bestimme Engine-Pfad
-ENGINE="$PROJECT_DIR/build/sice"
+ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Falls Engine nicht existiert, versuche alternative Pfade
 if [[ ! -f "$ENGINE" ]]; then
@@ -376,32 +376,32 @@ echo "Zusätzliche Tests: Randfälle"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 # Test: Mehrere Optionen kombiniert
-test "EXT-01: Multiple options combined" \
+test "Extra: Multiple options combined" \
     "echo 'uci' | $ENGINE --hash 128 --threads 2 --option 'MultiPV=3'" \
     "option name Hash type spin default 128" \
-    "EXT-01"
+    "Extra"
 
-test "EXT-02: Options with command" \
+test "Extra: Options with command" \
     "$ENGINE --hash 16 bench" \
     "Nodes:" \
-    "EXT-02"
+    "Extra"
 
 # Test: Falsche Werte für --threads
-test "EXT-03: --threads with 0" \
+test "Extra: --threads with 0" \
     "echo 'uci' | $ENGINE --threads 0" \
     "option name Threads type spin default 1" \
-    "EXT-03"
+    "Extra"
 
-test "EXT-04: --threads with very large number" \
+test "Extra: --threads with very large number" \
     "echo 'uci' | $ENGINE --threads 1000" \
     "option name Threads type spin default 256" \
-    "EXT-04"
+    "Extra"
 
 # Test: Falsche Werte für --hash
-test "EXT-05: --hash with 0" \
+test "Extra: --hash with 0" \
     "echo 'uci' | $ENGINE --hash 0" \
     "option name Hash type spin default 1" \
-    "EXT-05"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

@@ -1,5 +1,7 @@
 # SiCE - CLI Tests - Zusammenfassung
 
+> Historischer Bericht vom 20.12.2026. Dateinamen und Zahlen sind überholt, aktuell ist [TEST_STATUS.md](../../TEST_STATUS.md).
+
 ## Aufgabenstellung
 Systematische Tests aller möglichen und unmöglichen Kommandozeileneingaben und -parameter für SiCE durchführen.
 

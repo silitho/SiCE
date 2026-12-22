@@ -482,7 +482,7 @@ jobs:
       - name: Run TIM-09 Test (100 games without time loss)
         run: |
           cd tests/core/timing
-          ./test_tim_09.sh 100  # 100 games for faster CI
+          ./test_tim_09.sh 100 || [ $? -eq 77 ]  # 100 games for faster CI, 77 = skipped (no fastchess)
         timeout-minutes: 60
 
       - name: Upload long-running test results

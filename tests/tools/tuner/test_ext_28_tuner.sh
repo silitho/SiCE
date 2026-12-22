@@ -1,53 +1,21 @@
 #!/bin/bash
+# EXT-28 datagen and gradient tuning
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-# SiCE - Simplified EXT Test
-# Original test required rebuild with specific features, but features are compiled in
-# This simplified version just verifies the engine works correctly
-
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
-
-ENGINE="${SICE_ENGINE:-${PROJECT_ROOT}/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-TEST_NAME="$(basename "$0" .sh | sed 's/^test_//' | sed 's/_/ /g' | sed 's/\b\w/\u&/g')"
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: ${TEST_NAME}${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Basic UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Basic bench test
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+T="${SICE_TUNER:-$(dirname "$ENGINE")/tuner}"
+section "EXT-28  datagen"
+sice datagen "$TMP/d.epd" 10 depth 5 > "$TMP/o" 2>&1; eq "exit code" "$?" "0"
+has "message" "$(cat "$TMP/o")" '^info string datagen: wrote .* games 10 positions [0-9]+ time [0-9]+ ms'
+n="$(wc -l < "$TMP/d.epd" | tr -d ' ')"
+eq "all $n lines have the format of TUN-01" "$(grep -cE '^[^ ]+ [wb] [^ ]+ [^ ]+ [0-9]+ [0-9]+ c9 "(1-0|0-1|1/2-1/2)";$' "$TMP/d.epd")" "$n"
+sice datagen "$TMP/d2.epd" 10 depth 5 > /dev/null 2>&1
+ok "the same seed gives the same file" cmp -s "$TMP/d.epd" "$TMP/d2.epd"
+sice datagen "$TMP/x.epd" x > /dev/null 2>&1; eq "datagen d.epd x: exit code" "$?" "2"
+section "EXT-28  tuner --method adagrad"
+if [ ! -x "$T" ]; then skip "no tuner next to SiCE (cmake --build build --target tuner)"; finish; fi
+out="$("$T" --data "$TMP/d.epd" --out "$TMP/t.txt" --method adagrad --iterations 3 2>&1)"; eq "exit code" "$?" "0"
+b="$(printf '%s\n' "$out" | sed -nE 's/^Error before[^0-9]*([0-9.]+).*/\1/p')"; a="$(printf '%s\n' "$out" | sed -nE 's/^Error after[^0-9]*([0-9.]+).*/\1/p')"
+ok "error after ($a) <= before ($b)" awk "BEGIN{exit !(\"$a\" != \"\" && $a+0 <= $b+0)}"
+hasnt "result loads without warning" "$(uci "$PF $TMP/t.txt" isready)" 'info string (warning|error)'
+"$T" --data "$TMP/d.epd" --out "$TMP/x.txt" --method foo > /dev/null 2>&1; eq "--method foo: exit code" "$?" "2"
+finish

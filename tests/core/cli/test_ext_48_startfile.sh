@@ -1,53 +1,24 @@
 #!/bin/bash
+# EXT-48 startup file sice.ini
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-# SiCE - Simplified EXT Test
-# Original test required rebuild with specific features, but features are compiled in
-# This simplified version just verifies the engine works correctly
-
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
-
-ENGINE="${SICE_ENGINE:-${PROJECT_ROOT}/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-TEST_NAME="$(basename "$0" .sh | sed 's/^test_//' | sed 's/_/ /g' | sed 's/\b\w/\u&/g')"
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: ${TEST_NAME}${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Basic UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Basic bench test
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-48"
+cp "$ENGINE" "$TMP/sice"; S="$TMP/sice"
+hash() { printf 'uci\n' | "$@" 2>&1 | sed -nE 's/^option name Hash type spin default ([0-9]+) .*/\1/p'; }
+printf '; comment\n# comment\n\nHash = 32\nsetoption name MultiPV value 3\nFoo = 1\n' > "$TMP/sice.ini"
+eq "Hash = 32 next to the program" "$(hash "$S")" "32"
+has "setoption line" "$(printf 'uci\n' | "$S")" 'option name MultiPV type spin default 3 '
+eq "--hash 64 wins" "$(hash "$S" --hash 64)" "64"
+eq "--no-ini" "$(hash "$S" --no-ini)" "64"
+has "--no-ini: MultiPV" "$(printf 'uci\n' | "$S" --no-ini)" 'option name MultiPV type spin default 1 '
+has "unknown option: warning with line number" "$(printf 'uci\n' | "$S" 2>&1)" '^info string warning: .*sice\.ini line 6: '
+hasnt "--version does not read the file" "$("$S" --version 2>&1)" 'warning'
+section "EXT-48  --config"
+echo 'Hash = 48' > "$TMP/my.ini"
+eq "--config instead of sice.ini" "$(hash "$S" --config "$TMP/my.ini")" "48"
+hasnt "sice.ini is not read then" "$(printf 'uci\n' | "$S" --config "$TMP/my.ini" 2>&1)" 'warning'
+"$S" --config "$TMP/gibtsnicht.ini" < /dev/null > /dev/null 2>"$TMP/err"; eq "missing file: exit code" "$?" "2"
+has "missing file: message" "$(cat "$TMP/err")" '^error: cannot read config file '
+"$S" --config < /dev/null > /dev/null 2>"$TMP/err"; eq "missing value: exit code" "$?" "2"
+has "missing value: message" "$(cat "$TMP/err")" '^error: missing value for --config'
+finish

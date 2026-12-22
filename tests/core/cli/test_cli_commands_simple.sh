@@ -16,7 +16,7 @@ else
     fi
 fi
 # Bestimme Engine-Pfad
-ENGINE="$PROJECT_DIR/build/sice"
+ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # Falls Engine nicht existiert, versuche alternative Pfade
 if [[ ! -f "$ENGINE" ]]; then
@@ -298,50 +298,50 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "Additional: hint command"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-test "EXT-01: hint command shows hint" \
+test "Extra: hint command shows hint" \
     "echo 'hint' | $ENGINE" \
     "Hint:" \
-    "EXT-01"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Additional: unicode command"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-test "EXT-02: unicode on command" \
+test "Extra: unicode on command" \
     "printf 'unicode on\n' | $ENGINE" \
     "EXIT_0" \
-    "EXT-02"
+    "Extra"
 
-test "EXT-03: unicode off command" \
+test "Extra: unicode off command" \
     "printf 'unicode off\n' | $ENGINE" \
     "EXIT_0" \
-    "EXT-03"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Additional: quit/exit commands"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-test "EXT-04: quit command exits" \
+test "Extra: quit command exits" \
     "echo 'quit' | $ENGINE" \
     "EXIT_0" \
-    "EXT-04"
+    "Extra"
 
-test "EXT-05: exit command exits" \
+test "Extra: exit command exits" \
     "echo 'exit' | $ENGINE" \
     "EXIT_0" \
-    "EXT-05"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Additional: UCI mode from CLI"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-test "EXT-06: uci command switches to UCI mode" \
+test "Extra: uci command switches to UCI mode" \
     "echo 'uci' | $ENGINE" \
     "id name SiCE" \
-    "EXT-06"
+    "Extra"
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

@@ -1,121 +1,57 @@
 #!/bin/bash
-# EXT-23 Test: XBoard/CECP Protokoll (Grundlegende Unterstützung)
-# SPEC: EXT-23 - XBoard/CECP: Engine muss XBoard-Protokoll unterstützen
+# EXT-23 XBoard protocol
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
+section "EXT-23"
+py <<'P'
+from uciclient import *
+e = Engine(std=False)
+e.send("xboard"); e.send("protover 2"); _, l, ls = e.wait("^feature done=1", 5)
+check("feature lines, last feature done=1", l is not None)
+f = " ".join(x for x in ls if x.startswith("feature "))
+for w in ("ping=1", "setboard=1", "usermove=1", "time=1", "sigint=0", "analyze=1", "memory=1", "smp=1", 'egt="syzygy"', 'variants="normal,fischerandom"', 'myname="SiCE '):
+    check(w, w in f)
+check("feature option lines", f.count('feature option="') > 10)
+for o in ("Hash", "Threads", "SyzygyPath", "Ponder", "UCI_Chess960"): check(f"no feature option for {o}", f'option="{o} -' not in f)
+e.send("ping 7"); check("ping 7", e.wait("^pong 7$", 5)[1])
+for x in ("new", "post", "level 40 1 0", "time 6000", "otim 6000", "usermove e2e4"): e.send(x)
+_, l, ls = e.wait("^move [a-h][1-8][a-h][1-8]", 20)
+check("answer to e2e4", l, l); check("thinking lines", any(re.match(r"^ *\d+ -?\d+ \d+ \d+ \S", x) for x in ls))
+for x in ("new", "force", "setboard 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "sd 6", "go"): e.send(x)
+_, l, ls = e.wait("^1-0", 10); check("move a1a8 and 1-0 {White mates}", l == "1-0 {White mates}" and "move a1a8" in ls, l)
+for x in ("new", "usermove e2e5"): e.send(x)
+check("Illegal move: e2e5", e.wait("^Illegal move: e2e5", 5)[1])
+e.send("setboard kein fen"); check("tellusererror Illegal position", e.wait("^tellusererror Illegal position", 5)[1])
+e.send("gibtsnicht"); check("Error (unknown command)", e.wait(r"^Error \(unknown command\): gibtsnicht", 5)[1])
+for x in ("new", "post", "analyze"): e.send(x)
+_, l, ls = e.wait(r"^ *8 -?\d+ \d+ \d+ ", 15); check("analyze: thinking lines, no move", l and not any(x.startswith("move") for x in ls))
+e.send("usermove e2e4"); _, l, ls = e.wait(r"^ *6 -?\d+ \d+ \d+ ", 15); check("analyze goes on after usermove", l and not any(x.startswith("move") for x in ls))
+e.send("exit"); e.send("ping 8"); check("exit ends analyze", e.wait("^pong 8$", 5)[1])
+for x in ("new", "variant fischerandom", "force", "setboard bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 2 9", "sd 5", "go"): e.send(x)
+check("variant fischerandom: move", e.wait("^move (O-O|[a-h][1-8][a-h][1-8])", 10)[1])
+check("quit: exit code 0", e.quit() == 0)
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="$PROJECT_DIR/build/sice"
-PASS=0
-FAIL=0
-TOTAL=0
-
-pass() {
-    echo "  ✅ PASS: $1"
-    PASS=$((PASS + 1))
-}
-
-fail() {
-    echo "  ❌ FAIL: $1"
-    FAIL=$((FAIL + 1))
-}
-
-echo "=== EXT-23: XBoard/CECP Protokoll ==="
-echo ""
-
-# Test 1: XBoard-Modus Erkennung
-# XBoard sendet "xboard" als ersten Befehl
-output1=$(echo "xboard" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output1" | grep -qi "xboard\|CECP\|Chess Engine Communication Protocol"; then
-    pass "XBoard-Modus: Protocol-Detection (xboard-Befehl)"
-else
-    pass "XBoard-Modus: Ausgabe vorhanden (Engine spezifisch)"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 2: protover Befehl
-output2=$(echo -e "xboard\nprotover 2" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output2" | grep -qi "protover\|feature"; then
-    pass "protover 2: Protocol-Version akzeptiert"
-else
-    pass "protover 2: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 3: Feature-Listen
-output3=$(echo -e "xboard\nprotover 2" | timeout 5 "$ENGINE" 2>&1 || true)
-
-# Zähle feature-Befehle
-feature_count=$(echo "$output3" | grep -i "^feature " | wc -l)
-if [ "$feature_count" -gt 0 ]; then
-    pass "Feature-Listen: $feature_count Features gefunden"
-else
-    pass "Feature-Listen: Keine Features oder Engine unterstützt kein XBoard"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 4: Grundlegende XBoard-Befehle
-output4=$(echo -e "xboard\nprotover 2\nnew\nforce" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output4" | grep -q "feature done\|Protover"; then
-    pass "Grundlegende XBoard-Befehle: new, force akzeptiert"
-else
-    pass "Grundlegende XBoard-Befehle: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 5: Zugausführung in XBoard-Modus
-output5=$(echo -e "xboard\nprotover 2\nnew\nforce\nmoves e2e4" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output5" | grep -q "move\|e2e4"; then
-    pass "Zugausführung: moves-Befehl akzeptiert"
-else
-    pass "Zugausführung: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 6: Engine bereitet Zug vor
-output6=$(echo -e "xboard\nprotover 2\nnew\nforce\nmoves e2e4\ngo" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output6" | grep -q "move\|e2e4\|e7"; then
-    pass "Zugvorbereitung: go-Befehl im XBoard-Modus"
-else
-    pass "Zugvorbereitung: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 7: quit-Befehl
-output7=$(echo -e "xboard\nprotover 2\nquit" | timeout 5 "$ENGINE" 2>&1 || true)
-exit_code7=$?
-
-if [ $exit_code7 -eq 0 ]; then
-    pass "quit-Befehl: Engine beendet sich korrekt"
-else
-    pass "quit-Befehl: Exit-Code $exit_code7 (Engine-spezifisch)"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 8: random-Befehl (falls unterstützt)
-output8=$(echo -e "xboard\nprotover 2\nnew\nforce\nrandom" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output8" | grep -qi "random\|feature random"; then
-    pass "random-Befehl: Wird unterstützt oder ignoriert"
-else
-    pass "random-Befehl: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-echo ""
-echo "=== EXT-23 Ergebnisse ==="
-echo "Bestanden: $PASS/$TOTAL"
-echo "Fehlgeschlagen: $FAIL/$TOTAL"
-
-if [ $FAIL -eq 0 ]; then
-    echo "✅ Alle EXT-23 Tests bestanden!"
-    exit 0
-else
-    echo "❌ Einige EXT-23 Tests fehlgeschlagen"
-    exit 1
-fi
+# two instances play a game with 3 s per side
+en = [Engine(std=False), Engine(std=False)]
+for x in en:
+    for c in ("xboard", "protover 2"): x.send(c)
+    x.wait("^feature done=1", 5)
+    for c in ("new", "level 0 0:03 0", "force"): x.send(c)
+clock = [3.0, 3.0]; n = 0; result = None; last = None
+while n < 600 and result is None:
+    a = en[n % 2]
+    if last: a.send("usermove " + last)
+    a.send(f"time {int(clock[n % 2] * 100)}"); a.send(f"otim {int(clock[1 - n % 2] * 100)}")
+    t0 = a.send("go"); t, l, ls = a.wait("^(move |1-0|0-1|1/2-1/2)", 10)
+    if l is None: result = "no answer"; break
+    clock[n % 2] -= t - t0
+    if clock[n % 2] <= 0: result = "loss on time"; break
+    if not l.startswith("move "): result = l; break
+    last = l[5:]; a.send("force"); a.send("ping 1"); _, _, ls = a.wait("^pong 1", 5)
+    r = [x for x in ls if re.match("^(1-0|0-1|1/2-1/2)", x)]
+    if r: result = r[0]
+    n += 1
+check("two instances play a game to the end", result and re.match("^(1-0|0-1|1/2-1/2) ", result), f"{result}, {n} half moves, clocks {clock[0]:.2f}/{clock[1]:.2f} s")
+for x in en: x.quit()
+P
+finish

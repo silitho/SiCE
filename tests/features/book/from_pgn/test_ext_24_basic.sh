@@ -1,56 +1,26 @@
 #!/bin/bash
-# EXT-24 Test: Buch aus PGN (makebook)
-# SPEC: EXT-24 - Buch aus PGN: Aufruf makebook --pgn <Datei> --out <Datei> [--max-ply <n>] [--min-games <n>]
+# EXT-24 book from PGN
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-MAKEBOOK="$PROJECT_DIR/build/sice_makebook"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: EXT-24: Buch aus PGN (makebook)${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: makebook-Tool existiert (optional)
-if [ -f "$MAKEBOOK" ]; then
-    echo -e "${YELLOW}Test: makebook-Tool existiert${NC}"
-    echo -e "${GREEN}PASS: makebook-Tool gefunden${NC}"
-else
-    echo -e "${YELLOW}INFO: makebook-Tool nicht gefunden (optional)${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-24  10 games 1. e4 e5 1-0 and 5 games 1. d4 d5 1/2-1/2"
+{ for i in 1 2 3 4 5 6 7 8 9 10; do printf '[Event "a"]\n[Result "1-0"]\n\n1. e4 e5 1-0\n\n'; done
+  for i in 1 2 3 4 5; do printf '[Event "b"]\n[Result "1/2-1/2"]\n\n1. d4 d5 1/2-1/2\n\n'; done; } > "$TMP/t.pgn"
+# entries as "key move weight learn", moves as in the Polyglot format
+dump() { python3 -c '
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+f = "abcdefgh"
+for i in range(0, len(d), 16):
+    k, m, w, l = struct.unpack(">QHHI", d[i:i + 16])
+    print("%016x %s%d%s%d %d %d" % (k, f[m >> 6 & 7], (m >> 9 & 7) + 1, f[m & 7], (m >> 3 & 7) + 1, w, l))' "$1"; }
+key() { uci "position startpos moves $1" d | sed -n 's/^Key: //p'; }
+START=463b96181691fc9c; D4="$(key d2d4)"
+sice makebook "$TMP/t.pgn" "$TMP/t.bin" min 1 > /dev/null; eq "exit code" "$?" "0"
+want="$(printf '%s\n' "$START e2e4 20 0" "$START d2d4 5 0" "$D4 d7d5 5 0" | sort -s -k1,1)"
+eq "entries, sorted by key and weight" "$(dump "$TMP/t.bin")" "$want"
+sice makebook "$TMP/t.pgn" "$TMP/b.bin" min 1 side black > /dev/null
+eq "side black" "$(dump "$TMP/b.bin")" "$D4 d7d5 5 0"
+sice makebook "$TMP/gibtsnicht.pgn" "$TMP/x.bin" > "$TMP/o" 2>&1; eq "missing PGN file: exit code" "$?" "1"
+has "missing PGN file: message" "$(cat "$TMP/o")" '^info string error: makebook: '
+sice makebook "$TMP/t.pgn" "$TMP/x.bin" side red > /dev/null 2>&1; eq "side red: exit code" "$?" "2"
+finish
