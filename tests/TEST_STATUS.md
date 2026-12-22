@@ -30,9 +30,10 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | mit den neuen Tests 173 von 214 voll belegt, 28 teilweise, 2 ohne Test |
+| Anforderungen der SPEC | mit den neuen Tests und TIM-09 175 von 214 voll belegt, 28 teilweise, 2 ohne Test |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
-| Partien (TIM-09, STR-07, NFR-05, NFR-09, NFR-10) | nicht gespielt, nur mit je 2 Partien ausprobiert |
+| Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
 
 In diesem Lauf schlug kein Test fehl. Die beiden Abweichungen aus dem Lauf mit 0.3.30 sind in 0.3.31 behoben: Buchlernen zählt jetzt auch die letzte Suche der Partie (EXT-43, ME-201), und eine ersetzte Hashtabelle belegt unter macOS keinen Speicher mehr (NFR-06, ME-202).
 
@@ -93,7 +94,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 ## Nicht geprüft
 
-- **Partien:** TIM-09 (1000), STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
+- **Partien:** STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
 - **Selbstspiel mit 300 Partien** zu EXT-26, EXT-29 bis EXT-31, EXT-34 bis EXT-39 und EXT-47: Dafür fehlen Vergleichsprogramme ohne das jeweilige Merkmal.
 - **TIM-04 (SOLL):** Die Messung bestätigt nicht, dass SiCE in ruhigen Stellungen schneller zieht. Die SPEC nennt keinen Grenzwert.
 - **Valgrind:** auf diesem Mac nicht vorhanden, der Test meldet sich als übersprungen.
@@ -113,5 +114,5 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 1. **SPEC klären:** Für TIM-04 fehlt ein Grenzwert.
 2. **Neue Tests auf dem Mac laufen lassen** und ihre Ergebnisse in die Tabelle übernehmen.
-3. **Partien spielen:** TIM-09 zuerst, weil derselbe Lauf auch NFR-03 belegt, dann NFR-05, NFR-09 und STR-07.
+3. **Partien spielen:** NFR-05, NFR-09 und STR-07.
 4. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).

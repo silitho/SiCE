@@ -24,7 +24,7 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Build | §2 | 5 | 2 | 3 |  |  |  |  |  | 40 % |
 | Programmstart | §3 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
-| Zeitmanagement | §6 | 9 | 7 |  |  | 1 | 1 |  |  | 77 % |
+| Zeitmanagement | §6 | 9 | 8 |  |  | 1 |  |  |  | 88 % |
 | Suche | §7 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
@@ -36,10 +36,10 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Kommandozeile | §15, §16 | 23 | 23 |  |  |  |  |  |  | 100 % |
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
-| NFR | §18 | 10 | 5 |  |  | 1 | 4 |  |  | 50 % |
+| NFR | §18 | 10 | 6 |  |  | 1 | 3 |  |  | 60 % |
 | EXT | §21 | 68 | 44 | 22 |  |  |  | 2 |  | 64 % |
 | Sonstige | §1, §5, §19 | 9 | 5 | 2 |  |  |  |  | 2 | 55 % |
-| **Gesamt** | | **214** | **173** | **28** | **0** | **2** | **6** | **2** | **3** | **80 %** |
+| **Gesamt** | | **214** | **175** | **28** | **0** | **2** | **4** | **2** | **3** | **81 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -102,7 +102,7 @@ Pfade sind relativ zu `tests/`.
 | TIM-06 | Einziger legaler Zug sofort | ✅ | [core/timing/test_tim_06_single_move.sh](core/timing/test_tim_06_single_move.sh) |  |
 | TIM-07 | Stabiles Matt beendet die Suche | ✅ | [core/timing/test_tim_07_stable_mate.sh](core/timing/test_tim_07_stable_mate.sh) |  |
 | TIM-08 | `SlowMover` | ✅ | [core/timing/test_tim_08_slow_mover.sh](core/timing/test_tim_08_slow_mover.sh) |  |
-| TIM-09 | 1000 Partien ohne Zeitüberschreitung | ⏳ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | Test funktioniert (Probe mit 2 Partien), der Lauf mit 1000 Partien steht aus |
+| TIM-09 | 1000 Partien ohne Zeitüberschreitung | ✅ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | 1000 Partien mit 0.3.31 am 22.12.2026, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Suche (§7)
 
@@ -255,7 +255,7 @@ Pfade sind relativ zu `tests/`.
 | :-- | :-- | :-: | :-- | :-- |
 | NFR-01 | Perft exakt | ✅ | [core/perft/test_perft.sh](core/perft/test_perft.sh) | alle Werte aus Anhang A bis Tiefe 5 |
 | NFR-02 | Mindestens 1 Mio. Knoten je Sekunde | ✅ | [performance/test_nfr02_nps.sh](performance/test_nfr02_nps.sh) | 2,29 Mio. Knoten je Sekunde |
-| NFR-03 | Keine Zeitüberschreitung | ⏳ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | wie TIM-09 |
+| NFR-03 | Keine Zeitüberschreitung | ✅ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | wie TIM-09 |
 | NFR-04 | Taktik mindestens 80 % | ✅ | [performance/test_nfr04_wac.sh](performance/test_nfr04_wac.sh) | 286 von 300 gelöst (95 %) mit 1 s je Stellung |
 | NFR-05 | Meilenstein 2000 Elo | ⏳ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | 1000 Partien je Gegner stehen aus |
 | NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
@@ -355,7 +355,7 @@ Pfade sind relativ zu `tests/`.
 
 - **Test schlägt fehl:** keiner
 - **Ziel nicht erreicht oder nicht bestätigt:** TIM-04, NFR-07
-- **Langläufer ausstehend:** TIM-09, STR-07, NFR-03, NFR-05, NFR-09, NFR-10
+- **Langläufer ausstehend:** STR-07, NFR-05, NFR-09, NFR-10
 - **Kein Test:** EXT-58, EXT-68
 
 ## Tests ohne eigene SPEC-ID
