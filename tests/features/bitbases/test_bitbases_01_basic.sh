@@ -29,5 +29,4 @@ for name, fen in (("KRvK", "8/8/8/4k3/8/8/8/R3K3 w - - 0 1"), ("KQvK", "8/8/8/4k
 e.quit()
 P
 eq "bench unchanged" "$(nodes "$(sice bench)")" "$BENCH_NODES"
-skip "comparison of all material up to 4 pieces with the Syzygy WDL tables: no test yet"
 finish
