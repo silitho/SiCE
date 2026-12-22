@@ -42,14 +42,14 @@ for x in load: x.kill(); x.wait()
 check("1000 pings right after the move: the result comes first", seen == 1000 and bad == 0, f"{bad} times pong came first")
 check("quit: exit code 0", e.quit() == 0)
 
-# Two instances play a game with 10 s per side. With 3 s only about 30 ms were left at the end of a long game,
-# less than a hiccup of the machine.
+# Two instances play a game with 3 s + 0.1 s per side. Without an increment only about 30 ms were left at the end
+# of a long game, less than a hiccup of the machine (ME-273).
 en = [Engine(std=False), Engine(std=False)]
 for x in en:
     for c in ("xboard", "protover 2"): x.send(c)
     x.wait("^feature done=1", 5)
-    for c in ("new", "level 0 0:10 0", "force"): x.send(c)
-clock = [10.0, 10.0]; n = 0; result = None; last = None
+    for c in ("new", "level 0 0:03 0.1", "force"): x.send(c)
+clock = [3.0, 3.0]; n = 0; result = None; last = None
 while n < 600 and result is None:
     a = en[n % 2]
     if last: a.send("usermove " + last)
@@ -58,6 +58,7 @@ while n < 600 and result is None:
     if l is None: result = "no answer"; break
     clock[n % 2] -= t - t0
     if clock[n % 2] <= 0: result = "loss on time"; break
+    clock[n % 2] += 0.1
     if not l.startswith("move "): result = l; break
     last = l[5:]; a.send("force"); a.send("ping 1"); _, _, ls = a.wait("^pong 1", 5)
     r = [x for x in ls if re.match("^(1-0|0-1|1/2-1/2)", x)]
