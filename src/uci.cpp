@@ -16,6 +16,7 @@
 #include "options.h"
 #include "output.h"
 #include "params.h"
+#include "pgnplayer.h"
 #include "profile_parser.h"
 #include "syzygy.h"
 #include "bitbase.h"
@@ -1096,17 +1097,24 @@ int Engine::cmdSpeedtest(const std::vector<std::string>& tok) {
     return 0;
 }
 
-// FR-111, SPEC EXT-24: "makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]".
+// FR-111, SPEC EXT-24: "makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]
+// [player <name>]"; FR-176: the player filter.
 int Engine::cmdMakeBook(const std::vector<std::string>& tok) {
-    const char* usage = "info string error: usage: makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]";
-    if (tok.size() < 3 || tok.size() % 2 == 0) {
+    const char* usage = "info string error: usage: makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both] [player <name>]";
+    if (tok.size() < 3) {
         out::line(usage);
         return 2;
     }
     BookMakeSettings s;
-    for (std::size_t i = 3; i + 1 < tok.size(); i += 2) {
-        const std::string key = toLower(tok[i]);
-        const std::string val = toLower(tok[i + 1]);
+    for (std::size_t i = 3; i < tok.size();) {
+        const std::string key = toLower(tok[i++]);
+        if (key == "player") {
+            s.player = takePlayerName(tok, i, {"plies", "min", "side", "player"});
+            if (!s.player.empty()) continue;
+            out::line(usage);
+            return 2;
+        }
+        const std::string val = i < tok.size() ? toLower(tok[i++]) : std::string();
         const bool number = !val.empty() && val.size() <= 9 &&
                             std::all_of(val.begin(), val.end(), [](char c) { return c >= '0' && c <= '9'; });
         if ((key == "plies" || key == "min") && number) {
@@ -1353,6 +1361,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "tune") cmdTune();
     else if (cmd == "checkprofile") cmdCheckProfile(tok);
     else if (cmd == "fingerprint") cmdFingerprint(tok);
+    else if (cmd == "playerstyle") cmdPlayerStyle(tok);
     else if (cmd == "montecarlo") cmdMonteCarlo(tok);
     else if (cmd == "debug" || cmd == "register") {
         // accepted and ignored
@@ -1427,8 +1436,8 @@ const char* const kUsage =
     "                          default 10 s per run\n"
     "  epd <file> [ms]         EPD test suite (bm/am), ms per position, default 1000\n"
     "  tune                    tunable search constants (SPSA input, OpenBench format)\n"
-    "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]\n"
-    "                          build a Polyglot book from PGN games\n"
+    "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both] [player name]\n"
+    "                          build a Polyglot book from PGN games (of one player)\n"
     "  annotate <pgn> <out> [time ms] [margin cp]\n"
     "                          annotate the games of a PGN file\n"
     "  puzzles <pgn> <out> [time ms] [margin cp]\n"
@@ -1438,6 +1447,8 @@ const char* const kUsage =
     "  checkprofile <file>     check a personality profile (unknown keys, ranges, duplicates)\n"
     "  fingerprint <profile> [games n] [depth n] [seed n]\n"
     "                          style numbers from self-play, profile next to the defaults\n"
+    "  playerstyle <pgn> <player> [positions n] [depth n]\n"
+    "                          style numbers of a player from PGN games and the most similar profiles\n"
     "  montecarlo [games n] [depth n] [seed n]\n"
     "                          fast self-play games from the position: win/draw/loss, continuations\n"
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
@@ -1558,7 +1569,8 @@ int Engine::commandLine(int argc, char** argv) {
         tok.assign(args.begin() + static_cast<std::ptrdiff_t>(cmdIndex), args.end());
         tok[0] = cmd;
         if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "explain" && cmd != "epd" && cmd != "tune" &&
-            cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
+            cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint" &&
+            cmd != "playerstyle")
             return argError("unknown command: " + args[cmdIndex]);
         if ((cmd == "perft" || cmd == "divide") && (tok.size() < 2 || !isNumber(tok[1])))
             return argError(cmd + " needs a depth: sice " + cmd + " <depth> [FEN]");
@@ -1631,6 +1643,7 @@ int Engine::commandLine(int argc, char** argv) {
     if (cmd == "datagen") return cmdDatagen(tok);
     if (cmd == "checkprofile") return cmdCheckProfile(tok) == 0 ? 0 : 1;
     if (cmd == "fingerprint") return cmdFingerprint(tok);
+    if (cmd == "playerstyle") return cmdPlayerStyle(tok);
     if (cmd == "tune") {
         cmdTune();
         return 0;
