@@ -100,6 +100,7 @@ static void showHelp() {
         "  profile <file>       load a Rodent personality profile",
         "  force                SiCE does not move automatically (enter both sides)",
         "  hint                 SiCE suggests a move for the side to move",
+        "  threat               what the opponent would play if it were their turn",
         "  why [<move>]         why the best move is better than <move> (default: the last move)",
         "  analyze              endless search with output; moves and undo keep it running,",
         "                       exit (or any other command) ends it",
@@ -117,6 +118,22 @@ static void showHelp() {
         "  quit                 exit",
     };
     for (const char* l : lines) out::line(l);
+}
+
+// The settings for a neutral answer: full strength, one line, no style, no human errors.
+static SearchSettings fullStrength(SearchSettings set) {
+    set.multiPV = 1;
+    set.npsLimit = 0;
+    set.evalBlur = 0;
+    set.maxDepth = 0;
+    set.skillLevel = 20;
+    set.knowledge = 100;
+    set.moveError = 0;
+    set.blunderError = 0;
+    set.contempt = 0;
+    set.variety = 0;
+    set.simulateThinking = false;
+    return set;
 }
 
 // FR-132: "why [<move>]" compares the best move with the given move (or the move that led to
@@ -139,18 +156,7 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         m = pos_.history().back();
         before.unmakeMove(m);
     }
-    SearchSettings set = currentSettings();
-    set.multiPV = 1;
-    set.npsLimit = 0;
-    set.evalBlur = 0;
-    set.maxDepth = 0;
-    set.skillLevel = 20;
-    set.knowledge = 100;
-    set.moveError = 0;
-    set.blunderError = 0;
-    set.contempt = 0;
-    set.variety = 0;
-    set.simulateThinking = false;
+    const SearchSettings set = fullStrength(currentSettings());
     auto run = [&](const std::vector<Move>& only) -> RootMove {
         SearchLimits lim;
         if (console::levelDepth > 0) lim.depth = console::levelDepth;
@@ -215,18 +221,7 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
 // FR-133: how much worse the move m is than the best move in the current position, in cp from
 // the mover's view (0 if it is the best move). Full strength and silent.
 int Engine::trainingLoss(Move m) {
-    SearchSettings set = currentSettings();
-    set.multiPV = 1;
-    set.npsLimit = 0;
-    set.evalBlur = 0;
-    set.maxDepth = 0;
-    set.skillLevel = 20;
-    set.knowledge = 100;
-    set.moveError = 0;
-    set.blunderError = 0;
-    set.contempt = 0;
-    set.variety = 0;
-    set.simulateThinking = false;
+    const SearchSettings set = fullStrength(currentSettings());
     auto scoreOf = [](const RootMove& rm) {
         return std::abs(rm.score) < VALUE_TB_WIN_IN_MAX_PLY ? rm.score - rm.varietyBonus : rm.score;
     };
@@ -246,6 +241,49 @@ int Engine::trainingLoss(Move m) {
     const auto& played = search_.lastRootMoves();
     if (played.empty()) return 0;
     return std::max(0, scoreOf(best[0]) - scoreOf(played[0]));
+}
+
+// FR-171: "threat" shows what the opponent would play if it were their turn: a search after a
+// null move at the current level. The game itself does not change.
+void Engine::cmdThreat() {
+    if (!pos_.hasLegalMove()) {
+        out::line(gameResult(pos_));
+        return;
+    }
+    if (pos_.inCheck()) {
+        out::line("No threat search: the side to move is in check");
+        return;
+    }
+    Position p = pos_;
+    p.makeNullMove();
+    // Set up again from the FEN: without the game's earlier positions, a line that returns to one
+    // of them does not count as a repetition.
+    p.setFen(p.fen(), pos_.chess960());
+    if (!p.hasLegalMove()) {
+        out::line("No threat: the opponent would have no legal move");
+        return;
+    }
+    SearchLimits lim;
+    if (console::levelDepth > 0) lim.depth = console::levelDepth;
+    else lim.movetime = console::levelMs;
+    search_.setSilent(true);
+    search_.start(p, lim, fullStrength(currentSettings()), nullptr);
+    search_.wait();
+    search_.setSilent(false);
+    const auto& rms = search_.lastRootMoves();
+    if (rms.empty()) return;
+    const RootMove& rm = rms[0];
+    const int v = std::abs(rm.score) < VALUE_TB_WIN_IN_MAX_PLY ? rm.score - rm.varietyBonus : rm.score;
+    std::string text = "Threat: " + p.toSan(rm.move) + " (" + p.toUci(rm.move) + "), score " + formatScore(v);
+    if (std::abs(v) < VALUE_MATE_IN_MAX_PLY) text += ", depth " + std::to_string(search_.lastDepth());
+    text += ", line";
+    int plies = 0;
+    for (const Move& m : rm.pv) {
+        if (plies++ == 8 || !p.isLegal(m)) break;
+        text += " " + p.toSan(m);
+        p.makeMove(m);
+    }
+    out::line(text);
 }
 
 bool Engine::consoleCommand(const std::string& rawLine) {
@@ -533,6 +571,8 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             if (std::abs(v) < VALUE_MATE_IN_MAX_PLY) line2 += ", depth " + std::to_string(search_.lastDepth());
         }
         out::line(line2);
+    } else if (cmd == "threat") {
+        cmdThreat();
     } else if (cmd == "why") {
         cmdWhy(tok);
     } else if (cmd == "analyze") {

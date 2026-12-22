@@ -196,8 +196,8 @@ Die Datei `sice` als UCI-Engine in der Schach-Oberfläche eintragen. Ohne Argume
 gestartet wartet SiCE still auf eine Eingabe: `uci` startet das UCI-Protokoll, `xboard` das
 XBoard-Protokoll (WinBoard, XBoard), jeder
 andere Befehl (z. B. `new`) den Kommandozeilenmodus zum Spielen ohne GUI, mit Zügen in SAN
-oder UCI, Zugvorschlag (`hint`), Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`),
-einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
+oder UCI, Zugvorschlag (`hint`), Drohung des Gegners (`threat`),
+Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`), einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
 Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
 speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
 oder lehnt ab und gibt mit `Can resign` verlorene Partien auf (auch im XBoard-Modus, der nach
