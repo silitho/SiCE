@@ -166,6 +166,7 @@ SiCE needs no installer. Put the program and its data folders into one folder, f
 ```
 SiCE/
   sice            (Windows: sice.exe)
+  sice.ini        optional: your own defaults, see "Startup file"
   profiles/       Rodent personality profiles (*.txt) and basic.ini
   books/          Polyglot opening books (*.bin)
 ```
@@ -242,6 +243,50 @@ Options are applied from left to right, then the command runs and SiCE exits. Wi
 command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,
 e.g. `sice --hash 256 --threads 4 --profile aggressive.txt`. Exit codes: 0 success,
 1 command failed, 2 invalid arguments.
+
+## Startup file (sice.ini)
+
+SiCE can read its settings from a text file when it starts. This is useful without a GUI, or to
+give every GUI the same defaults. [sice.example.ini](sice.example.ini) is a template with all
+options, each with a short explanation, its default and its range. Every setting in it is commented
+out, so the file changes nothing until you edit it, and SiCE never loads it under this name.
+
+1. Copy `sice.example.ini` to `sice.ini` in the folder of the SiCE program (for a self-built SiCE
+   that is `build/`), or to `~/.sice.ini` (Windows: `%USERPROFILE%\sice.ini`). SiCE reads only
+   the first of these files that exists.
+2. Remove the `;` in front of a setting and change the value:
+
+   ```ini
+   Hash = 256
+   Threads = 4
+   SyzygyPath = /path/to/syzygy
+   ;Contempt = 0
+   ```
+
+3. Restart SiCE. `uci` now shows your values as the defaults.
+
+The template is divided into these sections:
+
+| Section | Contents |
+| :-- | :-- |
+| Personality profile | `Personality`, `PersonalityFile`. Keep it first, because loading a profile resets other options. |
+| Memory, processor, saved hash table | `Hash`, `Threads`, large pages, saving and loading the hash table |
+| Time management | `Move Overhead`, `SlowMover`, `Ponder` and others |
+| Playing strength and style | `UCI_Elo`, `Skill Level`, human errors, `Contempt`, `Dynamism`, `Variety` and others |
+| Opponent, opening book, position learning | opponent data, book files and book choice, learning files |
+| Endgame tablebases, online services | `SyzygyPath` and probing, built-in bitbases, online queries (only with `SICE_ONLINE`) |
+| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, Chess960, output format, log file |
+| Search | reductions, null move, Monte Carlo tree search |
+| Evaluation parameters | piece values, weights and pawn terms with the Rodent IV names |
+| For developers | internal evaluation values and search constants for tuning |
+
+- **Format:** `<Name> = <Value>` or `setoption name <Name> value <Value>`, one per line. Lines
+  starting with `;` or `#` are ignored. A comment behind a value is not possible.
+- **Order:** later lines win. Command line parameters win over the file, and settings sent by the
+  GUI win over both.
+- **Several setups:** `sice --config analysis.ini` reads the given file instead.
+- **Matches and tests:** `sice --no-ini` ignores every startup file, so that a personal `sice.ini`
+  cannot influence the result.
 
 ## Automatic builds
 
