@@ -54,6 +54,7 @@ struct EvalParams {
     int secondaryPstStyle = 1; // SecondaryPstStyle 0..4
     int tempoMg = 14;          // Rodent hard-codes the tempo bonus (14, 7); kept here so the
     int tempoEg = 7;           // tuner can reach it. Not a UCI option (no Rodent name).
+    int dynamism = 100;        // Dynamism (FR-153, SPEC EXT-77): percent for the dynamic terms
 
     // Derived tables (recalculate()).
     int mgMat[6], egMat[6];

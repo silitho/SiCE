@@ -29,6 +29,7 @@ Suche und Bewertung.
   `SyzygyProbeDepth`, `SyzygyProbeLimit` und `Syzygy50MoveRule`
 - Eingebaute Bitbases für alle Endspiele bis 4 Steine, im Speicher berechnet, ohne Dateien (`Bitbases`)
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert
+- Stilregler `Dynamism`: ein Gewicht für den dynamischen Teil der Bewertung (Mobilität, Königssicherheit, Drohungen, Raum), von ruhigem bis zu aktivem Spiel
 - Weitere Rodent-Optionen: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, dazu `BookDepth`
 - Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien; `eval` zeigt die Bewertung je Term (siehe `help.md`)
 - Analyse-Schalter als UCI-Optionen: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
@@ -236,7 +237,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `tune` | Tunebare Suchkonstanten im SPSA-Format von OpenBench. |
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte-Carlo-Analyse: viele schnelle Selbstspielpartien ab der aktuellen Stellung mit Gewinn-, Remis- und Verlustquote und den häufigsten Fortsetzungen. |
-| `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) neben den Standardwerten. |
+| `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) und Aggressivitätswerte nach dem EAS-Tool (Opfersiege, frühe Opfer, Kurzsiege, unnötige Remis, Länge der Gewinnpartien) neben den Standardwerten. |
 
 Die Optionen werden von links nach rechts ausgeführt, danach läuft der Befehl und SiCE beendet
 sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche kann sie also als

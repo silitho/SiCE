@@ -31,6 +31,7 @@ own search and evaluation.
   `SyzygyProbeDepth`, `SyzygyProbeLimit` and `Syzygy50MoveRule`
 - Built-in bitbases for all endgames with up to 4 pieces, computed in memory without files (`Bitbases`)
 - Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
+- Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
 - Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games; `eval` shows the score per term (see `help.md`)
 - Analysis switches as UCI options: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
@@ -235,7 +236,7 @@ sice [options] [command [arguments]]
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
-| `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) next to the defaults. |
+| `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) and aggressiveness values after the EAS tool (sacrifice wins, early sacrifices, short wins, bad draws, length of won games) next to the defaults. |
 
 Options are applied from left to right, then the command runs and SiCE exits. Without a
 command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,

@@ -273,6 +273,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `Selectivity` | spin | 175 | 10–500 | Strength of the search reductions (Rodent default 175). |
 | `SlowMover` | spin | 100 | 10–500 % | Scales the thinking time. |
 | `Contempt` | spin | 0 | −500–500 cp | Value of a draw from SiCE's point of view is −Contempt. |
+| `Dynamism` | spin | 100 | 0–200 % | Weight of the dynamic part of the evaluation (piece activity, king safety, threats). Higher = more active, lower = more static play; see *Evaluation parameters*. |
 | `UCI_AnalyseMode` | check | false | – | Set by the GUI during analysis: no opening book (local or online) and no contempt (`Contempt`, `UCI_Opponent`, `UCI_RatingAdv` are ignored). |
 | `PrintPv` | check | true | – | Rodent option: false suppresses the `info depth … pv` and `currmove` lines (only `bestmove` is sent). |
 | `Taunting` | check | false | – | After each search a short comment on the game as `info string` (see *Playing strength and style*). |
@@ -658,7 +659,23 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
   profile on both sides, and prints the numbers side by side: average game length, draw rate,
   captures, exchanges (recaptures), checks, pawn storm moves (pawn advances into the enemy
   half next to the enemy king) and sacrifices (moves that lose material by static exchange)
-  per 100 plies, how often and on which move the sides castled. `<profile>` is a file or a
+  per 100 plies, how often and on which move the sides castled. The last five rows measure
+  aggressiveness with the definitions of the EAS tool (Engine Aggressiveness Statistics) by
+  Stefan Pohl:
+  - *Wins with a sacrifice:* share of the won games in which the winner was behind in material
+    for at least 8 plies, by 1 pawn unit or more (pawn 1, knight and bishop 3, rook 5, queen 9).
+    If only pawns are missing, it takes two pawns, or one pawn for 12 plies.
+  - *Early sacs:* share of these sacrifices that were made early in the game.
+  - *Short wins:* share of the won games that were at least 15 moves shorter than the average.
+  - *Bad draws:* share of the draws, seen from each side, that ended before the endgame or after
+    the side had won material. Draws in which the side itself was behind do not count as bad.
+  - *Average length of won games* in moves.
+
+  The limits for early and short follow from the average length of all won games of both runs
+  and are shown in the table. `-` means that there was no game to count. Use 100 games or more
+  for these rows: with 20 games they rest on a handful of wins and draws. SiCE ends clearly
+  decided games early, so compare the values only with other `fingerprint` runs, not with
+  published EAS lists. `<profile>` is a file or a
   name from `profiles/` with or without `.txt`. The profile that was active before is
   restored afterwards. Progress lines `info string fingerprint: <profile> game <n>/<games>`.
   Example: `sice fingerprint tal games 40`.
@@ -679,6 +696,15 @@ original names. The defaults are Rodent's values after Texel tuning on SiCE self
 | Threats and space | `PiecePressure` (hanging and attacked pieces), `Space` (central squares, default 0) |
 | Pieces and patterns | `Lines` (rooks on open files and the 7th rank), `Outposts`, `FianchBase`, `FianchKing`, `ReturningB`, `blockedcpawn` |
 | Stored, no effect | `PawnStructure` (unused in Rodent IV as well) |
+
+`Dynamism` is a single control for the style, modelled on Komodo and not a Rodent parameter. It
+scales four terms of the evaluation together: mobility, king safety, threats and space. Material,
+piece-square tables, pawn structure, passed pawns and endgame knowledge keep their weight. 100
+leaves the evaluation unchanged, 200 doubles these terms and 0 switches them off. It works on top
+of the weights in the table, so it can also make a personality profile sharper or calmer; set it
+after loading the profile, because loading a profile resets it to 100 unless the profile contains
+its own `Dynamism` line. `eval` shows the scaled values. The default is tuned; other values are
+meant for style, not for strength.
 
 "Own" and "Opp" refer to the side SiCE plays (the side to move when the search starts; for
 `eval`, the side to move). The short forms `PawnValue`, `KnightValue`, `BishopValue`,
