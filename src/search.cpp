@@ -159,7 +159,8 @@ std::string wdlToUci(int score, int ply) {
 // ---------------------------------------------------------------------------------------------
 // Worker
 
-Worker::Worker(SearchManager& mgr, int id) : mgr_(mgr), id_(id), contHist_(std::make_unique<ContinuationHistory>()), corrHist_(std::make_unique<int[]>(2 * CORR_SIZE)) {
+Worker::Worker(SearchManager& mgr, int id)
+    : mgr_(mgr), tt_(mgr.tt()), id_(id), contHist_(std::make_unique<ContinuationHistory>()), corrHist_(std::make_unique<int[]>(2 * CORR_SIZE)) {
     clear();
 }
 
@@ -242,6 +243,7 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     for (auto& p : movedPiece_) p = 12;
     for (auto& e : staticEval_) e = VALUE_NONE;
     for (auto& e : nullEval_) e = VALUE_NONE;
+    evalCache_.programSide = root.sideToMove();
     evalCache_.checkVersion();
 
     // LMR table; Selectivity (Rodent default 175) scales the reductions, the option Reduction
@@ -367,7 +369,7 @@ void Worker::reportPv(int depth, int alpha, int beta, int onlyIdx, bool force) {
     const std::uint64_t nps = n * 1000 / static_cast<std::uint64_t>(std::max<TimePoint>(1, ms));
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     if (!mgr_.settings.printPv) return;  // PrintPv off (Rodent option, FR-56)
-    const int hashfull = TT.hashfull();
+    const int hashfull = tt_.hashfull();
     const int bestShown = 0 <= pvIdx_ ? rootMoves[0].score : rootMoves[0].previousScore;
     for (int i = 0; i < multiPV; ++i) {
         if (onlyIdx >= 0 && i != onlyIdx) continue;
@@ -496,7 +498,7 @@ void Worker::iterativeDeepening() {
     // Up to the depth of an earlier search of this position the scores come from the hash table
     // and stand still in won positions as well, so only deeper iterations count.
     TTData known;
-    if (fortress && TT.probe(pos_.key(), known)) fortressFrom_ = std::max(1, known.depth + 1);
+    if (fortress && tt_.probe(pos_.key(), known)) fortressFrom_ = std::max(1, known.depth + 1);
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     int lastReportedDepth = 0;
     Move lastReportedBest(Move::NO_MOVE);
@@ -616,7 +618,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     const Move excluded = excludedMove_[ply];
     const bool excludedSearch = excluded != Move::NO_MOVE;
     TTData tte;
-    const bool ttHit = !excludedSearch && TT.probe(key, tte);
+    const bool ttHit = !excludedSearch && tt_.probe(key, tte);
     // ttPv (FR-93): the position is or was on a principal variation.
     const bool ttPv = PV || (feature::TtPv && ttHit && tte.pv);
     const int ttScore = (ttHit && tte.bound != BOUND_NONE) ? scoreFromTT(tte.score, ply) : VALUE_NONE;
@@ -657,7 +659,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             const int v = wdl >= 2 ? VALUE_TB_WIN - ply : wdl <= -2 ? -VALUE_TB_WIN + ply : wdl == 0 ? drawValue() : wdl;
             const Bound b = wdl >= 2 ? BOUND_LOWER : wdl <= -2 ? BOUND_UPPER : BOUND_EXACT;
             if (b == BOUND_EXACT || (b == BOUND_LOWER && v >= beta) || (b == BOUND_UPPER && v <= alpha)) {
-                TT.store(key, Move(Move::NO_MOVE), scoreToTT(v, ply), VALUE_NONE, std::min(MAX_PLY - 1, depth + 6), b, ttPv);
+                tt_.store(key, Move(Move::NO_MOVE), scoreToTT(v, ply), VALUE_NONE, std::min(MAX_PLY - 1, depth + 6), b, ttPv);
                 return v;
             }
         }
@@ -668,7 +670,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         eval = rawEval = VALUE_NONE;
     } else {
         rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
-        if (!ttHit && !excludedSearch) TT.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
+        if (!ttHit && !excludedSearch) tt_.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
         eval = correctedEval(rawEval);
     }
     staticEval_[ply] = eval;
@@ -758,7 +760,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                     pos_.unmakeMove(m);
                     if (stopped()) return 0;
                     if (v >= rBeta) {
-                        TT.store(key, m, scoreToTT(v, ply), rawEval, depth - 3, BOUND_LOWER, ttPv);
+                        tt_.store(key, m, scoreToTT(v, ply), rawEval, depth - 3, BOUND_LOWER, ttPv);
                         return v;
                     }
                 }
@@ -919,7 +921,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         doubleExt_[ply + 1] = doubleExt_[ply] + (extension >= 2 ? 1 : 0);
         pos_.makeMove(m);
         currentMove_[ply] = m;
-        TT.prefetch(pos_.key());
+        tt_.prefetch(pos_.key());
 
         int v = -VALUE_INF;
         if (feature::LMR && mgr_.settings.useLmr && skill > 2 && prunable && depth >= 3 && moveCount > 1 + (PV ? 1 : 0) && quiet) {
@@ -1019,7 +1021,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
 
     if (!(root && pvIdx_ > 0) && !excludedSearch) {
         const Bound bound = bestScore >= beta ? BOUND_LOWER : (PV && bestScore > origAlpha ? BOUND_EXACT : BOUND_UPPER);
-        TT.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, depth, bound, ttPv);
+        tt_.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, depth, bound, ttPv);
     }
     return bestScore;
 }
@@ -1047,7 +1049,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
 
     const Key key = pos_.key();
     TTData tte;
-    const bool ttHit = TT.probe(key, tte);
+    const bool ttHit = tt_.probe(key, tte);
     const bool ttPv = PV || (feature::TtPv && ttHit && tte.pv);
     const int ttScore = (ttHit && tte.bound != BOUND_NONE) ? scoreFromTT(tte.score, ply) : VALUE_NONE;
     if (!PV && ttHit && ttScore != VALUE_NONE && tte.bound != BOUND_NONE &&
@@ -1068,7 +1070,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
             ((tte.bound == BOUND_LOWER && ttScore > eval) || (tte.bound == BOUND_UPPER && ttScore < eval)))
             bestScore = ttScore;
         if (bestScore >= beta) {
-            if (!ttHit) TT.store(key, Move(Move::NO_MOVE), scoreToTT(bestScore, ply), rawEval, -1, BOUND_LOWER, ttPv);
+            if (!ttHit) tt_.store(key, Move(Move::NO_MOVE), scoreToTT(bestScore, ply), rawEval, -1, BOUND_LOWER, ttPv);
             return bestScore;
         }
         if (bestScore > alpha) alpha = bestScore;
@@ -1105,7 +1107,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
     if (inCheck && moveCount == 0) return matedIn(ply);
 
     const Bound bound = bestScore >= beta ? BOUND_LOWER : (PV && bestScore > origAlpha ? BOUND_EXACT : BOUND_UPPER);
-    TT.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, 0, bound, ttPv);
+    tt_.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, 0, bound, ttPv);
     return bestScore;
 }
 
@@ -1115,7 +1117,7 @@ template int Worker::search<false>(int, int, int, int, bool);
 // ---------------------------------------------------------------------------------------------
 // SearchManager
 
-SearchManager::SearchManager() { setThreads(1); }
+SearchManager::SearchManager(TranspositionTable& tt, int firstThread) : tt_(tt), firstThread_(firstThread) { setThreads(1); }
 
 SearchManager::~SearchManager() {
     stop();
@@ -1154,7 +1156,6 @@ void SearchManager::start(const Position& pos, const SearchLimits& lim, const Se
     settings = set;
     stopFlag.store(false);
     ponderMode.store(lim.ponder);
-    setProgramSide(pos.sideToMove());
     setEvalKnowledge(set.knowledge);
     searching_.store(true);
     mainThread_ = NativeThread([this, pos, cb = std::move(onDone)]() mutable { run(pos, std::move(cb)); });
@@ -1260,7 +1261,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
     if (moves.empty()) {
         if (!silent_ && !xboard_) out::line(pos.inCheck() ? "info depth 0 score mate 0" : "info depth 0 score cp 0");
     } else {
-        TT.newSearch();
+        tt_.newSearch();
         // Syzygy at the root (TB-03): DTZ keeps only the moves that preserve the best result
         // under the 50-move rule.
         rootTbWdl_ = NO_TB;
@@ -1281,7 +1282,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
                                  !settings.analyseMode;
             }
         }
-        sysmem::bindThread(0);  // FR-107: main search thread on the first NUMA node
+        sysmem::bindThread(firstThread_);  // FR-107: main search thread, normally on the first NUMA node
         for (auto& w : workers_) w->startSearch(pos, moves);
         if (rootTbHit) workers_[0]->tbHits.fetch_add(moves.size(), std::memory_order_relaxed);
         std::vector<NativeThread> helpers;
@@ -1290,7 +1291,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
             workers_[0]->mcts();
         } else {
             for (std::size_t i = 1; i < workers_.size(); ++i) helpers.emplace_back([this, i] {
-                sysmem::bindThread(static_cast<int>(i));  // FR-107
+                sysmem::bindThread(firstThread_ + static_cast<int>(i));  // FR-107
                 workers_[i]->iterativeDeepening();
             });
             workers_[0]->iterativeDeepening();
@@ -1363,7 +1364,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         } else {
             pos.makeMove(best);
             TTData tte;
-            if (TT.probe(pos.key(), tte) && pos.isLegal(tte.move)) ponder = tte.move;
+            if (tt_.probe(pos.key(), tte) && pos.isLegal(tte.move)) ponder = tte.move;
             pos.unmakeMove(best);
         }
         // Skill Level (FR-81, SPEC EXT-44), as Stockfish 11: among the MultiPV lines a weaker move

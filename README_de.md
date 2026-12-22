@@ -238,7 +238,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | PGN-Partien kommentieren: Bewertung je Zug, Fehler mit `?`/`??` und besserer Fortsetzung, Zusammenfassung je Seite am Ende. |
 | `puzzles <pgn> <out> [time ms] [margin cp]` | Trainingsaufgaben aus PGN-Partien als EPD mit `bm`: Wendepunkte, an denen ein Zug klar besser ist als alle anderen. |
-| `datagen <out> <games> [depth n] [random n] [seed n]` | Trainingsdaten für den Tuner aus Selbstspielpartien (EPD mit Ergebnis und Suchbewertung). |
+| `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Trainingsdaten für den Tuner aus Selbstspielpartien (EPD mit Ergebnis und Suchbewertung). `threads` spielt mehrere Partien gleichzeitig; Endspiele werden nach Syzygy oder den eingebauten Bitbases gewertet. |
 | `tune` | Tunebare Suchkonstanten im SPSA-Format von OpenBench. |
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte-Carlo-Analyse: viele schnelle Selbstspielpartien ab der aktuellen Stellung mit Gewinn-, Remis- und Verlustquote und den häufigsten Fortsetzungen. |
