@@ -328,8 +328,8 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
     own time runs low. Below a reserve of 30 s (remaining time plus 10 increments), `MoveError`
     rises linearly to twice and `BlunderPercent` to three times its value at 0 s. With fewer than
     30 moves to the next time control (`movestogo`) the remaining time counts 30 / `movestogo`
-    times. With 3 s or more increment there is no time trouble. SiCE then reports
-    `info string time trouble: moveerror <m> blunderpercent <p>`. Measured
+    times. With 3 s or more increment there is no time trouble. In time
+    trouble SiCE reports `info string time trouble: moveerror <m> blunderpercent <p>`. Measured
     against the same level without this effect, both sides in full time trouble for the whole
     game (300 games each): about −120 Elo at 800, −115 at 1200, −55 at 1600 and −30 at 2000
     (each ±35 to ±40, so the value at 2000 is within the margin of error).
