@@ -1,0 +1,18 @@
+; SiCE endgame profile (FR-177)
+; Simplifies: it seeks the trade of the queens and the other pieces and values what counts in
+; the endgame, passed pawns and the bishop pair. It attacks the king less than the defaults
+; and does not storm with its pawns. Values not listed keep their defaults.
+;
+; Rubinstein likes the endgame too, but as a classical positional player: it trades queens about
+; as often as the defaults. This profile looks for the trade itself, even at a cost in strength.
+
+setoption name KeepKnight value -25
+setoption name KeepBishop value -25
+setoption name KeepRook value -40
+setoption name KeepQueen value -120
+setoption name OwnAttack value 80
+setoption name OppAttack value 115
+setoption name KingTropism value 10
+setoption name PawnStorm value 60
+setoption name PassedPawns value 125
+setoption name BishopPairEg value 60

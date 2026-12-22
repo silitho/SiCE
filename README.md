@@ -182,7 +182,8 @@ SiCE/
   the working directory, then in `profiles/` next to the program. Rodent IV profiles work unchanged.
   All `*.txt` files in `profiles/` also appear in the drop-down option `Personality`.
   Besides the Rodent IV profiles, `antihuman.txt` is SiCE's own profile for games against
-  people (open, tactical positions, few early trades and draws).
+  people (open, tactical positions, few early trades and draws). `endgame.txt` seeks trades and
+  simplification, `swindler.txt` speculative complications.
 - **Books:** `MainBookFile` and `GuideBookFile` are looked up as given, then in `books/` and
   next to the program. Set `OwnBook` to true to use them.
 - **Endgame tablebases:** keep the Syzygy files (`*.rtbw`, `*.rtbz`) in any folder and set

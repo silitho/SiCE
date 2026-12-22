@@ -183,6 +183,7 @@ SiCE/
   Alle `*.txt`-Dateien in `profiles/` erscheinen außerdem in der Auswahlliste `Personality`.
   Neben den Rodent-IV-Profilen gibt es mit `antihuman.txt` ein eigenes Profil von SiCE für
   Partien gegen Menschen (offene, taktische Stellungen, wenig frühe Abtausche und Remisen).
+  `endgame.txt` sucht Abtausch und Vereinfachung, `swindler.txt` spekulative Verwicklungen.
 - **Bücher:** `MainBookFile` und `GuideBookFile` werden wie angegeben gesucht, dann in `books/` und
   neben dem Programm. Mit `OwnBook` = true werden sie benutzt.
 - **Endspieltabellen:** Die Syzygy-Dateien (`*.rtbw`, `*.rtbz`) in einen beliebigen Ordner legen und
