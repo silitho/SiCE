@@ -3,7 +3,7 @@ docs/*
 !docs/SPEC.md
 
 # Build output
-build/
+/build/
 build-*/
 build_*/
 cmake-build-*/
@@ -46,7 +46,7 @@ books/*
 *.ctb
 *.rtbw
 *.rtbz
-syzygy/
+/syzygy/
 tablebases/
 *.nnue
 # Saved hash tables (Save Hash to File)
@@ -93,6 +93,8 @@ Claude-Prompt.txt
 
 # Generated test run outputs and test reports (local only)
 tests/results/
+# Local test settings (path to the Syzygy tables)
+tests/local.env
 tests/performance/coverage_report/
 tests/performance/coverage*.info
 

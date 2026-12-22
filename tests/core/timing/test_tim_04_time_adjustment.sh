@@ -1,111 +1,23 @@
 #!/bin/bash
-# TIM-04 Test: Früheres Ende bei stabiler Variante
-# SPEC: TIM-04 - Die Suche SOLL früher enden, wenn der beste Zug über mehrere
-# Iterationen gleich bleibt, und länger rechnen (bis zum harten Limit), wenn er wechselt.
+# TIM-04 less time for a stable best move (SPEC: SHOULD)
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="$PROJECT_DIR/build/sice"
-TIMEOUT=60
-PASS=0
-FAIL=0
-TOTAL=0
-
-pass() {
-    echo "  ✅ PASS: $1"
-    PASS=$((PASS + 1))
-}
-
-fail() {
-    echo "  ❌ FAIL: $1"
-    FAIL=$((FAIL + 1))
-}
-
-# Funktion zur Zeitmessung
-measure_time_ns() {
-    local cmd="$1"
-    local start end elapsed
-    start=$(date +%s%N)
-    eval "$cmd"
-    end=$(date +%s%N)
-    elapsed=$(( (end - start) / 1000000 ))  # Nanosekunden zu Millisekunden
-    echo "$elapsed"
-}
-
-echo "=== TIM-04: Früheres Ende bei stabiler Variante ==="
-echo "Hinweis: Dies ist ein statistischer Test - Ergebnisse können variieren"
-
-# Test 1: Mehrere Suchen auf ruhiger Stellung - sollte ähnlich lange dauern
-# (wenn der beste Zug stabil bleibt)
-echo "Test 1: Zeitkonsistenz auf ruhiger Stellung (Startposition, depth 10)"
-TOTAL=$((TOTAL + 1))
-
-# Erstes Mal
-TIME1=$(measure_time_ns 'printf "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nsetoption name RandomSeed value 1\nucinewgame\nposition startpos\ngo depth 10\n" | timeout 20 "$ENGINE" > /dev/null 2>&1')
-
-# Zweites Mal
-TIME2=$(measure_time_ns 'printf "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nsetoption name RandomSeed value 1\nucinewgame\nposition startpos\ngo depth 10\n" | timeout 20 "$ENGINE" > /dev/null 2>&1')
-
-# Drittes Mal
-TIME3=$(measure_time_ns 'printf "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nsetoption name RandomSeed value 1\nucinewgame\nposition startpos\ngo depth 10\n" | timeout 20 "$ENGINE" > /dev/null 2>&1')
-
-echo "  Lauf 1: ${TIME1}ms"
-echo "  Lauf 2: ${TIME2}ms"
-echo "  Lauf 3: ${TIME3}ms"
-
-# Berechne Durchschnitt und Standardabweichung
-AVG=$(( (TIME1 + TIME2 + TIME3) / 3 ))
-VAR1=$(( (TIME1 - AVG) * (TIME1 - AVG) ))
-VAR2=$(( (TIME2 - AVG) * (TIME2 - AVG) ))
-VAR3=$(( (TIME3 - AVG) * (TIME3 - AVG) ))
-VAR=$(( (VAR1 + VAR2 + VAR3) / 3 ))
-STDDEV=$(echo "scale=0; sqrt($VAR)" | bc 2>/dev/null || echo "0")
-
-echo "  Durchschnitt: ${AVG}ms, Stdabweichung: ~${STDDEV}ms"
-
-# Wenn die Zeiten ähnlich sind (STDDEV < 20% des Durchschnitts), dann stabil
-if [ "$STDDEV" -lt $((AVG / 5)) ] && [ "$AVG" -gt 100 ]; then
-    echo "  ✅ PASS - Zeiten sind stabil (best move bleibt gleich)"
-    pass "Zeiten sind stabil"
-else
-    echo "  ⚠️  INCONCLUSIVE - Zeiten variieren"
-    pass "Test durchlaufen (statistischer Test)"
-fi
-
-# Test 2: Vergleich ruhige vs. taktische Stellung
-# Taktische Stellungen sollten tendenziell länger brauchen
-echo ""
-echo "Test 2: Vergleich ruhige vs. taktische Stellung (depth 8)"
-TOTAL=$((TOTAL + 1))
-
-# Ruhige Stellung (Startposition)
-TIME_QUIET=$(measure_time_ns 'printf "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nsetoption name RandomSeed value 1\nucinewgame\nposition startpos\ngo depth 8\n" | timeout 20 "$ENGINE" > /dev/null 2>&1')
-
-# Taktische Stellung
-TIME_TACTICAL=$(measure_time_ns 'printf "uci\nsetoption name Threads value 1\nsetoption name Hash value 16\nsetoption name RandomSeed value 1\nucinewgame\nposition fen r1bqkb1r/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKB1R w KQkq - 0 1\ngo depth 8\n" | timeout 20 "$ENGINE" > /dev/null 2>&1')
-
-echo "  Ruhige Stellung: ${TIME_QUIET}ms"
-echo "  Taktische Stellung: ${TIME_TACTICAL}ms"
-
-# Taktische sollte mindestens 50% länger brauchen (Hinweis, kein Muss)
-if [ "$TIME_TACTICAL" -ge "$TIME_QUIET" ]; then
-    echo "  ✅ PASS - Taktische Stellung braucht ähnlich lange oder länger"
-    pass "Taktische Stellung braucht länger"
-else
-    echo "  ⚠️  INCONCLUSIVE - Taktische Stellung schneller"
-    pass "Test durchlaufen (statistischer Test)"
-fi
-
-echo ""
-echo "=== TIM-04 Ergebnisse ==="
-echo "Bestanden: $PASS/$TOTAL"
-echo "Fehlgeschlagen: $FAIL/$TOTAL"
-
-if [ $FAIL -eq 0 ]; then
-    echo "✅ Alle TIM-04 Tests bestanden!"
-    exit 0
-else
-    echo "❌ Einige TIM-04 Tests fehlgeschlagen"
-    exit 1
-fi
+section "TIM-04  mean time per move, quiet and tactical positions"
+py <<'P'
+from uciclient import *
+quiet = ["rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3", "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+         "4k3/pp3ppp/8/8/8/8/PP3PPP/4K3 w - - 0 1", "r4rk1/pp3ppp/2p5/8/8/2P5/PP3PPP/R4RK1 w - - 0 1", "2kr3r/ppp2ppp/8/8/8/8/PPP2PPP/2KR3R w - - 0 1",
+         "rnbqk2r/ppp1bppp/4pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 4 5"]
+e = Engine()
+def mean(fens):
+    t = 0
+    for f in fens:
+        e.send("ucinewgame"); t += e.go("fen " + f, "wtime 20000 btime 20000")[0]
+    return t / len(fens)
+a, b = mean(quiet), mean(wac(12))
+text = f"quiet {a:.0f} ms, tactical {b:.0f} ms"
+if a < b: check("quiet positions take less time", True, text)
+else: skip("SHOULD requirement, only a hint: " + text)
+e.quit()
+P
+finish

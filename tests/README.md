@@ -1,163 +1,80 @@
-# SiCE - Test Framework
+# SiCE - Tests
 
-## Übersicht
+Alle Tests prüfen das Verhalten von SiCE gegen die Akzeptanzkriterien (AK) in [docs/SPEC.md](../docs/SPEC.md).
 
-Dieses Verzeichnis enthält automatisierte Tests für die SiCE-Schach-Engine. Alle Tests basieren auf der **SPEC.md** (Version 1.0) und testen das Verhalten gemäß den dort definierten Anforderungen (AKs).
+- [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md): welche Anforderung durch welchen Test belegt ist
+- [TEST_STATUS.md](TEST_STATUS.md): Ergebnis des letzten vollständigen Laufs, Lücken und bekannte Fehler
 
-## Verzeichnisstruktur
+## Ausführen
 
-```
-tests/
-├── README.md                    # Diese Datei
-├── data/                        # Testdaten
-│   ├── test_positions.epd       # Teststellungen (Anhang B)
-│   ├── perft_positions.epd      # Perft-Referenzwerte (Anhang A)
-│   └── polyglot_keys.txt        # Polyglot-Schlüssel (Anhang D)
-├── uci/                         # UCI-Protokoll-Tests
-│   └── test_uci_basic.sh        # Grundlegende UCI-Tests
-├── perft/                       # Perft-Tests
-│   └── test_perft.sh            # Perft-Funktionalität
-├── search/                      # Such-Tests
-├── eval/                        # Bewertungs-Tests
-├── book/                        # Eröffnungsbuch-Tests
-├── syzygy/                      # Syzygy-Tablebase-Tests
-├── profile/                     # Rodent-Profil-Tests
-├── cli/                         # Kommandozeilenmodus-Tests
-└── bench/                       # Benchmark-Tests
-```
+Zuerst bauen (im Projektordner): `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target sice tuner`
 
-## Testumgebung (Standard nach SPEC §0)
+| Aufruf | Inhalt | Dauer (Michaels Mac) |
+| :-- | :-- | :-- |
+| `tests/run_tests.sh` | alle funktionalen Tests | etwa 4 Minuten |
+| `tests/run_tests.sh --all` | dazu Zeitmanagement und Leistung, der Rechner muss unbelastet sein | etwa 13 Minuten |
+| `tests/run_longrunning_tests.sh` | nur Zeitmanagement und Leistung | etwa 9 Minuten |
+| `tests/run_all_suite_tests.sh` | wie `--all`, dazu die Hash-Suite | etwa 14 Minuten |
+| `tests/<Ordner>/run_all_….sh` | ein Ordner | Sekunden bis Minuten |
+| `tests/run_full_coverage.sh` | funktionale Tests mit Coverage-Build | etwa 22 Minuten |
+| `tests/validation/security/run_security_tests.sh` | Sicherheitstests | etwa 3 Minuten |
 
-- **Threads**: 1
-- **Hash**: 16 MB
-- **RandomSeed**: 1
-- **Kein Buch**: OwnBook = false
-- **Kein SyzygyPath**: Syzygy aus
-- **Kein Profil**: PersonalityFile leer
-- **ucinewgame** vor jedem Test
-- **isready** → readyok
+Partien (viele Stunden, werden sonst nur als übersprungen gemeldet), jeweils mit Partienzahl und Zahl gleichzeitiger Partien:
 
-## Testkategorien und SPEC-IDs
-
-### 1. Build-Tests (§2, BLD-01 bis BLD-05)
-- Multiplattform-Build (macOS, Linux, Windows)
-- SICE_ARCH-Optionen
-- Separates tuner-Target
-
-### 2. UCI-Protokoll-Tests (§4, UCI-01 bis UCI-16)
-- `uci` → korrekte Antwort
-- `isready` → readyok
-- `position` → Stellung setzen
-- `go` mit allen Parametern
-- `bestmove` ist legal
-- `stop` → sofortige Beendigung
-
-### 3. Zeitmanagement-Tests (§6, TIM-01 bis TIM-09)
-- `depth`, `nodes`, `mate`, `movetime`, `infinite`
-- Weiche/harte Zeitlimits
-- `movestogo` Skalierung
-- Einziger legaler Zug → sofort spielen
-
-### 4. Such-Tests (§7, SRC-01 bis SRC-09)
-- PVS + Iterative Deepening + Quiescence
-- Aspiration Windows
-- Mattwerte korrekt skaliert
-- Determinismus (Threads=1, fester Seed)
-- Lazy SMP
-- Syzygy DTZ nur an Wurzel
-- MultiPV
-
-### 5. Bewertungs-Tests (§9, EVL-01 bis EVL-07)
-- Tapered Eval (Mg/Eg)
-- Alle Terme vorhanden
-- Rodent-Standardwerte
-- Symmetrie
-- Syzygy WDL ersetzt Eval
-
-### 6. Profil-Tests (§10, PRF-01 bis PRF-10)
-- Rodent-Format laden
-- Reset vor Laden
-- Mg/Eg-Form und Kurzform
-- Suchpfad
-- Fehlerbehandlung
-
-### 7. Buch-Tests (§12, BOK-01 bis BOK-08)
-- Polyglot-Format
-- GuideBook → MainBook → Suche
-- Zufällige Auswahl nach Gewicht
-- BuchFilter
-- Gleicher Seed → gleicher Buchzug
-
-### 8. Syzygy-Tests (§13, TB-01 bis TB-04)
-- WDL in Suche
-- DTZ nur an Wurzel
-- tbhits-Zählung
-- Ohne SyzygyPath → keine Zugriffe
-
-### 9. CLI-Tests (§15, CLI-01 bis CLI-13)
-- `new`, Zug, `undo`, `fen`, `go`, `level`
-- Brettdarstellung
-- Partieende
-
-### 10. Werkzeug-Tests (§16, TOOL-01 bis TOOL-04, TUN-01 bis TUN-04)
-- `bench` → deterministische Knotenzahl
-- `perft`/`divide` → exakte Werte
-- `eval` → Aufschlüsselung
-- `tuner` → Texel-Tuning
-
-### 11. Fehlerbehandlungs-Tests (§17, ERR-01 bis ERR-07)
-- Ungültige FEN
-- Illegaler Zug
-- Unbekannte Optionen
-- Fehlende Dateien
-
-### 12. Nichtfunktionale Tests (§18, NFR-01 bis NFR-06)
-- Perft exakt
-- NPS ≥ 1 Mio.
-- Taktik-Suite ≥ 80%
-- Elo-Meilensteine
-
-## Testausführung
-
-### Einzelner Test
 ```bash
-cd tests/perft
-./test_perft.sh
+bash tests/core/timing/test_tim_09.sh 1000 1                            # TIM-09, NFR-03
+bash tests/features/strength/test_str07_elo_calibration.sh 200 1        # STR-07
+bash tests/performance/test_nfr05_elo_2000.sh 1000 1                    # NFR-05
+bash tests/performance/test_nfr09_elo_3000.sh 1000 1                    # NFR-09
+bash tests/performance/test_nfr10_top5_engines.sh 1000 1                # NFR-10
 ```
 
-### Alle Tests
+Sie brauchen fastchess, Stockfish und Arasan, siehe [validation/tournaments/README.md](validation/tournaments/README.md).
+
+## Einstellungen
+
+| Variable | Bedeutung |
+| :-- | :-- |
+| `SICE_ENGINE` | anderes Programm statt `build/sice` |
+| `SICE_SYZYGY_PATH` | Ordner mit Syzygy-Tabellen; ohne ihn werden Tablebase-Tests übersprungen |
+| `SICE_TUNER`, `SICE_TUNE_ENGINE` | anderer Tuner; Programm mit `-DSICE_TUNE=ON` (EXT-22) |
+| `SICE_TEST_LOGS` | Ordner für die Protokolle |
+| `SICE_LONG=1` | die Startskripte spielen auch die Partien |
+
+Die ersten beiden können dauerhaft in `tests/local.env` stehen (`SICE_SYZYGY_PATH="/pfad"`). Die Datei ist nicht versioniert.
+
+## Ergebnisse
+
+- Exit-Code 0 = bestanden, 1 = mindestens eine Prüfung fehlgeschlagen, 77 = nichts geprüft (übersprungen).
+- Jede Prüfung schreibt `PASS`, `FAIL` oder `SKIP`, am Ende steht `RESULT pass=… fail=… skip=…`.
+- Ein Startskript meldet `ALL TESTS PASSED` nur, wenn kein Test fehlgeschlagen ist. Fehlende Testdateien zählen als Fehler.
+
+## Aufbau
+
+```
+core/        cli draw eval perft profile search timing uci
+features/    annotate bitbases book chess960 epd fingerprint montecarlo position_learning strength swindle syzygy xboard
+tools/       bench, perft, eval, fuzz, spsa, tuner
+performance/ Geschwindigkeit, Speicher, Threads, Taktik, Partien
+validation/  hash security tournaments
+data/        Teststellungen, Perft-Werte, Testbücher, WAC (Quellen: data/BOOKS.md)
+lib/         common.sh (Prüffunktionen), uciclient.py (UCI-Client), run.sh (Startskripte), match.sh (Partien)
+```
+
+## Neuen Test schreiben
+
 ```bash
-# Noch nicht implementiert - wird später hinzugefügt
+#!/bin/bash
+# SiCE - ERR-03 unknown option
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../lib/common.sh"
+
+section "ERR-03"
+has "message" "$(uci "setoption name Gibtsnicht value 1")" '^info string unknown option: Gibtsnicht$'
+finish
 ```
 
-## Abhängigkeiten
-
-- SiCE Engine (gebaut mit CMake)
-- bash (für Testskripte)
-- grep, sed, awk (für Auswertung)
-- timeout (für Zeitlimits)
-
-## Testdaten-Quellen
-
-- **Anhang A**: Perft-Referenzwerte (geprüft mit chess-library e6ef6b7)
-- **Anhang B**: Teststellungen für Verhalten
-- **Anhang C**: Taktik-Suite (WAC.epd - noch nicht vorhanden, ME-19)
-- **Anhang D**: Polyglot-Schlüssel (geprüft mit chess-library e6ef6b7)
-
-## Test-IDs und SPEC-Verknüpfung
-
-Jeder Test verweist auf die entsprechende SPEC-ID. Beispiel:
-- `test_perft.sh` testet TOOL-02 und NFR-01
-- `test_uci_basic.sh` testet UCI-01, UCI-02, MOD-02
-
-## Offene Aufgaben
-
-- [ ] Testdaten für Anhang C (WAC.epd) besorgen (ME-19)
-- [ ] Weitere Testskripte erstellen
-- [ ] Test-Framework automatisieren
-- [ ] CI-Integration
-
-## Siehe auch
-
-- [../docs/SPEC.md](../docs/SPEC.md) - Spezifikation
-- [../docs/CHANGELOG.md](../docs/CHANGELOG.md) - Änderungen
+- Die Datei heißt `test_….sh` und liegt im passenden Ordner, die Startskripte finden sie selbst.
+- Das erwartete Verhalten kommt aus der SPEC, nicht aus dem Code.
+- Jeder Zweig endet mit `pass`, `fail` oder `skip`. Was nicht geprüft werden kann, ist `skip`, nie `pass`.
+- `uci` stellt die Testumgebung aus SPEC §0 her und führt nur eine Suche aus. Für mehrere Suchen oder Zeitmessungen `py` mit `uciclient.py` nehmen.
+- Kompatibel mit bash 3.2 und den BSD-Werkzeugen von macOS bleiben.

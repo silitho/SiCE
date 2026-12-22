@@ -1,56 +1,21 @@
 #!/bin/bash
-# EXT-50 Test: Swindle-Modus
-# SPEC: EXT-50 - Swindle-Modus für das Zeitmanagement
+# EXT-50 swindle mode
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: EXT-50: Swindle-Modus${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
+section "EXT-50"
+has "option" "$(printf 'uci\n' | sice)" '^option name Swindle type check default false$'
+eq "default: bench unchanged" "$(nodes "$(sice bench)")" "$BENCH_NODES"
+if need_syzygy "EXT-50 with KBvKR"; then
+    F="8/8/4k3/8/3b4/8/2K5/R7 w - - 0 1"
+    S=("setoption name SyzygyPath value $SYZYGY" "setoption name Bitbases value false")
+    a="$(uci "${S[@]}" "position fen $F" "go depth 10")"
+    b="$(uci "${S[@]}" "setoption name Swindle value true" "position fen $F" "go depth 10")"
+    eq "score off" "$(score "$a")" "cp 0"; eq "score on" "$(score "$b")" "cp 0"
+    ta="$(info_val "$a" tbhits)"; tb="$(info_val "$b" tbhits)"
+    d1="$(printf '%s\n' "$b" | sed -nE 's/^info depth 1 .* tbhits ([0-9]+).*/\1/p' | head -1)"
+    eq "on: tbhits stay at the root probes for all depths" "$tb" "$d1"
+    ok "on: at most one probe per legal move ($tb), off: $ta" test "$tb" -gt 0 -a "$tb" -le 25
+    m="$(best "$b")"
+    eq "$m holds the draw" "$(score "$(uci "${S[@]}" "position fen $F moves $m" "go depth 1")")" "cp 0"
 fi
-
-# Test 1: Swindle-Option in UCI
-echo -e "${YELLOW}Test: Swindle-Option verfügbar${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "Swindle"; then
-    echo -e "${GREEN}PASS: Swindle-Option gefunden${NC}"
-else
-    echo -e "${YELLOW}INFO: Swindle-Option nicht sichtbar (kann versteckt sein)${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+finish

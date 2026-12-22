@@ -1,56 +1,22 @@
 #!/bin/bash
-# EXT-56 Test: Positions-Lernen
-# SPEC: EXT-56 - Positions-Lernen: PositionLearning, PositionLearnFile
+# EXT-56 position learning
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: EXT-56: Positions-Lernen${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Test 1: PositionLearning-Option in UCI
-echo -e "${YELLOW}Test: PositionLearning-Option verfügbar${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "PositionLearning"; then
-    echo -e "${GREEN}PASS: PositionLearning-Option gefunden${NC}"
-else
-    echo -e "${YELLOW}INFO: PositionLearning-Option nicht sichtbar (kann versteckt sein)${NC}"
-fi
-
-# Test 2: UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Test 3: bench Signatur
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-56"
+py "$TMP" <<'P'
+import os, sys
+from uciclient import *
+def run(learn):
+    f = f"{sys.argv[1]}/{learn}.lrn"; msgs = []
+    e = Engine({"PositionLearning": learn, "PositionLearnFile": f})
+    # White is better at first and clearly worse in the next own search
+    for p in ("startpos moves e2e4 a7a6", "startpos moves e2e4 a7a6 d1g4 d7d5", "startpos moves e2e4 a7a6 d1g4 d7d5 g4e2 d5e4"):
+        msgs += [l for l in e.go(p, "movetime 200")[2] if "position learning" in l]
+    e.quit(); return f, msgs
+f, m = run("true")
+check("message", len(m) >= 1 and re.match(r"info string position learning: score fell from -?\d+ to -?\d+, position saved \(1 learned\)$", m[0]), m)
+rows = open(f).read().splitlines() if os.path.exists(f) else []
+check("one line per message in the file", len(rows) == len(m) > 0 and all(re.match(r"^(0x)?[0-9a-fA-F]+ \d+ -?\d+ \d+$", r) for r in rows), rows)
+f, m = run("false"); check("PositionLearning false: no file, no message", not os.path.exists(f) and not m, m)
+P
+finish

@@ -1,53 +1,39 @@
 #!/bin/bash
+# EXT-53 NormalizeEval
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-# SiCE - Simplified EXT Test
-# Original test required rebuild with specific features, but features are compiled in
-# This simplified version just verifies the engine works correctly
-
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
-
-ENGINE="${SICE_ENGINE:-${PROJECT_ROOT}/build/sice}"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
-TEST_NAME="$(basename "$0" .sh | sed 's/^test_//' | sed 's/_/ /g' | sed 's/\b\w/\u&/g')"
-echo -e "${YELLOW}========================================${NC}"
-echo -e "${YELLOW}Test: ${TEST_NAME}${NC}"
-echo -e "${YELLOW}========================================${NC}"
-
-if [ ! -f "$ENGINE" ]; then
-    echo -e "${RED}ERROR: Binary nicht gefunden: $ENGINE${NC}"
-    exit 1
-fi
-
-# Basic UCI test
-echo -e "${YELLOW}Test: UCI-Protokoll${NC}"
-output=$(echo "uci" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "uciok"; then
-    echo -e "${GREEN}PASS: UCI funktioniert${NC}"
-else
-    echo -e "${RED}FAIL: UCI funktioniert nicht${NC}"
-    exit 1
-fi
-
-# Basic bench test
-echo -e "${YELLOW}Test: bench Signatur${NC}"
-output=$(echo "bench" | "$ENGINE" 2>&1)
-if echo "$output" | grep -q "^Nodes: 4491014$"; then
-    echo -e "${GREEN}PASS: bench Signatur korrekt (4491014)${NC}"
-else
-    echo -e "${RED}FAIL: bench Signatur inkorrekt${NC}"
-    exit 1
-fi
-
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}✅ ALL TESTS PASSED${NC}"
-echo -e "${GREEN}========================================${NC}"
-exit 0
+section "EXT-53"
+py <<'P'
+import math
+from uciclient import *
+A = (18.94778672, -1.30417379, 11.02244471, 82.69127513)
+def a(ply):
+    m = min(160, ply) / 64
+    return ((A[0] * m + A[1]) * m + A[2]) * m + A[3]
+fens = ["fen " + f for f in wac(30)]
+base = Engine({"UCI_ShowWDL": "true"}); norm = Engine({"UCI_ShowWDL": "true", "NormalizeEval": "true"})
+bad = n = near = nearbad = 0
+for f in ["startpos"] + fens:
+    for e in (base, norm):
+        e.send("ucinewgame")
+    r, s = infos(base.go(f, "depth 6")[2]), infos(norm.go(f, "depth 6")[2])
+    ply = 0 if f == "startpos" else (f.split()[2] == "b")
+    if len(r) != len(s):
+        bad += 1; continue
+    for x, y in zip(r, s):
+        cx, cy = value(x, "cp"), value(y, "cp")
+        if cx is None or abs(int(cx)) > 5000:
+            bad += x.split()[8:10] != y.split()[8:10] if cx is None else cx != cy
+            continue
+        n += 1
+        bad += abs(int(cy) - int(cx) * 100 / a(ply)) > 1
+        if abs(int(cy) - 100) <= 3:
+            near += 1; nearbad += abs(int(value(y, "wdl")) - 500) > 25
+check("every score cp is divided by a(ply) and multiplied by 100", bad == 0 and n > 50, f"{n} lines, {bad} differ")
+if near: check("score cp 100 means about 500 per mille", nearbad == 0, f"{near} lines")
+else: skip("no line with a score near cp 100")
+base.quit(); norm.quit()
+P
+mate="$(uci "setoption name NormalizeEval value true" "position fen 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1" "go depth 5")"
+eq "mate score unchanged" "$(score "$mate")" "mate 1"
+finish

@@ -9,7 +9,7 @@ ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 TIMEOUT=60
 
 # Standard: 10.000 Befehle (kann durch Argument überschrieben werden)
-COMMAND_COUNT=${1:-10000}
+COMMAND_COUNT=${1:-10000}   # ERR-07 asks for 10000
 
 echo "=========================================="
 echo "SiCE - Fuzz Testing (ERR-07)"

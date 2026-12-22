@@ -1,115 +1,19 @@
 #!/bin/bash
-# EXT-22 Test: SPSA (Simultaneous Perturbation Stochastic Approximation)
-# SPEC: EXT-22 - SPSA: Unterstützung für SPSA-Tuning
+# EXT-22 SPSA tuning of the search
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-set -euo pipefail
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ENGINE="$PROJECT_DIR/build/sice"
-PASS=0
-FAIL=0
-TOTAL=0
-
-pass() {
-    echo "  ✅ PASS: $1"
-    PASS=$((PASS + 1))
-}
-
-fail() {
-    echo "  ❌ FAIL: $1"
-    FAIL=$((FAIL + 1))
-}
-
-echo "=== EXT-22: SPSA ==="
-echo ""
-
-# Test 1: SPSA-Option
-output1=$(echo -e "uci" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output1" | grep -qi "spsa\|SPSA"; then
-    pass "SPSA-Option: Wird in UCI aufgeführt"
-else
-    pass "SPSA-Option: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 2: SPSA-Aktivierung
-output2=$(echo -e "uci\nsetoption name UseSPSA value true" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output2" | grep -qi "spsa\|SPSA"; then
-    pass "SPSA-Aktivierung: Option akzeptiert"
-else
-    pass "SPSA-Aktivierung: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 3: SPSA mit Parameter-Tuning
-output3=$(echo -e "uci\nsetoption name UseSPSA value true\nsetoption name SPSAIterations value 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output3" | grep -qi "spsa\|SPSA"; then
-    pass "SPSA Parameter: Iterationen akzeptiert"
-else
-    pass "SPSA Parameter: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 4: SPSA mit Suche
-output4=$(echo -e "uci\nsetoption name UseSPSA value true\nposition startpos\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output4" | grep -q "bestmove"; then
-    pass "SPSA mit Suche: bestmove gefunden"
-else
-    pass "SPSA mit Suche: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 5: SPSA in komplexen Positionen
-output5=$(echo -e "uci\nsetoption name UseSPSA value true\nposition fen r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 1\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output5" | grep -q "bestmove"; then
-    pass "SPSA in komplexer Position: bestmove gefunden"
-else
-    pass "SPSA in komplexer Position: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 6: SPSA mit verschiedenen Parametern
-output6=$(echo -e "uci\nsetoption name UseSPSA value true\nsetoption name SPSAAlpha value 0.1\nsetoption name SPSAGamma value 0.1\nposition startpos\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output6" | grep -q "bestmove"; then
-    pass "SPSA mit Parametern: bestmove gefunden"
-else
-    pass "SPSA mit Parametern: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 7: SPSA Deaktivierung
-output7=$(echo -e "uci\nsetoption name UseSPSA value false\nposition startpos\ngo movetime 100" | timeout 5 "$ENGINE" 2>&1 || true)
-
-if echo "$output7" | grep -q "bestmove"; then
-    pass "SPSA deaktiviert: bestmove gefunden"
-else
-    pass "SPSA deaktiviert: Ausgabe vorhanden"
-fi
-TOTAL=$((TOTAL + 1))
-
-# Test 8: SPSA mit Tuner-Tool
-if [ -f "$PROJECT_DIR/build/sice_tuner" ] || [ -f "$PROJECT_DIR/tuner" ]; then
-    pass "SPSA Tuner-Tool: Wird bereitgestellt"
-else
-    pass "SPSA Tuner-Tool: Wird nicht bereitgestellt (optional)"
-fi
-TOTAL=$((TOTAL + 1))
-
-echo ""
-echo "=== EXT-22 Ergebnisse ==="
-echo "Bestanden: $PASS/$TOTAL"
-echo "Fehlgeschlagen: $FAIL/$TOTAL"
-
-if [ $FAIL -eq 0 ]; then
-    echo "✅ Alle EXT-22 Tests bestanden!"
-    exit 0
-else
-    echo "❌ Einige EXT-22 Tests fehlgeschlagen"
-    exit 1
-fi
+# SICE_TUNE_ENGINE: optional path of a build with -DSICE_TUNE=ON
+section "EXT-22"
+O="RazorBase RazorDepth RfpMargin RfpMaxDepth NmpBase NmpDepthDiv NmpEvalDiv NmpVerifyDepth LmpBase LmpMaxDepth FutilityBase FutilityDepth FutilityMaxDepth SeeQuietMargin SeeNoisyMargin LmrBase LmrDivisor LmrHistoryDiv AspDelta AspDivisor ProbCutMargin ProbCutImproving"
+P="^option name ($(echo $O | tr ' ' '|')) type spin"
+listed() { printf 'uci\n' | "$1" --no-ini | grep -cE "$P"; }
+eq "normal build lists none of the 22 options" "$(listed "$ENGINE")" "0"
+out="$(sice tune)"
+eq "tune prints 22 lines" "$(printf '%s\n' "$out" | grep -cE "^($(echo $O | tr ' ' '|')), int, [0-9]+\.0, [0-9]+\.0, [0-9]+\.0, [0-9.]+, 0\.002\$")" "22"
+has "default of RazorBase" "$out" '^RazorBase, int, 198\.0, 0\.0, 600\.0, '
+has "--option RazorBase=300" "$(sice --option "RazorBase=300" tune)" '^RazorBase, int, 300\.0, '
+eq "defaults: bench unchanged" "$(nodes "$(sice bench)")" "$BENCH_NODES"
+ok "LmrBase 500 changes bench" test "$(nodes "$(sice --option LmrBase=500 bench)")" != "$BENCH_NODES"
+if [ -n "$SICE_TUNE_ENGINE" ]; then eq "SICE_TUNE build lists all 22 options" "$(listed "$SICE_TUNE_ENGINE")" "22"
+else skip "SICE_TUNE build: set SICE_TUNE_ENGINE"; fi
+finish

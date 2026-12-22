@@ -43,15 +43,15 @@ mkdir -p "$SICE_SESSION_DIR" "$SICE_SESSION_TMP" "$SICE_SESSION_RESULTS" "$SICE_
 
 # Projektverzeichnis
 if [ -n "${BASH_SOURCE[0]:-}" ]; then
-    PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+    PROJECT_DIR="${SICE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 else
     # Fallback wenn BASH_SOURCE nicht verfügbar
     SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-    PROJECT_DIR="${SICE_PROJECT_DIR:-$SCRIPT_DIR/..}"
+    PROJECT_DIR="${SICE_PROJECT_DIR:-$SCRIPT_DIR/../..}"
 fi
 
 # Engine-Pfad (kann pro Session überschrieben werden)
-ENGINE="${SICE_ENGINE:-$PROJECT_DIR/../build/sice}"
+ENGINE="${SICE_ENGINE:-$PROJECT_DIR/build/sice}"
 
 # =============================================================================
 # TIMEOUT KONFIGURATION (ME-87)
@@ -91,7 +91,7 @@ export TIMEOUT_DEFAULT TIMEOUT_QUICK TIMEOUT_NORMAL TIMEOUT_COMPLEX TIMEOUT_LONG
 # Füge den build-Pfad hinzu, falls die Engine nicht gefunden wird
 if [ ! -f "$ENGINE" ]; then
     # Versuche alternative Pfade
-    for path in "$PROJECT_DIR/../build/sice" "$PROJECT_DIR/../../build/sice" "../build/sice" "./sice"; do
+    for path in "$PROJECT_DIR/build/sice" "../build/sice" "./sice"; do
         if [ -f "$path" ]; then
             ENGINE="$path"
             break
