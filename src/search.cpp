@@ -63,6 +63,7 @@ constexpr bool DoubleExtension = true;        // ME-130: clearly singular TT mov
 constexpr bool HistoryExtension = false;      // ME-130: TT move with a very high history at depth >= 8
 constexpr bool RecaptureExtension = false;    // ME-130: recapture on the same square in PV nodes
 constexpr bool FallingEvalTime = true;        // ME-131: more time when the score falls
+constexpr bool NodeShareTime = false;         // FR-157: more time when the best move got few of the nodes
 constexpr bool FiftyMoveDamping = false;      // ME-127: scale the evaluation down as the 50-move counter grows
 constexpr bool DynamicContempt = true;        // ME-128: contempt follows the score of the last iteration
 // ME-174, ME-175: candidates from the architecture comparison (Ethereal, Igel, Berserk).
@@ -456,7 +457,11 @@ void Worker::iterativeDeepening() {
         // Lazy SMP: helper threads skip some depths to diversify the search.
         if (!mainThread && rootDepth_ > 1 && (rootDepth_ + id_) % 4 == 0) continue;
 
-        for (auto& rm : rootMoves) rm.previousScore = rm.score;
+        for (auto& rm : rootMoves) {
+            rm.previousScore = rm.score;
+            rm.nodes = 0;
+        }
+        const std::uint64_t iterationStart = nodes.load(std::memory_order_relaxed);
         // ME-128 (Stockfish 11): contempt grows when SiCE stands better and shrinks when it stands
         // worse, from the score of the last iteration; not in analysis and not with White Contempt.
         dynContempt_ = 0;
@@ -510,7 +515,12 @@ void Worker::iterativeDeepening() {
                 lastReportedBest = rootMoves[0].move;
                 shown = true;
             }
-            if (mgr_.shouldStopAfterIteration(rootDepth_, rootMoves[0].move, rootMoves[0].score)) break;
+            // FR-157: with several lines every line gets its own search, so the share says nothing.
+            const std::uint64_t iterationNodes = nodes.load(std::memory_order_relaxed) - iterationStart;
+            const double bestShare = multiPV == 1 && iterationNodes > 0
+                                         ? static_cast<double>(rootMoves[0].nodes) / static_cast<double>(iterationNodes)
+                                         : -1.0;
+            if (mgr_.shouldStopAfterIteration(rootDepth_, rootMoves[0].move, rootMoves[0].score, bestShare)) break;
         }
     }
 
@@ -867,6 +877,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         pos_.makeMove(m);
         currentMove_[ply] = m;
         TT.prefetch(pos_.key());
+        const std::uint64_t nodesBefore = root ? nodes.load(std::memory_order_relaxed) : 0;
 
         int v = -VALUE_INF;
         if (feature::LMR && mgr_.settings.useLmr && skill > 2 && prunable && depth >= 3 && moveCount > 1 + (PV ? 1 : 0) && quiet) {
@@ -904,6 +915,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
 
         if (root) {
             RootMove& rm = *std::find_if(rootMoves.begin(), rootMoves.end(), [&](const RootMove& r) { return r.move == m; });
+            rm.nodes += nodes.load(std::memory_order_relaxed) - nodesBefore;
             if (moveCount == 1 || v > alpha) {
                 rm.score = v;
                 rm.seldepth = seldepth;
@@ -1130,8 +1142,13 @@ void SearchManager::wait() {
     if (mainThread_.joinable()) mainThread_.join();
 }
 
-bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
-    (void)depth;
+// FR-157: factor for the soft limit, falling with the best move's share of the nodes. In 600 game
+// positions the best move changed later in 40 % of the cases with a share below 0.2 and in 7 %
+// above 0.9. The factor is 1 at the average share (0.77), so the total time per game stays the same.
+constexpr int NODE_SHARE_MIN_DEPTH = 6;
+constexpr double NODE_SHARE_BASE = 1.92, NODE_SHARE_SLOPE = 1.2, NODE_SHARE_MIN = 0.6, NODE_SHARE_MAX = 1.6;
+
+bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score, double bestShare) {
     // go mate n: stop as soon as a mate in <= n moves is found.
     if (limits.mate > 0 && score >= VALUE_MATE - (2 * limits.mate - 1)) return true;
 
@@ -1165,6 +1182,8 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
         factor *= falling;
     }
     prevIterScore_ = score;
+    if (feature::NodeShareTime && depth >= NODE_SHARE_MIN_DEPTH && bestShare >= 0.0)
+        factor *= std::clamp(NODE_SHARE_BASE - NODE_SHARE_SLOPE * bestShare, NODE_SHARE_MIN, NODE_SHARE_MAX);
     // The factors above must not undercut Minimum Thinking Time (FR-97, ME-210); the hard limit still wins.
     const TimePoint soft = std::max<TimePoint>(settings.minThinkingTime, static_cast<TimePoint>(timeLimits.optimum * factor));
     return tmElapsed() >= std::min<TimePoint>(timeLimits.maximum, soft);

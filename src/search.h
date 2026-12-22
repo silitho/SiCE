@@ -121,6 +121,7 @@ struct RootMove {
     int previousScore = -VALUE_INF;
     int seldepth = 0;
     int varietyBonus = 0;  // FR-102: random bonus added to this root move's score in the search
+    std::uint64_t nodes = 0;  // FR-157: nodes below this move in the current iteration
     std::vector<Move> pv;
     bool operator<(const RootMove& o) const {
         return score != o.score ? score > o.score : previousScore > o.previousScore;
@@ -258,7 +259,8 @@ class SearchManager {
         return elapsed();
     }
     // Called by the main worker after each iteration; returns true if the search should stop.
-    bool shouldStopAfterIteration(int depth, Move best, int score);
+    // bestShare: part of the iteration's nodes spent on the best move (FR-157), < 0 = unknown.
+    bool shouldStopAfterIteration(int depth, Move best, int score, double bestShare);
     void onIterationBestMove(Move best) { (void)best; }
 
    private:
