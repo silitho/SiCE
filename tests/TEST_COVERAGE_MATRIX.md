@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 69 | 58 | 11 |  |  |  |  |  | 84 % |
+| EXT | §21 | 70 | 59 | 11 |  |  |  |  |  | 84 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **215** | **194** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
+| **Gesamt** | | **216** | **195** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -337,6 +337,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
 | EXT-68 | PGO in der CI | ⚠️ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | Inhalt des Workflows und PGO-Build geprüft; die Signatur aller Plattformen braucht einen Lauf auf GitHub |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
+| EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | nur unter Linux gelaufen; volle Stärke mit `UCI_Elo` geprüft, nicht mit einem Profil mit Fehlern |
 
 ### Sonstige (§1, §5, §19)
 
