@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 69 | 53 | 16 |  |  |  |  |  | 76 % |
+| EXT | §21 | 69 | 58 | 11 |  |  |  |  |  | 84 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **215** | **189** | **20** | **0** | **2** | **3** | **0** | **1** | **87 %** |
+| **Gesamt** | | **215** | **194** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -293,20 +293,20 @@ Pfade sind relativ zu `tests/`.
 | EXT-23 | XBoard-Protokoll | ✅ | [features/xboard/test_xboard_01_protocol.sh](features/xboard/test_xboard_01_protocol.sh) |  |
 | EXT-24 | Buch aus PGN | ✅ | [features/book/from_pgn/test_ext_24_basic.sh](features/book/from_pgn/test_ext_24_basic.sh)<br>[features/book/core/test_book_makebook.sh](features/book/core/test_book_makebook.sh) |  |
 | EXT-25 | `hint`, `analyze`, `annotate` | ✅ | [features/annotate/test_ext_25_basic.sh](features/annotate/test_ext_25_basic.sh) |  |
-| EXT-26 | History-Tabellen | ⚠️ | [core/search/test_ext_26_history.sh](core/search/test_ext_26_history.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-26 | History-Tabellen | ✅ | [core/search/test_ext_26_history.sh](core/search/test_ext_26_history.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +44,2 Elo (+15,9 bis +73,2) |
 | EXT-27 | Syzygy-Steuerung | ✅ | [features/syzygy/test_ext_27_syzygy_control.sh](features/syzygy/test_ext_27_syzygy_control.sh) | braucht Syzygy-Tabellen |
 | EXT-28 | `datagen`, Gradienten-Tuning | ✅ | [tools/tuner/test_ext_28_tuner.sh](tools/tuner/test_ext_28_tuner.sh) |  |
-| EXT-29 | Singular Extensions | ⚠️ | [core/search/test_ext_29_singular.sh](core/search/test_ext_29_singular.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-30 | ProbCut | ⚠️ | [core/search/test_ext_30_probcut.sh](core/search/test_ext_30_probcut.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-31 | Internal Iterative Reduction | ⚠️ | [core/search/test_ext_31_iir.sh](core/search/test_ext_31_iir.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-29 | Singular Extensions | ✅ | [core/search/test_ext_29_singular.sh](core/search/test_ext_29_singular.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +12,7 Elo (−17,5 bis +43,2) |
+| EXT-30 | ProbCut | ✅ | [core/search/test_ext_30_probcut.sh](core/search/test_ext_30_probcut.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,2 bis +36,6) |
+| EXT-31 | Internal Iterative Reduction | ✅ | [core/search/test_ext_31_iir.sh](core/search/test_ext_31_iir.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +20,9 Elo (−6,3 bis +48,3) |
 | EXT-32 | Delta Pruning nicht übernommen | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh)<br>[tools/spsa/test_spsa_01_basic.sh](tools/spsa/test_spsa_01_basic.sh) |  |
-| EXT-33 | Correction History | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` reproduzierbar; Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-34 | Drohungen und Raum | ⚠️ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-35 | Figurenterme und Muster | ⚠️ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-36 | Remis-Skalierung, Matthilfe | ⚠️ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-37 | Kommende Wiederholungen | ⚠️ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-38 | Komplexität im Endspiel | ⚠️ | [core/eval/test_ext_38_complexity.sh](core/eval/test_ext_38_complexity.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-39 | Bullet-Korrektur | ⚠️ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh) | Zeitgrenze geprüft; Selbstspiel nicht wiederholt |
+| EXT-33 | Correction History | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,1 bis +36,4) |
+| EXT-34 | Drohungen und Raum | ⚠️ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh) | Selbstspiel mit 300 Partien steht aus |
+| EXT-35 | Figurenterme und Muster | ⚠️ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh) | Selbstspiel mit 300 Partien steht aus |
+| EXT-36 | Remis-Skalierung, Matthilfe | ⚠️ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh) | Selbstspiel mit 300 Partien steht aus |
+| EXT-37 | Kommende Wiederholungen | ⚠️ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh) | Selbstspiel mit 300 Partien steht aus |
+| EXT-38 | Komplexität im Endspiel | ⚠️ | [core/eval/test_ext_38_complexity.sh](core/eval/test_ext_38_complexity.sh) | Selbstspiel mit 300 Partien steht aus |
+| EXT-39 | Bullet-Korrektur | ⚠️ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh) | Zeitgrenze geprüft; Selbstspiel steht aus |
 | EXT-40 | Analysemodus | ✅ | [core/uci/test_ext_40_analyse_mode.sh](core/uci/test_ext_40_analyse_mode.sh) |  |
 | EXT-41 | `UCI_ShowWDL` | ✅ | [core/uci/test_ext_41_show_wdl.sh](core/uci/test_ext_41_show_wdl.sh) |  |
 | EXT-42 | Restliche Rodent-Optionen | ✅ | [features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
@@ -314,7 +314,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-44 | Schwächung über `Skill Level` | ✅ | [features/strength/test_ext_44_skill_level.sh](features/strength/test_ext_44_skill_level.sh) |  |
 | EXT-45 | Profil-Prüfung | ✅ | [core/profile/test_ext_45_checkprofile.sh](core/profile/test_ext_45_checkprofile.sh)<br>[core/profile/test_prf_12_checkprofile.sh](core/profile/test_prf_12_checkprofile.sh) |  |
 | EXT-46 | Elo-Kalibrierung | ✅ | [tools/test_ext_46_elo_calibration.sh](tools/test_ext_46_elo_calibration.sh) | Lauf mit zwei Stufen gegen einen Gegner, 60 kurze Partien, braucht fastchess |
-| EXT-47 | Sichere Schachs | ⚠️ | [core/eval/test_ext_47_king_safety.sh](core/eval/test_ext_47_king_safety.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-47 | Sichere Schachs | ⚠️ | [core/eval/test_ext_47_king_safety.sh](core/eval/test_ext_47_king_safety.sh) | Selbstspiel mit 300 Partien steht aus |
 | EXT-48 | Startdatei | ✅ | [core/cli/test_ext_48_startfile.sh](core/cli/test_ext_48_startfile.sh) |  |
 | EXT-49 | Analyseoptionen | ✅ | [core/uci/test_ext_49_analyse_options.sh](core/uci/test_ext_49_analyse_options.sh) |  |
 | EXT-50 | Swindle-Modus | ✅ | [features/swindle/test_ext_50_basic.sh](features/swindle/test_ext_50_basic.sh) | braucht Syzygy-Tabellen |
@@ -327,7 +327,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
 | EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit allen vier Schaltern 18 % weniger Knoten, mittlere Tiefe 19,15 statt 18,30 |
 | EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur auf Linux, macOS und mit MinGW; der Vergleich der vier CI-Builds braucht einen Lauf auf GitHub |
-| EXT-60 | Weitere Suchtechniken | ⚠️ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | alle Schalter im Zustand der SPEC, 0.3.22 hat `bench` 4630384; Selbstspiel läuft |
+| EXT-60 | Weitere Suchtechniken | ⚠️ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | alle Schalter im Zustand der SPEC, 0.3.22 hat `bench` 4630384; Selbstspiel steht aus |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |

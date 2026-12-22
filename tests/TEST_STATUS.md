@@ -24,7 +24,15 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
 
-@SELF@
+| Anforderung | ohne | Ergebnis | Elo (95 %) | Zeitüberschreitungen |
+| :-- | :-- | :-- | :-- | --: |
+| EXT-26 | `CounterMoves`, `ContinuationHistory`, `CaptureHistory` | +89 =160 −51 | +44,2 (+15,9 bis +73,2) | 0 |
+| EXT-29 | `SingularExtension` | +84 =143 −73 | +12,7 (−17,5 bis +43,2) | 0 |
+| EXT-30 | `ProbCut` | +83 =141 −76 | +8,1 (−20,2 bis +36,6) | 0 |
+| EXT-31 | `InternalIterativeReduction` | +79 =160 −61 | +20,9 (−6,3 bis +48,3) | 0 |
+| EXT-33 | `CorrectionHistory` | +75 =157 −68 | +8,1 (−20,1 bis +36,4) | 0 |
+
+Noch nicht gespielt: EXT-34, EXT-35, EXT-36, EXT-37, EXT-38, EXT-39, EXT-47 und EXT-60. Das Zeitlimit der Cloud hat den Lauf nach fünf Matches beendet.
 
 „Nicht schlechter“ gilt als erfüllt, solange das obere Ende des 95-%-Bereichs nicht unter 0 liegt. Kleine Verluste lassen sich mit 300 Partien nicht ausschließen.
 
@@ -56,7 +64,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | @COV@ |
+| Anforderungen der SPEC | 194 von 215 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
