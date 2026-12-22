@@ -66,6 +66,7 @@ class Engine {
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
     void newEndgame(const std::string& material);  // FR-163: console "new endgame"
+    void cmdHint(const std::vector<std::string>& tok);  // FR-112, FR-175: console "hint [1|2|3]"
     void cmdThreat();  // FR-171: the opponent's best move after a null move
     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
     bool saveGame(const std::string& file, Color engineColor, bool force);

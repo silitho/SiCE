@@ -121,6 +121,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `profile <file>` | Loads a Rodent personality profile (like `PersonalityFile`). |
 | `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
+| `hint 1`, `hint 2`, `hint 3` | The same hint in stages: the theme, the piece, the move, see [Hints in stages](#hints-in-stages). |
 | `book` | Book moves of the current position from both books with weight and share, see [Opening book](#opening-book). No search, no move is played. |
 | `explain` | Describes the current position in short sentences: who is better and why, see [The `explain` command](#the-explain-command). |
 | `threat` | What the opponent would play if it were their turn, e.g. `Threat: Qxf7# (h5f7), score #1, line Qxf7#`. The score is from the opponent's view (`+` is good for them), the line has up to 8 half-moves. Uses the current `level` and full strength, even with `UCI_LimitStrength`; the game does not change. If you are in check, there is no search, because you must answer the check first. |
@@ -167,8 +168,33 @@ Endgame KBNK: you play White, SiCE defends. White wins with best play.
 - SiCE plays on to the end, even with `Can resign`. It uses the current `level` and strength; for
   the toughest defence leave `UCI_LimitStrength` off.
 - `train on` works here as well: SiCE then reports a move that gives the win away, and `undo` takes
-  it back. `hint` shows a good move.
+  it back. `hint` shows a good move, `hint 1` only its theme.
 - With a fixed `RandomSeed` the same material always gives the same position.
+
+### Hints in stages
+
+`hint 1` to `hint 3` help you find the move yourself. Ask for the next stage only if you need it:
+
+```
+fen 1rbq1rk1/p1p1bppp/2p2n2/8/Q1BP4/2N5/PP3PPP/R1B2RK1 b - - 0 1
+hint 1
+Theme: a double attack
+hint 2
+Piece: rook on b8
+hint 3
+Hint: Rb4 (b8b4), score +3.66, depth 8
+```
+
+- All three stages speak about the same move. SiCE searches once, at the current `level`; the next
+  stages answer at once. After a move, a new position or a new level SiCE searches again.
+- `hint` without a number works as before: it searches every time and shows the move. The stages
+  asked for afterwards belong to that move.
+- Only the first theme that fits is named, for example `mate in 2`, `win material`, `threaten mate`,
+  `a sacrifice`, `a double attack`, `a discovered attack`, `pin a piece`,
+  `meet a threat to your material`, `a pawn break` or `develop a piece`. If nothing special is
+  behind the move, SiCE says `improve your position`.
+- The theme never names a square. Some themes imply the piece, such as `advance a passed pawn`.
+- This fits well with `train on`: after a reported mistake type `undo`, then `hint 1`.
 
 ### Analysis and annotation
 
