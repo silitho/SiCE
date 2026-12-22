@@ -112,6 +112,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `profile <file>` | Loads a Rodent personality profile (like `PersonalityFile`). |
 | `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
+| `threat` | What the opponent would play if it were their turn, e.g. `Threat: Qxf7# (h5f7), score #1, line Qxf7#`. The score is from the opponent's view (`+` is good for them), the line has up to 8 half-moves. Uses the current `level` and full strength, even with `UCI_LimitStrength`; the game does not change. If you are in check, there is no search, because you must answer the check first. |
 | `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
 | `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
 | `autosave <file>` / `autosave off` | Appends every finished game to the PGN file. `autosave` alone shows the setting. |
