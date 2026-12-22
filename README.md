@@ -29,7 +29,7 @@ own search and evaluation.
 - Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
-  `SyzygyProbeDepth`, `SyzygyProbeLimit` and `Syzygy50MoveRule`
+  `SyzygyProbeDepth` (fewer accesses on slow drives), `SyzygyProbeLimit` and `Syzygy50MoveRule`
 - Built-in bitbases for all endgames with up to 4 pieces, computed in memory without files (`Bitbases`)
 - Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
@@ -45,6 +45,7 @@ own search and evaluation.
 - Armageddon mode (`Armageddon`: a draw counts as a loss for White or Black)
 - Opponent-dependent contempt (`UCI_Opponent`, `UCI_RatingAdv`)
 - Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`, hint at a possible fortress (`Detect Fortress`)
+- Version, author, license and project page for the GUI (`UCI_EngineAbout`)
 - Time management with a bullet reserve for very short time controls
 - Large pages for the hash table and NUMA binding of the search threads on large machines (`Large Pages`, `NumaPolicy`)
 - Persistent hash: save and load the hash table (`Hash File`, `Save Hash to File`, `Load Hash from File`, `Never Clear Hash`)
@@ -229,6 +230,7 @@ sice [options] [command [arguments]]
 | Command | Effect |
 | :-- | :-- |
 | `bench [depth]` | Benchmark (default depth 13), ends with `Nodes:`, `NPS:`, `Time:`. |
+| `speedtest [seconds]` | Nodes per second with 1 thread and with all threads (`Threads`), and the speedup; default 10 s per run. |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |

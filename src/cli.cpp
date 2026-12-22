@@ -108,6 +108,7 @@ static void showHelp() {
         "  puzzles <pgn> <out> [time ms] [margin cp]    training positions from the games as EPD",
         "  eval                 evaluation of the current position",
         "  perft <d> | divide <d> | bench [d]   tools",
+        "  speedtest [seconds]  nodes per second with 1 thread and with all threads (Threads)",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
         "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]   Polyglot book from PGN",
         "  datagen <out> <games> [depth n] [random n] [seed n]   training data for the tuner",
@@ -589,6 +590,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
+    else if (cmd == "speedtest") cmdSpeedtest(tok);
     else if (cmd == "epd") cmdEpd(tok);
     else if (cmd == "makebook") cmdMakeBook(tok);
     else if (cmd == "datagen") cmdDatagen(tok);

@@ -30,6 +30,7 @@ command starts the console mode.
 | Command | Effect |
 | :-- | :-- |
 | `sice bench [depth]` | Benchmark: searches 34 fixed positions to the given depth (default 13), prints `Nodes:`, `NPS:`, `Time:` and exits. |
+| `sice speedtest [seconds]` | Nodes per second with 1 thread and with all threads, see [Speed test](#speed-test). Exit code 2 for wrong arguments. |
 | `sice perft <depth> [FEN]` | Counts the leaf nodes of the legal move tree (move generator check). Ends with `Nodes: <n>`. |
 | `sice divide <depth> [FEN]` | Like `perft`, plus one line `<move>: <n>` per root move. |
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
@@ -126,7 +127,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
 | `puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). |
-| `eval`, `perft`, `divide`, `bench`, `epd`, `makebook`, `annotate`, `puzzles`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
+| `eval`, `perft`, `divide`, `bench`, `speedtest`, `epd`, `makebook`, `annotate`, `puzzles`, `datagen`, `checkprofile`, `fingerprint`, `montecarlo` | Tools, as in UCI mode. |
 | `uci` | Switches to the UCI protocol. |
 | `help` | Lists all commands. |
 | `quit` | Exits. |
@@ -165,7 +166,8 @@ PGN file and writes the games to `<out>`:
 `time` is the search time per move in milliseconds (default 1000). A move that is not the
 best one is searched a second time on its own, so a game of 80 half-moves takes up to about
 `2 × 80 × time`. Chess960 games (`Variant "Chess960"`) are supported; games with another
-variant or an invalid FEN are skipped. An illegal move ends the game there with a comment.
+variant or an invalid FEN are skipped. An illegal move ends the game there with a comment. Every
+game needs at least one tag such as `[Event "?"]`; games without tags are not read.
 For the average loss, evaluations count as at most ±10 pawns, mates included, so one missed
 mate does not decide the whole figure. The figure depends on `time`: compare only games
 annotated with the same setting.
@@ -203,7 +205,8 @@ the number of moves instead. A position becomes a puzzle when
 `time` is the time per search in milliseconds (default 1000). Every position is searched once and
 the turning points a second time, so a game of 80 half-moves takes about 80 to 160 times `time`.
 SiCE always searches at full strength. The same position is written only once. Chess960 games,
-other variants and illegal moves are treated as in `annotate`. An existing file is overwritten.
+other variants and games without tags are treated as in `annotate`; an illegal move ends the game,
+and the position before it still counts. An existing file is overwritten.
 SiCE reports `info string puzzles: game <n> plies <n> found <n>` for every game and finally
 `info string puzzles: wrote <out> games <n> puzzles <n> time <ms> ms`.
 
@@ -236,6 +239,7 @@ Extra commands, also in UCI mode:
 | `eval` | Static evaluation of the current position, broken down by term (see below). |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check on the current (or given) position. |
 | `bench [depth]` | Benchmark, see [Benchmark](#benchmark). |
+| `speedtest [seconds]` | Nodes per second with 1 thread and with all threads, see [Speed test](#speed-test). |
 | `epd <file> [ms]` | EPD test suite, see [EPD test suites](#epd-test-suites). |
 | `makebook <pgn> <bin> […]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). |
 | `annotate <pgn> <out> […]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
@@ -303,7 +307,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `PositionLearnFile` | string | `sice-positions.lrn` | path | File with the learned positions (created when needed). |
 | `PositionLearnMargin` | spin | 50 | 10–1000 cp | Score drop between two own moves from which a position is learned. |
 | `SyzygyPath` | string | `<empty>` | path(s) | Syzygy folders, separated by `:` (macOS/Linux) or `;` (Windows). |
-| `SyzygyProbeDepth` | spin | 1 | 1–100 | Minimum remaining depth for probes in the search with as many pieces as the largest usable table. |
+| `SyzygyProbeDepth` | spin | 1 | 1–100 | Minimum remaining depth for probes in the search with as many pieces as the largest usable table; smaller endgames are always probed. 8 is a good value for slow drives. |
 | `SyzygyProbeLimit` | spin | 7 | 0–7 | Largest number of pieces that is probed; 0 switches the tablebases off without unloading them. |
 | `Syzygy50MoveRule` | check | true | | Respect the 50-move rule; off: cursed wins and blessed losses count as wins and losses. |
 | `Swindle` | check | false | | In a tablebase draw or loss, pick among the moves that hold the result (or resist longest) the one with the most practical chances. Games only, not in analysis. See [Endgame tablebases](#endgame-tablebases-syzygy). |
@@ -331,6 +335,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `Variety` | spin | 0 | 0–100 cp | Chooses randomly among nearly equal moves at full strength (0 = off). |
 | `UCI_Opponent` | string | `<empty>` | text | Sent by the GUI: `<title> <Elo or none> <computer or human> <name>`. With an Elo, SiCE adjusts its contempt (see *Playing strength and style*). |
 | `UCI_RatingAdv` | spin | 0 | −10000–10000 | Elo advantage of SiCE over the opponent; once set, it is used instead of the Elo in `UCI_Opponent`. |
+| `UCI_EngineAbout` | string | version, author, license, project page | – | Information about SiCE that a GUI can show. Read-only: setting it has no effect. |
 | `RandomSeed` | spin | 0 | 0–2147483647 | 0 = new random seed per game; otherwise fixed seed for all random decisions (reproducible tests). |
 | `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
 | `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
@@ -550,7 +555,11 @@ up to 7 pieces) via Fathom. Several folders are separated by `:` (macOS, Linux) 
 - **Controlling the probes** (useful on slow drives): `SyzygyProbeLimit` caps the number of
   pieces (e.g. 5 to use only the 5-piece tables of a 6-piece set). `SyzygyProbeDepth` lets the
   search probe positions with as many pieces as the largest usable table only at that remaining
-  depth or more; smaller endgames are always probed. `Syzygy50MoveRule` off treats wins that
+  depth or more; smaller endgames are always probed. For tables on a hard disk set
+  `SyzygyProbeDepth` to 8: this is what Komodo calls "Smart Syzygy". The many probes at low depth
+  then go only to the smaller tables, which are small enough to stay in memory, and the large
+  tables are read much less often. 100 keeps them out of the search almost completely. On an SSD
+  keep the default 1. The root is always probed. `Syzygy50MoveRule` off treats wins that
   need more than 50 moves (cursed wins) as wins, for games without the 50-move rule.
 - **Swindle mode** (`Swindle` = true): if the root position is a tablebase draw, SiCE still
   plays only moves that keep the draw, but chooses among them by a normal search without
@@ -800,9 +809,8 @@ Eval (side to move): 14
 book and tablebases. The transposition table and the history are cleared before every position,
 so the node count is the same on every run, platform and `SICE_ARCH` build.
 Your `Hash` setting is restored afterwards. The number is the depth, not the thread count:
-`bench 4` searches to depth 4. To measure the speed with several threads, use a normal search,
-e.g. `setoption name Threads value 4`, `position startpos`, `go movetime 10000`, and read the
-`nps` value of the last `info` line (on an otherwise idle computer).
+`bench 4` searches to depth 4. To measure the speed with several threads, use
+[`speedtest`](#speed-test).
 If `Threads` is set above 1, `bench` prints a line `Note: bench always searches with 1 thread …`
 before the positions as a reminder; the `Nodes:` and `NPS:` lines are unchanged.
 
@@ -816,6 +824,32 @@ Time: 2606
 
 `Nodes` is a fingerprint of the search: every change to search or evaluation changes it.
 `bench` is also the training run of the profile-guided build (`tools/pgo-build.sh`, see README).
+
+## Speed test
+
+`speedtest [seconds]` (UCI mode, console mode or `sice --threads 4 speedtest` on the command
+line) measures how fast SiCE searches with several threads. It searches the 34 positions of
+`bench` twice: first with 1 thread, then with the number of threads set in `Threads`. Each run
+takes `seconds` seconds (1 to 3600, default 10), shared equally by the positions.
+
+```
+Speedtest: 34 positions, 10 s per run, Hash 256 MB
+Threads 1: Nodes 11170847  Time 9525  NPS 1172792
+Threads 4: Nodes 45143406  Time 9532  NPS 4735984
+Speedup: 4.04
+NPS: 4735984
+```
+
+`Speedup` is the `NPS` of the second run divided by that of the first. The last line is the
+`NPS` with all threads.
+
+- With `Threads` = 1 there is only one run and a note instead of `Speedup`.
+- The hash table has 256 MB, or your `Hash` setting if that is larger. Both runs start with an
+  empty table. Your setting is restored afterwards; the contents of the table are lost.
+- SiCE always searches at full strength, without book, tablebases and bitbases.
+- Run it on an otherwise idle computer. The numbers differ by several percent from run to run,
+  so `Speedup` can come out slightly above the number of threads. Unlike `bench`, the node
+  counts are not reproducible.
 
 ## EPD test suites
 
@@ -1048,7 +1082,7 @@ same as in UCI mode.
 
 - `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`, `draw`,
   `analyze`, `memory`, `smp`, `egt="syzygy"`, variants `normal` and `fischerandom`) and one
-  `feature option=…` per UCI option, so the GUI can show the engine settings.
+  `feature option=…` per UCI option (without `UCI_EngineAbout`), so the GUI can show the engine settings.
 - Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
   moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
   `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`

@@ -50,6 +50,7 @@ class Engine {
     void cmdPrint(bool flipped, bool unicode);
     void cmdEval();
     void cmdBench(int depth);
+    int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments
     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.
     bool cmdEpd(const std::vector<std::string>& tok);
     int cmdMakeBook(const std::vector<std::string>& tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments
@@ -83,6 +84,8 @@ class Engine {
     // Starts the search for the engine's move (or analysis); with a ponder move (FR-141) a
     // ponder search on the position after that move.
     void xbThink(Move ponderMove = Move(Move::NO_MOVE));
+    // Ends the running search before the input loop returns; abort: also one that would end by itself.
+    void finishSearch(bool abort);
     void xbPonderLoop();           // FR-141: starts ponder searches requested by the move callback
     void xbStop(bool discard);     // stops a running search; discard: no "move" output
     void xbAfterPositionChange();  // restarts analysis or lets the engine move
@@ -96,7 +99,7 @@ class Engine {
         std::int64_t timeMs = -1, otimMs = -1;  // engine's / opponent's clock ("time", "otim")
         bool post = true;
         bool analyze = false;
-        bool ponder = false;     // FR-141: "hard" / "easy"
+        std::atomic<bool> ponder{false};  // FR-141: "hard" / "easy"; the move callback reads it (ME-268)
         bool pondering = false;  // a ponder search on ponderMove runs
         Move ponderMove{Move::NO_MOVE};
     };

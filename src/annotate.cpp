@@ -387,10 +387,7 @@ int Engine::cmdPuzzles(const std::vector<std::string>& tok) {
             Move played(Move::NO_MOVE);
             if (i < g.moves.size()) {
                 played = pos.parseSan(g.moves[i]);
-                if (played == Move::NO_MOVE) {
-                    stopNote = "illegal move " + g.moves[i];
-                    break;
-                }
+                if (played == Move::NO_MOVE) stopNote = "illegal move " + g.moves[i];  // the game ends here
             }
             // Searched as "epd" will see it: without the earlier moves of the game.
             const std::string epd = epdPosition(pos);
