@@ -29,7 +29,7 @@ Abnahmetests nach SPEC (Langläufer, je Gegner 1000 Partien):
 
 Exit-Code: 0 = in Ordnung, 1 = Elo-Ziel verfehlt, 2 = Lauf nicht verwertbar (falsche Version, fehlende Partien, Absturz, Partien ohne Eröffnungsstellung, zu wenige Partien für ein Urteil).
 
-Alle Optionen: `python3 tools/run_match.py --help`. Einstellungen und Stolperfallen: [TOURNAMENT_SETTINGS.md](TOURNAMENT_SETTINGS.md). Belegte Ergebnisse: [OPTIMIZATION_REPORT.md](OPTIMIZATION_REPORT.md).
+Alle Optionen: `python3 tools/run_match.py --help`. Einstellungen und Stolperfallen: [TOURNAMENT_SETTINGS.md](TOURNAMENT_SETTINGS.md). Belegte Ergebnisse: [RESULTS.md](RESULTS.md).
 
 ## Ordner
 
