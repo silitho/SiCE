@@ -129,7 +129,8 @@ class Engine {
     // (Rodent IV formulas); otherwise NpsLimit and EvalBlur come from their options.
     struct Strength {
         bool limited = false;
-        int elo = 2800;        // Elo after the random scatter of +-25
+        int baseElo = 2800;    // UCI_Elo plus the Adaptive Strength offset, before the scatter
+        int elo = 2800;        // Elo after the random scatter of +-25, within 800 to 2800
         std::int64_t nps = 0;  // 0 = no limit
         int blur = 0;
         int bookDepth = 256;   // plies; 256 = unlimited
@@ -150,6 +151,7 @@ class Engine {
     PolyglotBook guideBook_, mainBook_;
     void openBook(PolyglotBook& book, const std::string& name, bool quiet = false);
     bool loadingProfile_ = false;
+    std::string activeProfile_;  // file of the profile in effect, empty without one (ME-216)
 
    public:
     // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book
