@@ -806,6 +806,19 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
   (`fingerprint antihuman games 40`) it draws half as often as the defaults (10 % instead of
   20 %), trades less and sacrifices more. Against engines it is not stronger: 300 games
   against the defaults gave −21 ± 30 Elo.
+- **Endgame profile:** `profiles/endgame.txt` (`Personality` = `Endgame`) seeks trades and
+  simplification: negative keep values (`KeepQueen` −120, `KeepRook` −40, `KeepKnight` and
+  `KeepBishop` −25), less king attack and more weight for passed pawns. In 240 test games
+  against the defaults (4000 nodes per move) the queens were off the board by move 30 in 83 %
+  of the games, compared with about half with the defaults or with `rubinstein`. The trades cost
+  strength: −81 ± 38 Elo in these games. A good sparring partner for endgame practice.
+- **Swindler profile:** `profiles/swindler.txt` (`Personality` = `Swindler`) seeks speculative
+  complications: contempt 40, it keeps its pieces (`KeepQueen` 40, `KeepRook` 10), counts
+  material less (`Material` 88) and values king attack, pawn storms and activity more. In
+  self-play (`fingerprint swindler games 100`) it sacrifices more often than the defaults (4.2
+  instead of 2.6 per 100 plies), trades less (4.5 instead of 6.3) and draws less (11 % instead
+  of 19 %). Against the defaults it scored −29 ± 41 Elo in 240 games. The profile is
+  independent of the option `Swindle`, which only acts in tablebase draws and losses.
 - **Unknown options** (for example `RiskyDepth`) are ignored silently; `Personality` and
   `PersonalityFile` inside a profile are ignored too (no nested profiles).
 - **Faulty lines** are skipped with `info string warning: <file> line <n>: …` (for example a
