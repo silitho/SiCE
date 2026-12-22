@@ -27,6 +27,7 @@ Suche und Bewertung.
 - Puzzle-Export (`puzzles`): Trainingsaufgaben mit einem einzigen guten Zug aus eigenen Partien, als EPD
 - Endspieltraining in der Konsole (`new endgame KBNK`): zufällige gewonnene Stellungen, SiCE verteidigt
 - Stellung in Worten (`explain`): wer besser steht und warum, von der Königssicherheit bis zur schlechtesten Figur (Ausgabe auf Englisch)
+- Gestufte Tipps (`hint 1`, `hint 2`, `hint 3`): erst das Thema, dann die Figur, dann der Zug (Ausgabe auf Englisch)
 - Mattlöser (`go mate <n>`): Proof-Number-Suche, die das Matt gegen jede Verteidigung beweist oder zeigt, dass es in n Zügen keines gibt
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
@@ -203,7 +204,7 @@ Die Datei `sice` als UCI-Engine in der Schach-Oberfläche eintragen. Ohne Argume
 gestartet wartet SiCE still auf eine Eingabe: `uci` startet das UCI-Protokoll, `xboard` das
 XBoard-Protokoll (WinBoard, XBoard), jeder
 andere Befehl (z. B. `new`) den Kommandozeilenmodus zum Spielen ohne GUI, mit Zügen in SAN
-oder UCI, Zugvorschlag (`hint`), Drohung des Gegners (`threat`), Buchzüge der Stellung (`book`), Stellung in Worten (`explain`),
+oder UCI, Zugvorschlag (`hint`, gestuft mit `hint 1` bis `hint 3`), Drohung des Gegners (`threat`), Buchzüge der Stellung (`book`), Stellung in Worten (`explain`),
 Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`), Endspieltraining (`new endgame KRK`), einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
 Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
 speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
