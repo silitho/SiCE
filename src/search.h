@@ -259,6 +259,10 @@ class SearchManager {
     }
     // Called by the main worker after each iteration; returns true if the search should stop.
     bool shouldStopAfterIteration(int depth, Move best, int score);
+    // Time at which a running iteration of this depth is aborted: the hard limit; with NpsLimit and a
+    // clock earlier, near the soft limit, because an iteration can take far longer than planned (ME-260).
+    // Only for the main worker.
+    TimePoint iterationLimit(int depth) const;
     void onIterationBestMove(Move best) { (void)best; }
 
    private:
@@ -284,6 +288,7 @@ class SearchManager {
     int bestStableCount_ = 0;
     int lastMateScore_ = 0;
     int mateStableCount_ = 0;
+    TimePoint softLimit_ = 0;  // ME-260: soft limit for the running iteration, at least the optimum
     // ME-131: score of the last iteration and of the previous search (VALUE_NONE = unknown)
     int prevIterScore_ = VALUE_NONE;
     int prevSearchScore_ = VALUE_NONE;

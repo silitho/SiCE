@@ -336,13 +336,13 @@ void Worker::checkTime() {
             const TimePoint el = mgr_.elapsed();
             if (el >= expected) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(std::min<TimePoint>(5, expected - el)));
-            if (mgr_.timeLimits.active && !mgr_.ponderMode.load() && mgr_.tmElapsed() >= mgr_.timeLimits.maximum)
+            if (mgr_.timeLimits.active && !mgr_.ponderMode.load() && mgr_.tmElapsed() >= mgr_.iterationLimit(rootDepth_))
                 mgr_.stopFlag.store(true);
         }
     }
 
     if (mgr_.ponderMode.load(std::memory_order_relaxed)) return;
-    if (mgr_.timeLimits.active && mgr_.tmElapsed() >= mgr_.timeLimits.maximum) mgr_.stopFlag.store(true);
+    if (mgr_.timeLimits.active && mgr_.tmElapsed() >= mgr_.iterationLimit(rootDepth_)) mgr_.stopFlag.store(true);
 }
 
 void Worker::reportBestLine() {
@@ -1131,7 +1131,6 @@ void SearchManager::wait() {
 }
 
 bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
-    (void)depth;
     // go mate n: stop as soon as a mate in <= n moves is found.
     if (limits.mate > 0 && score >= VALUE_MATE - (2 * limits.mate - 1)) return true;
 
@@ -1167,7 +1166,17 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
     prevIterScore_ = score;
     // The factors above must not undercut Minimum Thinking Time (FR-97, ME-210); the hard limit still wins.
     const TimePoint soft = std::max<TimePoint>(settings.minThinkingTime, static_cast<TimePoint>(timeLimits.optimum * factor));
+    // ME-260: a changed best move earns a running iteration more time, but only from depth 2 on, as
+    // depth 1 has nothing to compare with. A stable one never cuts an iteration short.
+    softLimit_ = depth > 1 ? std::max(timeLimits.optimum, soft) : timeLimits.optimum;
     return tmElapsed() >= std::min<TimePoint>(timeLimits.maximum, soft);
+}
+
+TimePoint SearchManager::iterationLimit(int depth) const {
+    if (depth <= 1 || settings.npsLimit <= 0 || !timeLimits.fromClock || limits.infinite) return timeLimits.maximum;
+    // From depth 5 on an iteration rarely takes much longer than planned. Cutting it at the soft
+    // limit too cost about 70 Elo at 2000 and 2400, so it gets twice that time.
+    return std::min(timeLimits.maximum, depth >= 5 ? 2 * softLimit_ : softLimit_);
 }
 
 void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
@@ -1192,6 +1201,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
     lastBest_ = Move(Move::NO_MOVE);
     bestStableCount_ = mateStableCount_ = lastMateScore_ = 0;
     prevIterScore_ = VALUE_NONE;
+    softLimit_ = timeLimits.optimum;
 
     Move best(Move::NO_MOVE), ponder(Move::NO_MOVE);
     if (moves.empty()) {
