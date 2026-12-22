@@ -1252,6 +1252,15 @@ static bool first_token_is(const std::string& line, const char* word) {
     return !t.empty() && toLower(t[0]) == word;
 }
 
+void Engine::finishSearch(bool abort) {
+    // The lock keeps the ponder starter (XBoard "hard") from starting or joining a search at the same
+    // time: a ponder search started after the check below would never end (ME-268).
+    std::lock_guard<std::mutex> cmd(xbCmdMutex_);
+    if (abort || search_.limits.infinite || search_.ponderMode.load()) search_.stop();
+    search_.wait();
+    xb_.ponder = false;  // a ponder request that is still waiting starts nothing
+}
+
 int Engine::loop(const std::string& firstLine) {
     std::string line = firstLine;
     bool first = true;
@@ -1262,8 +1271,7 @@ int Engine::loop(const std::string& firstLine) {
                 // allowed to finish and print its bestmove, so that piped input such as
                 // "position startpos\ngo depth 5" works without a trailing quit.
                 // Only "go infinite" and pondering are stopped, as they would never end.
-                if (search_.limits.infinite || search_.ponderMode.load()) search_.stop();
-                search_.wait();
+                finishSearch(false);
                 return 0;
             }
         }
@@ -1274,8 +1282,7 @@ int Engine::loop(const std::string& firstLine) {
         if (!xboardMode_ && first_token_is(line, "uci")) uciMode_ = true;
         const bool goOn = xboardMode_ ? xboardCommand(line) : uciMode_ ? uciCommand(line) : consoleCommand(line);
         if (!goOn) {
-            search_.stop();
-            search_.wait();
+            finishSearch(true);
             return 0;
         }
     }
