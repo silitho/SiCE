@@ -12,6 +12,7 @@ namespace sice::sysmem {
 // large pages (needs the "Lock pages in memory" right), elsewhere normal pages.
 // `usedLarge` tells whether large pages were granted. Returns nullptr if out of memory.
 void* allocate(std::size_t bytes, bool largePages, bool* usedLarge);
+// `bytes` must be the size passed to allocate().
 void release(void* p, std::size_t bytes);
 
 // NUMA nodes with processors available to this process (1 on systems without NUMA, macOS).

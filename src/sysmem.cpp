@@ -145,6 +145,11 @@ void* allocate(std::size_t bytes, bool largePages, bool* usedLarge) {
         }
     }
     return VirtualAlloc(nullptr, bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#elif defined(__APPLE__)
+    // Not malloc: it keeps large freed blocks resident, so an old table would still count (NFR-06).
+    (void)largePages;
+    void* p = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    return p == MAP_FAILED ? nullptr : p;
 #else
     std::size_t align = 64;
 #if defined(__linux__)
@@ -166,11 +171,14 @@ void* allocate(std::size_t bytes, bool largePages, bool* usedLarge) {
 }
 
 void release(void* p, std::size_t bytes) {
-    (void)bytes;
     if (!p) return;
-#if defined(_WIN32)
+#if defined(__APPLE__)
+    munmap(p, bytes == 0 ? 64 : bytes);
+#elif defined(_WIN32)
+    (void)bytes;
     VirtualFree(p, 0, MEM_RELEASE);
 #else
+    (void)bytes;
     std::free(p);
 #endif
 }

@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-## Stand: 22.12.2026, SiCE 0.3.30
+## Stand: 22.12.2026, SiCE 0.3.31
 
 Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.2026 gezeigt hat (`build/sice`, `bench` 4491014 Knoten, Syzygy-Tabellen bis 6 Steine). Welche Anforderung welcher Test belegt, steht in [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md), die Bedienung in [README.md](README.md).
 
@@ -8,20 +8,13 @@ Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.202
 
 | | Ergebnis |
 | :-- | :-- |
-| Testskripte (ohne `validation/`) | 118 bestanden, 2 fehlgeschlagen, 9 übersprungen |
-| Einzelprüfungen (ohne vier ältere Skripte, die nicht einzeln zählen) | 780 von 784 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 146 von 214 voll belegt, 31 teilweise, 24 ohne Test |
+| Testskripte (ohne `validation/`) | 120 bestanden, 0 fehlgeschlagen, 9 übersprungen |
+| Einzelprüfungen (ohne vier ältere Skripte, die nicht einzeln zählen) | 783 von 783 bestanden, dazu 17 als übersprungen gemeldet |
+| Anforderungen der SPEC | 149 von 214 voll belegt, 30 teilweise, 24 ohne Test |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien (TIM-09, STR-07, NFR-05, NFR-09, NFR-10) | nicht gespielt, nur mit je 2 Partien ausprobiert |
 
-Zwei Tests schlagen fehl, beide zeigen eine Abweichung von SiCE und keinen Fehler im Test.
-
-## Fehlgeschlagen
-
-| Test | Anforderung | Befund |
-| :-- | :-- | :-- |
-| [features/book/learning/test_ext_43_basic.sh](features/book/learning/test_ext_43_basic.sh) | EXT-43 | Nach zwei Suchen hinter dem Buch und `ucinewgame` muss ein Buchzug gelernt sein. SiCE lernt erst ab drei Suchen, weil die Bewertung der letzten Suche erst beim nächsten `go` gezählt wird. |
-| [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | NFR-06 | Gemessen 86 MB bei `Hash` 16, 150 MB bei 64 und 342 MB bei 256. Erlaubt sind Hash + 64 MB. Unter macOS bleibt der Speicher der vorher angelegten Tabelle beim Prozess, sobald `Hash` gesetzt wird. Auf anderen Systemen ist das nicht gemessen. |
+Kein Test schlägt fehl. Die beiden Abweichungen aus dem Lauf mit 0.3.30 sind in 0.3.31 behoben: Buchlernen zählt jetzt auch die letzte Suche der Partie (EXT-43, ME-201), und eine ersetzte Hashtabelle belegt unter macOS keinen Speicher mehr (NFR-06, ME-202).
 
 ## Testkategorien
 
@@ -33,7 +26,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | **bitbases** | ✅ PASS | EXT-18, EXT-44 | 2 / 0 / 0 | 12 von 12, 1 übersprungen |  |
 | **book** | ✅ PASS | BOK-01 bis BOK-06, BOK-08, EXT-24 | 2 / 0 / 0 | 24 von 24 |  |
 | **book/from_pgn** | ✅ PASS | EXT-24 | 1 / 0 / 0 | 6 von 6 |  |
-| **book/learning** | ❌ FAIL | EXT-43 | 0 / 1 / 0 | 4 von 5 | Fehler in SiCE, siehe oben |
+| **book/learning** | ✅ PASS | EXT-43 | 1 / 0 / 0 | 4 von 4 |  |
 | **chess960** | ✅ PASS | C960-01 bis C960-03, BOK-07 | 4 / 0 / 0 | 15 von 15 |  |
 | **cli** | ✅ PASS | CLI-01 bis CLI-13, ARG-01 bis ARG-10, ERR-01 bis ERR-06, EXT-48, EXT-51 | 23 / 0 / 0 | 192 von 192 | drei ältere Sammeltests zählen ihre Prüfungen nicht einzeln |
 | **draw** | ✅ PASS | DRW-01 bis DRW-05 | 5 / 0 / 0 | 15 von 15 |  |
@@ -44,7 +37,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | **montecarlo** | ✅ PASS | EXT-54 | 1 / 0 / 0 | 7 von 7 |  |
 | **multipv_ponder** | ✅ PASS | SRC-09, UCI-08 | 1 / 0 / 0 | 7 von 7 |  |
 | **perft** | ✅ PASS | NFR-01, TOOL-02 | 1 / 0 / 0 | 10 von 10 | Anhang A bis Tiefe 5 |
-| **performance** | ❌ FAIL | NFR-02, NFR-04 bis NFR-10, SRC-06, SRC-07, EXT-03 | 5 / 1 / 6 | 6 von 9, 1 übersprungen | übersprungen: Partien und das offene Ziel NFR-07 |
+| **performance** | ✅ PASS | NFR-02, NFR-04 bis NFR-10, SRC-06, SRC-07, EXT-03 | 6 / 0 / 6 | 9 von 9, 1 übersprungen | übersprungen: Partien und das offene Ziel NFR-07 |
 | **position_learning** | ✅ PASS | EXT-56 | 1 / 0 / 0 | 3 von 3 |  |
 | **profile** | ✅ PASS | PRF-01 bis PRF-10, EXT-45 | 13 / 0 / 0 | 58 von 58 |  |
 | **search** | ✅ PASS | SRC-01 bis SRC-05, SRC-08, SRC-09, EXT-06, EXT-26, EXT-29 bis EXT-31, EXT-37 | 12 / 0 / 0 | 51 von 51, 6 übersprungen | übersprungen: Selbstspiel mit 300 Partien |
@@ -74,8 +67,8 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | `bench`, bester Wert | 2,29 Mio. Knoten je Sekunde | NFR-02: 1 Mio. ✅, NFR-07 (P2): 3 Mio. noch nicht erreicht |
 | 4 Threads gegen 1 Thread, 10 s | 3,9-fach | NFR-08: 1,5-fach ✅ |
 | WAC, 1 s je Stellung | 286 von 300 (95 %) | NFR-04: 80 % ✅ |
-| Speicher bei `Hash` 16 / 64 / 256 | 86 / 150 / 342 MB | NFR-06: 80 / 128 / 320 MB ❌ |
-| Coverage der funktionalen Tests (`run_full_coverage.sh`) | 83,6 % der Zeilen, 89,0 % der Funktionen | kein Ziel in der SPEC. Ganz ohne Abdeckung: `mcts.cpp` (EXT-09) und `pgngame.cpp` (EXT-63) |
+| Speicher bei `Hash` 16 / 64 / 256 | 22 / 70 / 262 MB | NFR-06: höchstens 80 / 128 / 320 MB ✅ |
+| Coverage der funktionalen Tests (`run_full_coverage.sh`) | 83,6 % der Zeilen, 89,0 % der Funktionen (gemessen mit 0.3.30) | kein Ziel in der SPEC. Ganz ohne Abdeckung: `mcts.cpp` (EXT-09) und `pgngame.cpp` (EXT-63) |
 | Zufällige Befehlszeilen | 10 000 ohne Absturz | ERR-07 ✅ |
 
 ## Nicht geprüft
@@ -98,10 +91,9 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 ## Vorschläge
 
-1. **SiCE korrigieren:** EXT-43 (letzte Suche beim Partieende mitzählen) und NFR-06 (alte Hashtabelle wirklich freigeben).
-2. **SPEC klären:** DRW-05 und EXT-13 verlangen feste Werte, die DynamicContempt (EXT-60) ab Tiefe 5 verändert. Bei EXT-13 kommt mit `go depth 8` `cp 19` statt `cp 30`. Für TIM-04 fehlt ein Grenzwert.
-3. **Fehlende Tests schreiben:** zuerst EXT-12 (gespeicherter Hash), EXT-13, EXT-14, EXT-41, EXT-61 bis EXT-63, TIM-08 und `why` aus EXT-52, dann BLD-01, BLD-02, BLD-04, VER-03 und die übrigen Zeilen mit ⬜ in der Matrix.
-4. **Partien spielen:** TIM-09 zuerst, weil derselbe Lauf auch NFR-03 belegt, dann NFR-05, NFR-09 und STR-07.
-5. **Aufräumen:** über 300 alte CSV-Dateien in `results/` (nicht im Repository), doppelte Startskripte, die überholten Berichte `core/cli/SUMMARY.md` und `core/cli/TEST_RESULTS.md`, die unbenutzte `tools/test_utils.sh`.
-6. **Irreführende Dateinamen ändern:** `test_tim_08_ponderhit.sh` (UCI-08), `test_ext_44_bitbases.sh` (Skill Level), `test_ext_53_personality.sh` (NormalizeEval), `test_fp_01_hash.sh` (Fingerabdruck). Die CI nennt einen Teil davon und muss mitgeändert werden.
-7. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).
+1. **SPEC klären:** Für TIM-04 fehlt ein Grenzwert.
+2. **Fehlende Tests schreiben:** zuerst EXT-12 (gespeicherter Hash), EXT-13, EXT-14, EXT-41, EXT-61 bis EXT-63, TIM-08 und `why` aus EXT-52, dann BLD-01, BLD-02, BLD-04, VER-03 und die übrigen Zeilen mit ⬜ in der Matrix.
+3. **Partien spielen:** TIM-09 zuerst, weil derselbe Lauf auch NFR-03 belegt, dann NFR-05, NFR-09 und STR-07.
+4. **Aufräumen:** über 300 alte CSV-Dateien in `results/` (nicht im Repository), doppelte Startskripte, die überholten Berichte `core/cli/SUMMARY.md` und `core/cli/TEST_RESULTS.md`, die unbenutzte `tools/test_utils.sh`.
+5. **Irreführende Dateinamen ändern:** `test_tim_08_ponderhit.sh` (UCI-08), `test_ext_44_bitbases.sh` (Skill Level), `test_ext_53_personality.sh` (NormalizeEval), `test_fp_01_hash.sh` (Fingerabdruck). Die CI nennt einen Teil davon und muss mitgeändert werden.
+6. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).

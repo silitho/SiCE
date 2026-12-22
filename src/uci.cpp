@@ -403,9 +403,23 @@ void Engine::ensureLearning() {
     learnLoaded_ = true;
 }
 
+// Book learning: counts the score of the last game search, once and only if `side` made it.
+void Engine::countSearchForLearning(int side) {
+    if (!learnPending_ || search_.searching()) return;
+    learnPending_ = false;
+    const auto& rm = search_.lastRootMoves();
+    if (side == lastSearchSide_ && !rm.empty() && rm[0].score != -VALUE_INF)
+        learning_.searchScore(rm[0].score - rm[0].varietyBonus);
+}
+
 void Engine::newGame() {
     // Book learning: a game that ended early still rates its book moves (at least 2 scores).
-    if (learnLoaded_ && options.getBool("BookLearning")) learning_.finishGame();
+    // No further `go` follows, so the last search of the game is counted here.
+    if (learnLoaded_ && options.getBool("BookLearning")) {
+        countSearchForLearning(learnSide_);
+        learning_.finishGame();
+    }
+    learnPending_ = false;
     learning_.newGame();
     ownScores_.clear();
     lastDrawOfferPly_ = -1000;
@@ -740,11 +754,9 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     if (learn) {
         ensureLearning();
         // The score of SiCE's previous game search rates the book moves of this game.
-        const auto& rm = search_.lastRootMoves();
-        const int side = pos_.sideToMove() == Color::BLACK ? 1 : 0;
-        if (lastWasGameSearch_ && side == lastSearchSide_ && !rm.empty() && rm[0].score != -VALUE_INF)
-            learning_.searchScore(rm[0].score - rm[0].varietyBonus);
+        countSearchForLearning(pos_.sideToMove() == Color::BLACK ? 1 : 0);
     }
+    learnPending_ = false;
     const bool gameSearch = !lim.infinite && (lim.clockGiven || lim.movetime > 0);
     positionLearningBeforeSearch(gameSearch);
     adaptStrength();
@@ -754,7 +766,10 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     if (!lim.infinite && !lim.ponder) {
         const Move bm = bookMove();
         if (bm != Move::NO_MOVE) {
-            if (learn && gameSearch) learning_.bookMovePlayed(pos_.key(), bm);
+            if (learn && gameSearch) {
+                learning_.bookMovePlayed(pos_.key(), bm);
+                learnSide_ = lastSearchSide_;
+            }
             if (strength_.limited && lim.clockGiven && options.getBool("SimulateThinkingTime")) {
                 // FR-98: the book move also takes some "thinking" time; the search has only
                 // this move and ends at once, then waits.
@@ -773,6 +788,7 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
         if (lim.movetime > 0) lim.movetime = std::max<TimePoint>(1, lim.movetime - (nowMs() - t0));
     }
     lastWasGameSearch_ = gameSearch;
+    learnPending_ = learn && gameSearch;
     search_.start(pos_, lim, currentSettings());
 }
 
