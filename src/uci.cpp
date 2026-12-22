@@ -289,6 +289,11 @@ void Engine::registerOptions() {
         ratingAdvSet_ = true;
         reportOpponent();
     });
+    // Information about SiCE for the GUI (FR-166, SPEC EXT-79). Read-only: a GUI that sends its stored
+    // options back must not bring in the text of an older version.
+    options.add("UCI_EngineAbout", OptionType::String,
+                "SiCE " SICE_VERSION " by Silitho, license GPL-3, https://github.com/silitho/SiCE")
+        .readOnly = true;
     options.add("RandomSeed", OptionType::Spin, "0", 0, 2147483647, [this](const Option&) { newGame(); });
     options.add("Debug Log File", OptionType::String, "", 0, 0, [info](const Option& o) {
         if (!out::setLogFile(o.value)) info("error: cannot open log file: " + o.value);

@@ -93,6 +93,7 @@ std::vector<std::string> Options::uciLines() const {
 Options::SetResult Options::set(const std::string& name, const std::string& valueIn, bool silent) {
     Option* o = find(name);
     if (!o) return SetResult::Unknown;
+    if (o->readOnly) return SetResult::Ok;
     SetResult res = SetResult::Ok;
     switch (o->type) {
         case OptionType::Spin: {
