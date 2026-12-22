@@ -26,7 +26,7 @@ Suche und Bewertung.
 - PGN-Kommentierung (`annotate`): Bewertung je Zug, Fehler mit besserer Fortsetzung, Zusammenfassung je Seite (mittlerer Verlust, `?` und `??`)
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
-  `SyzygyProbeDepth`, `SyzygyProbeLimit` und `Syzygy50MoveRule`
+  `SyzygyProbeDepth` (weniger Zugriffe auf langsamen Laufwerken), `SyzygyProbeLimit` und `Syzygy50MoveRule`
 - Eingebaute Bitbases für alle Endspiele bis 4 Steine, im Speicher berechnet, ohne Dateien (`Bitbases`)
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert
 - Stilregler `Dynamism`: ein Gewicht für den dynamischen Teil der Bewertung (Mobilität, Königssicherheit, Drohungen, Raum), von ruhigem bis zu aktivem Spiel
@@ -230,6 +230,7 @@ sice [Optionen] [Befehl [Argumente]]
 | Befehl | Wirkung |
 | :-- | :-- |
 | `bench [Tiefe]` | Benchmark (Standardtiefe 13), endet mit `Nodes:`, `NPS:`, `Time:`. |
+| `speedtest [Sekunden]` | Knoten pro Sekunde mit 1 Thread und mit allen Threads (`Threads`) samt Beschleunigung; Standard 10 s je Durchlauf. |
 | `perft <Tiefe> [FEN]`, `divide <Tiefe> [FEN]` | Prüfung des Zuggenerators. |
 | `eval [FEN]` | Statische Bewertung je Term (ohne FEN: Startstellung). |
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |
