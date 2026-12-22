@@ -17,7 +17,7 @@ own search and evaluation.
 | 3. Move generation | `chess-library` + own move ordering | open source | Legal moves only; staged move picker: TT move, good captures (SEE, capture history), killer moves, counter move, quiet moves by history and continuation history, bad captures |
 | 4. Search | `search.cpp` | own code | Principal Variation Search, shared lock-free transposition table, LMR, null move pruning with verification, futility pruning, razoring, extra extensions, singular extensions with multi-cut, ProbCut, internal iterative reduction, correction history, upcoming-repetition detection (cuckoo tables), ttPv, thread voting in Lazy SMP, Syzygy DTZ at the root |
 | 5. Evaluation | `evaluate.cpp` | own code | Syzygy WDL, quiescence search, material, piece-square tables, mobility, king safety, pawn structure, passed pawns, threats, space, outposts, open files, piece patterns, endgame complexity and draw scaling with Rodent-compatible names |
-| Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels |
+| Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels, SPRT matches between two builds |
 
 ## Features
 
@@ -116,6 +116,12 @@ and macOS are built this way; Windows packages are plain Release builds.
 `-DSICE_TUNE=ON` lists the tunable search constants as UCI options, for SPSA tuning with
 OpenBench or `tools/spsa/spsa.py` (see `help.md`, *Tuning the search*). Play with the normal
 build.
+
+### Comparing two builds
+
+`python3 tools/sprt/sprt.py start --new build/sice --base <old build>/sice` plays the new build
+against the old one with fastchess until a statistical test (SPRT) says whether the change is a
+gain (see `help.md`, *Testing a change*).
 
 ### Sanitizer build
 
