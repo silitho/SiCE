@@ -348,7 +348,9 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   `info string adaptive strength: score <cp> elo <elo> (offset <±n>)`. `ucinewgame` starts again
   at `UCI_Elo`. Book moves, analysis (`infinite`) and `depth`/`nodes` searches do not count.
 - **`NpsLimit`:** limits the nodes per second (from root depth 2 on; the search then runs on one
-  thread). **`EvalBlur`:** adds a reproducible offset between −EvalBlur/2 and +EvalBlur/2 to
+  thread). With a clock (`wtime`/`btime`) SiCE then also stops in the middle of a search depth
+  when the planned time is used up, so that weak levels do not burn their clock: without an
+  increment they plan about 1/30 of the remaining time per move. **`EvalBlur`:** adds a reproducible offset between −EvalBlur/2 and +EvalBlur/2 to
   the evaluation, depending on the position and the game seed (`RandomSeed`); `eval` shows it.
 - **`SearchSkill`** (0–10) switches search techniques off from the top, as in Rodent IV:
   below 8 no reverse futility pruning, below 7 no aspiration windows, below 6 no late move
