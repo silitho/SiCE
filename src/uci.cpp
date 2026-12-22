@@ -145,6 +145,7 @@ void Engine::registerOptions() {
     options.add("MultiPV_cp", OptionType::Spin, "0", 0, 10000);
     options.add("FiftyMoveDistance", OptionType::Spin, "50", 5, 50);
     options.add("White Contempt", OptionType::Check, "false");
+    options.add("Detect Fortress", OptionType::Check, "false");  // FR-172, SPEC EXT-74
     options.add("Swindle", OptionType::Check, "false");  // FR-113, SPEC EXT-50
     options.add("Ponder", OptionType::Check, "false");
     options.add("Move Overhead", OptionType::Spin, "50", 0, 5000);
@@ -361,6 +362,7 @@ SearchSettings Engine::currentSettings() const {
     s.fiftyPlies = 2 * static_cast<int>(options.getInt("FiftyMoveDistance"));
     s.whiteContempt = options.getBool("White Contempt");
     s.swindle = options.getBool("Swindle");
+    s.detectFortress = options.getBool("Detect Fortress");
     s.analyseMode = options.getBool("UCI_AnalyseMode");
     // With White Contempt the contempt also stays in analysis (FR-119).
     s.contempt = (options.getBool("UCI_AnalyseMode") && !s.whiteContempt)
