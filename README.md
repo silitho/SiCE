@@ -25,7 +25,7 @@ own search and evaluation.
 - Chess960 (UCI option `UCI_Chess960`)
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games
-- PGN annotation (`annotate`): evaluation per move, mistakes with a better line
+- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
   `SyzygyProbeDepth`, `SyzygyProbeLimit` and `Syzygy50MoveRule`
@@ -230,7 +230,7 @@ sice [options] [command [arguments]]
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Build a Polyglot book from PGN games, weighted by result. |
-| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line. |
+| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end. |
 | `datagen <out> <games> [depth n] [random n] [seed n]` | Self-play training data for the tuner (EPD with result). |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |

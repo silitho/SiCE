@@ -20,6 +20,27 @@ namespace sice {
 namespace {
 
 constexpr std::size_t MAX_BEST_LINE = 8;  // plies of the better line in a variation
+constexpr int LOSS_SCORE_CAP = 1000;      // cp: scores beyond +-10 pawns count as equal for the average loss
+
+// FR-170: what the summary at the end of a game says about one side.
+struct SideStats {
+    int moves = 0;
+    std::int64_t loss = 0;  // cp, sum over all moves
+    int mistakes = 0;       // marked "?"
+    int blunders = 0;       // marked "??"
+
+    void add(int bestScore, int playedScore) {
+        const int best = std::clamp(bestScore, -LOSS_SCORE_CAP, LOSS_SCORE_CAP);
+        const int played = std::clamp(playedScore, -LOSS_SCORE_CAP, LOSS_SCORE_CAP);
+        loss += std::max(0, best - played);
+        ++moves;
+    }
+    std::string text() const {
+        if (moves == 0) return "no moves";
+        return "avg loss " + std::to_string((loss + moves / 2) / moves) + " cp, " + std::to_string(mistakes) + " ?, " +
+               std::to_string(blunders) + " ??";
+    }
+};
 
 // Score from White's view as text with the depth: "+0.35/12"; mates without depth: "-#3".
 std::string whiteScore(int v, Color stm, int depth) {
@@ -90,7 +111,7 @@ std::string number(const Position& p, bool forceBlack) {
 
 }  // namespace
 
-// FR-112, SPEC EXT-25: "annotate <pgn> <out> [time <ms>] [margin <cp>]".
+// FR-112, FR-170, SPEC EXT-25: "annotate <pgn> <out> [time <ms>] [margin <cp>]".
 int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
     const char* usage = "info string error: usage: annotate <pgn> <out> [time <ms>] [margin <cp>]";
     if (tok.size() < 3 || tok.size() % 2 == 0) {
@@ -176,6 +197,7 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
         MoveText text;
         bool needNumber = true;
         int plies = 0, mistakes = 0;
+        SideStats white, black;
         std::string stopNote;
         for (const std::string& san : g.moves) {
             const Move played = pos.parseSan(san);
@@ -201,9 +223,13 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
                 }
             }
             const int loss = scoreOf(best) - playedScore;
+            SideStats& side = stm == Color::WHITE ? white : black;
+            side.add(scoreOf(best), playedScore);
             std::string nag;
             if (best.move != played && loss >= margin) {
-                nag = loss >= 3 * margin ? "$4" : "$2";
+                const bool blunder = loss >= 3 * margin;
+                nag = blunder ? "$4" : "$2";
+                ++(blunder ? side.blunders : side.mistakes);
                 ++mistakes;
             }
             if (!numberText.empty()) text.add(numberText);
@@ -230,12 +256,15 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
             ++plies;
         }
         if (!stopNote.empty()) text.add("{" + stopNote + "}");
+        const std::string summary = "White: " + white.text() + " | Black: " + black.text();
+        if (plies > 0) text.add("{" + summary + "}");
         text.add(result);
         outFile << header << text.finish() << "\n";
         ++annotated;
         totalMistakes += mistakes;
         out::line("info string annotate: game " + std::to_string(gameNo) + " plies " + std::to_string(plies) +
                   " marked " + std::to_string(mistakes) + (stopNote.empty() ? "" : " (" + stopNote + ")"));
+        if (plies > 0) out::line("info string annotate: game " + std::to_string(gameNo) + " " + summary);
     });
 
     search_.setSilent(true);
