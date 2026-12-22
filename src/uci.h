@@ -48,7 +48,9 @@ class Engine {
     // Shared commands (UCI and console mode)
     void cmdPerft(const std::vector<std::string>& tok, bool divide);
     void cmdPrint(bool flipped, bool unicode);
+    EvalTrace traceEval();  // full evaluation of pos_ by term, SiCE playing the side to move
     void cmdEval();
+    void cmdExplain(const std::vector<std::string>& tok);  // FR-174: the position in words
     void cmdBench(int depth);
     int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments
     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.

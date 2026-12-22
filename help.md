@@ -34,6 +34,7 @@ command starts the console mode.
 | `sice perft <depth> [FEN]` | Counts the leaf nodes of the legal move tree (move generator check). Ends with `Nodes: <n>`. |
 | `sice divide <depth> [FEN]` | Like `perft`, plus one line `<move>: <n>` per root move. |
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
+| `sice explain [FEN]` | The position in words (see [The `explain` command](#the-explain-command)); without FEN the start position. |
 | `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
 | `sice annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). Exit code 1 if nothing could be annotated, 2 for invalid arguments. |
 | `sice puzzles <pgn> <out> [time <ms>] [margin <cp>]` | Writes training positions from the games of a PGN file as EPD, see [Puzzles from your games](#puzzles-from-your-games). Exit code 1 if no game could be used, 2 for invalid arguments. |
@@ -121,6 +122,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `force` | SiCE stops moving automatically; you enter the moves of both sides. `go` ends it. |
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
 | `book` | Book moves of the current position from both books with weight and share, see [Opening book](#opening-book). No search, no move is played. |
+| `explain` | Describes the current position in short sentences: who is better and why, see [The `explain` command](#the-explain-command). |
 | `threat` | What the opponent would play if it were their turn, e.g. `Threat: Qxf7# (h5f7), score #1, line Qxf7#`. The score is from the opponent's view (`+` is good for them), the line has up to 8 half-moves. Uses the current `level` and full strength, even with `UCI_LimitStrength`; the game does not change. If you are in check, there is no search, because you must answer the check first. |
 | `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
 | `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
@@ -266,6 +268,7 @@ Extra commands, also in UCI mode:
 | :-- | :-- |
 | `d` / `print` | Board, `Fen: …`, `Key: …` (Polyglot key, 16 hex digits), side to move. |
 | `eval` | Static evaluation of the current position, broken down by term (see below). |
+| `explain` | The current position in words, see [The `explain` command](#the-explain-command). |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check on the current (or given) position. |
 | `bench [depth]` | Benchmark, see [Benchmark](#benchmark). |
 | `speedtest [seconds]` | Nodes per second with 1 thread and with all threads, see [Speed test](#speed-test). |
@@ -879,6 +882,31 @@ Piece values Mg/Eg: P 90/110  N 380/360  B 390/370  R 530/650  Q 1160/1190  (Mat
 Eval (White): 14
 Eval (side to move): 14
 ```
+
+### The `explain` command
+
+`explain` puts the same evaluation into words. It says who is better, then which terms make the
+difference, the heaviest first, and finally the worst piece of each side:
+
+```
+fen r2qr1k1/pp1n1pp1/2p2n1p/3pN3/1b1P4/2NBP3/PPQ2PPP/R4RK1 w - - 0 13
+explain
+White is better (+1.19 without a search).
+White's pieces and pawns stand on better squares (+0.39).
+Black's king on g8 is less safe: two white pieces attack the squares around it (+0.30).
+White's pieces are more mobile: 26 safe squares against 22 (+0.17).
+```
+
+- Values are in pawns from White's point of view: `+` is good for White, `-` for Black.
+- There is no search, so `explain` does not see tactics. A position with a mate in one can be
+  "about equal". Use `hint` for the best move and `threat` for what the opponent wants to do.
+- Terms worth less than 0.15 pawns are left out. The details after the colon (weak pawns, passed
+  pawns, attacked pieces, open files) come from the board; there are at most three per sentence.
+- A safe square is one the piece attacks that no piece of its own side occupies and no enemy pawn
+  attacks. The worst piece is the knight, bishop, rook or queen with the lowest value for
+  square and mobility. It is only named if that value is clearly negative.
+- In drawish endgames a line says how much of the advantage counts, as `Draw scale` in `eval`.
+- If the game is over, only the result is shown. To compare two moves, use `why <move>`.
 
 ## Benchmark
 
