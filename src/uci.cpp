@@ -914,7 +914,7 @@ void Engine::cmdPerft(const std::vector<std::string>& tok, bool divide) {
     while (std::getline(is, l)) out::line(l);
 }
 
-void Engine::cmdEval() {
+EvalTrace Engine::traceEval() {
     // Asymmetric weights (Keep*, Own/Opp*) are applied as if SiCE played the side to move.
     const Color saved = programSide();
     setProgramSide(pos_.sideToMove());
@@ -922,6 +922,11 @@ void Engine::cmdEval() {
     EvalTrace tr;
     evaluate(pos_, tr);
     setProgramSide(saved);
+    return tr;
+}
+
+void Engine::cmdEval() {
+    const EvalTrace tr = traceEval();
     const int blur = evalBlurOffset(pos_.key(), gameSeed_, strength_.blur);
     const int white = tr.total + blur;
     const int stm = pos_.sideToMove() == Color::WHITE ? white : -white;
@@ -1335,6 +1340,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
         return false;
     } else if (cmd == "d" || cmd == "print") cmdPrint(false, false);
     else if (cmd == "eval") cmdEval();
+    else if (cmd == "explain") cmdExplain(tok);
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
@@ -1437,6 +1443,7 @@ const char* const kUsage =
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
     "  divide <depth> [FEN]    perft with one line per root move\n"
     "  eval [FEN]              static evaluation by term (default: start position)\n"
+    "  explain [FEN]           the position in words, from the static evaluation\n"
     "\n"
     "Exit codes: 0 success, 1 command failed, 2 invalid arguments.";
 
@@ -1550,7 +1557,7 @@ int Engine::commandLine(int argc, char** argv) {
         cmd = toLower(args[cmdIndex]);
         tok.assign(args.begin() + static_cast<std::ptrdiff_t>(cmdIndex), args.end());
         tok[0] = cmd;
-        if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "epd" && cmd != "tune" &&
+        if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "explain" && cmd != "epd" && cmd != "tune" &&
             cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
             return argError("unknown command: " + args[cmdIndex]);
         if ((cmd == "perft" || cmd == "divide") && (tok.size() < 2 || !isNumber(tok[1])))
@@ -1628,7 +1635,7 @@ int Engine::commandLine(int argc, char** argv) {
         cmdTune();
         return 0;
     }
-    // eval [FEN]
+    // eval [FEN], explain [FEN]
     if (tok.size() > 1) {
         std::string fen;
         for (std::size_t i = 1; i < tok.size(); ++i) fen += (fen.empty() ? "" : " ") + tok[i];
@@ -1637,7 +1644,8 @@ int Engine::commandLine(int argc, char** argv) {
             return 1;
         }
     }
-    cmdEval();
+    if (cmd == "explain") cmdExplain({cmd});
+    else cmdEval();
     return 0;
 }
 
