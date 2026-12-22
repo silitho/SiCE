@@ -120,3 +120,6 @@ tests/validation/security/results/
 
 # Local scratch files
 scratchpad/
+
+# Python bytecode
+__pycache__/

@@ -12,7 +12,7 @@ fi
 export PATH="$T/tools/fastchess:$PATH"
 for level in 1200 1600 2000; do
     opp=$level; [ $opp -lt 1320 ] && opp=1320   # smallest UCI_Elo of Stockfish
-    printf '#!/bin/bash\n{ echo "setoption name UCI_LimitStrength value true"; echo "setoption name UCI_Elo value %s"; cat; } | "%s"\n' $opp "$SF" > "$TMP/sf$opp"
+    printf '#!/bin/bash\n{ echo "setoption name UCI_LimitStrength value true"; echo "setoption name UCI_Elo value %s"; while IFS= read -r l; do printf "%%s\n" "$l"; [ "$l" = quit ] && break; done; } | "%s"\n' $opp "$SF" > "$TMP/sf$opp"
     chmod +x "$TMP/sf$opp"
     if (cd "$TMP" && python3 "$PROJECT_DIR/tools/elo-calibration/elo_calibrate.py" --sice "$ENGINE" --opponent "Stockfish$opp=$TMP/sf$opp:$opp" \
         --levels $level --games "${1:-200}" --concurrency "${2:-1}" --openings "$T/openings/openings_500.epd" \

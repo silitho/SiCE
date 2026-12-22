@@ -31,6 +31,8 @@ bash tests/performance/test_nfr10_top5_engines.sh 1000 1                # NFR-10
 
 Sie brauchen fastchess, Stockfish und Arasan, siehe [validation/tournaments/README.md](validation/tournaments/README.md).
 
+Selbstspiel mit und ohne ein Merkmal (EXT-26, 29 bis 31, 33 bis 39, 47, 60): `python3 tests/validation/selfplay/selfplay.py [EXT-nn …] --concurrency 4`. Das Skript baut SiCE mit und ohne den Compile-Schalter und spielt je 300 Partien, etwa 25 Minuten je Merkmal mit vier Partien gleichzeitig. Ein abgebrochener Lauf wird beim nächsten Start fortgesetzt.
+
 ## Einstellungen
 
 | Variable | Bedeutung |
@@ -57,7 +59,7 @@ core/        build (schnell) und build/full (baut SiCE mehrfach nach build/check
 features/    annotate bitbases book chess960 epd fingerprint montecarlo position_learning strength swindle syzygy xboard
 tools/       bench, perft, eval, fuzz, spsa, tuner
 performance/ Geschwindigkeit, Speicher, Threads, Taktik, Partien
-validation/  hash security tournaments
+validation/  hash security selfplay tournaments
 data/        Teststellungen, Perft-Werte, Testbücher, WAC (Quellen: data/BOOKS.md)
 lib/         common.sh (Prüffunktionen), uciclient.py (UCI-Client), run.sh (Startskripte), match.sh (Partien), build.sh (Builds für core/build)
 ```
