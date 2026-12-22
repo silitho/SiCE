@@ -62,6 +62,7 @@ class Engine {
     void cmdTune();  // FR-109: tunable search constants for SPSA
     int cmdCheckProfile(const std::vector<std::string>& tok);
     int cmdFingerprint(const std::vector<std::string>& tok);  // FR-131: style fingerprint
+    int cmdPlayerStyle(const std::vector<std::string>& tok);  // FR-176: 0 ok, 1 failed, 2 bad arguments
     int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
