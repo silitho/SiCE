@@ -4,6 +4,7 @@
 
 section "EXT-23"
 py <<'P'
+import sys
 from uciclient import *
 e = Engine(std=False)
 e.send("xboard"); e.send("protover 2"); _, l, ls = e.wait("^feature done=1", 5)
@@ -29,14 +30,25 @@ e.send("usermove e2e4"); _, l, ls = e.wait(r"^ *6 -?\d+ \d+ \d+ ", 15); check("a
 e.send("exit"); e.send("ping 8"); check("exit ends analyze", e.wait("^pong 8$", 5)[1])
 for x in ("new", "variant fischerandom", "force", "setboard bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 2 9", "sd 5", "go"): e.send(x)
 check("variant fischerandom: move", e.wait("^move (O-O|[a-h][1-8][a-h][1-8])", 10)[1])
+# A ping sent as soon as the move is there: pong never overtakes the result (ME-267).
+# All cores are kept busy meanwhile, on a quiet machine the old error never showed.
+load = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(2 * (os.cpu_count() or 4))]
+bad = seen = 0
+for i in range(1000):
+    for x in ("new", "force", "setboard 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "sd 2", "go"): e.send(x)
+    e.wait("^move a1a8", 5); e.send(f"ping {1000 + i}"); _, l, ls = e.wait(f"^pong {1000 + i}$", 5)
+    seen += l is not None; bad += "1-0 {White mates}" not in ls
+for x in load: x.kill(); x.wait()
+check("1000 pings right after the move: the result comes first", seen == 1000 and bad == 0, f"{bad} times pong came first")
 check("quit: exit code 0", e.quit() == 0)
 
-# two instances play a game with 3 s per side
+# Two instances play a game with 3 s + 0.1 s per side. Without an increment only about 30 ms were left at the end
+# of a long game, less than a hiccup of the machine (ME-273).
 en = [Engine(std=False), Engine(std=False)]
 for x in en:
     for c in ("xboard", "protover 2"): x.send(c)
     x.wait("^feature done=1", 5)
-    for c in ("new", "level 0 0:03 0", "force"): x.send(c)
+    for c in ("new", "level 0 0:03 0.1", "force"): x.send(c)
 clock = [3.0, 3.0]; n = 0; result = None; last = None
 while n < 600 and result is None:
     a = en[n % 2]
@@ -46,6 +58,7 @@ while n < 600 and result is None:
     if l is None: result = "no answer"; break
     clock[n % 2] -= t - t0
     if clock[n % 2] <= 0: result = "loss on time"; break
+    clock[n % 2] += 0.1
     if not l.startswith("move "): result = l; break
     last = l[5:]; a.send("force"); a.send("ping 1"); _, _, ls = a.wait("^pong 1", 5)
     r = [x for x in ls if re.match("^(1-0|0-1|1/2-1/2)", x)]
