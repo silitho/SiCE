@@ -13,13 +13,16 @@ eq "same FEN after loading" "$b" "$a"
 eq "force after loading: SiCE does not answer" "$(printf '%s\n' "$out" | grep -c '^SiCE plays:')" 1
 eq "undo goes back to the start" "$(fens "$out" | sed -n 3p)" "$STARTFEN"
 for t in Event Site Date Round White Black Result; do has "tag $t" "$(cat "$F")" "^\[$t \".*\"\]\$"; done
-# the SPEC does not say what the two tags contain without a profile and with full strength
-for t in SiCEProfile SiCEElo; do
-    if grep -q "^\\[$t " "$F"; then pass "tag $t"; else skip "tag $t without profile and strength limit: SPEC unclear"; fi
-done
+hasnt "without profile and strength limit: no SiCEProfile, no SiCEElo" "$(cat "$F")" '^\[(SiCEProfile|SiCEElo) '
 printf '%s\n' "level depth 2" new e4 "savegame $TMP/tal.pgn" | sice --option PersonalityFile=tal.txt --option UCI_LimitStrength=true --option UCI_Elo=1800 >/dev/null 2>&1
 eq "SiCEElo with UCI_Elo 1800" "$(tag "$TMP/tal.pgn" SiCEElo)" 1800
-has "SiCEProfile with tal.txt" "$(tag "$TMP/tal.pgn" SiCEProfile)" 'tal'
+eq "SiCEProfile with tal.txt" "$(tag "$TMP/tal.pgn" SiCEProfile)" tal.txt
+cp "$PROJECT_DIR/profiles/tal.txt" "$TMP/kopie.txt"
+printf '%s\n' "level depth 2" new e4 "savegame $TMP/kopie.pgn" | sice --option "PersonalityFile=$TMP/kopie.txt" >/dev/null 2>&1
+eq "SiCEProfile: file name without the folder" "$(tag "$TMP/kopie.pgn" SiCEProfile)" kopie.txt
+hasnt "profile without strength limit: no SiCEElo" "$(cat "$TMP/kopie.pgn")" '^\[SiCEElo '
+printf '%s\n' "level depth 2" new e4 "savegame $TMP/wahl.pgn" | sice --option Personality=Tal >/dev/null 2>&1
+eq "SiCEProfile with Personality Tal" "$(tag "$TMP/wahl.pgn" SiCEProfile)" tal.txt
 hasnt "normal game: no FEN tag" "$(cat "$F")" '^\[(SetUp|FEN|Variant) '
 has "moves in SAN" "$(cat "$F")" '^1\. e4 [a-hNBRQKO]'
 
