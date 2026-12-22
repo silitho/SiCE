@@ -55,6 +55,7 @@ class Engine {
     bool cmdEpd(const std::vector<std::string>& tok);
     int cmdMakeBook(const std::vector<std::string>& tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments
     int cmdAnnotate(const std::vector<std::string>& tok);  // FR-112: 0 ok, 1 failed, 2 bad arguments
+    int cmdPuzzles(const std::vector<std::string>& tok);   // FR-162: 0 ok, 1 failed, 2 bad arguments
     int cmdDatagen(const std::vector<std::string>& tok);   // FR-74: 0 ok, 1 failed, 2 bad arguments
     void cmdTune();  // FR-109: tunable search constants for SPSA
     int cmdCheckProfile(const std::vector<std::string>& tok);
@@ -196,5 +197,7 @@ class Engine {
 };
 
 std::vector<std::string> tokenize(const std::string& s);
+// The settings for a neutral answer: full strength, one line, no style, no human errors.
+SearchSettings fullStrength(SearchSettings set);
 
 }  // namespace sice

@@ -26,6 +26,7 @@ own search and evaluation.
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games
 - PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
+- Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
   `SyzygyProbeDepth` (fewer accesses on slow drives), `SyzygyProbeLimit` and `Syzygy50MoveRule`
@@ -235,6 +236,7 @@ sice [options] [command [arguments]]
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Build a Polyglot book from PGN games, weighted by result. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end. |
+| `puzzles <pgn> <out> [time ms] [margin cp]` | Training positions from PGN games as EPD with `bm`: turning points where one move is clearly better than all others. |
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Self-play training data for the tuner (EPD with result and search score). `threads` plays several games at the same time; endgames are scored by Syzygy or the built-in bitbases. |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
