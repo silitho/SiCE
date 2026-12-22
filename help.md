@@ -659,7 +659,23 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
   profile on both sides, and prints the numbers side by side: average game length, draw rate,
   captures, exchanges (recaptures), checks, pawn storm moves (pawn advances into the enemy
   half next to the enemy king) and sacrifices (moves that lose material by static exchange)
-  per 100 plies, how often and on which move the sides castled. `<profile>` is a file or a
+  per 100 plies, how often and on which move the sides castled. The last five rows measure
+  aggressiveness with the definitions of the EAS tool (Engine Aggressiveness Statistics) by
+  Stefan Pohl:
+  - *Wins with a sacrifice:* share of the won games in which the winner was behind in material
+    for at least 8 plies, by 1 pawn unit or more (pawn 1, knight and bishop 3, rook 5, queen 9).
+    If only pawns are missing, it takes two pawns, or one pawn for 12 plies.
+  - *Early sacs:* share of these sacrifices that were made early in the game.
+  - *Short wins:* share of the won games that were at least 15 moves shorter than the average.
+  - *Bad draws:* share of the draws, seen from each side, that ended before the endgame or after
+    the side had won material. Draws in which the side itself was behind do not count as bad.
+  - *Average length of won games* in moves.
+
+  The limits for early and short follow from the average length of all won games of both runs
+  and are shown in the table. `-` means that there was no game to count. Use 100 games or more
+  for these rows: with 20 games they rest on a handful of wins and draws. SiCE ends clearly
+  decided games early, so compare the values only with other `fingerprint` runs, not with
+  published EAS lists. `<profile>` is a file or a
   name from `profiles/` with or without `.txt`. The profile that was active before is
   restored afterwards. Progress lines `info string fingerprint: <profile> game <n>/<games>`.
   Example: `sice fingerprint tal games 40`.

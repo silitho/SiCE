@@ -236,7 +236,7 @@ sice [options] [command [arguments]]
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
-| `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) next to the defaults. |
+| `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) and aggressiveness values after the EAS tool (sacrifice wins, early sacrifices, short wins, bad draws, length of won games) next to the defaults. |
 
 Options are applied from left to right, then the command runs and SiCE exits. Without a
 command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,

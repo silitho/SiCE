@@ -237,7 +237,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `tune` | Tunebare Suchkonstanten im SPSA-Format von OpenBench. |
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte-Carlo-Analyse: viele schnelle Selbstspielpartien ab der aktuellen Stellung mit Gewinn-, Remis- und Verlustquote und den häufigsten Fortsetzungen. |
-| `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) neben den Standardwerten. |
+| `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) und Aggressivitätswerte nach dem EAS-Tool (Opfersiege, frühe Opfer, Kurzsiege, unnötige Remis, Länge der Gewinnpartien) neben den Standardwerten. |
 
 Die Optionen werden von links nach rechts ausgeführt, danach läuft der Befehl und SiCE beendet
 sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche kann sie also als
