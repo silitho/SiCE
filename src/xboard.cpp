@@ -60,9 +60,10 @@ void Engine::xbFeatures() {
                     "colors=0 name=0 nps=0 debug=1 memory=1 smp=1 egt=\"syzygy\" exclude=0 pause=0 "
                     "variants=\"normal,fischerandom\" myname=\"SiCE " SICE_VERSION "\"";
     out::line(f);
-    // UCI options as XBoard options; those with an XBoard command of their own are left out.
+    // UCI options as XBoard options; those with an XBoard command of their own
+    // and read-only information (UCI_EngineAbout) are left out.
     for (const Option& o : options.all()) {
-        if (o.hidden) continue;
+        if (o.hidden || o.readOnly) continue;
         const std::string n = o.name;
         if (n == "Hash" || n == "Threads" || n == "SyzygyPath" || n == "Ponder" || n == "UCI_Chess960") continue;
         std::string spec;

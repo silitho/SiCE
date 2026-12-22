@@ -20,6 +20,7 @@ struct Option {
     std::vector<std::string> vars;  // allowed values of a combo option
     std::function<void(const Option&)> onChange;
     bool hidden = false;   // accepted by setoption, not listed by "uci"
+    bool readOnly = false;  // information for the GUI: setoption is accepted but changes nothing
     bool profile = false;  // reset to its default before a personality profile is loaded (PRF-02)
 
     std::int64_t asInt() const;
