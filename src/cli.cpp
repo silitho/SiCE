@@ -109,7 +109,7 @@ static void showHelp() {
         "  perft <d> | divide <d> | bench [d]   tools",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
         "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]   Polyglot book from PGN",
-        "  datagen <out> <games> [depth n] [random n] [seed n]   training data for the tuner",
+        "  datagen <out> <games> [depth n] [random n] [seed n] [threads n]   training data for the tuner",
         "  checkprofile <file>  check a personality profile without loading it",
         "  fingerprint <profile> [games n] [depth n]   style numbers of a profile from self-play",
         "  montecarlo [games n] [depth n]   self-play games from this position: win/draw/loss",

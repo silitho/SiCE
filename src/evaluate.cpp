@@ -1057,7 +1057,7 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     Board b;
     loadBoard(pos, b);
     EData e;
-    const int prog = gProgramSide.load(std::memory_order_relaxed);
+    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
     const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
     const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
 
@@ -1303,7 +1303,7 @@ int evaluate(const Position& pos, EvalCache* cache) {
     int score;
     if (cache) {
         // The asymmetric weights depend on the program side, so it is part of the key.
-        const std::uint64_t key = pos.key() ^ (gProgramSide.load(std::memory_order_relaxed) ? 0xA5A5A5A5DEADBEEFULL : 0);
+        const std::uint64_t key = pos.key() ^ (cache->programSide == Color::BLACK ? 0xA5A5A5A5DEADBEEFULL : 0);
         EvalCache::EvalEntry& ee = cache->evals[key & (EVAL_HASH_SIZE - 1)];
         if (ee.key == key) {
             score = ee.score;

@@ -16,6 +16,7 @@
 #include "evaluate.h"
 #include "position.h"
 #include "timeman.h"
+#include "tt.h"
 
 namespace sice {
 
@@ -166,6 +167,7 @@ class Worker {
     void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
 
     SearchManager& mgr_;
+    TranspositionTable& tt_;
     int id_;
     Position pos_;
     Color rootColor_ = Color::WHITE;
@@ -213,7 +215,9 @@ class Worker {
 
 class SearchManager {
    public:
-    SearchManager();
+    // Uses the shared table TT by default. Searches that run at the same time (datagen, FR-160) have
+    // a manager and a table each; firstThread is the index of the main thread for the NUMA binding.
+    explicit SearchManager(TranspositionTable& tt = TT, int firstThread = 0);
     ~SearchManager();
 
     // Starts a search asynchronously. When it ends, "bestmove" is printed and onDone is called
@@ -249,6 +253,8 @@ class SearchManager {
     bool swindleActive() const { return swindleActive_; }
     int lastDepth() const { return lastDepth_; }
 
+    TranspositionTable& tt() const { return tt_; }
+
     // Shared state read by workers
     SearchLimits limits;
     SearchSettings settings;
@@ -276,6 +282,8 @@ class SearchManager {
    private:
     void run(Position pos, std::function<void(Move, Move)> onDone);
 
+    TranspositionTable& tt_;
+    const int firstThread_;
     std::vector<std::unique_ptr<Worker>> workers_;
     NativeThread mainThread_;  // large stack (deep searches), see nativethread.h
     std::atomic<bool> searching_{false};
