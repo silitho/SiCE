@@ -286,7 +286,7 @@ jobs:
         run: |
           cd tests
           ./tools/tuner/test_ext_28_tuner.sh
-          ./features/bitbases/test_ext_44_bitbases.sh
+          ./features/strength/test_ext_44_skill_level.sh
         timeout-minutes: 10
 
       - name: Run Phase 3 EXT Tests

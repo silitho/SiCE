@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-44 weaker play through MultiPV (Skill Level); the file name is kept for the CI
+# EXT-44 weaker play through MultiPV (Skill Level)
 . "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
 section "EXT-44"

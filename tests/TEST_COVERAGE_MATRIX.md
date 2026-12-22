@@ -80,7 +80,7 @@ Pfade sind relativ zu `tests/`.
 | UCI-05 | Parameter von `go` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-06 | Genau ein legaler `bestmove` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-07 | `stop` innerhalb von 50 bzw. 100 ms | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
-| UCI-08 | `ponderhit` | ✅ | [core/uci/test_multipv_ponder.sh](core/uci/test_multipv_ponder.sh)<br>[core/timing/test_tim_08_ponderhit.sh](core/timing/test_tim_08_ponderhit.sh) |  |
+| UCI-08 | `ponderhit` | ✅ | [core/uci/test_multipv_ponder.sh](core/uci/test_multipv_ponder.sh)<br>[core/uci/test_uci_08_ponderhit.sh](core/uci/test_uci_08_ponderhit.sh) |  |
 | UCI-09 | Kein legaler Zug | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
@@ -101,7 +101,7 @@ Pfade sind relativ zu `tests/`.
 | TIM-05 | `Move Overhead` | ✅ | [core/timing/test_tim_05_move_overhead.sh](core/timing/test_tim_05_move_overhead.sh) |  |
 | TIM-06 | Einziger legaler Zug sofort | ✅ | [core/timing/test_tim_06_single_move.sh](core/timing/test_tim_06_single_move.sh) |  |
 | TIM-07 | Stabiles Matt beendet die Suche | ✅ | [core/timing/test_tim_07_stable_mate.sh](core/timing/test_tim_07_stable_mate.sh) |  |
-| TIM-08 | `SlowMover` | ⬜ |  | `test_tim_08_ponderhit.sh` prüft trotz des Namens UCI-08 |
+| TIM-08 | `SlowMover` | ⬜ |  | Testdatei fehlt |
 | TIM-09 | 1000 Partien ohne Zeitüberschreitung | ⏳ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | Test funktioniert (Probe mit 2 Partien), der Lauf mit 1000 Partien steht aus |
 
 ### Suche (§7)
@@ -274,13 +274,13 @@ Pfade sind relativ zu `tests/`.
 | EXT-04 | ttPv | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-01 |
 | EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/perft/test_perft.sh](core/perft/test_perft.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | Perft und `bench`; Vergleich der NPS mit der Vorversion fehlt |
 | EXT-06 | Taktikmodus und Schalter | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) |  |
-| EXT-07 | Auswahlliste `Personality` | ⚠️ | [features/syzygy/test_ext_42_no_syzygy.sh](features/syzygy/test_ext_42_no_syzygy.sh) | nur die Liste aus `basic.ini`; Auswahl, Liste ohne `basic.ini` und Fehlerfall fehlen |
+| EXT-07 | Auswahlliste `Personality` | ⚠️ | [features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) | nur die Liste aus `basic.ini`; Auswahl, Liste ohne `basic.ini` und Fehlerfall fehlen |
 | EXT-08 | Online-Dienste | ⬜ |  | eigener Build mit `SICE_ONLINE=ON` nötig |
 | EXT-09 | Monte-Carlo-Baumsuche | ⬜ |  |  |
 | EXT-10 | Zeitoptionen | ⬜ |  |  |
 | EXT-11 | Simulierte Bedenkzeit | ⬜ |  |  |
 | EXT-12 | Persistenter Hash | ⬜ |  | `validation/hash/` nimmt eine Datei `test_ext_12*.sh` automatisch auf |
-| EXT-13 | Gegnerabhängiger Contempt | ⬜ |  | Testdatei fehlt, von Hand geprüft: alle vier Werte des AK stimmen |
+| EXT-13 | Gegnerabhängiger Contempt | ⬜ |  | Testdatei fehlt, von Hand geprüft: alle vier Werte der SPEC stimmen |
 | EXT-14 | Armageddon | ⬜ |  |  |
 | EXT-15 | Variety | ⬜ |  |  |
 | EXT-16 | Adaptive Spielstärke | ⬜ |  |  |
@@ -309,9 +309,9 @@ Pfade sind relativ zu `tests/`.
 | EXT-39 | Bullet-Korrektur | ⚠️ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh) | Zeitgrenze geprüft; Selbstspiel nicht wiederholt |
 | EXT-40 | Analysemodus | ✅ | [core/uci/test_ext_40_analyse_mode.sh](core/uci/test_ext_40_analyse_mode.sh) |  |
 | EXT-41 | `UCI_ShowWDL` | ⬜ |  |  |
-| EXT-42 | Restliche Rodent-Optionen | ✅ | [features/syzygy/test_ext_42_no_syzygy.sh](features/syzygy/test_ext_42_no_syzygy.sh) |  |
+| EXT-42 | Restliche Rodent-Optionen | ✅ | [features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
 | EXT-43 | Buch-Lernen | ✅ | [features/book/learning/test_ext_43_basic.sh](features/book/learning/test_ext_43_basic.sh) |  |
-| EXT-44 | Schwächung über `Skill Level` | ✅ | [features/bitbases/test_ext_44_bitbases.sh](features/bitbases/test_ext_44_bitbases.sh) |  |
+| EXT-44 | Schwächung über `Skill Level` | ✅ | [features/strength/test_ext_44_skill_level.sh](features/strength/test_ext_44_skill_level.sh) |  |
 | EXT-45 | Profil-Prüfung | ✅ | [core/profile/test_ext_45_checkprofile.sh](core/profile/test_ext_45_checkprofile.sh)<br>[core/profile/test_prf_12_checkprofile.sh](core/profile/test_prf_12_checkprofile.sh) |  |
 | EXT-46 | Elo-Kalibrierung | ⚠️ | [tools/test_ext_46_elo_calibration.sh](tools/test_ext_46_elo_calibration.sh) | nur `--dry-run`; Bericht mit Tabellen braucht Partien |
 | EXT-47 | Sichere Schachs | ⚠️ | [core/eval/test_ext_47_king_safety.sh](core/eval/test_ext_47_king_safety.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
@@ -319,8 +319,8 @@ Pfade sind relativ zu `tests/`.
 | EXT-49 | Analyseoptionen | ✅ | [core/uci/test_ext_49_analyse_options.sh](core/uci/test_ext_49_analyse_options.sh) |  |
 | EXT-50 | Swindle-Modus | ✅ | [features/swindle/test_ext_50_basic.sh](features/swindle/test_ext_50_basic.sh) | braucht Syzygy-Tabellen |
 | EXT-51 | Vorgabe und Training | ✅ | [core/cli/test_ext_51_odds_training.sh](core/cli/test_ext_51_odds_training.sh) |  |
-| EXT-52 | `why` und `fingerprint` | ⚠️ | [features/fingerprint/test_fp_01_hash.sh](features/fingerprint/test_fp_01_hash.sh) | nur `fingerprint`; `why` fehlt |
-| EXT-53 | `NormalizeEval` | ✅ | [core/uci/test_ext_53_personality.sh](core/uci/test_ext_53_personality.sh) |  |
+| EXT-52 | `why` und `fingerprint` | ⚠️ | [features/fingerprint/test_ext_52_fingerprint.sh](features/fingerprint/test_ext_52_fingerprint.sh) | nur `fingerprint`; `why` fehlt |
+| EXT-53 | `NormalizeEval` | ✅ | [core/uci/test_ext_53_normalize_eval.sh](core/uci/test_ext_53_normalize_eval.sh) |  |
 | EXT-54 | Monte-Carlo-Analyse | ✅ | [features/montecarlo/test_mc_01_basic.sh](features/montecarlo/test_mc_01_basic.sh) |  |
 | EXT-55 | Menschliche Fehler | ✅ | [features/strength/test_ext_55_human_errors.sh](features/strength/test_ext_55_human_errors.sh) |  |
 | EXT-56 | Stellungslernen | ✅ | [features/position_learning/test_ext_56_basic.sh](features/position_learning/test_ext_56_basic.sh) |  |
@@ -361,8 +361,6 @@ Pfade sind relativ zu `tests/`.
 ## Tests ohne eigene SPEC-ID
 
 - [core/cli/test_err_invalid_go.sh](core/cli/test_err_invalid_go.sh) und [core/cli/test_err_no_position.sh](core/cli/test_err_no_position.sh): Robustheit von `go`
-- [core/cli/test_cli_commands_simple.sh](core/cli/test_cli_commands_simple.sh), [core/cli/test_uci_15_unknown_command.sh](core/cli/test_uci_15_unknown_command.sh): überschneiden sich mit CLI-01 bis CLI-13 und UCI-15
-- [performance/test_me91_arasan_200.sh](performance/test_me91_arasan_200.sh), [performance/test_me91_combined_200.sh](performance/test_me91_combined_200.sh): kürzere Fassungen von NFR-10
 
 ## Pflege
 
