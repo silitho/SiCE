@@ -292,6 +292,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `Variety` | spin | 0 | 0–100 cp | Chooses randomly among nearly equal moves at full strength (0 = off). |
 | `UCI_Opponent` | string | `<empty>` | text | Sent by the GUI: `<title> <Elo or none> <computer or human> <name>`. With an Elo, SiCE adjusts its contempt (see *Playing strength and style*). |
 | `UCI_RatingAdv` | spin | 0 | −10000–10000 | Elo advantage of SiCE over the opponent; once set, it is used instead of the Elo in `UCI_Opponent`. |
+| `UCI_EngineAbout` | string | version, author, license, project page | – | Information about SiCE that a GUI can show. Read-only: setting it has no effect. |
 | `RandomSeed` | spin | 0 | 0–2147483647 | 0 = new random seed per game; otherwise fixed seed for all random decisions (reproducible tests). |
 | `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
 | `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
@@ -1050,7 +1051,7 @@ same as in UCI mode.
 
 - `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`, `draw`,
   `analyze`, `memory`, `smp`, `egt="syzygy"`, variants `normal` and `fischerandom`) and one
-  `feature option=…` per UCI option, so the GUI can show the engine settings.
+  `feature option=…` per UCI option (without `UCI_EngineAbout`), so the GUI can show the engine settings.
 - Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
   moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
   `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`

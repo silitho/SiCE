@@ -42,6 +42,7 @@ Suche und Bewertung.
 - Armageddon-Modus (`Armageddon`: Remis zählt für Weiß oder Schwarz als Verlust)
 - Gegnerabhängiger Contempt (`UCI_Opponent`, `UCI_RatingAdv`)
 - Analysemodus ohne Buch und Contempt (`UCI_AnalyseMode`), Gewinn-, Remis- und Verlustquote in der Ausgabe (`UCI_ShowWDL`), kalibrierte Bewertung (`NormalizeEval`: +1.00 = 50 % Gewinnchance), Analyseoptionen `MultiPV_cp`, `FiftyMoveDistance` und `White Contempt`, Hinweis auf eine mögliche Festung (`Detect Fortress`)
+- Version, Autor, Lizenz und Projektseite für die GUI (`UCI_EngineAbout`)
 - Zeitmanagement mit Reserve für sehr kurze Bedenkzeiten (Bullet)
 - Large Pages für die Hashtabelle und NUMA-Bindung der Suchthreads auf großen Rechnern (`Large Pages`, `NumaPolicy`)
 - Persistenter Hash: Hashtabelle speichern und laden (`Hash File`, `Save Hash to File`, `Load Hash from File`, `Never Clear Hash`)
