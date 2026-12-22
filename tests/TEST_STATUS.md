@@ -6,14 +6,14 @@ Dieses Dokument nennt nur Ergebnisse, die ein Lauf auf Michaels Mac am 22.12.202
 
 ## Neue Tests (ME-205 bis ME-209)
 
-28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.32 unter Linux (4 Kerne, Cloud). **Der Lauf auf Michaels Mac steht noch aus**, die Tabellen weiter unten enthalten sie deshalb nicht.
+28 neue Testskripte decken die Lücken, die dieses Dokument bisher nannte. Sie sind aus den Akzeptanzkriterien der SPEC geschrieben, ohne den Code der Engine zu lesen. Gelaufen sind sie am 22.12.2026 mit SiCE 0.3.33 unter Linux (4 Kerne, Cloud). **Der Lauf auf Michaels Mac steht noch aus**, die Tabellen weiter unten enthalten sie deshalb nicht.
 
 | | Ergebnis |
 | :-- | :-- |
-| Testskripte | 24 bestanden, 4 fehlgeschlagen |
-| Einzelprüfungen | 331 von 336 bestanden, dazu 8 als übersprungen gemeldet |
+| Testskripte | 28 bestanden, 0 fehlgeschlagen |
+| Einzelprüfungen | 341 von 341 bestanden, dazu 6 als übersprungen gemeldet |
 
-Die Fehlschläge sind Abweichungen der Engine von der SPEC, die Tests bleiben unverändert:
+Mit 0.3.32 schlugen vier Skripte fehl. Die Abweichungen von der SPEC sind in 0.3.33 behoben:
 
 | Test | Abweichung | Issue |
 | :-- | :-- | :-- |
@@ -22,7 +22,7 @@ Die Fehlschläge sind Abweichungen der Engine von der SPEC, die Tests bleiben un
 | `core/draw/test_ext_13_opponent_contempt.sh` | der Elo-Vorsprung enthält die zufällige Streuung aus STR-02 | ME-215 |
 | `features/strength/test_ext_16_adaptive_strength.sh` | wirksame Elo 2820 statt höchstens 2800 | ME-215 |
 
-Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) stehen in ME-216. Gegenprobe: Mit einem nachgebauten Programm, das nur `uciok`, `readyok` und immer denselben Zug ausgibt, bestand keiner der 21 Tests außerhalb von `core/build`.
+Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Gegenprobe: Mit einem nachgebauten Programm, das nur `uciok`, `readyok` und immer denselben Zug ausgibt, bestand keiner der 21 Tests außerhalb von `core/build`.
 
 ## Zusammenfassung (Lauf auf dem Mac mit 0.3.31)
 
@@ -30,7 +30,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) stehen in ME-216. Gegenprobe:
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | mit den neuen Tests 168 von 214 voll belegt, 29 teilweise, 4 mit fehlschlagendem Test, 2 ohne Test |
+| Anforderungen der SPEC | mit den neuen Tests 173 von 214 voll belegt, 28 teilweise, 2 ohne Test |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien (TIM-09, STR-07, NFR-05, NFR-09, NFR-10) | nicht gespielt, nur mit je 2 Partien ausprobiert |
 

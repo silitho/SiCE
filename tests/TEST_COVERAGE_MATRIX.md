@@ -3,7 +3,7 @@
 ## Stand: 22.12.2026, SiCE 0.3.31
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
-Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31. Die 28 Tests aus ME-205 bis ME-209 sind mit 0.3.32 unter Linux (4 Kerne, Cloud) gelaufen, der Lauf auf dem Mac steht noch aus. Einzelheiten zum Lauf stehen in [TEST_STATUS.md](TEST_STATUS.md).
+Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31. Die 28 Tests aus ME-205 bis ME-209 sind mit 0.3.33 unter Linux (4 Kerne, Cloud) gelaufen, der Lauf auf dem Mac steht noch aus. Einzelheiten zum Lauf stehen in [TEST_STATUS.md](TEST_STATUS.md).
 
 **Legende**
 
@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 5 |  |  | 1 | 4 |  |  | 50 % |
-| EXT | §21 | 68 | 39 | 23 | 4 |  |  | 2 |  | 57 % |
+| EXT | §21 | 68 | 44 | 22 |  |  |  | 2 |  | 64 % |
 | Sonstige | §1, §5, §19 | 9 | 5 | 2 |  |  |  |  | 2 | 55 % |
-| **Gesamt** | | **214** | **168** | **29** | **4** | **2** | **6** | **2** | **3** | **78 %** |
+| **Gesamt** | | **214** | **173** | **28** | **0** | **2** | **6** | **2** | **3** | **80 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -279,11 +279,11 @@ Pfade sind relativ zu `tests/`.
 | EXT-09 | Monte-Carlo-Baumsuche | ✅ | [core/search/test_ext_09_mcts.sh](core/search/test_ext_09_mcts.sh) |  |
 | EXT-10 | Zeitoptionen | ✅ | [core/timing/test_ext_10_time_options.sh](core/timing/test_ext_10_time_options.sh) |  |
 | EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) |  |
-| EXT-12 | Persistenter Hash | ❌ | [validation/hash/test_ext_12_saved_hash.sh](validation/hash/test_ext_12_saved_hash.sh)<br>[validation/hash/test_ext_12_after_bestmove.sh](validation/hash/test_ext_12_after_bestmove.sh) | ME-214: direkt nach `bestmove` wird das Speichern auf einem ausgelasteten Rechner abgelehnt; alles andere besteht |
-| EXT-13 | Gegnerabhängiger Contempt | ❌ | [core/draw/test_ext_13_opponent_contempt.sh](core/draw/test_ext_13_opponent_contempt.sh) | ME-215: der Vorsprung enthält die zufällige Elo-Streuung; alle Werte der SPEC stimmen |
+| EXT-12 | Persistenter Hash | ✅ | [validation/hash/test_ext_12_saved_hash.sh](validation/hash/test_ext_12_saved_hash.sh)<br>[validation/hash/test_ext_12_after_bestmove.sh](validation/hash/test_ext_12_after_bestmove.sh) | |
+| EXT-13 | Gegnerabhängiger Contempt | ✅ | [core/draw/test_ext_13_opponent_contempt.sh](core/draw/test_ext_13_opponent_contempt.sh) | |
 | EXT-14 | Armageddon | ✅ | [core/draw/test_ext_14_armageddon.sh](core/draw/test_ext_14_armageddon.sh) |  |
 | EXT-15 | Variety | ✅ | [features/strength/test_ext_15_variety.sh](features/strength/test_ext_15_variety.sh) |  |
-| EXT-16 | Adaptive Spielstärke | ❌ | [features/strength/test_ext_16_adaptive_strength.sh](features/strength/test_ext_16_adaptive_strength.sh) | ME-215: wirksame Elo 2820 statt höchstens 2800; alles andere besteht |
+| EXT-16 | Adaptive Spielstärke | ✅ | [features/strength/test_ext_16_adaptive_strength.sh](features/strength/test_ext_16_adaptive_strength.sh) | |
 | EXT-17 | Reduzierte Ausgabe | ✅ | [core/uci/test_ext_17_minimal_reporting.sh](core/uci/test_ext_17_minimal_reporting.sh) |  |
 | EXT-18 | Eingebaute Bitbases | ✅ | [features/bitbases/test_bitbases_01_basic.sh](features/bitbases/test_bitbases_01_basic.sh)<br>[features/bitbases/test_ext_18_syzygy_comparison.sh](features/bitbases/test_ext_18_syzygy_comparison.sh) | Vergleich mit Syzygy: 65 Materialverteilungen, 1300 Stellungen |
 | EXT-19 | PGO-Build | ✅ | [core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | auf Linux mit GCC; der Fehlerfall mit Clang ebenfalls |
@@ -328,9 +328,9 @@ Pfade sind relativ zu `tests/`.
 | EXT-58 | Tiefere Suche | ⬜ |  | Compile-Schalter, standardmäßig aus |
 | EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) | Vergleich der vier CI-Builds nur in der CI |
 | EXT-60 | Weitere Suchtechniken | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` |
-| EXT-61 | Aufgeben und Remis | ❌ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | ME-213: XBoard-Option `Can resign=1` wird abgelehnt; alles andere besteht |
+| EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
-| EXT-63 | Partien speichern und laden | ⚠️ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | Tags `SiCEProfile` und `SiCEElo` ohne Profil: SPEC unklar, ME-216 |
+| EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | `bench` und `perft 5`; die `uci`-Zeile zu `PawnValueMg` ist nicht geprüft |
 | EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
 | EXT-66 | Inkrementelle PST-Summen | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | `bench` und `perft 5`; Vergleich von `eval` mit 0.3.25 fehlt |
@@ -353,7 +353,7 @@ Pfade sind relativ zu `tests/`.
 
 ## Offene Punkte
 
-- **Test schlägt fehl:** EXT-12 (ME-214), EXT-13 und EXT-16 (ME-215), EXT-61 (ME-213)
+- **Test schlägt fehl:** keiner
 - **Ziel nicht erreicht oder nicht bestätigt:** TIM-04, NFR-07
 - **Langläufer ausstehend:** TIM-09, STR-07, NFR-03, NFR-05, NFR-09, NFR-10
 - **Kein Test:** EXT-58, EXT-68
