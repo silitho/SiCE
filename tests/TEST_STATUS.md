@@ -30,7 +30,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `features/fingerprint/test_ext_76_aggressiveness.sh` | EXT-76 (ME-263) | 40 Prüfungen, mit 0.3.41 nur unter Linux gelaufen; fand die ungenaue Rundung in der SPEC (ME-264) |
 | `tools/test_ext_78_speedtest.sh` | EXT-78 (ME-271) | 49 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
 | `core/uci/test_ext_79_engine_about.sh` | EXT-79 (ME-272) | 11 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
-| `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert und `--lambda` (ME-255) | 25 Prüfungen, mit 0.3.34 nur unter Linux gelaufen |
+| `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert, `--lambda` (ME-255), `threads` und Tablebases (ME-270) | 42 Prüfungen, mit 0.3.47 nur unter Linux gelaufen |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
 
