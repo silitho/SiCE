@@ -1378,25 +1378,28 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         cv_.wait(lock, [&] { return stopFlag.load() || (!limits.infinite && !ponderMode.load()); });
     }
 
+    std::string bestLine;
     if (!silent_ && !xboard_) {
         if (best == Move::NO_MOVE) {
-            out::line("bestmove 0000");
+            bestLine = "bestmove 0000";
         } else {
             if (settings.taunting && !lastRootMoves_.empty() && !consoleStyle_) {
                 const int v = std::clamp(lastRootMoves_[0].score, -1000, 1000);
                 out::line("info string " + tauntText(v, tauntPrev_, pos.isCapture(best), pos.key() ^ totalNodes()));
                 tauntPrev_ = v;
             }
-            std::string s = "bestmove " + pos.toUciOut(best);
+            bestLine = "bestmove " + pos.toUciOut(best);
             if (ponder != Move::NO_MOVE) {
                 pos.makeMove(best);
-                s += " ponder " + pos.toUciOut(ponder);
+                bestLine += " ponder " + pos.toUciOut(ponder);
                 pos.unmakeMove(best);
             }
-            out::line(s);
         }
     }
+    // The search counts as finished before "bestmove" is sent: the GUI may answer at once, for
+    // example with "Save Hash to File" (ME-214). Nothing below touches the hash or the workers.
     searching_.store(false);
+    if (!bestLine.empty()) out::line(bestLine);
     if (onDone) onDone(best, ponder);
 }
 
