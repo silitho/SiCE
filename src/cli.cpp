@@ -6,6 +6,7 @@
 
 #include "bitbase.h"
 #include "endgame.h"
+#include "explain.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -114,6 +115,7 @@ static void showHelp() {
         "  annotate <pgn> <out> [time ms] [margin cp]   comment the games of a PGN file",
         "  puzzles <pgn> <out> [time ms] [margin cp]    training positions from the games as EPD",
         "  eval                 evaluation of the current position",
+        "  explain              the current position in words: who is better and why",
         "  perft <d> | divide <d> | bench [d]   tools",
         "  speedtest [seconds]  nodes per second with 1 thread and with all threads (Threads)",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
@@ -319,6 +321,21 @@ void Engine::cmdBook() const {
     }
     const std::string off = bookOffReason();
     if (!off.empty()) out::line("SiCE does not use the book here: " + off);
+}
+
+// FR-174: "explain" describes the position in short sentences made from the evaluation terms. It does
+// not search, so tactics are not seen.
+void Engine::cmdExplain(const std::vector<std::string>& tok) {
+    if (tok.size() > 1) {
+        out::line(std::string(uciMode_ ? "info string error: " : "") + "Usage: explain (for a single move: why <move>)");
+        return;
+    }
+    const std::string over = gameResult(pos_);
+    if (!over.empty()) {
+        out::line(over);
+        return;
+    }
+    for (const std::string& l : explainPosition(pos_, traceEval())) out::line(l);
 }
 
 // FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has
@@ -660,6 +677,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         cmdPuzzles(tok);
     } else if (cmd == "help") showHelp();
     else if (cmd == "eval") cmdEval();
+    else if (cmd == "explain") cmdExplain(tok);
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);

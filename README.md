@@ -28,6 +28,7 @@ own search and evaluation.
 - PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
 - Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Endgame training in console mode (`new endgame KBNK`): random won positions, SiCE defends
+- Position in words (`explain`): who is better and why, from king safety to the worst piece
 - Mate solver (`go mate <n>`): proof-number search that proves the mate against every defence, or that there is none in n moves
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
@@ -202,7 +203,7 @@ Add the `sice` binary as a UCI engine in your chess GUI. Started without argumen
 SiCE waits silently for input: `uci` starts the UCI protocol, `xboard` the XBoard protocol
 (WinBoard, XBoard), any other command
 (e.g. `new`) starts the console mode for playing without a GUI, with moves in SAN or UCI,
-move hints (`hint`), the opponent's threat (`threat`), the book moves of the position (`book`), an endless analysis (`analyze`),
+move hints (`hint`), the opponent's threat (`threat`), the book moves of the position (`book`), the position in words (`explain`), an endless analysis (`analyze`),
 odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
 terms make the best move better than another one. Games can be saved to and loaded from PGN
 (`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
