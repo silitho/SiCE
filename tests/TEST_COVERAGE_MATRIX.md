@@ -24,7 +24,7 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Build | §2 | 5 | 3 | 2 |  |  |  |  |  | 60 % |
 | Programmstart | §3 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
-| Zeitmanagement | §6 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
+| Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Suche | §7 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 69 | 52 | 17 |  |  |  |  |  | 75 % |
+| EXT | §21 | 69 | 53 | 16 |  |  |  |  |  | 76 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **215** | **187** | **22** | **0** | **2** | **3** | **0** | **1** | **86 %** |
+| **Gesamt** | | **215** | **189** | **20** | **0** | **2** | **3** | **0** | **1** | **87 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -97,7 +97,7 @@ Pfade sind relativ zu `tests/`.
 | TIM-01 | Feste Grenzen `depth`, `nodes`, `mate`, `movetime`, `infinite` | ✅ | [core/timing/test_tim_01_go_parameters.sh](core/timing/test_tim_01_go_parameters.sh) |  |
 | TIM-02 | Weiches und hartes Zeitlimit | ✅ | [core/timing/test_tim_02_time_limits.sh](core/timing/test_tim_02_time_limits.sh) |  |
 | TIM-03 | `movestogo` | ✅ | [core/timing/test_tim_03_movestogo.sh](core/timing/test_tim_03_movestogo.sh) |  |
-| TIM-04 | SOLL: kürzer bei stabilem, länger bei wechselndem Zug | ⚠️ | [core/timing/test_tim_04_time_adjustment.sh](core/timing/test_tim_04_time_adjustment.sh) | Bei gleichbleibendem besten Zug 523 ms, bei wechselndem 673 ms. Der Hinweis-Test der SPEC (ruhig < taktisch) trifft nicht zu: 685 ms gegen 542 ms, siehe ME-253 |
+| TIM-04 | SOLL: kürzer bei stabilem, länger bei wechselndem Zug | ✅ | [core/timing/test_tim_04_time_adjustment.sh](core/timing/test_tim_04_time_adjustment.sh) | SOLL; mittlere Zeit bei gleichbleibendem besten Zug auf dem Mac 525 ms, bei wechselndem 627 ms |
 | TIM-05 | `Move Overhead` | ✅ | [core/timing/test_tim_05_move_overhead.sh](core/timing/test_tim_05_move_overhead.sh) |  |
 | TIM-06 | Einziger legaler Zug sofort | ✅ | [core/timing/test_tim_06_single_move.sh](core/timing/test_tim_06_single_move.sh) |  |
 | TIM-07 | Stabiles Matt beendet die Suche | ✅ | [core/timing/test_tim_07_stable_mate.sh](core/timing/test_tim_07_stable_mate.sh) |  |
@@ -272,10 +272,10 @@ Pfade sind relativ zu `tests/`.
 | EXT-02 | Weitere Verlängerungen | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | alle drei abschaltbar, `bench` reproduzierbar; Wirkung laut SPEC nur über NFR-05 |
 | EXT-03 | Lazy-SMP-Abstimmung | ✅ | [performance/test_ext03_smp.sh](performance/test_ext03_smp.sh) |  |
 | EXT-04 | ttPv | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-02 |
-| EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/search/test_ext_05_movegen.sh](core/search/test_ext_05_movegen.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | alle legalen Züge an der Wurzel genau einmal, einzige legale Antwort jeder Zugart im Baum gefunden; ob im Baum ein Zug doppelt kommt, ist von außen nicht sichtbar; der NPS-Vergleich mit der Vorversion ist nicht möglich (ME-253) |
+| EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/search/test_ext_05_movegen.sh](core/search/test_ext_05_movegen.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | alle legalen Züge an der Wurzel genau einmal, einzige legale Antwort jeder Zugart im Baum gefunden; ob im Baum ein Zug doppelt kommt, ist von außen nicht sichtbar |
 | EXT-06 | Taktikmodus und Schalter | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) |  |
 | EXT-07 | Auswahlliste `Personality` | ✅ | [core/profile/test_ext_07_personality.sh](core/profile/test_ext_07_personality.sh)<br>[features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
-| EXT-08 | Online-Dienste | ⚠️ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; Antworten der echten Dienste nur mit `SICE_NETWORK=1`, noch nicht gelaufen |
+| EXT-08 | Online-Dienste | ✅ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; mit `SICE_NETWORK=1` auf dem Mac auch die echten Dienste. chessdb.cn antwortete in einem von drei Läufen nicht innerhalb von 1 s, dann sucht SiCE wie verlangt selbst |
 | EXT-09 | Monte-Carlo-Baumsuche | ✅ | [core/search/test_ext_09_mcts.sh](core/search/test_ext_09_mcts.sh) |  |
 | EXT-10 | Zeitoptionen | ✅ | [core/timing/test_ext_10_time_options.sh](core/timing/test_ext_10_time_options.sh) |  |
 | EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) |  |
@@ -345,7 +345,7 @@ Pfade sind relativ zu `tests/`.
 | ZIEL-01 | Klassische UCI-Engine ohne NNUE in C++17 | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh)<br>[core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) |  |
 | ZIEL-02 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | wie STR-01 |
 | ZIEL-03 | Name und Lizenz | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) |  |
-| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) | Typ, Standard und Bereich aus §5; jede weitere Option steht in der SPEC oder in einem Rodent-Profil (ME-253) |
+| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) | Typ, Standard und Bereich aus §5; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |

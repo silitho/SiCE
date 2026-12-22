@@ -58,5 +58,4 @@ for kind in dict.fromkeys(r[0] for r in rows):
 _, _, ls = e.go(B1, "depth 5 searchmoves a1a8"); check("real mate is reported as mate 1", re.search(r"score mate 1\b", infos(ls)[-1]))
 e.quit()
 P
-skip "speed compared with the version before: that version is not in the repository"
 finish
