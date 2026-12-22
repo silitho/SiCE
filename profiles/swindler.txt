@@ -1,0 +1,22 @@
+; SiCE swindler profile (FR-177)
+; Looks for speculative complications: it keeps the pieces on the board, avoids draws, gives
+; material for an attack more easily and values activity higher than a sound structure.
+; Values not listed keep their defaults.
+;
+; Meant for games against people. It takes real risks and is probably a little weaker than the
+; defaults against engines. Antihuman is the sounder choice with the same direction.
+
+setoption name Contempt value 40
+setoption name Material value 88
+setoption name KeepKnight value 5
+setoption name KeepBishop value 5
+setoption name KeepRook value 10
+setoption name KeepQueen value 40
+setoption name OwnAttack value 170
+setoption name OppAttack value 90
+setoption name OwnMobility value 65
+setoption name PiecePressure value 135
+setoption name KingTropism value 50
+setoption name PawnStorm value 140
+setoption name PawnShield value 95
+setoption name Lines value 120
