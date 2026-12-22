@@ -228,6 +228,7 @@ sice [options] [command [arguments]]
 | Command | Effect |
 | :-- | :-- |
 | `bench [depth]` | Benchmark (default depth 13), ends with `Nodes:`, `NPS:`, `Time:`. |
+| `speedtest [seconds]` | Nodes per second with 1 thread and with all threads (`Threads`), and the speedup; default 10 s per run. |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
