@@ -56,92 +56,32 @@ clean-all: clean ## Bereinige alles (inkl. Build- und Test-Verzeichnisse)
 # TEST TARGETS
 # ============================================================================
 
-# Umgebungsvariablen für Tests
-SICE_ENGINE ?= $(ENGINE)
-SICE_PROJECT_DIR ?= $(shell pwd)
+# Die Startskripte in tests/ finden ihre Tests selbst (siehe tests/README.md).
+# Schlägt ein Test fehl, endet make mit einem Fehler.
+SICE_ENGINE ?= $(abspath $(ENGINE))
+SICE_PROJECT_DIR ?= $(CURDIR)
 export SICE_ENGINE
 export SICE_PROJECT_DIR
 
-test: test-functional ## Führe alle Tests aus (schnell)
+.PHONY: test-functional test-performance test-long test-security test-all
 
-test-functional: ## Führe funktionelle Tests aus
-	@echo "\n=========================================="
-	@echo "Running Functional Tests"
-	@echo "==========================================\n"
-	
-	@echo "--- Build Tests ---"
-	@cmake -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DSICE_ARCH=$(SICE_ARCH) >/dev/null 2>&1 && \
-		cmake --build $(BUILD_DIR) --config $(BUILD_TYPE) >/dev/null 2>&1 && \
-		echo "✅ Build successful" || echo "❌ Build failed"
-	
-	@echo ""
-	@echo "--- Perft Tests ---"
-	@(cd tests/perft && ./run_perft_tests.sh) || echo "⚠️  Perft tests skipped/failed"
-	
-	@echo ""
-	@echo "--- UCI Tests ---"
-	@(cd tests/uci && ./test_uci_basic.sh) || echo "⚠️  UCI basic tests skipped/failed"
-	@(cd tests/uci && ./test_uci_complete.sh) || echo "⚠️  UCI complete tests skipped/failed"
-	
-	@echo ""
-	@echo "--- Search Tests ---"
-	@(cd tests/search && ./run_all_src_tests.sh) || echo "⚠️  Search tests skipped/failed"
-	
-	@echo ""
-	@echo "--- CLI Tests ---"
-	@(cd tests/cli && ./run_all_cli_tests.sh) || echo "⚠️  CLI tests skipped/failed"
-	
-	@echo ""
-	@echo "--- Profile Tests ---"
-	@(cd tests/profile && ./run_all_profile_tests.sh) || echo "⚠️  Profile tests skipped/failed"
-	
-	@echo ""
-	@echo "--- Book Tests ---"
-	@(cd tests/book && ./run_all_book_tests.sh) || echo "⚠️  Book tests skipped/failed"
-	
-	@echo ""
-	@echo "--- Syzygy Tests ---"
-	@(cd tests/syzygy && ./run_all_syzygy_tests.sh) || echo "⚠️  Syzygy tests skipped/failed"
-	
-	@echo ""
-	@echo "--- Timing Tests ---"
-	@(cd tests/timing && ./run_all_timing_tests.sh) || echo "⚠️  Timing tests skipped/failed"
+test: test-functional ## Baue und führe die funktionalen Tests aus (etwa 4 Minuten)
 
-test-performance: ## Führe Performance-Tests aus
-	@echo "\n=========================================="
-	@echo "Running Performance Tests"
-	@echo "==========================================\n"
-	
-	@echo "--- NPS Test (NFR-02) ---"
-	@(cd tests/performance && ./test_nfr02_nps.sh) || echo "⚠️  NPS test skipped/failed"
-	
-	@echo ""
-	@echo "--- Determinism Test (SRC-06) ---"
-	@(cd tests/performance && ./test_src06_determinism.sh) || echo "⚠️  Determinism test skipped/failed"
-	
-	@echo ""
-	@echo "--- Memory Test (NFR-06) ---"
-	@(cd tests/performance && ./test_nfr06_memory.sh) || echo "⚠️  Memory test skipped/failed"
+test-functional: build ## Führe die funktionalen Tests aus
+	bash tests/run_tests.sh
 
-test-long: ## Führe Langläufer-Tests aus (dauert länger)
-	@echo "\n=========================================="
-	@echo "Running Long-Running Tests"
-	@echo "==========================================\n"
-	
-	@echo "--- WAC Taktik Test (NFR-04) ---"
-	@(cd tests/performance && ./test_nfr04_wac.sh) || echo "⚠️  WAC test skipped/failed"
-	
-	@echo ""
-	@echo "--- SMP Test (EXT-03) ---"
-	@(cd tests/performance && ./test_ext03_smp.sh) || echo "⚠️  SMP test skipped/failed"
+test-performance: build ## Führe die Tests zu Geschwindigkeit, Speicher und Taktik aus (Rechner unbelastet)
+	bash tests/performance/run_all_performance_tests.sh
 
-test-security: ## Führe Security-Tests aus
-	@echo "\n=========================================="
-	@echo "Running Security Tests"
-	@echo "==========================================\n"
-	@(cd tests/security && ./run_security_tests.sh) || echo "⚠️  Security tests skipped/failed"
+test-long: build ## Führe Zeitmanagement- und Performance-Tests aus (etwa 9 Minuten, Rechner unbelastet)
+	bash tests/run_longrunning_tests.sh
 
-test-all: test test-performance test-long test-security ## Führe ALLE Tests aus
+test-security: build ## Führe die Sicherheitstests aus
+	bash tests/validation/security/run_security_tests.sh
+
+test-all: build ## Führe alle Tests aus, ohne die langen Partien
+	bash tests/run_all_suite_tests.sh
+	bash tests/validation/security/run_security_tests.sh
 
 # ============================================================================
 # TOOL TARGETS
