@@ -36,7 +36,7 @@ command starts the console mode.
 | `sice eval [FEN]` | Static evaluation by term (see [The `eval` command](#the-eval-command)); without FEN the start position. |
 | `sice makebook <pgn> <bin> [plies <n>] [min <n>] [side white\|black\|both]` | Builds a Polyglot book from PGN games, see [Building a book from PGN](#building-a-book-from-pgn). Exit code 1 if nothing could be built, 2 for invalid arguments. |
 | `sice annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). Exit code 1 if nothing could be annotated, 2 for invalid arguments. |
-| `sice datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
+| `sice datagen <out> <games> [depth <n>] [random <plies>] [seed <n>] [threads <n>]` | Self-play training data for the tuner, see [Training data from self-play](#training-data-from-self-play). |
 | `sice checkprofile <file>` | Checks a personality profile without loading it, see [Personality profiles](#personality-profiles). Exit code 0 if it has no problems, 1 otherwise. |
 | `sice fingerprint <profile> [games <n>] [depth <n>] [seed <n>]` | Style fingerprint of a profile from self-play, see [Personality profiles](#personality-profiles). Exit code 0, 1 if the profile is missing, 2 for wrong arguments. |
 | `sice tune` | Prints the tunable search constants in the OpenBench SPSA format, see [Tuning the search](#tuning-the-search-spsa). |
@@ -881,7 +881,7 @@ while it evaluates it, block by block. 3.35 million positions need about 0.7 GB 
 
 ### Training data from self-play
 
-`datagen <out> <games> [depth <n>] [random <plies>] [seed <n>]` (UCI mode, console mode or
+`datagen <out> <games> [depth <n>] [random <plies>] [seed <n>] [threads <n>]` (UCI mode, console mode or
 `sice datagen …`) plays self-play games and writes training data for the tuner:
 
 - Each game starts with `random` (default 8) random legal moves, then both sides search to
@@ -892,14 +892,26 @@ while it evaluates it, block by block. 3.35 million positions need about 0.7 GB 
 - A game ends by the rules (mate, stalemate, 50 moves, repetition, insufficient material),
   after 400 plies (draw) or by adjudication: 4 plies with a score of at least 15 pawns for one
   side (win), or from ply 80 on 12 plies within ±0.10 (draw).
-- The current options apply (`Hash`, `Threads`, evaluation parameters, profile); the built-in
-  bitbases are not used, so that the data is reproducible with `Threads` 1.
+- A game also ends as soon as the tablebases know the result: with `SyzygyPath` set, at the size
+  of the largest table (at most `SyzygyProbeLimit` pieces), otherwise through the built-in
+  bitbases at 3 pieces, or at 4 pieces without pawns. Wins that the 50-move rule prevents count as draws with Syzygy (unless
+  `Syzygy50MoveRule` is off); the bitbases do not know this rule. `SyzygyProbeLimit` 0 and
+  `Bitbases` off switch this off.
+- Without Syzygy, SiCE computes each bitbase when a game first needs it. That takes up to about
+  10 seconds per material and can dominate short runs; use Syzygy or switch `Bitbases` off there.
+  Tables with 4 pieces and pawns would take up to 90 seconds each, so `datagen` does not use them.
+- `threads <n>` (default 1, up to 256) plays n games at the same time. The file is the same for
+  every n. Each of these games has a hash table of `Hash` MB, so n × `Hash` MB are needed.
+- The current options apply (`Hash`, `Threads`, evaluation parameters, profile). `Threads` is the
+  number of search threads per game; leave it at 1, because only then the data is reproducible.
+  The search itself does not use the built-in bitbases.
 - Progress every 10 games: `info string datagen: games <n> positions <n> (+w =d -l)`, at the end
-  `info string datagen: wrote <out> games <n> positions <n> time <ms> ms`. Exit code 1 if the
+  `info string datagen: tablebase results <n> (syzygy <n>, bitbases <n>)` (games that the tables
+  decided) and `info string datagen: wrote <out> games <n> positions <n> time <ms> ms`. Exit code 1 if the
   file cannot be written, 2 for invalid arguments.
 
 ```
-sice datagen data.epd 2000 depth 8
+sice datagen data.epd 2000 depth 8 threads 8 --syzygy /path/to/syzygy
 tuner --data data.epd --out tuned.txt --method adagrad --lambda 0.7
 ```
 

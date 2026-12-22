@@ -500,7 +500,7 @@ Table* generate(int wcode, int bcode) {
 // objects are never destroyed.
 std::mutex& gQueueMutex = *new std::mutex;
 std::condition_variable& gQueueCv = *new std::condition_variable;
-std::condition_variable& gIdleCv = *new std::condition_variable;
+std::condition_variable& gDoneCv = *new std::condition_variable;  // a table was finished
 std::deque<int>& gQueue = *new std::deque<int>;
 bool gBusy = false;
 bool gWorkerStarted = false;
@@ -519,7 +519,7 @@ void workerLoop() {
         }
         lk.lock();
         gBusy = false;
-        if (gQueue.empty()) gIdleCv.notify_all();
+        gDoneCv.notify_all();
     }
 }
 
@@ -574,8 +574,9 @@ void reachable(const std::vector<int>& white, const std::vector<int>& black, std
     }
 }
 
-void schedule(const Position& pos) {
-    if (!gEnabled.load() || pos.pieceCount() > MAX_PIECES + 2) return;
+// Queues the missing tables and returns the materials that `pos` needs.
+std::vector<int> schedule(const Position& pos) {
+    if (!gEnabled.load() || pos.pieceCount() > MAX_PIECES + 2) return {};
     std::vector<int> white, black;
     static constexpr std::pair<PieceType::underlying, int> kinds[] = {
         {PieceType::PAWN, PAWN}, {PieceType::KNIGHT, KNIGHT}, {PieceType::BISHOP, BISHOP},
@@ -598,6 +599,7 @@ void schedule(const Position& pos) {
         if (!queued) gQueue.push_back(id);
     }
     gQueueCv.notify_all();
+    return ids;
 }
 
 }  // namespace
@@ -608,9 +610,13 @@ bool enabled() { return gEnabled.load(); }
 void prepare(const Position& pos) { schedule(pos); }
 
 void prepareAndWait(const Position& pos) {
-    schedule(pos);
+    const std::vector<int> ids = schedule(pos);
+    // Only the tables of this position count: other threads may have queued more (FR-160). An idle
+    // worker ends the wait as well, in case a table could not be computed.
     std::unique_lock<std::mutex> lk(gQueueMutex);
-    gIdleCv.wait(lk, [] { return gQueue.empty() && !gBusy; });
+    gDoneCv.wait(lk, [&] {
+        return (gQueue.empty() && !gBusy) || std::all_of(ids.begin(), ids.end(), [](int id) { return gTables[id].load() != nullptr; });
+    });
 }
 
 int probe(const Position& pos) {
