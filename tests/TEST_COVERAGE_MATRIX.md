@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 77 | 66 | 11 |  |  |  |  |  | 85 % |
+| EXT | §21 | 78 | 67 | 11 |  |  |  |  |  | 85 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **223** | **202** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
+| **Gesamt** | | **224** | **203** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -345,6 +345,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-77 | Option `Dynamism` | ✅ | [core/eval/test_ext_77_dynamism.sh](core/eval/test_ext_77_dynamism.sh) | nur unter Linux gelaufen |
 | EXT-78 | Befehl `speedtest` | ✅ | [tools/test_ext_78_speedtest.sh](tools/test_ext_78_speedtest.sh) | nur unter Linux gelaufen; die Höhe von `Speedup` prüft NFR-08 |
 | EXT-79 | Option `UCI_EngineAbout` | ✅ | [core/uci/test_ext_79_engine_about.sh](core/uci/test_ext_79_engine_about.sh)<br>[features/xboard/test_xboard_01_protocol.sh](features/xboard/test_xboard_01_protocol.sh) | nur unter Linux gelaufen |
+| EXT-80 | Puzzle-Export aus PGN (`puzzles`) | ✅ | [features/puzzles/test_ext_80_puzzles.sh](features/puzzles/test_ext_80_puzzles.sh) | nur unter Linux gelaufen; der Abstand zum zweitbesten Zug ist mit einer zweiten Suche und 100 cp Toleranz geprüft |
 
 ### Sonstige (§1, §5, §19)
 
