@@ -377,8 +377,16 @@ bool Engine::xboardCommandLocked(const std::string& line) {
     if (cmd == "option") {
         const std::string v = rest(1);
         const auto eq = v.find('=');
-        if (eq == std::string::npos) cmdSetOption("setoption name " + v);
-        else cmdSetOption("setoption name " + v.substr(0, eq) + " value " + v.substr(eq + 1));
+        if (eq == std::string::npos) {
+            cmdSetOption("setoption name " + v);
+            return true;
+        }
+        const std::string name = v.substr(0, eq);
+        std::string value = v.substr(eq + 1);
+        // XBoard sends check options as 1 or 0 (ME-213), UCI knows only true and false.
+        const Option* o = options.find(name);
+        if (o && o->type == OptionType::Check && (value == "1" || value == "0")) value = value == "1" ? "true" : "false";
+        cmdSetOption("setoption name " + name + " value " + value);
         return true;
     }
     if (cmd == "setboard") {
