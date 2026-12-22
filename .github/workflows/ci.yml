@@ -12,22 +12,20 @@ name: SiCE CI
 # - test-coverage: Code coverage reporting (gcov/lcov) [optional]
 # - release: GitHub release automation
 
+# Started by hand only (GitHub: Actions, SiCE CI, Run workflow), to save Actions minutes.
+# For a release, choose the v* tag as the ref to run on.
 on:
-  push:
-    branches: ["**"]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
     inputs:
       run_all_tests:
-        description: 'Run all tests including long-running performance tests'
+        description: 'Also run performance and long-running tests'
         required: false
         default: false
         type: boolean
       run_fuzz_tests:
         description: 'Run fuzz tests (5000 commands)'
         required: false
-        default: false
+        default: true
         type: boolean
       run_ext_tests:
         description: 'Run EXT feature tests'
@@ -245,7 +243,7 @@ jobs:
     name: EXT Feature Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: inputs.run_ext_tests
 
     steps:
       - name: Checkout repository
@@ -320,7 +318,6 @@ jobs:
     name: Security Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout repository
@@ -360,7 +357,7 @@ jobs:
     name: Fuzz Testing (ERR-07)
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: inputs.run_fuzz_tests
 
     steps:
       - name: Checkout repository
@@ -400,7 +397,7 @@ jobs:
     name: Performance Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.run_all_tests == 'true')
+    if: inputs.run_all_tests
 
     steps:
       - name: Checkout repository
@@ -456,7 +453,7 @@ jobs:
     name: Long-Running Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && inputs.run_all_tests == 'true'
+    if: inputs.run_all_tests
 
     steps:
       - name: Checkout repository
@@ -499,7 +496,7 @@ jobs:
   test-coverage:
     name: Code Coverage Analysis
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && inputs.run_coverage == 'true'
+    if: inputs.run_coverage
 
     steps:
       - name: Checkout repository
@@ -550,7 +547,6 @@ jobs:
     name: Valgrind Memory Tests
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout repository

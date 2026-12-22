@@ -239,16 +239,16 @@ Exit-Codes: 0 Erfolg, 1 Befehl fehlgeschlagen, 2 ungültiger Aufruf.
 
 ## Automatische Builds
 
-Der GitHub-Actions-Workflow `.github/workflows/ci.yml` baut SiCE bei jedem Push und Pull
-Request für Linux
+Der GitHub-Actions-Workflow `.github/workflows/ci.yml` wird von Hand gestartet. Er baut SiCE für Linux
 (`x86-64-avx2` und `generic`), macOS (`apple-silicon`) und Windows (`x86-64-avx2`), führt
 `perft 5` und `bench` aus und prüft, dass die Bench-Signatur auf allen Plattformen gleich ist.
 Jeder Build bleibt als Download erhalten (Programm, Profile und Dokumentation). Bei einem Tag
 `v*` werden die vier Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
-Der Workflow läuft bei jedem Push, bei Pull Requests, bei Tags `v*` und von Hand (GitHub,
-*Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tests` nimmt die Langläufer mit).
+Der Workflow startet nie von selbst, auch nicht bei Push, Pull Request oder Tag. Gestartet wird er
+auf GitHub unter *Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tests` nimmt
+Performance-Tests und Langläufer mit. Für ein Release wählst du dort statt eines Branches das Tag `v*`.
 Seine Stufen:
 
 1. **Build** auf den vier Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
@@ -256,8 +256,8 @@ Seine Stufen:
 3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.
 4. **Weitere Tests:** Security- und Windows-Tests; Performance (NPS, Determinismus, Speicher)
-   auf `main` oder auf Wunsch; Langläufer nur auf Wunsch.
-5. **Release:** Nur bei einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
+   und Langläufer nur auf Wunsch.
+5. **Release:** Nur beim Start auf einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
 
 Lokal listet `make -f Makefile.qa help` Kurzbefehle zum Bauen und für die Testsuiten
 (zum Beispiel `make -f Makefile.qa test`).
