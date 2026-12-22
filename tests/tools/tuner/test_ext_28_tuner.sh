@@ -12,6 +12,35 @@ sice datagen "$TMP/d2.epd" 10 depth 5 > /dev/null 2>&1
 ok "the same seed gives the same file" cmp -s "$TMP/d.epd" "$TMP/d2.epd"
 sice datagen "$TMP/x.epd" x > /dev/null 2>&1; eq "datagen d.epd x: exit code" "$?" "2"
 ok "scores of both signs" test "$(grep -c 'ce -' "$TMP/d.epd")" -gt 0 -a "$(grep -c 'ce [1-9]' "$TMP/d.epd")" -gt 0
+section "EXT-28  datagen with threads and tablebases (FR-160)"
+# gen <name> <programme options> -- <datagen arguments> : file $TMP/<name>.epd, messages $TMP/<name>.txt, RC
+gen() { local f="$TMP/$1" o=(); shift; while [ "$1" != -- ]; do o+=("$1"); shift; done; shift
+    LIMIT=300 sice ${o[@]+"${o[@]}"} datagen "$f.epd" "$@" > "$f.txt" 2>&1; RC=$?; }
+tb() { sed -nE "s/^info string datagen: tablebase results ([0-9]+) \\(syzygy ([0-9]+), bitbases ([0-9]+)\\)\$/\\$2/p" "$TMP/$1.txt"; }
+# few <file> <pieces> : positions with at most this many pieces, halfmove clock 0 and no castling right
+few() { awk -v m="$2" '{b=$1; gsub(/[^A-Za-z]/, "", b)} length(b) <= m && $3 == "-" && $5 == 0 {n++} END {print n + 0}' "$TMP/$1.epd"; }
+gen plain --option Bitbases=false -- 100 depth 3
+eq "no tables: exit code" "$RC" 0; eq "no tables: tablebase results 0" "$(tb plain 1) $(tb plain 2) $(tb plain 3)" "0 0 0"
+ok "the message comes directly before the last line" test "$(tail -2 "$TMP/plain.txt" | head -1 | cut -d' ' -f1-5)" = "info string datagen: tablebase results"
+small="$(few plain 4)"; ok "no tables: positions with 4 pieces or fewer occur ($small)" test "$small" -gt 0
+gen plain4 --option Bitbases=false -- 100 depth 3 threads 4; eq "threads 4: exit code" "$RC" 0
+ok "threads 4: same file" cmp "$TMP/plain.epd" "$TMP/plain4.epd"
+gen bad -- 1 depth 1 threads x; eq "threads x: exit code" "$RC" 2
+gen bit -- 20 depth 3 threads 4; eq "bitbases: exit code" "$RC" 0
+ok "bitbases: results ($(tb bit 3)), none by Syzygy" test "$(tb bit 3)" -gt 0 -a "$(tb bit 2)" = 0 -a "$(tb bit 1)" = "$(tb bit 3)"
+eq "bitbases: no position with 4 pieces or fewer" "$(few bit 4)" 0
+if need_syzygy "datagen with Syzygy"; then
+    max="$(ls "$SYZYGY" | sed -nE 's/^([KQRBNP]+)v([KQRBNP]+)\.rtbw$/\1\2/p' | awk '{if (length($1) > m) m = length($1)} END {print m}')"
+    for t in 1 4; do gen syz$t --option Bitbases=false --option "SyzygyPath=$SYZYGY" -- 100 depth 3 threads $t; eq "Syzygy, threads $t: exit code" "$RC" 0; done
+    ok "Syzygy: results ($(tb syz1 2)), none by bitbases" test "$(tb syz1 2)" -gt 0 -a "$(tb syz1 3)" = 0
+    eq "Syzygy: no position with $max pieces or fewer, clock 0, no castling right" "$(few syz1 "$max")" 0
+    ok "Syzygy: threads 4 gives the same file" cmp "$TMP/syz1.epd" "$TMP/syz4.epd"
+    gen lim --option Bitbases=false --option "SyzygyPath=$SYZYGY" --option SyzygyProbeLimit=3 -- 100 depth 3 threads 4
+    ok "SyzygyProbeLimit 3: positions with 4 pieces are back, none with 3" test "$(few lim 4)" -gt 0 -a "$(few lim 3)" = 0
+    gen lim0 --option Bitbases=false --option "SyzygyPath=$SYZYGY" --option SyzygyProbeLimit=0 -- 100 depth 3 threads 4
+    ok "SyzygyProbeLimit 0: same file as without tables" cmp "$TMP/lim0.epd" "$TMP/plain.epd"
+fi
+
 section "EXT-28  tuner --method adagrad"
 if [ ! -x "$T" ]; then skip "no tuner next to SiCE (cmake --build build --target tuner)"; finish; fi
 out="$("$T" --data "$TMP/d.epd" --out "$TMP/t.txt" --method adagrad --iterations 3 2>&1)"; eq "exit code" "$?" "0"
