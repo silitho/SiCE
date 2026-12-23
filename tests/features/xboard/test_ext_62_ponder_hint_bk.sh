@@ -50,7 +50,9 @@ e.quit()
 e, l = start("hard"); time.sleep(0.7); h = hint(e)
 other = "a2a3" if h not in ("a3", "a2a3") else "h2h3"
 l, d, _ = answer(e, other)
-check("other move: new search from depth 1", l and l.startswith("move ") and d and d[0] == 1, f"{other}, depths {d[:4]}, {l}")
+# pondering goes on until SiCE has read the move, so lines of the old search may come first: their depths go on rising
+old, new = (d[:d.index(1)], d[d.index(1):]) if 1 in d else (d, [])
+check("other move: new search from depth 1", l and l.startswith("move ") and new and old == sorted(old) and new == sorted(new), f"{other}, depths {d[:6]}, {l}")
 e.quit()
 
 e, l = start("easy"); time.sleep(0.7); h = hint(e)
