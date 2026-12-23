@@ -163,7 +163,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 - **Partien:** NFR-09 (kein eigener Lauf). Startbefehle in [README.md](README.md).
 - **Valgrind:** auf diesem Mac nicht vorhanden, der Test meldet sich als übersprungen.
-- **CI:** nicht gestartet, das Kontingent von GitHub Actions ist aufgebraucht. Die geänderten Skripte sind dort noch nicht gelaufen.
+- **CI:** `core/build/test_ext_68_ci_workflow.sh` prüft, was die Workflow-Datei zusagt, und spielt den Job *All checks passed* mit erfundenen Ergebnissen durch (ME-307). Ob ein Lauf auf GitHub Actions gelingt, zeigt nur GitHub selbst.
 
 ## Was am 22.12.2026 geändert wurde (ME-200)
 
