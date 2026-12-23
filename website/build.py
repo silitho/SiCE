@@ -123,7 +123,7 @@ def nav(page, switch):
             '<text x="24" y="35" text-anchor="middle" font-size="30" font-weight="800" font-family="system-ui,sans-serif" fill="#20282d">Si</text></svg>')
     items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
     links = ''.join(f'<a href="{{{{u:{k}}}}}"{" aria-current=page" if k == page else ""}>{two(a, b)}</a>' for k, a, b in items)
-    return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}{SOCIAL}{switch}</nav>'
+    return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}{switch}</nav>'
 
 
 def fill(name, frag, switch):
