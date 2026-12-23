@@ -64,6 +64,7 @@ struct SearchSettings {
     bool swindle = false;        // Swindle (FR-113): in TB draws and losses search without TB below the root
     bool analyseMode = false;    // UCI_AnalyseMode: Swindle stays off in analysis
     bool detectFortress = false;  // Detect Fortress (FR-172): hint in analysis, the search stays the same
+    bool avoidRepetitions = false;  // Avoid Repetitions (FR-180): in analysis the winning side makes progress
     bool showWdl = false;  // UCI_ShowWDL (FR-54)
     bool normalizeEval = false;  // NormalizeEval (FR-117): +1.00 = 50 % win chance in the output
     bool printPv = true;   // PrintPv (Rodent, FR-56): info lines with the PV
@@ -165,6 +166,12 @@ class Worker {
     void reportXboard(int depth, int alpha, int beta, int onlyIdx);
     bool fortressWanted() const;
     void checkFortress(int depth);
+    // Avoid Repetitions (FR-180, SPEC EXT-89)
+    void chooseProgressSide();
+    bool returnsToEarlierSetup(int ply);
+    static Key progressKey(int side) { return side < 0 ? 0 : side == 0 ? 0x6A09E667F3BCC908ULL : 0xBB67AE8584CAA73BULL; }
+    // The scores depend on the option, so these searches have hash entries of their own.
+    Key ttKey() const { return pos_.key() ^ progressKey(progressSide_); }
     void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
 
     SearchManager& mgr_;
@@ -212,6 +219,12 @@ class Worker {
     std::vector<int> fortressScores_;
     int fortressFrom_ = 1;
     int fortressHint_ = VALUE_NONE;
+    // Avoid Repetitions (FR-180): the winning side (0 White, 1 Black, -1 = option not active), whether
+    // it was given up in this search, and the setup of that side's pieces at each ply of the path
+    int progressSide_ = -1;
+    bool progressGivenUp_ = false;
+    std::uint64_t setupKey_[MAX_PLY + 4];
+    bool setupInCheck_[MAX_PLY + 4];
 };
 
 class SearchManager {

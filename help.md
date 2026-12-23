@@ -338,6 +338,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `FiftyMoveDistance` | spin | 50 | 5–50 | For analysis: the search treats a position as drawn after this many moves without capture or pawn move (50 = the normal rule). Shows early which advantages cannot be converted. |
 | `White Contempt` | check | false | – | `Contempt` counts from White's point of view instead of SiCE's side, so the evaluation does not jump between the moves of an analysis. It then also applies with `UCI_AnalyseMode`. |
 | `Detect Fortress` | check | false | – | For analysis: reports when an advantage can probably not be won because the defender has a fortress (see *Search output*). Search and evaluation stay the same. |
+| `Avoid Repetitions` | check | false | – | For analysis: in a won position the winning side does not move its pieces to and fro in the lines (see *Search output*). Can miss triangulation, so do not use it for pawn endings. |
 | `Ponder` | check | false | – | Tells the GUI that SiCE can ponder. |
 | `Can resign` | check | false | – | In console and XBoard mode SiCE resigns when its last three searches all scored at or below −`Resign threshold`. In UCI mode the GUI decides. |
 | `Resign threshold` | spin | 700 | 100–10000 cp | Score for `Can resign`. |
@@ -1336,6 +1337,22 @@ very long plan can look like a fortress, and a fortress with a moving score is m
 position is already in the hash table from an earlier analysis, only depths beyond that one
 count, so the hint comes later. There is no hint when the tablebases or bitbases know the
 result, with `Use MCTS`, or in XBoard mode.
+
+**`Avoid Repetitions`** (default false) makes the lines in won positions easier to read. It works
+only in analysis (`go infinite`, `UCI_AnalyseMode`, the console command `analyze` and XBoard's
+`analyze`). SiCE always counts a repeated position as a draw, but the winning side can still move
+to and fro while the opponent makes waiting moves. With this option, as soon as one side is at
+least 1.5 pawns ahead, a move that brings all pieces of that side back to an earlier setup of the
+line counts as a draw as well, so SiCE looks for a line that makes progress. Captures and pawn
+moves start the count anew, and moves out of check are exempt.
+
+The restriction can hide a win that needs such a manoeuvre, above all triangulation in pawn
+endings (the king loses a move by walking in a triangle). If the lead drops below 0.75 pawns, SiCE
+gives the restriction up for the rest of the search. That does not catch every case: the score can
+stay high while SiCE misses the best move, or a slower win is shown. In pawn endings leave the
+option off, and check a surprising result without it. The scores also differ a little, and the
+analysis does not share hash entries with searches without the option while the restriction is
+active. There is no effect with `Use MCTS`.
 
 **`Minimal Reporting`** (default 0) reduces the output for slow GUIs and tournament servers:
 `info` lines (including `currmove`) for depths below the value are not printed. Before

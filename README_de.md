@@ -47,7 +47,7 @@ Suche und Bewertung.
 - Stellungslernen (`PositionLearning`): Stellungen, in denen SiCEs Bewertung abfiel, werden gespeichert und in späteren Partien gemieden
 - Armageddon-Modus (`Armageddon`: Remis zählt für Weiß oder Schwarz als Verlust)
 - Gegnerabhängiger Contempt (`UCI_Opponent`, `UCI_RatingAdv`)
-- Analysemodus ohne Buch und Contempt (`UCI_AnalyseMode`), Gewinn-, Remis- und Verlustquote in der Ausgabe (`UCI_ShowWDL`), kalibrierte Bewertung (`NormalizeEval`: +1.00 = 50 % Gewinnchance), Analyseoptionen `MultiPV_cp`, `FiftyMoveDistance` und `White Contempt`, Hinweis auf eine mögliche Festung (`Detect Fortress`)
+- Analysemodus ohne Buch und Contempt (`UCI_AnalyseMode`), Gewinn-, Remis- und Verlustquote in der Ausgabe (`UCI_ShowWDL`), kalibrierte Bewertung (`NormalizeEval`: +1.00 = 50 % Gewinnchance), Analyseoptionen `MultiPV_cp`, `FiftyMoveDistance` und `White Contempt`, Hinweis auf eine mögliche Festung (`Detect Fortress`), Varianten ohne Hin- und Herziehen in gewonnenen Stellungen (`Avoid Repetitions`)
 - Version, Autor, Lizenz und Projektseite für die GUI (`UCI_EngineAbout`)
 - Zeitmanagement mit Reserve für sehr kurze Bedenkzeiten (Bullet)
 - Large Pages für die Hashtabelle und NUMA-Bindung der Suchthreads auf großen Rechnern (`Large Pages`, `NumaPolicy`)
@@ -302,7 +302,7 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 | Playing strength and style | Spielstärke und Stil: `UCI_Elo`, `Skill Level`, menschliche Fehler, `Contempt`, `Dynamism`, `Variety` und weitere |
 | Opponent, opening book, position learning | Angaben zum Gegner, Buchdateien und Buchauswahl, Lerndateien |
 | Endgame tablebases, online services | `SyzygyPath` und Abfrage, eingebaute Bitbases, Online-Abfragen (nur mit `SICE_ONLINE`) |
-| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, Chess960, Ausgabeformat, Protokolldatei |
+| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, `Avoid Repetitions`, Chess960, Ausgabeformat, Protokolldatei |
 | Search | Reduktionen, Null Move, Monte-Carlo-Baumsuche |
 | Evaluation parameters | Figurenwerte, Gewichte und Bauernterme mit den Namen aus Rodent IV |
 | For developers | interne Bewertungswerte und Suchkonstanten für das Tuning |
