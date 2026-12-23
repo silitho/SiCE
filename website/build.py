@@ -11,6 +11,7 @@ buttons point to; .github/workflows/pages.yml passes the latest one. Needs the P
 import argparse, html, re, shutil
 from pathlib import Path
 import markdown
+from helpdoc import load, slug
 
 HERE = Path(__file__).resolve().parent
 SRC, SICE = HERE / 'src', HERE.parent
@@ -29,17 +30,6 @@ PAGES = {'home': ('SiCE', 'SiCE'), 'download': ('SiCE herunterladen', 'Download 
          'about': ('Über SiCE', 'About SiCE')}
 DESC = ('Klassische UCI-Schach-Engine mit rund 40 Spielstilen, menschlichen Spielstufen und einer erklärbaren Bewertung. Kostenlos und quelloffen.',
         'Classical UCI chess engine with around 40 playing styles, human-like levels and an explainable evaluation. Free and open source.')
-# Sections of help.md in reading order; a section missing here goes to the end, under "More".
-GROUPS = {
-    'First steps': ['Starting SiCE', 'Console mode', 'Playing on Lichess (lichess-bot)'],
-    'Style and strength': ['Playing strength and style', 'Personality profiles'],
-    'Options and protocols': ['UCI options', 'UCI commands', 'XBoard protocol', 'Search output'],
-    'Books, tablebases and memory': ['Opening book', 'Endgame tablebases (Syzygy)', 'Position learning', 'Persistent hash',
-                                     'Online services (optional)', 'Large machines: large pages and NUMA'],
-    'Analysis': ['Mate solver', 'Monte Carlo tree search', 'EPD test suites'],
-    'For developers': ['Benchmark', 'Speed test', 'Evaluation parameters (Rodent IV names)', 'Tuner', 'Tuning the search (SPSA)',
-                       'Testing a change (SPRT)'],
-}
 pieces = {}
 exec((SRC / 'pieces.py').read_text(), pieces)
 
@@ -50,11 +40,6 @@ def two(de, en):
 
 def md(text):
     return markdown.markdown(text, extensions=['tables', 'fenced_code', 'sane_lists'])
-
-
-def slug(title):
-    """Heading id as GitHub makes it, so that the links inside help.md keep working."""
-    return re.sub(r'[^\w\- ]', '', title.lower()).replace(' ', '-')
 
 
 def day(iso):
@@ -73,15 +58,7 @@ def news():
 
 
 def docs():
-    text = (SICE / 'help.md').read_text()
-    parts = re.split(r'^## (.+)\n', re.sub(r'(?s)^# .*?(?=^## )', '', text, flags=re.M), flags=re.M)
-    sections = dict(zip(parts[1::2], parts[2::2]))
-    listed = [t for g in GROUPS.values() for t in g]
-    groups = {g: [t for t in titles if t in sections] for g, titles in GROUPS.items()}
-    if new := [t for t in sections if t not in listed]:
-        groups['More'] = new
-    if set(listed) != set(sections):
-        print('help.md and GROUPS differ:', sorted(set(listed) ^ set(sections)))
+    sections, groups = load()
     toc, out = '', ''
     for group, titles in groups.items():
         toc += f'<b>{group}</b>'
