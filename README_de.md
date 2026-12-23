@@ -5,7 +5,7 @@ Ihre Bewertung ist von Hand geschrieben und kommt ohne neuronales Netz aus. Sie 
 standardmäßig mit voller Stärke und lässt sich mit Rodent-Persönlichkeitsprofilen menschlicher
 einstellen. Sie kombiniert bewährte Open-Source-Bausteine mit eigener Suche und Bewertung.
 
-**Spielstärke:** etwa 2990 auf der `UCI_Elo`-Skala von Stockfish 19 (Version 0.3.31, 1000 Partien
+**Spielstärke:** 3003 auf der `UCI_Elo`-Skala von Stockfish 19 (Bereich 2986 bis 3021, Version 0.3.64, 1000 Partien
 mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wie der CCRL.
 
 **Webseite:** [silitho.github.io/SiCE/de](https://silitho.github.io/SiCE/de/)
