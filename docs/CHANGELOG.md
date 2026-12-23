@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.66 – 2026-12-24 – Festungen mit Dame gegen Turm werden wieder gemeldet (ME-315, ME-317)
+
+- **Behoben (EXT-74):** Seit 0.3.65 fehlte bei `Detect Fortress` oft die Meldung bei Dame gegen Turm, weil die Bewertung durch die neuen Korrekturtabellen langsam weitersteigt. SiCE sieht jetzt auch auf die Hauptvariante: Ändert sich die Bewertung über 10 Tiefen um höchstens 5 % und kommt die stärkere Seite trotz eigener Bauern nicht mit Schlagen oder Bauernzügen voran, folgt die Meldung.
+- **Gemessen:** In `6k1/5p2/6r1/8/6PK/8/8/3Q4 w` kommt die Meldung bei `go depth 26` in 18 von 20 Läufen, vorher in 2 von 20. Bei 156 weiteren Stellungen, deren Ergebnis fast immer aus Endspieltabellen bekannt ist, erkennt SiCE 8 statt 6 von 74 Remisstellungen; von 82 gewonnenen behält wie bisher eine die falsche Meldung.
+- **Rücknahme:** erst, wenn sich die Bewertung um mehr als 20 cp und mehr als 10 % ändert.
+- Die Meldung bleibt ein Hinweis, viele Festungen erkennt SiCE weiterhin nicht. Suche und Spielstärke sind unverändert, `bench` bleibt 4271467. SPEC und help.md.
+
 ## Ohne neue Version – 2026-12-23 – Bluesky-Beiträge auch auf Discord (ME-335)
 
 - **Neu:** `.github/workflows/discord.yml` übernimmt jeden Beitrag des Bluesky-Kontos in den Kanal `#announcements` auf Discord, gleich nach dem Workflow *Bluesky* und stündlich für Beiträge aus der Bluesky-App. Jeder Beitrag erscheint nur einmal, Antworten und Reposts bleiben weg.

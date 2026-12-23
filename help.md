@@ -1373,8 +1373,10 @@ or the console command `analyze`) when an advantage of at least one pawn does no
     info string possible fortress: score almost unchanged from depth 9 to 20, the advantage may not be winnable
 
 In a won position the score normally rises with the depth; in a fortress it stands still. SiCE
-reports it from depth 20 on, when the last 12 depths differ by at most 10 centipawns. If the
-score moves by more than 20 centipawns later, SiCE takes the hint back
+reports it from depth 20 on, when the last 12 depths differ by at most 10 centipawns. It also
+reports it when the last 10 depths differ by at most 5 % of the score and the stronger side has
+pawns, but captures or moves a pawn at most once in each of these main lines. If the score moves by
+more than 20 centipawns and more than 10 % later, SiCE takes the hint back
 (`possible fortress withdrawn: score changed at depth …`). It is only a hint: a win that needs a
 very long plan can look like a fortress, and a fortress with a moving score is missed. If the
 position is already in the hash table from an earlier analysis, only depths beyond that one
