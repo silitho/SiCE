@@ -38,6 +38,17 @@ inline void gravityUpdate(std::int16_t& e, int bonus) {
     e = static_cast<std::int16_t>(e + b - e * (b < 0 ? -b : b) / M);
 }
 
+// FR-158: history of the first plies below the root, cleared at the start of every search [ply][from][to].
+struct LowPlyHistoryTable {
+    static constexpr int PLIES = 5;
+    std::int16_t table[PLIES][64][64];
+    void clear() { std::memset(table, 0, sizeof(table)); }
+    int get(int ply, Move m) const { return table[ply][m.from().index()][m.to().index()]; }
+    void update(int ply, Move m, int bonus) {
+        if (ply < PLIES) gravityUpdate(table[ply][m.from().index()][m.to().index()], bonus);
+    }
+};
+
 // FR-09: continuation history. For the move made one ply (counter history) or two plies
 // (follow-up history) earlier, identified by its piece and target square, a table
 // [piece][to] scores the quiet replies. Index 12 of the outer piece stands for "no move"
@@ -95,6 +106,7 @@ struct OrderingTables {
     const ContinuationHistory::Row* cont1 = nullptr;  // previous move (counter history)
     const ContinuationHistory::Row* cont2 = nullptr;  // move before that (follow-up history)
     const ContinuationHistory::Row* cont4 = nullptr;  // own move four plies back (ME-182)
+    const LowPlyHistoryTable* lowPly = nullptr;       // only in the first plies (FR-158)
     Move counterMove{Move::NO_MOVE};
     const CaptureHistory* captures = nullptr;
 };

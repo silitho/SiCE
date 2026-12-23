@@ -192,6 +192,12 @@ class Worker {
     std::unique_ptr<ContinuationHistory> contHist_;
     CounterMoveTable counterMoves_;
     CaptureHistory captureHistory_;
+    // FR-158: low-ply history, reduction of the move being searched at ply (0 = not reduced)
+    LowPlyHistoryTable lowPlyHistory_;
+    static constexpr int HINDSIGHT_REDUCTION = 3;  // plies: from this reduction on the depth may grow
+    static constexpr int HINDSIGHT_MARGIN = 60;    // cp: evaluation change that costs one ply
+    int reduction_[MAX_PLY + 4] = {};
+    void rewardQuiet(Move m, int ply, int bonus);
     // FR-15: correction history by side to move and pawn structure, in 1/256 centipawns.
     static constexpr int CORR_SIZE = 16384, CORR_GRAIN = 256, CORR_MAX = 64 * CORR_GRAIN;
     std::unique_ptr<int[]> corrHist_;

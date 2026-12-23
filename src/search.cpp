@@ -71,6 +71,12 @@ constexpr bool NullMoveEval = false;          // ME-174: static eval after a nul
 constexpr bool CounterMovePruning = false;    // ME-175: prune quiets with a bad counter/follow-up history
 constexpr bool ContHist4 = false;  // ME-182 (SF11): continuation history of the own move four plies
                                    // back in move ordering, LMR statistics and the history update; off: -20 +- 28 Elo
+// FR-158 (SPEC EXT-92): small refinements after Stockfish 15 to 17. No measurable gain in 4000 games
+// each at 6000 nodes per move (+-9 to 10 Elo), nor for the first two together with HindsightDepth.
+constexpr bool FailHighBlend = false;      // fail-high scores are moved towards beta
+constexpr bool TtCutoffHistory = false;    // a quiet TT move that causes a TT cutoff gets a history bonus
+constexpr bool LowPlyHistory = false;      // own history of the first plies in move ordering
+constexpr bool HindsightDepth = false;     // depth adjusted after a reduced move, by the change of the evaluation
 }  // namespace feature
 
 namespace {
@@ -101,6 +107,17 @@ bool pawnPassedAt(const Position& pos, Color us, Square sq) {
 int nonPawnMaterial(const Position& pos) {
     return SeeValue[1] * pos.pieces(PieceType::KNIGHT).count() + SeeValue[2] * pos.pieces(PieceType::BISHOP).count() +
            SeeValue[3] * pos.pieces(PieceType::ROOK).count() + SeeValue[4] * pos.pieces(PieceType::QUEEN).count();
+}
+
+// FR-158: history bonus for a move that causes a cutoff at this depth.
+int historyBonus(int depth) { return std::min(depth * depth * 16, 1600); }
+
+// FR-158: how far a score lies above beta is less certain than the cutoff itself, so the score is
+// averaged with beta (weight : 1). Mate and tablebase scores stay. Only in the main search: blending in
+// quiescence and reverse futility pruning as well lost 25 +- 12 Elo.
+int blendFailHigh(int score, int beta, int weight) {
+    if (!feature::FailHighBlend || score <= beta || score >= VALUE_TB_WIN_IN_MAX_PLY || beta <= -VALUE_TB_WIN_IN_MAX_PLY) return score;
+    return (score * weight + beta) / (weight + 1);
 }
 
 int scoreToTT(int s, int ply) {
@@ -211,6 +228,17 @@ void Worker::setContRow(int ply, Move m) {
     }
 }
 
+// FR-158: history bonus for the quiet move that causes a TT cutoff; the node has no move loop.
+void Worker::rewardQuiet(Move m, int ply, int bonus) {
+    history_.update(pos_.sideToMove(), m, bonus);
+    if (feature::LowPlyHistory) lowPlyHistory_.update(ply, m, bonus);
+    if (!feature::ContinuationHistory) return;
+    ContinuationHistory::Row* const emptyRow = contHist_->row(12, 0);
+    const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
+    for (ContinuationHistory::Row* row : {contRow_[ply + 1], contRow_[ply]})
+        if (row != emptyRow) gravityUpdate((*row)[pc][m.to().index()], bonus);
+}
+
 void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     nmpMinPly_ = 0;
     lastMateLine_.clear();
@@ -244,6 +272,8 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     for (auto& m : excludedMove_) m = Move(Move::NO_MOVE);
     for (auto& r : contRow_) r = contHist_->row(12, 0);
     for (auto& p : movedPiece_) p = 12;
+    if (feature::LowPlyHistory) lowPlyHistory_.clear();
+    for (auto& e : reduction_) e = 0;
     for (auto& e : staticEval_) e = VALUE_NONE;
     for (auto& e : nullEval_) e = VALUE_NONE;
     evalCache_.programSide = root.sideToMove();
@@ -762,8 +792,11 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     const bool tacticalMode = mgr_.settings.tactical;  // Tactical Mode (FR-95): less pruning
     if (!PV && skill > 0 && ttHit && tte.depth >= depth && pos_.halfmoveClock() < 90 &&
         ((tte.bound == BOUND_LOWER && ttScore >= beta) || (tte.bound == BOUND_UPPER && ttScore <= alpha) ||
-         tte.bound == BOUND_EXACT))
+         tte.bound == BOUND_EXACT)) {
+        if (feature::TtCutoffHistory && ttScore >= beta && ttMove != Move::NO_MOVE && !pos_.isTactical(ttMove))
+            rewardQuiet(ttMove, ply, historyBonus(depth));
         return ttScore;
+    }
 
     // Syzygy WDL in the search (TB-02, SRC-08): only after a capture or pawn move (Fathom needs
     // a 50-move counter of 0) and without castling rights. Where no Syzygy table answers, a
@@ -806,6 +839,17 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     staticEval_[ply] = eval;
     const bool improving = !inCheck && ply >= 2 && (staticEval_[ply - 2] == VALUE_NONE || eval > staticEval_[ply - 2]);
     killers_.moves[ply + 1][0] = killers_.moves[ply + 1][1] = Move(Move::NO_MOVE);
+
+    // Hindsight (FR-158, as in Stockfish 17): the move to this node was searched with a reduction,
+    // and now its evaluation is known. gain is what the side to move has won by that move (the two
+    // evaluations are from opposite sides). No gain: the move is better than its large reduction
+    // assumed, so the node gets a ply back. A clear gain: the move is bad, one ply less is enough.
+    if (feature::HindsightDepth && !root && !inCheck && !excludedSearch && reduction_[ply - 1] > 0 &&
+        staticEval_[ply - 1] != VALUE_NONE) {
+        const int gain = eval + staticEval_[ply - 1];
+        if (reduction_[ply - 1] >= HINDSIGHT_REDUCTION && gain <= 0) ++depth;
+        else if (depth >= 2 && gain > HINDSIGHT_MARGIN) --depth;
+    }
 
     // Internal iterative reduction (FR-12, as in Weiss): without a TT move the move ordering is
     // poor and the node is probably new, so it is searched one ply shallower.
@@ -924,6 +968,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     tables.cont1 = cont1;
     tables.cont2 = cont2;
     if (cont4 != emptyRow) tables.cont4 = cont4;
+    if (feature::LowPlyHistory && ply < LowPlyHistoryTable::PLIES) tables.lowPly = &lowPlyHistory_;
     tables.captures = feature::CaptureHistory ? &captureHistory_ : nullptr;
     if (feature::CounterMoves && prevReal) tables.counterMove = counterMoves_.moves[prevPiece][prevMove.to().index()];
     MovePicker mp(pos_, ttMove, ply, tables);
@@ -1066,7 +1111,9 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             if (feature::TtCaptureReduction && ttCapture) r += 1;
             r -= statScore / (2 * tune::LmrHistoryDiv);
             r = std::clamp(r, 0, std::max(0, newDepth - 1));
+            reduction_[ply] = r;
             v = -search<false>(-wa - 1, -wa, newDepth - r, ply + 1, true);
+            reduction_[ply] = 0;
             if (v > wa && r > 0) v = -search<false>(-wa - 1, -wa, newDepth, ply + 1, !cutNode);
         } else if (feature::CaptureLmr && mgr_.settings.useLmr && skill > 2 && !tacticalMode && depth >= 3 &&
                    moveCount > 1 + (PV ? 1 : 0) && tactical && !givesCheck && !inCheck && !seeGood) {
@@ -1119,7 +1166,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     // History heuristic and killer moves (FR-01), continuation history and counter move
     // (FR-09), capture history (FR-13)
     if (bestMove != Move::NO_MOVE && bestScore >= beta) {
-        const int bonus = std::min(depth * depth * 16, 1600);
+        const int bonus = historyBonus(depth);
         auto contUpdate = [&](Move m, int b) {
             const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
             if (cont1 != emptyRow) gravityUpdate((*cont1)[pc][m.to().index()], b);
@@ -1130,10 +1177,12 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             killers_.update(ply, bestMove);
             history_.update(us, bestMove, bonus);
             contUpdate(bestMove, bonus);
+            if (feature::LowPlyHistory) lowPlyHistory_.update(ply, bestMove, bonus);
             if (prevReal) counterMoves_.moves[prevPiece][prevMove.to().index()] = bestMove;
             for (int i = 0; i < quietCount; ++i) {
                 history_.update(us, quietsTried[i], -bonus);
                 contUpdate(quietsTried[i], -bonus);
+                if (feature::LowPlyHistory) lowPlyHistory_.update(ply, quietsTried[i], -bonus);
             }
         } else if (feature::CaptureHistory) {
             gravityUpdate(captureHistory_.at(pos_, bestMove), bonus);
@@ -1141,6 +1190,8 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         if (feature::CaptureHistory)
             for (int i = 0; i < captureCount; ++i) gravityUpdate(captureHistory_.at(pos_, capturesTried[i]), -bonus);
     }
+
+    if (!root) bestScore = blendFailHigh(bestScore, beta, depth);
 
     // Correction history (FR-15): only where the result says something about the static
     // evaluation (a fail high above it or a fail low below it, a quiet or no best move).
