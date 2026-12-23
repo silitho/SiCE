@@ -2,7 +2,7 @@
 
 SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess GUI
 (Arena, Cute Chess, BanksiaGUI, …). This file describes how to start SiCE, the UCI
-options, the extra commands and the command line tools. It grows with every layer.
+options, the extra commands and the command line tools.
 
 ## Starting SiCE
 
@@ -980,6 +980,10 @@ without pawns, wrong bishop and similar) the sum of the terms is scaled down; a 
 endgame value by how winnable the position is: many pawns, passed pawns, pawns on both wings,
 advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
 position reduces it. The correction never changes the sign of the endgame value.
+
+In rook endgames (only kings, pawns and one or two rooks on each side) the line `Passed pawns`
+also scores how close both kings are to the promotion square of a passed pawn, whether the passed
+pawn has a pawn on an adjacent file, that rook pawns are worth less, and enemy pawns attacked by the king.
 
 ```
 Term                        Mg      Eg   Blended

@@ -26,9 +26,10 @@ small="$(few plain 4)"; ok "no tables: positions with 4 pieces or fewer occur ($
 gen plain4 --option Bitbases=false -- 100 depth 3 threads 4; eq "threads 4: exit code" "$RC" 0
 ok "threads 4: same file" cmp "$TMP/plain.epd" "$TMP/plain4.epd"
 gen bad -- 1 depth 1 threads x; eq "threads x: exit code" "$RC" 2
-gen bit -- 20 depth 3 threads 4; eq "bitbases: exit code" "$RC" 0
+gen bit -- 200 depth 3 threads 4; eq "bitbases: exit code" "$RC" 0
 ok "bitbases: results ($(tb bit 3)), none by Syzygy" test "$(tb bit 3)" -gt 0 -a "$(tb bit 2)" = 0 -a "$(tb bit 1)" = "$(tb bit 3)"
-eq "bitbases: no position with 4 pieces or fewer" "$(few bit 4)" 0
+# datagen does not use the bitbases for 4 pieces with pawns
+eq "bitbases: no position with 3 pieces or 4 without pawns" "$(awk '{b=$1; gsub(/[^A-Za-z]/, "", b)} length(b) <= 3 || (length(b) == 4 && b !~ /[Pp]/) {n++} END {print n + 0}' "$TMP/bit.epd")" 0
 if need_syzygy "datagen with Syzygy"; then
     max="$(ls "$SYZYGY" | sed -nE 's/^([KQRBNP]+)v([KQRBNP]+)\.rtbw$/\1\2/p' | awk '{if (length($1) > m) m = length($1)} END {print m}')"
     for t in 1 4; do gen syz$t --option Bitbases=false --option "SyzygyPath=$SYZYGY" -- 100 depth 3 threads $t; eq "Syzygy, threads $t: exit code" "$RC" 0; done

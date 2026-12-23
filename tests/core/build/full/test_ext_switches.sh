@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92, EXT-93 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92, EXT-93, EXT-94 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -26,7 +26,7 @@ a="$(bench_of "$ENGINE")"; eq "first run" "$a" "$BENCH_NODES"; eq "second run" "
 
 # toggle <id> <switch> <state in the SPEC> : the switch has this state, and the other state changes bench
 toggle() {
-    local other=false n; [ "$3" = false ] && other=true
+    local other=false; n=""; [ "$3" = false ] && other=true
     eq "$1 $2: state" "$(state "$2")" "$3"
     if variant "$2" $other "$2"; then
         n="$(bench_of "$PROG")"; ok "$1 $2 = $other builds and searches differently ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
@@ -134,6 +134,10 @@ if variant ClosednessTerm true ClosednessTerm; then
     n="$(bench_of "$PROG")"; ok "ClosednessTerm = true builds and evaluates differently ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
     SICE_ENGINE="$PROG" py on < "$TMP/closed.py"
 else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
+
+section "EXT-94"; toggle EXT-94 RookEndgames true
+# without the term the evaluation is that of 0.3.63; holds only as long as nothing else changed since 0.3.64
+if [ "$BENCH_NODES" = 4483101 ]; then eq "EXT-94 RookEndgames = false: bench as in 0.3.63" "$n" 4491014; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"
