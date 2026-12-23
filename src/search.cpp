@@ -525,8 +525,8 @@ void Worker::checkFortress(int depth) {
               ", the advantage may not be winnable");
 }
 
-// Avoid Repetitions (FR-180, SPEC EXT-89), after ShashChess. The search always counts a repeated
-// position as a draw; with this option the winning side may not even return to an earlier setup
+// Avoid Repetitions (FR-180, SPEC EXT-89), after ShashChess. The search counts a position
+// repeated within a line as a draw; with this option the winning side may not even return to an earlier setup
 // of its own pieces while the opponent makes waiting moves.
 constexpr int PROGRESS_SCORE = 150;   // cp: from here on a side counts as winning
 constexpr int PROGRESS_GIVE_UP = 75;  // cp: below this the option is dropped for the rest of the search
@@ -752,7 +752,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     if (!root) {
         if (stopped()) return 0;
         if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
-        if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
+        if (pos_.isSearchRepetition(ply) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
         if (pos_.isInsufficientMaterial()) return drawValue();
         if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies)
             return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
@@ -1218,7 +1218,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
     const bool inCheck = pos_.inCheck();
     if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
     const bool noProgress = progressSide_ >= 0 && returnsToEarlierSetup(ply);
-    if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
+    if (pos_.isSearchRepetition(ply) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
     if (pos_.isInsufficientMaterial()) return drawValue();
     if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies) return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
     if (feature::UpcomingRepetition) {
