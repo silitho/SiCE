@@ -154,8 +154,14 @@ void Engine::registerOptions() {
     options.add("Minimum Thinking Time", OptionType::Spin, "20", 0, 5000);  // FR-97
     options.add("nodestime", OptionType::Spin, "0", 0, 10000);              // FR-97
     options.add("UCI_Chess960", OptionType::Check, "false");
-    options.add("UCI_LimitStrength", OptionType::Check, "false", 0, 0, [this](const Option&) { updateStrength(true); });
-    options.add("UCI_Elo", OptionType::Spin, "2800", 800, 2800, [this](const Option&) { updateStrength(true); });
+    options.add("UCI_LimitStrength", OptionType::Check, "false", 0, 0, [this](const Option&) {
+        loadLevel();
+        updateStrength(true);
+    });
+    options.add("UCI_Elo", OptionType::Spin, "2800", 800, 2800, [this](const Option&) {
+        loadLevel();
+        updateStrength(true);
+    });
     options.add("SimulateThinkingTime", OptionType::Check, "true");  // FR-98
     // Human errors (FR-121, SPEC EXT-55): knowledge loss and a root error window by UCI_Elo.
     options.add("HumanErrors", OptionType::Check, "false", 0, 0, [this](const Option&) { updateStrength(true); });
@@ -164,6 +170,15 @@ void Engine::registerOptions() {
     options.add("BlunderPercent", OptionType::Spin, "0", 0, 100, [this](const Option&) { updateStrength(true); });
     options.add("Adaptive Strength", OptionType::Check, "false", 0, 0, [this](const Option&) {  // FR-103
         adaptiveOffset_ = 0;
+        updateStrength(false);
+    });
+    // Strength from game to game (FR-181, SPEC EXT-90)
+    options.add("Adapt Between Games", OptionType::Check, "false", 0, 0, [this](const Option&) {
+        loadLevel();
+        updateStrength(false);
+    });
+    options.add("StrengthFile", OptionType::String, "sice-strength.lrn", 0, 0, [this](const Option&) {
+        loadLevel();
         updateStrength(false);
     });
     options.add("OwnBook", OptionType::Check, "false");
@@ -438,6 +453,13 @@ void Engine::newGame() {
     onlineBookOut_ = false;
     adaptiveOffset_ = 0;
     lastWasGameSearch_ = false;
+    levelCounted_ = false;
+    levelMoves_ = 0;
+    levelSide_ = -1;
+    levelMoveNo_ = 0;
+    levelPonder_ = false;
+    levelVerdict_ = 0;
+    loadLevel();
     const std::int64_t seed = options.find("RandomSeed") ? options.getInt("RandomSeed") : 0;
     if (seed != 0) {
         gameSeed_ = static_cast<std::uint64_t>(seed);
@@ -591,7 +613,7 @@ int Engine::ratingAdvantage(bool* known) const {
     }
     if (known) *known = true;
     // The option itself, not the randomly scattered Elo of STR-02 (ME-215).
-    const int own = strength_.limited ? static_cast<int>(options.getInt("UCI_Elo")) : 2800;
+    const int own = strength_.limited ? static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_ : 2800;
     return own - rating;
 }
 
@@ -615,7 +637,7 @@ void Engine::updateStrength(bool report) {
         // Rodent IV cParam::SetSpeed / EloToSpeed / EloToBlur / SpeedToBookDepth. The Elo is
         // scattered by up to +-25 before the speed is computed (reproducible via RandomSeed).
         // FR-103: with Adaptive Strength the offset from the game so far is added.
-        int eloIn = static_cast<int>(options.getInt("UCI_Elo"));
+        int eloIn = static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_;  // FR-181
         if (options.find("Adaptive Strength") && options.getBool("Adaptive Strength"))
             eloIn = std::clamp(eloIn + adaptiveOffset_, 800, 2800);
         std::mt19937_64 rng(gameSeed_ ^ 0x5DEECE66DULL);
@@ -789,7 +811,9 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     learnPending_ = false;
     const bool gameSearch = !lim.infinite && (lim.clockGiven || lim.movetime > 0);
     positionLearningBeforeSearch(gameSearch);
+    noteUciSearch();
     adaptStrength();
+    if (gameSearch) noteUciMove(lim.ponder);
     if (options.getBool("Bitbases")) bitbase::prepare(pos_);  // FR-105: tables for this endgame
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
     const TimePoint ownTime = lim.time[lastSearchSide_];
@@ -1334,6 +1358,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
             search_.stop();
             search_.wait();
         }
+        finishUciGame();
         if (!options.getBool("Never Clear Hash")) TT.clear();  // FR-99
         search_.clear();
         newGame();
@@ -1343,7 +1368,10 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "stop") {
         search_.stop();
         search_.wait();
-    } else if (cmd == "ponderhit") search_.ponderhit();
+    } else if (cmd == "ponderhit") {
+        levelPonder_ = false;
+        search_.ponderhit();
+    }
     else if (cmd == "quit") {
         search_.stop();
         search_.wait();
@@ -1396,6 +1424,7 @@ int Engine::loop(const std::string& firstLine) {
                 // "position startpos\ngo depth 5" works without a trailing quit.
                 // Only "go infinite" and pondering are stopped, as they would never end.
                 finishSearch(false);
+                if (uciMode_) finishUciGame();
                 return 0;
             }
         }
@@ -1407,6 +1436,7 @@ int Engine::loop(const std::string& firstLine) {
         const bool goOn = xboardMode_ ? xboardCommand(line) : uciMode_ ? uciCommand(line) : consoleCommand(line);
         if (!goOn) {
             finishSearch(true);
+            if (uciMode_) finishUciGame();
             return 0;
         }
     }

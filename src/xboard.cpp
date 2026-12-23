@@ -116,6 +116,7 @@ void Engine::xbThink(Move ponderMove) {
             std::lock_guard<std::mutex> lk(xbMutex_);
             const std::string text = "move " + xbMove(pos_, bm);
             pos_.makeMove(bm);
+            ++levelMoves_;
             out::line(text);
             const std::string r = xbResult(pos_);
             if (!r.empty()) out::line(r);
@@ -156,6 +157,7 @@ void Engine::xbThink(Move ponderMove) {
         // The position is updated before "move" is sent: the GUI may answer at once.
         const std::string text = "move " + xbMove(pos_, best);
         pos_.makeMove(best);
+        ++levelMoves_;
         out::line(text);
         const std::string r = xbResult(pos_);
         if (!r.empty()) {
@@ -313,6 +315,11 @@ bool Engine::xboardCommandLocked(const std::string& line) {
     }
     if (cmd == "result") {
         xbStop(true);
+        // FR-181: only games in which SiCE itself moved
+        const std::string res = arg(1);
+        const bool whiteWon = res == "1-0", blackWon = res == "0-1";
+        if (levelMoves_ > 0 && !xb_.analyze && (whiteWon || blackWon || res == "1/2-1/2"))
+            countGame(!whiteWon && !blackWon ? 0 : whiteWon == (xb_.engineSide == 0) ? 1 : -1);
         xb_.force = true;
         return true;
     }

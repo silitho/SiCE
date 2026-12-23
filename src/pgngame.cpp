@@ -95,7 +95,7 @@ bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
     // Only the file name: the folder is of no use to others who read the game (ME-216).
     const std::string profile = std::filesystem::path(activeProfile_).filename().string();
     if (!profile.empty()) pgn += "[SiCEProfile \"" + escapeTag(profile) + "\"]\n";
-    if (options.getBool("UCI_LimitStrength")) pgn += "[SiCEElo \"" + std::to_string(options.getInt("UCI_Elo")) + "\"]\n";
+    if (options.getBool("UCI_LimitStrength")) pgn += "[SiCEElo \"" + std::to_string(options.getInt("UCI_Elo") + levelOffset_) + "\"]\n";
     if (c960) pgn += "[Variant \"Chess960\"]\n";
     if (c960 || startFen != STANDARD_START) pgn += "[SetUp \"1\"]\n[FEN \"" + startFen + "\"]\n";
     pgn += "\n";
