@@ -422,6 +422,14 @@ void Position::legalQuietChecks(Movelist& moves) const {
 
 std::string Position::fen() const { return board_.getFen(true); }
 
+bool Position::isRecapture(Move m) const {
+    if (history_.empty() || !isCapture(m) || history_.back().to() != m.to()) return false;
+    Position before = *this;
+    const Move last = history_.back();
+    before.unmakeMove(last);
+    return before.isCapture(last);
+}
+
 bool Position::isLegal(Move m) const {
     if (m == Move::NO_MOVE || m == Move::NULL_MOVE) return false;
     return chess::movegen::isLegal(board_, m);

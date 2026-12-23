@@ -1286,6 +1286,7 @@ void SearchManager::start(const Position& pos, const SearchLimits& lim, const Se
     limits = lim;
     settings = set;
     stopFlag.store(false);
+    stopRequested_ = false;
     ponderMode.store(lim.ponder);
     setEvalKnowledge(set.knowledge);
     searching_.store(true);
@@ -1296,6 +1297,7 @@ void SearchManager::stop() {
     {
         std::lock_guard<std::mutex> lock(mtx_);
         stopFlag.store(true);
+        stopRequested_ = true;
         ponderMode.store(false);
     }
     cv_.notify_all();
@@ -1315,12 +1317,50 @@ void SearchManager::wait() {
     if (mainThread_.joinable()) mainThread_.join();
 }
 
+// The best move wins back at least a pawn on the square of the opponent's last capture, has not
+// changed in the last three iterations (with fewer: in all) and no other line comes close (FR-168).
+bool SearchManager::obviousRecapture(Move best) const {
+    return best == lastBest_ && bestStableCount_ >= std::min(2, iterations_ - 1) &&
+           (secondGap_ < 0 || secondGap_ >= 50) && rootPos_->isRecapture(best) && rootPos_->seeGe(best, 100);
+}
+
+// Simulated thinking time (FR-98, FR-168, SPEC EXT-11): time after which bestmove is sent at the
+// earliest. A forced move, a book move and an obvious recapture take 10-30 % of the planned time,
+// other moves 50-100 %, plus up to 75 % for a difficult decision. The random share is reproducible
+// from RandomSeed and position.
+TimePoint SearchManager::simulatedTime(const Position& pos, Move best) const {
+    std::uint64_t h = (settings.randomSeed ^ pos.key()) + 0x9E3779B97F4A7C15ULL;
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    h = (h ^ (h >> 27)) * 0x94D049BB133111EBULL;
+    h ^= h >> 31;
+    TimePoint permille;
+    if (workers_[0]->rootMoves.size() == 1 || obviousRecapture(best)) {
+        permille = 100 + static_cast<TimePoint>(h % 201);
+    } else {
+        double difficulty = std::min(1.0, swing_);
+        if (secondGap_ >= 0) difficulty = std::max(difficulty, 1.0 - secondGap_ / 30.0);
+        // Nobody ponders long in time trouble.
+        const int us = static_cast<int>(pos.sideToMove());
+        const int calm = 100 - timeTrouble(limits.time[us], limits.inc[us], limits.movestogo);
+        permille = 500 + static_cast<TimePoint>(h % 501) + static_cast<TimePoint>(750 * difficulty * calm / 100);
+    }
+    const TimePoint target = std::max(settings.minThinkingTime, timeLimits.optimum * permille / 1000);
+    return std::min(timeLimits.maximum, target);
+}
+
 bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
     // go mate n: stop as soon as a mate in <= n moves is found.
     if (limits.mate > 0 && score >= VALUE_MATE - (2 * limits.mate - 1)) return true;
 
     if (best == lastBest_) ++bestStableCount_;
     else bestStableCount_ = 0;
+    if (settings.simulateThinking) {  // difficulty of the decision (FR-168)
+        iterations_ = depth;
+        swing_ = swing_ / 2 + (depth > 1 && best != lastBest_ ? 1 : 0);
+        const auto& rms = workers_[0]->rootMoves;
+        secondGap_ = settings.multiPV > 1 && rms.size() > 1 ? std::max(0, rms[0].score - rms[1].score) : -1;
+        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY) swing_ = 0, secondGap_ = -1;  // nothing left to weigh up
+    }
     lastBest_ = best;
 
     const bool mate = std::abs(score) >= VALUE_MATE_IN_MAX_PLY;
@@ -1349,11 +1389,14 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
         factor *= falling;
     }
     prevIterScore_ = score;
+    const bool obvious = settings.simulateThinking && obviousRecapture(best);  // FR-168
+    if (obvious) factor = 0.3;
     // The factors above must not undercut Minimum Thinking Time (FR-97, ME-210); the hard limit still wins.
     const TimePoint soft = std::max<TimePoint>(settings.minThinkingTime, static_cast<TimePoint>(timeLimits.optimum * factor));
     // ME-260: a changed best move earns a running iteration more time, but only from depth 2 on, as
-    // depth 1 has nothing to compare with. A stable one never cuts an iteration short.
-    softLimit_ = depth > 1 ? std::max(timeLimits.optimum, soft) : timeLimits.optimum;
+    // depth 1 has nothing to compare with. A stable one never cuts an iteration short,
+    // only an obvious recapture does.
+    softLimit_ = obvious ? soft : depth > 1 ? std::max(timeLimits.optimum, soft) : timeLimits.optimum;
     return tmElapsed() >= std::min<TimePoint>(timeLimits.maximum, soft);
 }
 
@@ -1387,6 +1430,10 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
     bestStableCount_ = mateStableCount_ = lastMateScore_ = 0;
     prevIterScore_ = VALUE_NONE;
     softLimit_ = timeLimits.optimum;
+    swing_ = 0;
+    secondGap_ = -1;
+    iterations_ = 0;
+    rootPos_ = &pos;
 
     Move best(Move::NO_MOVE), ponder(Move::NO_MOVE);
     if (moves.empty()) {
@@ -1435,16 +1482,11 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
             std::unique_lock<std::mutex> lock(mtx_);
             cv_.wait(lock, [&] { return stopFlag.load() || (!limits.infinite && !ponderMode.load()); });
             // Simulated thinking time (FR-98, SPEC EXT-11): with limited strength and a clock, a
-            // search that ended early waits until 50-100 % of the planned time has passed
-            // (reproducible from RandomSeed and position). "stop" ends the wait at once.
-            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite && !stopFlag.load()) {
-                std::uint64_t h = (settings.randomSeed ^ pos.key()) + 0x9E3779B97F4A7C15ULL;
-                h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ULL;
-                h = (h ^ (h >> 27)) * 0x94D049BB133111EBULL;
-                h ^= h >> 31;
-                const TimePoint target = std::min<TimePoint>(timeLimits.maximum,
-                                                             timeLimits.optimum * static_cast<TimePoint>(500 + h % 501) / 1000);
-                while (!stopFlag.load() && elapsed() < target)
+            // search that ended early waits, also after an iteration cut short by the time limit.
+            // "stop" ends the wait at once.
+            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite && limits.nodes == 0) {
+                const TimePoint target = simulatedTime(pos, workers_[0]->rootMoves[0].move);
+                while (!stopRequested_ && elapsed() < target)
                     cv_.wait_for(lock, std::chrono::milliseconds(std::max<TimePoint>(1, target - elapsed())));
             }
         }

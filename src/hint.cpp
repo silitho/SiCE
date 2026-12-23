@@ -157,15 +157,6 @@ int centreDistance(Square sq) {
     return df > dr ? df : dr;
 }
 
-bool recaptures(const Position& pos, Move m) {
-    if (pos.history().empty()) return false;
-    const Move last = pos.history().back();
-    if (last.to() != m.to()) return false;
-    Position before = pos;
-    before.unmakeMove(last);
-    return before.isCapture(last);
-}
-
 // Ideas of a quiet move without a tactical point.
 std::string quietTheme(const Position& pos, const Position& after, Move m, Color us) {
     const PieceType pt = pos.movedPiece(m);
@@ -204,7 +195,7 @@ std::string hintTheme(const Position& pos, Move best, const std::vector<Move>& p
     if (best.typeOf() == Move::CASTLING) return "bring the king into safety";
 
     const bool capture = pos.isCapture(best);
-    if (capture && recaptures(pos, best)) return "recapture";
+    if (pos.isRecapture(best)) return "recapture";
     if (capture && pos.seeGe(best, valueOf(PieceType::PAWN))) return "win material";
 
     Position after = pos;
