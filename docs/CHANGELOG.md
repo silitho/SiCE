@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Neustart, wenn kein Rechner frei ist (ME-316)
+
+- GitHub bricht einen Job nach 15 Minuten ab, wenn kein Rechner frei ist, meist unter macOS. `.github/workflows/rerun.yml` startet solche Läufe neu, höchstens fünf Mal. Echte Fehlschläge bleiben rot.
+
 ## Ohne neue Version – 2026-12-23 – Prüfungen starten automatisch (ME-306)
 
 - **Automatischer Start:** Der Workflow `ci.yml` läuft bei jedem Pull Request nach `main`, bei jedem Push auf `main`, bei Tags `v*` und jede Nacht unter Linux, macOS und Windows. Die langen Tests (EXT, Fuzzing, Valgrind, Leistung, Langläufer) laufen nachts oder auf Wunsch.

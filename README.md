@@ -338,7 +338,8 @@ are attached to a GitHub release as zip files. The same workflow then runs the t
 
 The job *All checks passed* sums up the result. A pull request can be merged into `main` when it is
 green. You can also start the workflow by hand on GitHub under *Actions*, *SiCE CI*,
-*Run workflow*; the switches there choose the additional tests. Its stages:
+*Run workflow*; the switches there choose the additional tests. If GitHub has no free computer for a
+job, `.github/workflows/rerun.yml` starts it again. Its stages:
 
 1. **Build** on the three platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
 2. **Signature:** the `bench` node count must be the same on all platforms.

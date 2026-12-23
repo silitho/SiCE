@@ -1,0 +1,45 @@
+name: Rerun without runner
+
+# GitHub cancels a job after 15 minutes when no computer was free for it, mostly macOS. The required
+# check "All checks passed" is then red although nothing is wrong. This workflow starts such jobs
+# again. It leaves a run alone when a job really failed or was cancelled by a newer push.
+#
+# Security: workflow_run has write rights even for pull requests from forks. So this file checks
+# out no code and uses no text from the pull request, only numbers and job results.
+on:
+  workflow_run:
+    workflows: [SiCE CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Start jobs without a runner again
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Look for jobs that never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: repos/${{ github.repository }}
+          ID: ${{ github.event.workflow_run.id }}
+        run: |
+          RUN=$REPO/actions/runs/$ID
+          # After a newer push the old run is of no interest, and starting it would stop the new one.
+          newer=$(gh api "$REPO/actions/workflows/ci.yml/runs?per_page=100" --jq '
+            [.workflow_runs[] | {id, key: [.event, .head_branch, .head_repository.id]}]
+            | (map(select(.id == '"$ID"'))[0].key) as $key | map(select(.key == $key and .id > '"$ID"')) | length')
+          if [ "$newer" -gt 0 ]; then echo "There is a newer run" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+
+          # Without the summary job: it is red whenever another job is.
+          gh api "$RUN/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .name != "All checks passed")]
+            | "\(length) \(map(select(.conclusion == "cancelled" and (.steps | length) == 0 and (.runner_id // 0) == 0)) | length)"' > count.txt
+          read -r bad waiting < count.txt
+          echo "$bad jobs not passed, $waiting of them never got a computer" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$bad" -gt 0 ] && [ "$bad" -eq "$waiting" ]; then
+            gh api -X POST "$RUN/rerun-failed-jobs"
+          fi
