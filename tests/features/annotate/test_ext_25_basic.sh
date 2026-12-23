@@ -26,4 +26,9 @@ has "4. Qxf7# {#1}" "$pgn" '4\. Qxf7# \{#1\}'
 has "annotator" "$pgn" '\[Annotator "SiCE [0-9.]+"\]'
 sice annotate "$TMP/gibtsnicht.pgn" "$TMP/x.pgn" > /dev/null 2>&1; eq "missing PGN file: exit code" "$?" "1"
 sice annotate "$TMP/t.pgn" "$TMP/x.pgn" margin x > /dev/null 2>&1; eq "margin x: exit code" "$?" "2"
+for a in "time -5" "time 0" "time -99999999999999999999999" "time 50 margin 0" "time 50 margin -5" "time 50 margin 99999999999999999999999"; do
+    # shellcheck disable=SC2086
+    out="$(sice annotate "$TMP/t.pgn" "$TMP/x.pgn" $a 2>&1)"; eq "$a: nearest allowed value, exit code" "$?" 0
+    has "$a: the game is written" "$out" '^info string annotate: wrote .* games 1 '
+done
 finish
