@@ -39,6 +39,11 @@ NFR-05 und NFR-10, je 1000 Partien:
 | Stockfish 19, volle Stärke (NFR-10) | +0 =31 −969 | 1,6 % | −721 (−796 bis −669) |
 | Arasan 24.2.2 ohne NNUE, volle Stärke (NFR-10) | +486 =368 −146 | 67,0 % | +123 (+106 bis +141) |
 
+Schwächen aus NFR-10, nach den Bewertungen in den PGN-Kommentaren:
+
+- Züge in eine Stellung, die in der Partie erst einmal vorkam, bewertet SiCE mit 0,00, auch wenn es verloren steht (107-mal bei mindestens 8 Bauern Rückstand aus Sicht des Gegners, ME-291).
+- Gegen Arasan fallen 87 von 146 Niederlagen erst im Endspiel. In 63 von 368 Remis sah SiCE vorher mindestens +1,50, davon 24 mit reinem Turmendspiel (ME-292).
+
 Bei 100 % gibt es keinen Messwert für die Stärke. NFR-09 (3000 Elo) ist mit diesen Läufen nicht bestätigt.
 
 ## TIM-09 und NFR-03: 1000 Partien ohne Zeitüberschreitung
