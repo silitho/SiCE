@@ -28,8 +28,8 @@ struct EvalTrace {
     int total = 0;   // sum of the blended terms times scale / 64 (White's view)
 };
 
-// Per-thread caches (FR-21, EVL-05): pawn hash and eval cache. They clear themselves whenever an
-// evaluation parameter changes (evalParamsVersion).
+// Per-thread caches (FR-21, EVL-05): pawn hash, eval cache and material hash (FR-151). They clear
+// themselves whenever an evaluation parameter changes (evalParamsVersion).
 class EvalCache {
    public:
     EvalCache();
@@ -41,11 +41,16 @@ class EvalCache {
         std::uint64_t key = 0;
         int score = 0;  // White's view
     };
+    struct MaterialEntry {
+        std::uint64_t key = 0;  // piece counts and program side, see materialKey
+        int mg = 0, eg = 0;     // white minus black
+    };
     void clear();
     void checkVersion();
 
     std::vector<PawnEntry> pawns;
     std::vector<EvalEntry> evals;
+    std::vector<MaterialEntry> materials;
     std::uint32_t version = 0;
     // The side SiCE plays in the search that owns this cache (root side to move). It is kept here
     // and not globally, so that independent searches can run at the same time (FR-160).
