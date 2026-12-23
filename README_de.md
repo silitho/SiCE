@@ -318,25 +318,26 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 
 ## Automatische Builds
 
-Der GitHub-Actions-Workflow `.github/workflows/ci.yml` wird von Hand gestartet. Er baut SiCE für Linux
+Der GitHub-Actions-Workflow `.github/workflows/ci.yml` läuft bei jedem Pull Request, bei jedem Push
+auf `main`, bei Tags `v*` und jede Nacht. Er baut SiCE für Linux
 und Windows (je ein Programm für alle x86-64-Prozessoren) und für macOS (`apple-silicon`), führt
 `perft 5` und `bench` aus und prüft, dass die Bench-Signatur auf allen Plattformen gleich ist.
-Jeder Build bleibt als Download erhalten (Programm, Profile und Dokumentation). Bei einem Tag
+Jeder Build bleibt als Download erhalten (Programm, Profile, Dokumentation und Lizenzen). Bei einem Tag
 `v*` werden die drei Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
-Der Workflow startet nie von selbst, auch nicht bei Push, Pull Request oder Tag. Gestartet wird er
-auf GitHub unter *Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tests` nimmt
-Performance-Tests und Langläufer mit. Für ein Release wählst du dort statt eines Branches das Tag `v*`.
-Seine Stufen:
+Der Job *All checks passed* fasst das Ergebnis zusammen. Ist er grün, kann ein Pull Request nach
+`main` gemergt werden. Von Hand startest du den Workflow auf GitHub unter *Actions*, *SiCE CI*,
+*Run workflow*; die Schalter dort wählen die zusätzlichen Tests. Seine Stufen:
 
 1. **Build** auf den drei Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
 2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
 3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.
-4. **Weitere Tests:** Security- und Windows-Tests; Performance (NPS, Determinismus, Speicher)
-   und Langläufer nur auf Wunsch.
-5. **Release:** Nur beim Start auf einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
+4. **Security- und Windows-Tests.**
+5. **Zusätzliche Tests**, jede Nacht oder auf Wunsch: EXT-Merkmale, Fuzzing, Valgrind, Performance
+   (NPS, Determinismus, Speicher) und Langläufer.
+6. **Release:** Nur bei einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
 
 Lokal listet `make -f Makefile.qa help` Kurzbefehle zum Bauen und für die Testsuiten
 (zum Beispiel `make -f Makefile.qa test`).
