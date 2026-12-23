@@ -9,6 +9,8 @@ own search and evaluation.
 **Strength:** about 2990 on the `UCI_Elo` scale of Stockfish 19 (version 0.3.31, 1000 games at
 10 s + 0.1 s). This is our own measurement, not a rating from a list such as CCRL.
 
+**Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
+
 **Download:** programs for macOS, Linux and Windows are on the
 [releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
 to get the current version, [compile SiCE](#compiling-sice) yourself.

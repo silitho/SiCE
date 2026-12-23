@@ -8,6 +8,8 @@ einstellen. Sie kombiniert bewährte Open-Source-Bausteine mit eigener Suche und
 **Spielstärke:** etwa 2990 auf der `UCI_Elo`-Skala von Stockfish 19 (Version 0.3.31, 1000 Partien
 mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wie der CCRL.
 
+**Webseite:** [silitho.github.io/SiCE/de](https://silitho.github.io/SiCE/de/)
+
 **Download:** Programme für macOS, Linux und Windows liegen auf der
 [Release-Seite](https://github.com/silitho/SiCE/releases). Sie können älter sein als der Quellcode;
 die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompilieren).
