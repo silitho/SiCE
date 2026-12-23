@@ -14,7 +14,8 @@ mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wi
 [Release-Seite](https://github.com/silitho/SiCE/releases). Sie können älter sein als der Quellcode;
 die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompilieren).
 
-**Mehr:** [Hilfe mit allen Befehlen und Optionen](help.md) (Englisch) ·
+**Mehr:** [Hilfe mit allen Befehlen und Optionen](help.md) (Englisch), auch als
+[Wiki](https://github.com/silitho/SiCE/wiki) ·
 [Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
 [Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
 

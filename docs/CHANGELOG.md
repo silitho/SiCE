@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Wiki aus der help.md (ME-310)
+
+- **Neu:** Das [Wiki](https://github.com/silitho/SiCE/wiki) zeigt die Hilfe auf Englisch, eine Seite je Abschnitt mit Startseite und Seitenleiste, in derselben Reihenfolge wie die Doku der Webseite.
+- Gepflegt wird weiter nur die `help.md`. Ändert sie sich auf `main`, baut `.github/workflows/wiki.yml` die Seiten mit `website/wiki.py` neu.
+
 ## 0.3.64 – 2026-12-23 – Mehr Wissen über Turmendspiele (ME-292)
 
 - **Turmendspiele (EXT-94):** Haben beide Seiten nur König, Bauern und gleich viele Türme (einen oder zwei), zählt bei Freibauern zusätzlich, welcher König näher am Umwandlungsfeld steht und ob ein Bauer auf der Nachbarlinie hilft. Randbauern zählen weniger, vom König angegriffene Bauern mehr. Fünf neue Parameter: `RE_PASSED`, `RE_KDIST`, `RE_CONN`, `RE_RPAWN`, `RE_KATT`.
