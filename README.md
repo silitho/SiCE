@@ -1,10 +1,23 @@
 # SiCE
 
-SiCE is a classical UCI chess engine written in C++17 for macOS, Linux and Windows,
-aiming at 2500+ Elo. It plays at full strength by default and can be tuned
+SiCE is a classical UCI chess engine written in C++17 for macOS, Linux and Windows.
+Its evaluation is handwritten and uses no neural network. It plays at full strength by default and can be tuned
 to a more human-like style with Rodent personality profiles.
 It combines proven open-source building blocks with its
 own search and evaluation.
+
+**Strength:** about 2990 on the `UCI_Elo` scale of Stockfish 19 (version 0.3.31, 1000 games at
+10 s + 0.1 s). This is our own measurement, not a rating from a list such as CCRL.
+
+**Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
+
+**Download:** programs for macOS, Linux and Windows are on the
+[releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
+to get the current version, [compile SiCE](#compiling-sice) yourself.
+
+**More:** [help with all commands and options](help.md) ·
+[changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
+[report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)
 
 *Deutsche Fassung: [README_de.md](README_de.md)*
 
@@ -223,7 +236,7 @@ move hints (`hint`, or in stages `hint 1` to `hint 3`), the opponent's threat (`
 odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
 terms make the best move better than another one. Games can be saved to and loaded from PGN
 (`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
-`Can resign`, resign lost games (also in XBoard mode, which now ponders after `hard`).
+`Can resign`, resign lost games (also in XBoard mode, which ponders after `hard`).
 See [help.md](help.md) for UCI options and details. To play public games on Lichess with a
 chosen profile and Elo level, run SiCE through lichess-bot (see help.md, *Playing on Lichess*).
 

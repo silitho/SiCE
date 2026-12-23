@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a new function or an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or German. / Du kannst auf Englisch oder Deutsch schreiben.
+        SiCE stays an engine with a classical evaluation, so neural networks (NNUE) are out of scope.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do with SiCE?
+      description: The use case, for example analysis, training or games against people
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should SiCE do?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Other engines or programs that have this function, if you know any

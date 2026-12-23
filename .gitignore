@@ -1,6 +1,8 @@
-# Local planning documents (guidelines, spec, architecture, changelog, backups docs/_backup_*) – not versioned, except docs/SPEC.md
+# Local planning documents (guidelines, architecture, backups docs/_backup_*) – not versioned,
+# except the specification and the changelog
 docs/*
 !docs/SPEC.md
+!docs/CHANGELOG.md
 
 # Build output
 /build/
@@ -125,3 +127,6 @@ scratchpad/
 
 # Python bytecode
 __pycache__/
+
+# Built website (website/build.py)
+/website/site/

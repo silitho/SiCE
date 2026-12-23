@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Help
+    url: https://github.com/silitho/SiCE/blob/main/help.md
+    about: All commands and options, with examples
