@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-87 endgame and swindler profile (FR-177). The two style comparisons play 200 games and take about a minute.
+# EXT-87 endgame and swindler profile (FR-177). The two style comparisons play 800 games and take one to two minutes.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../lib/common.sh"
 P="$PROJECT_DIR/profiles"
 E="position fen r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7"
@@ -43,15 +43,19 @@ PawnShield 95
 Lines 120"
 eq "Swindle does not load the swindler profile: same evaluation" "$(white_eval "$(uci "setoption name Swindle value true" "$E" eval)")" "$(white_eval "$(uci "$E" eval)")"
 
-section "EXT-87  style in 100 games each"
-LIMIT=900 sice fingerprint endgame games 100 > "$TMP/e" 2>&1 & a=$!
-LIMIT=900 sice fingerprint swindler games 100 > "$TMP/s" 2>&1 & b=$!
-wait $a; eq "fingerprint endgame: exit code" "$?" 0
-wait $b; eq "fingerprint swindler: exit code" "$?" 0
-# more|less <file> <row> : the profile (second column) against default (first column)
-cmp() { local v; v="$(grep "^$3" "$TMP/$2" | awk '{print $(NF-1), $NF}')"; ok "$4: $3 default ${v% *}, profile ${v#* }" awk -v a="${v% *}" -v b="${v#* }" "BEGIN {exit !(a != \"\" && b $1 a)}"; }
-cmp ">" e "Captures per 100 plies" "endgame, more"
-cmp ">" e "Exchanges (recaptures) per 100 plies" "endgame, more"
-cmp ">" s "Sacrifices (SEE < 0) per 100 plies" "swindler, more"
-cmp "<" s "Exchanges (recaptures) per 100 plies" "swindler, fewer"
+section "EXT-87  style, average of 4 times 100 games"
+# One run of 100 games varies by about 1 capture per 100 plies, as much as the profiles differ, so 4 seeds count together
+for p in endgame swindler; do
+    pids=()
+    for s in 1 2 3 4; do LIMIT=900 sice fingerprint $p games 100 seed $s > "$TMP/$p.$s" 2>&1 & pids+=($!); done
+    bad=0; for i in "${pids[@]}"; do wait "$i" || bad=1; done
+    eq "fingerprint $p, seeds 1 to 4: exit code" "$bad" 0
+done
+# more|less <profile> <row> : the profile (second column) against default (first column)
+cmp() { local v; v="$(cat "$TMP/$2".[1-4] | grep "^$3" | awk '{n++; a += $(NF-1); b += $NF} END {if (n == 4) printf "%.2f %.2f", a / 4, b / 4}')"
+    ok "$4: $3 default ${v% *}, profile ${v#* }" awk -v a="${v% *}" -v b="${v#* }" "BEGIN {exit !(a != \"\" && b $1 a)}"; }
+cmp ">" endgame "Captures per 100 plies" "endgame, more"
+cmp ">" endgame "Exchanges (recaptures) per 100 plies" "endgame, more"
+cmp ">" swindler "Sacrifices (SEE < 0) per 100 plies" "swindler, more"
+cmp "<" swindler "Exchanges (recaptures) per 100 plies" "swindler, fewer"
 finish

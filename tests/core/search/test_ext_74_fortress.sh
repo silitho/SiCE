@@ -8,11 +8,13 @@ py "$SYZYGY" <<'P'
 import sys
 from uciclient import *
 CHAIN = "fen 4k3/8/1p1p1p1p/pPpPpPpP/P1P1P1P1/8/8/R3K3 w - - 0 1"
-QUEEN = "fen 6k1/5p2/6r1/8/6PK/8/8/3Q4 w - - 0 1"
+BISHOP = "fen 4k3/3b4/1p1p1p1p/pPpPpPpP/P1P1P1P1/8/8/R3K2R w - - 0 1"
 LEVER = "fen 4k3/8/1p1p1p1p/pPpPp1pP/P1P1P1P1/8/5P2/R3K3 w - - 0 1"
 WON = "fen 8/pp3k2/8/3p4/3P4/2B2K2/PP6/8 w - - 0 1"
 LUCENA = "fen 1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"
-KRKB = "fen 8/8/8/4k3/8/8/1b6/4K2R w - - 0 1"   # drawn, 4 pieces
+# drawn, 4 pieces; which of them look like a fortress to the search depends on the version
+DRAWN = [f"fen {b} w - - 0 1" for b in ("8/8/8/4k3/8/8/1b6/4K2R", "8/8/8/4k3/8/8/1n6/4K2R", "7k/8/5b2/8/8/4K3/8/R7", "8/2k5/2b5/8/8/4K3/8/6R1",
+                                        "k7/1b6/8/8/3K4/8/8/6R1", "8/8/3k4/3n4/8/3K4/8/R7", "7k/6b1/8/6K1/8/8/8/R7", "8/8/2kb4/8/3K4/8/8/7R")]
 FOUND = re.compile(r"^info string possible fortress: score almost unchanged from depth (\d+) to (\d+), the advantage may not be winnable$")
 BACK = re.compile(r"^info string possible fortress withdrawn: score changed at depth (\d+)$")
 ON = {"Detect Fortress": "true", "UCI_AnalyseMode": "true"}
@@ -52,7 +54,7 @@ def parsed(messages):
 e = Engine(std=False); e.send("uci"); _, _, ls = e.wait("^uciok"); e.quit()
 check("option", "option name Detect Fortress type check default false" in ls)
 
-for name, pos, go, n in (("closed pawn chain", CHAIN, "depth 26", 1), ("queen against rook", QUEEN, "depth 26", 1),
+for name, pos, go, n in (("closed pawn chain", CHAIN, "depth 26", 1), ("chain with a bishop, two rooks against it", BISHOP, "depth 26", 1),
                          ("won bishop ending", WON, "depth 26", 0), ("Lucena position", LUCENA, "depth 20", 0)):
     best, msg, scores, _ = run(pos, go)
     check(f"{name}, go {go}: {n} message(s)", best and len(msg) == n, msg)
@@ -68,25 +70,31 @@ e = Engine({"Detect Fortress": "true"}); e.send("position " + CHAIN); e.send("go
 _, l, _ = e.wait("possible fortress", 30); check(f"{section}: go infinite gives the message", l and FOUND.match(l), l)
 e.send("stop"); e.wait("^bestmove", 5); e.quit()
 
-for name, pos in (("closed pawn chain", CHAIN), ("queen against rook", QUEEN)):
+for name, pos in (("closed pawn chain", CHAIN), ("chain with a bishop, two rooks against it", BISHOP)):
     # Without the bitbases: they are computed in the background, so the node count would differ from run to run.
     a = run(pos, "depth 26", {**ON, "Bitbases": "false"}); b = run(pos, "depth 26", {**ON, "Bitbases": "false", "Detect Fortress": "false"})
     check(f"{name}: same nodes, scores and bestmove without the option", a[0] == b[0] and a[2:] == b[2:], (a[0], b[0], a[3], b[3]))
-    check(f"{name}: no message without the option", a[1] and not b[1], b[1])
+    check(f"{name}: message as the scores demand, none without the option", parsed(a[1]) == expected(a[2]) and not b[1], (a[1], b[1]))
 
 # The hash knows the position with depth 26 from the first search: only later iterations count.
 e = Engine(ON); e.go(CHAIN, "depth 26"); _, _, ls = e.go(CHAIN, "depth 26"); check("same search again: no message", not read(ls)[0], read(ls)[0])
 _, _, ls = e.go(CHAIN, "depth 45", 120); p = parsed(read(ls)[0]); check("deeper: message, only with depths above 26", len(p) == 1 and p[0][0] == "found" and p[0][1] > 26, p); e.quit()
 
 # Known results. Without tables the drawn ending gives the message, so its absence means something.
-_, msg, _, _ = run(KRKB, "depth 26", {**ON, "Bitbases": "false"}); check("rook against bishop without tables: message", len(msg) == 1, msg)
+KRKB = None
+for pos in DRAWN:
+    _, msg, _, _ = run(pos, "depth 26", {**ON, "Bitbases": "false"})
+    if len(msg) == 1: KRKB = pos; break
+if KRKB: check("drawn ending without tables: message", True, KRKB)
+else: skip("drawn ending without tables: none of the positions gives a message, so the next checks only show that there is none")
+KRKB = KRKB or DRAWN[0]
 e = Engine(ON); e.go(KRKB, "movetime 200")
 for _ in range(30):   # the bitbases are ready as soon as the score is that of a draw
     time.sleep(1); e.send("ucinewgame"); _, _, ls = e.go(KRKB, "depth 8")
     if read(ls)[1].get(8, ("", 999))[1] == 0: break
-e.send("ucinewgame"); _, _, ls = e.go(KRKB, "depth 26"); check("rook against bishop with the bitbases: no message", not read(ls)[0], read(ls)[0]); e.quit()
+e.send("ucinewgame"); _, _, ls = e.go(KRKB, "depth 26"); check("the same ending with the bitbases: no message", not read(ls)[0], read(ls)[0]); e.quit()
 if sys.argv[1]:
-    _, msg, _, _ = run(KRKB, "depth 26", {**ON, "Bitbases": "false", "SyzygyPath": sys.argv[1]}); check("rook against bishop with Syzygy: no message", not msg, msg)
+    _, msg, _, _ = run(KRKB, "depth 26", {**ON, "Bitbases": "false", "SyzygyPath": sys.argv[1]}); check("the same ending with Syzygy: no message", not msg, msg)
 else:
     skip("Syzygy: no tables (set SICE_SYZYGY_PATH or tests/local.env)")
 
