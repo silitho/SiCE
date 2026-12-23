@@ -53,9 +53,9 @@ constexpr bool ProbCut = true;              // FR-11
 constexpr bool InternalIterativeReduction = true;  // FR-12
 constexpr bool CorrectionHistory = true;    // FR-15
 // FR-156: further correction tables, added to the one by pawn structure; each needs CorrectionHistory.
-constexpr bool NonPawnCorrection = false;       // by the pieces (without pawns) of each colour
-constexpr bool MinorCorrection = false;         // by the knights, bishops and kings of both colours
-constexpr bool ContinuationCorrection = false;  // by the last two moves
+constexpr bool NonPawnCorrection = true;       // by the pieces (without pawns) of each colour
+constexpr bool MinorCorrection = true;         // by the knights, bishops and kings of both colours
+constexpr bool ContinuationCorrection = true;  // by the last two moves
 // ME-119: the next four switches deepen the search (+0.8 plies at 800k nodes) but were Elo-neutral
 // in 600 games (+13 +- 29, then -8 +- 27), so they stay off.
 constexpr bool CheckExtensionSeeSafe = false;  // ME-119: only checks that do not lose material
