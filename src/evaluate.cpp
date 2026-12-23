@@ -44,6 +44,8 @@ constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the end
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
 constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
 constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
+constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
+                                     // from such positions, +1 +- 3 Elo from normal openings
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -809,6 +811,32 @@ void evalUnstoppable(const Board& b, EData& e) {
     if (best[1] < best[0] - 1) e.add(T_PASSED, 1, 0, 500);
 }
 
+// Rook endgames (ME-292, SPEC EXT-94): only kings, pawns and one or two rooks on each side.
+bool isRookEndgame(const Board& b) {
+    return (b.cnt[0][3] == 1 || b.cnt[0][3] == 2) && b.cnt[0][3] == b.cnt[1][3] &&
+           b.cnt[0][1] + b.cnt[0][2] + b.cnt[0][4] + b.cnt[1][1] + b.cnt[1][2] + b.cnt[1][4] == 0;
+}
+
+// Every passed pawn scores a bonus, more if the own king is closer to its promotion square than the
+// enemy king and if it has a pawn on an adjacent file, less on the rook files. Enemy pawns attacked
+// by the king score as well.
+void evalRookEndgame(const Board& b, EData& e, int sd) {
+    const EvalParams& P = evalParams;
+    const Distances& D = dist();
+    const int op = sd ^ 1;
+    int v = P[RE_KATT] * popcnt(kingAtt(b.kingSq[sd]) & b.pcs[op][0]);
+    U64 pawns = b.pcs[sd][0];
+    while (pawns) {
+        const int sq = popFirst(pawns);
+        if (D.passed[sd][sq] & b.pcs[op][0]) continue;
+        const int file = fileOf(sq), promSq = (sd == 0 ? 56 : 0) + file;
+        v += P[RE_PASSED] + P[RE_KDIST] * (D.metric[b.kingSq[op]][promSq] - D.metric[b.kingSq[sd]][promSq]);
+        if (sideways(fileBB(sq)) & b.pcs[sd][0]) v += P[RE_CONN];
+        if (file == 0 || file == 7) v += P[RE_RPAWN];
+    }
+    e.add(T_PASSED, sd, 0, v);
+}
+
 // ---------------------------------------------------------------------------------------------
 
 std::uint64_t mix(std::uint64_t x) {
@@ -1265,6 +1293,10 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     evalPassers(b, e, 0);
     evalPassers(b, e, 1);
     evalUnstoppable(b, e);
+    if (feature::RookEndgames && isRookEndgame(b)) {
+        evalRookEndgame(b, e, 0);
+        evalRookEndgame(b, e, 1);
+    }
     if (feature::Threats) {
         evalThreats(b, e, 0);
         evalThreats(b, e, 1);

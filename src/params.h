@@ -33,6 +33,7 @@ enum EvalValue : int {
     W_OWN_MOB, W_OPP_MOB, W_FLAT, W_THREATS, W_TROPISM, W_PASSERS, W_SHIELD, W_STORM,
     W_MASS, W_CHAINS, W_STRUCT, W_LINES, W_OUTPOSTS, W_SPACE, P_MOB_MG, P_MOB_EG,
     N_CLOSED_MG, N_CLOSED_EG, R_CLOSED_MG, R_CLOSED_EG,  // not from Rodent IV: closed positions (FR-152)
+    RE_PASSED, RE_KDIST, RE_CONN, RE_RPAWN, RE_KATT,     // not from Rodent IV: rook endgames (ME-292)
     N_OF_VAL
 };
 
