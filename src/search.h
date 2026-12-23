@@ -240,9 +240,10 @@ class Worker {
     EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
     std::vector<MctsNode> mctsTree_;
     std::string lastMateLine_;  // console analysis: a known mate line is printed once
-    // Detect Fortress (FR-172): scores of the last iterations, first depth that counts, and the
+    // Detect Fortress (FR-172): scores of the last iterations with the number of captures and pawn
+    // moves of the stronger side in the main line, first depth that counts, and the
     // score at the time of the hint (VALUE_NONE = no hint is active)
-    std::vector<int> fortressScores_;
+    std::vector<std::pair<int, int>> fortressScores_;
     int fortressFrom_ = 1;
     int fortressHint_ = VALUE_NONE;
     // Avoid Repetitions (FR-180): the winning side (0 White, 1 Black, -1 = option not active), whether
