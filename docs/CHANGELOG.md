@@ -14,6 +14,15 @@ the [README](../README.md) and the [help](../help.md).*
 - Pull Requests brauchen unter macOS nur noch den Build mit `bench` und `perft 5`. Die Funktionstests laufen dort auf `main`, nachts und bei Releases.
 - **Behoben:** Das macOS-Paket verlangte macOS 26, weil es auf einem Rechner mit dieser Version gebaut wird. Künftig läuft es ab macOS 13.
 
+## 0.3.65 – 2026-12-23 – Weitere Correction Histories (FR-156, ME-219)
+
+- **Drei neue Korrekturtabellen (EXT-70):** SiCE lernt während der Suche, wo die Bewertung danebenliegt, jetzt nicht mehr nur nach der Bauernstruktur, sondern auch nach den Figuren je Farbe, nach den Leichtfiguren und nach den letzten beiden Zügen. Je Tabelle ein Compile-Schalter: `NonPawnCorrection`, `MinorCorrection`, `ContinuationCorrection`.
+- **SPRT gegen 0.3.60 bestanden (6 s + 0,06 s):** +8 ± 6 Elo nach 4.420 Partien (+914 =2693 −813), keine Zeitverluste. Gemessen sind alle drei Tabellen zusammen.
+- **Vorauswahl mit 10.000 Knoten je Zug:** alle drei zusammen +29 ± 11 Elo, einzeln +9 bis +22 ± 18 Elo. Die Gewichte stammen aus einer Anpassung an 560.000 Suchergebnisse.
+- **Tempo:** etwa 4 % weniger Knoten pro Sekunde unter Linux, im SPRT-Ergebnis schon enthalten.
+- **`Detect Fortress` meldet seltener (EXT-74):** Durch die Korrekturen steigt die Bewertung in manchen Festungen langsam weiter. Blockierte Bauernketten erkennt SiCE weiter, zum Teil einige Halbzüge später, manche Festungen mit Dame gegen Turm nicht mehr. Die SPEC nennt dafür eine andere Beispielstellung.
+- `bench` jetzt **4271467**. SPEC, README und README_de. Pull Request [#5](https://github.com/silitho/SiCE/pull/5).
+
 ## Ohne neue Version – 2026-12-23 – Prüfungen starten automatisch (ME-306)
 
 - **Automatischer Start:** Der Workflow `ci.yml` läuft bei jedem Pull Request nach `main`, bei jedem Push auf `main`, bei Tags `v*` und jede Nacht unter Linux, macOS und Windows. Die langen Tests (EXT, Fuzzing, Valgrind, Leistung, Langläufer) laufen nachts oder auf Wunsch.
