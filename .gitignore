@@ -125,3 +125,6 @@ scratchpad/
 
 # Python bytecode
 __pycache__/
+
+# Built website (website/build.py)
+/website/site/
