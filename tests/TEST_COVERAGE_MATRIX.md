@@ -278,7 +278,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-08 | Online-Dienste | ✅ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; mit `SICE_NETWORK=1` auf dem Mac auch die echten Dienste. chessdb.cn antwortete in einem von drei Läufen nicht innerhalb von 1 s, dann sucht SiCE wie verlangt selbst |
 | EXT-09 | Monte-Carlo-Baumsuche | ✅ | [core/search/test_ext_09_mcts.sh](core/search/test_ext_09_mcts.sh) |  |
 | EXT-10 | Zeitoptionen | ✅ | [core/timing/test_ext_10_time_options.sh](core/timing/test_ext_10_time_options.sh) |  |
-| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) |  |
+| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) | Fassung ab 0.3.60 nur unter Linux gelaufen; der Zuschlag für schwierige Züge ist nicht einzeln geprüft |
 | EXT-12 | Persistenter Hash | ✅ | [validation/hash/test_ext_12_saved_hash.sh](validation/hash/test_ext_12_saved_hash.sh)<br>[validation/hash/test_ext_12_after_bestmove.sh](validation/hash/test_ext_12_after_bestmove.sh) | |
 | EXT-13 | Gegnerabhängiger Contempt | ✅ | [core/draw/test_ext_13_opponent_contempt.sh](core/draw/test_ext_13_opponent_contempt.sh) | |
 | EXT-14 | Armageddon | ✅ | [core/draw/test_ext_14_armageddon.sh](core/draw/test_ext_14_armageddon.sh) |  |
