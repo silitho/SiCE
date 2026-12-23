@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Neustart, wenn kein Rechner frei ist (ME-316)
+
+- GitHub bricht einen Job nach 15 Minuten ab, wenn kein Rechner frei ist, meist unter macOS. `.github/workflows/rerun.yml` startet solche Läufe neu, höchstens fünf Mal. Echte Fehlschläge bleiben rot.
+- Pull Requests werden nur noch unter Linux und Windows geprüft. macOS folgt auf `main`, nachts und vor jedem Release.
+- **Behoben:** Das macOS-Paket verlangte macOS 26, weil es auf einem Rechner mit dieser Version gebaut wird. Künftig läuft es ab macOS 13.
+
 ## 0.3.65 – 2026-12-23 – Weitere Correction Histories (FR-156, ME-219)
 
 - **Drei neue Korrekturtabellen (EXT-70):** SiCE lernt während der Suche, wo die Bewertung danebenliegt, jetzt nicht mehr nur nach der Bauernstruktur, sondern auch nach den Figuren je Farbe, nach den Leichtfiguren und nach den letzten beiden Zügen. Je Tabelle ein Compile-Schalter: `NonPawnCorrection`, `MinorCorrection`, `ContinuationCorrection`.

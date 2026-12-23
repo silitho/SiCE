@@ -343,9 +343,10 @@ führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
 Der Job *All checks passed* fasst das Ergebnis zusammen. Ist er grün, kann ein Pull Request nach
 `main` gemergt werden. Von Hand startest du den Workflow auf GitHub unter *Actions*, *SiCE CI*,
-*Run workflow*; die Schalter dort wählen die zusätzlichen Tests. Seine Stufen:
+*Run workflow*; die Schalter dort wählen die zusätzlichen Tests. Hat GitHub für einen Job keinen
+freien Rechner, startet `.github/workflows/rerun.yml` ihn neu. Seine Stufen:
 
-1. **Build** auf den drei Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
+1. **Build** auf den drei Plattformen (bei Pull Requests ohne macOS), jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
 2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
 3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.

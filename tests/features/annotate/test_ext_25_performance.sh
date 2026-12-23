@@ -75,7 +75,7 @@ for name in sorted(stat, key=lambda x: x.encode()):
         continue
     elo = 5030 - 840 * math.log(loss / moves + 1)
     e = 50 * math.floor(elo / 50 + 0.5)
-    p = "below 800 Elo" if elo < 800 else "above 2400 Elo" if elo > 2400 else f"about {e} Elo (+-{270 if n < 20 else 230})"
+    p = "below 800 Elo" if e < 800 else "above 2400 Elo" if e > 2400 else f"about {e} Elo (+-{270 if n < 20 else 230})"
     want.append(f"info string annotate: player {name} games {n} avg loss {(2 * loss + moves) // (2 * moves)} cp, performance {p}")
 got = [l.rstrip() for l in log if " annotate: player " in l]
 players = lambda ls: [re.sub(r".*player (.*) games.*", r"\1", l) for l in ls]
