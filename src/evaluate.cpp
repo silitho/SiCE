@@ -44,7 +44,8 @@ constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the end
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
 constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
 constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
-constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo from such positions
+constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
+                                     // from such positions, +1 +- 3 Elo from normal openings
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -810,12 +811,6 @@ void evalUnstoppable(const Board& b, EData& e) {
     if (best[1] < best[0] - 1) e.add(T_PASSED, 1, 0, 500);
 }
 
-// Rook endgames are drawn more often than other endgames with the same advantage.
-#ifndef SICE_ROOK_SCALE
-#define SICE_ROOK_SCALE 44
-#endif
-constexpr int RookEndgameScale = SICE_ROOK_SCALE;
-
 // Rook endgames (ME-292, SPEC EXT-94): only kings, pawns and one or two rooks on each side.
 bool isRookEndgame(const Board& b) {
     return (b.cnt[0][3] == 1 || b.cnt[0][3] == 2) && b.cnt[0][3] == b.cnt[1][3] &&
@@ -1346,7 +1341,6 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
                 : total > 0           ? drawFactor(b, 0, rawPhase)
                 : total < 0           ? drawFactor(b, 1, rawPhase)
                                       : 64;
-    if (feature::RookEndgames && scale == 64 && isRookEndgame(b)) scale = RookEndgameScale;
     if (feature::EndgameScaling && scale == 64 && total != 0) scale = endgameScale(b, total > 0 ? 0 : 1, phase);
     total = total * scale / 64;
     total = std::clamp(total, -10000, 10000);
