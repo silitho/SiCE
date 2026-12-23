@@ -68,7 +68,7 @@ jobs:
             arch: universal
             exe: sice
           - name: macos-apple-silicon
-            os: macos-26  # the label macos-latest has the same image, but often no free computer
+            os: macos-latest
             arch: apple-silicon
             exe: sice
           - name: windows-x86-64
@@ -248,7 +248,7 @@ jobs:
         # with bench and perft; the functional tests follow on main, at night and for releases.
         include: ${{ fromJSON(github.event_name == 'pull_request'
           && '[{"os":"ubuntu-latest","build":"linux-x86-64"}]'
-          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-26","build":"macos-apple-silicon"}]') }}
+          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-apple-silicon"}]') }}
 
     steps:
       - name: Checkout repository
