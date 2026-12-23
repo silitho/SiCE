@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Releases erscheinen auf Bluesky (ME-324)
+
+- **Neu:** Nach jedem Release startet der Release-Job den Workflow `.github/workflows/bluesky.yml`. Er veröffentlicht mit `tools/release/bluesky.py` einen Beitrag mit Version und Link auf [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social), je Release höchstens einmal.
+- Von Hand startbar, auch als Probelauf ohne Beitrag. Ohne das Secret `BLUESKY_APP_PASSWORD` erscheint nur ein Hinweis, das Release bleibt gültig.
+
 ## Ohne neue Version – 2026-12-23 – Neustart, wenn kein Rechner frei ist (ME-316)
 
 - GitHub bricht einen Job nach 15 Minuten ab, wenn kein Rechner frei ist, meist unter macOS. `.github/workflows/rerun.yml` startet solche Läufe neu, höchstens fünf Mal. Echte Fehlschläge bleiben rot.

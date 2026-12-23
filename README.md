@@ -349,6 +349,8 @@ job, `.github/workflows/rerun.yml` starts it again. Its stages:
 5. **Additional tests**, every night or on request: EXT features, fuzzing, Valgrind, performance
    (NPS, determinism, memory) and long-running tests.
 6. **Release:** only for a `v*` tag, the packages are published as zip files.
+   `.github/workflows/bluesky.yml` then announces the release on
+   [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social).
 
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).
