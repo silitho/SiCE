@@ -1,6 +1,7 @@
 // SiCE – layer 4: search (iterative deepening, PVS, quiescence, Lazy SMP).
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -131,6 +132,13 @@ struct RootMove {
 };
 
 class SearchManager;
+class Worker;
+
+// Breadcrumb (FR-148, SPEC EXT-93): the thread that is searching a node near the root, and its key.
+struct Breadcrumb {
+    std::atomic<const Worker*> owner{nullptr};
+    std::atomic<Key> key{0};
+};
 
 // One Lazy SMP search thread. All threads share only the transposition table.
 class Worker {
@@ -146,6 +154,7 @@ class Worker {
 
     std::atomic<std::uint64_t> nodes{0};
     std::atomic<std::uint64_t> tbHits{0};
+    std::atomic<int> bestMoveChanges{0};  // FR-148: since the main thread's last iteration
     std::vector<RootMove> rootMoves;
     int completedDepth = 0;
     int seldepth = 0;
@@ -306,6 +315,10 @@ class SearchManager {
             return static_cast<TimePoint>(totalNodes() / static_cast<std::uint64_t>(settings.nodestime));
         return elapsed();
     }
+    // Entry for a node, or nullptr far from the root and with a single thread (FR-148).
+    Breadcrumb* breadcrumb(Key key, int ply) {
+        return ply < BREADCRUMB_PLIES && workers_.size() > 1 ? &breadcrumbs_[key % breadcrumbs_.size()] : nullptr;
+    }
     // Called by the main worker after each iteration; returns true if the search should stop.
     bool shouldStopAfterIteration(int depth, Move best, int score);
     // Time at which a running iteration of this depth is aborted: the hard limit; with NpsLimit and a
@@ -353,6 +366,12 @@ class SearchManager {
     // ME-131: score of the last iteration and of the previous search (VALUE_NONE = unknown)
     int prevIterScore_ = VALUE_NONE;
     int prevSearchScore_ = VALUE_NONE;
+
+    // Lazy SMP (FR-148, SPEC EXT-93)
+    static constexpr int BREADCRUMB_PLIES = 8;
+    std::array<Breadcrumb, 1024> breadcrumbs_;
+    static constexpr double INSTABILITY_BASE = 0.6, INSTABILITY_SLOPE = 0.6;
+    double instability_ = 0;  // best move changes per thread, an older iteration counts half as much
 };
 
 // Formats a score for UCI: "cp <n>" or "mate <n>".

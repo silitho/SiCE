@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92, EXT-93, EXT-94 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -26,7 +26,7 @@ a="$(bench_of "$ENGINE")"; eq "first run" "$a" "$BENCH_NODES"; eq "second run" "
 
 # toggle <id> <switch> <state in the SPEC> : the switch has this state, and the other state changes bench
 toggle() {
-    local other=false n; [ "$3" = false ] && other=true
+    local other=false; n=""; [ "$3" = false ] && other=true
     eq "$1 $2: state" "$(state "$2")" "$3"
     if variant "$2" $other "$2"; then
         n="$(bench_of "$PROG")"; ok "$1 $2 = $other builds and searches differently ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
@@ -88,4 +88,71 @@ a, b = (sum(x) / len(p) for x in zip(*p))
 check("the same 800000 nodes: higher mean depth", len(p) >= 15 and b > a, f"{a:.2f} -> {b:.2f}, {len(p)} positions")
 P
 else fail "EXT-58: build" "$CMAKE_OUT"; fi
+section "EXT-92"; for s in FailHighBlend TtCutoffHistory LowPlyHistory HindsightDepth; do toggle EXT-92 $s false; done
+
+section "EXT-91  ClosednessTerm"
+cat > "$TMP/closed.py" <<'P'
+import sys
+from uciclient import *
+P4 = ("N_CLOSED_MG", "N_CLOSED_EG", "R_CLOSED_MG", "R_CLOSED_EG")
+def terms(e, fen, v):                                                            # Mg and Eg of Pieces, whole output
+    for n, x in zip(P4, v): e.option(n, x)
+    out = evaluate(e, fen); return *out["Pieces"][:2], out
+def closed(fen):                                                                 # the formula of the SPEC
+    b = [[None] * 8 for _ in range(8)]
+    for r, row in enumerate(fen.split()[0].split("/")):
+        f = 0
+        for c in row:
+            if c.isdigit(): f += int(c)
+            else: b[r][f] = c; f += 1
+    pawns = sum(c in ("P", "p") for r in b for c in r)
+    pairs = sum(b[r][f] == "P" and b[r - 1][f] == "p" for r in range(1, 8) for f in range(8))
+    openf = sum(all(b[r][f] not in ("P", "p") for r in range(8)) for f in range(8))
+    a = fen.split()[0]
+    return max(0, min(8, int((pawns + 3 * pairs - 4 * openf) / 3))), a.count("N") - a.count("n"), a.count("R") - a.count("r")
+fens = [x for x in wac(300)] + ["4k3/8/8/8/8/8/8/N3K2R w - - 0 1", "4k3/8/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/8/R3K1N1 w - - 0 1"]
+off, v = sys.argv[1] == "off", (50, -40, 30, -20)
+e = Engine()
+if off:
+    same = sum(terms(e, f, v)[2] == terms(e, f, (0, 0, 0, 0))[2] for f in fens)
+    check("switched off: eval stays the same", same == len(fens), f"{same} of {len(fens)}")
+else:
+    bad, seen = [], set()
+    for f in fens:
+        a, b = terms(e, f, (0, 0, 0, 0)), terms(e, f, v); g, n, r = closed(f)
+        want = ((g - 1) * (n * v[0] + r * v[2]), (g - 1) * (n * v[1] + r * v[3]))
+        if n or r: seen.add(g)
+        if (b[0] - a[0], b[1] - a[1]) != want: bad.append((f, g, want, b[0] - a[0], b[1] - a[1]))
+    check("switched on: Pieces changes by the formula", not bad, f"{len(fens) - len(bad)} of {len(fens)}, {bad[:2]}")
+    check("open and closed positions are among them", 0 in seen and max(seen) >= 6, str(sorted(seen)))
+e.quit()
+P
+eq "state" "$(state ClosednessTerm)" false
+hasnt "uci does not list the parameters" "$(uci uci)" "_CLOSED_"
+py off < "$TMP/closed.py"
+if variant ClosednessTerm true ClosednessTerm; then
+    n="$(bench_of "$PROG")"; ok "ClosednessTerm = true builds and evaluates differently ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
+    SICE_ENGINE="$PROG" py on < "$TMP/closed.py"
+else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
+
+section "EXT-94"; toggle EXT-94 RookEndgames true
+# without the term the evaluation is that of 0.3.63; holds only as long as nothing else changed since 0.3.64
+if [ "$BENCH_NODES" = 4483101 ]; then eq "EXT-94 RookEndgames = false: bench as in 0.3.63" "$n" 4491014; fi
+
+section "EXT-93  Lazy SMP"
+smp="Breadcrumbs HelpersAllDepths SharedInstability"
+for s in $smp; do eq "EXT-93 $s: state" "$(state $s)" false; done
+# they work with more than one thread only, bench has one
+# shellcheck disable=SC2086
+if variant EXT-93 true $smp; then
+    eq "all three switches: bench with one thread" "$(bench_of "$PROG")" "$BENCH_NODES"
+    SICE_ENGINE="$PROG" py <<'P'
+from uciclient import *
+e = Engine({"Threads": 4})
+for f in wac(300)[::60]:
+    t, m, _ = e.go("fen " + f, "wtime 20000 btime 20000", 25)
+    check("all three switches: a move with 4 threads and a clock", re.match(r"^[a-h][1-8][a-h][1-8]", str(m)), f"{m}, {t:.0f} ms" if m else "no move")
+e.quit()
+P
+else fail "EXT-93: build" "$CMAKE_OUT"; fi
 finish

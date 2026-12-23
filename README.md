@@ -1,10 +1,24 @@
 # SiCE
 
-SiCE is a classical UCI chess engine written in C++17 for macOS, Linux and Windows,
-aiming at 2500+ Elo. It plays at full strength by default and can be tuned
+SiCE is a classical UCI chess engine written in C++17 for macOS, Linux and Windows.
+Its evaluation is handwritten and uses no neural network. It plays at full strength by default and can be tuned
 to a more human-like style with Rodent personality profiles.
 It combines proven open-source building blocks with its
 own search and evaluation.
+
+**Strength:** about 2990 on the `UCI_Elo` scale of Stockfish 19 (version 0.3.31, 1000 games at
+10 s + 0.1 s). This is our own measurement, not a rating from a list such as CCRL.
+
+**Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
+
+**Download:** programs for macOS, Linux and Windows are on the
+[releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
+to get the current version, [compile SiCE](#compiling-sice) yourself.
+
+**More:** [help with all commands and options](help.md), also as a
+[wiki](https://github.com/silitho/SiCE/wiki) ·
+[changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
+[report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)
 
 *Deutsche Fassung: [README_de.md](README_de.md)*
 
@@ -16,7 +30,7 @@ own search and evaluation.
 | 2. Board | `chess-library` | open source (MIT), C++17 | 64-bit bitboards, Zobrist hashing, make/unmake, Chess960 |
 | 3. Move generation | `chess-library` + own move ordering | open source | Legal moves only; staged move picker: TT move, good captures (SEE, capture history), killer moves, counter move, quiet moves by history and continuation history, bad captures |
 | 4. Search | `search.cpp`, `mcts.cpp`, `matesolver.cpp` | own code | Principal Variation Search, shared lock-free transposition table, LMR, null move pruning with verification, futility pruning, razoring, extra extensions, singular extensions with multi-cut, ProbCut, internal iterative reduction, correction history, upcoming-repetition detection (cuckoo tables), ttPv, thread voting in Lazy SMP, Syzygy DTZ at the root |
-| 5. Evaluation | `evaluate.cpp` | own code | Syzygy WDL, quiescence search, material, piece-square tables, mobility, king safety, pawn structure, passed pawns, threats, space, outposts, open files, piece patterns, endgame complexity and draw scaling with Rodent-compatible names |
+| 5. Evaluation | `evaluate.cpp` | own code | Syzygy WDL, quiescence search, material, piece-square tables, mobility, king safety, pawn structure, passed pawns, rook endgames, threats, space, outposts, open files, piece patterns, endgame complexity and draw scaling with Rodent-compatible names; pawn, material and evaluation caches per thread |
 | Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels, SPRT matches between two builds |
 
 ## Features
@@ -26,7 +40,7 @@ own search and evaluation.
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games, on request only from the moves of one player
 - Playing style of a player from PGN games (`playerstyle`): style numbers and the most similar personality profiles
-- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
+- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`), estimated performance of a player from 10 games on
 - Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Endgame training in console mode (`new endgame KBNK`): random won positions, SiCE defends
 - Position in words (`explain`): who is better and why, from king safety to the worst piece
@@ -223,7 +237,7 @@ move hints (`hint`, or in stages `hint 1` to `hint 3`), the opponent's threat (`
 odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
 terms make the best move better than another one. Games can be saved to and loaded from PGN
 (`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
-`Can resign`, resign lost games (also in XBoard mode, which now ponders after `hard`).
+`Can resign`, resign lost games (also in XBoard mode, which ponders after `hard`).
 See [help.md](help.md) for UCI options and details. To play public games on Lichess with a
 chosen profile and Elo level, run SiCE through lichess-bot (see help.md, *Playing on Lichess*).
 
@@ -254,7 +268,7 @@ sice [options] [command [arguments]]
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player name]` | Build a Polyglot book from PGN games, weighted by result; with `player` only from the moves of that player. |
-| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end. |
+| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end, estimated performance (Elo) of players with at least 10 games. |
 | `puzzles <pgn> <out> [time ms] [margin cp]` | Training positions from PGN games as EPD with `bm`: turning points where one move is clearly better than all others. |
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Self-play training data for the tuner (EPD with result and search score). `threads` plays several games at the same time; endgames are scored by Syzygy or the built-in bitbases. |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
@@ -314,24 +328,26 @@ The template is divided into these sections:
 
 ## Automatic builds
 
-The GitHub Actions workflow `.github/workflows/ci.yml` is started by hand. It builds SiCE for
+The GitHub Actions workflow `.github/workflows/ci.yml` runs for every pull request, for every
+push to `main`, for tags `v*` and every night. It builds SiCE for
 Linux and Windows (one program each for all x86-64 processors) and for macOS (`apple-silicon`), runs
 `perft 5` and `bench` and checks that the bench signature is the same on all platforms. Each build
-is kept as a download (program, profiles and documentation). For a tag `v*` the three packages
+is kept as a download (program, profiles, documentation and licenses). For a tag `v*` the three packages
 are attached to a GitHub release as zip files. The same workflow then runs the test suites from
 `tests/` against the built programs.
 
-The workflow never starts by itself, not on a push, pull request or tag either. Start it on GitHub
-under *Actions*, *SiCE CI*, *Run workflow*; the switch `run_all_tests` adds the performance and
-long-running tests. For a release, choose the `v*` tag there instead of a branch. Its stages:
+The job *All checks passed* sums up the result. A pull request can be merged into `main` when it is
+green. You can also start the workflow by hand on GitHub under *Actions*, *SiCE CI*,
+*Run workflow*; the switches there choose the additional tests. Its stages:
 
 1. **Build** on the three platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
 2. **Signature:** the `bench` node count must be the same on all platforms.
 3. **Functional tests** on Linux and macOS: perft, UCI, search, evaluation, book, Syzygy,
    command line, profiles and timing.
-4. **Further tests:** security and Windows tests; performance (NPS, determinism, memory)
-   and long-running tests only on request.
-5. **Release:** only when started on a `v*` tag, the packages are published as zip files.
+4. **Security and Windows tests.**
+5. **Additional tests**, every night or on request: EXT features, fuzzing, Valgrind, performance
+   (NPS, determinism, memory) and long-running tests.
+6. **Release:** only for a `v*` tag, the packages are published as zip files.
 
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).

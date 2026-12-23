@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <string_view>
@@ -23,6 +25,15 @@ namespace {
 
 constexpr std::size_t MAX_BEST_LINE = 8;  // plies of the better line in a variation
 constexpr int LOSS_SCORE_CAP = 1000;      // cp: scores beyond +-10 pawns count as equal for the average loss
+// FR-170: estimated performance of a player, calibrated with rated Lichess games (SPEC EXT-25).
+constexpr int PERF_MIN_GAMES = 10;         // fewer games say too little
+constexpr int PERF_MIN_PLIES = 20;         // shorter games do not count
+constexpr double PERF_BASE = 5030.0;       // Elo at a loss of 0 cp
+constexpr double PERF_SLOPE = 840.0;       // Elo per unit of ln(average loss + 1)
+constexpr int PERF_MIN = 800, PERF_MAX = 2400;  // range of the calibration
+constexpr int PERF_ERROR = 270;            // Elo, standard error with 10 games
+constexpr int PERF_ERROR_MANY = 230;       // Elo, standard error from PERF_MANY_GAMES games on
+constexpr int PERF_MANY_GAMES = 20;
 constexpr int PUZZLE_WON = 300;           // cp: no puzzle if the second-best move still wins like this
 constexpr int PUZZLE_LOST = -100;         // cp: no puzzle if even the best move leaves less than this
 
@@ -43,6 +54,33 @@ struct SideStats {
         if (moves == 0) return "no moves";
         return "avg loss " + std::to_string((loss + moves / 2) / moves) + " cp, " + std::to_string(mistakes) + " ?, " +
                std::to_string(blunders) + " ??";
+    }
+};
+
+// FR-170: the games of one player of the file, for the estimated performance over several games.
+struct PlayerStats {
+    int games = 0;
+    std::int64_t moves = 0;
+    std::int64_t loss = 0;   // cp
+
+    void add(const SideStats& s) {
+        ++games;
+        moves += s.moves;
+        loss += s.loss;
+    }
+    // The rating falls with the logarithm of the average loss. The search time hardly matters.
+    int elo() const {
+        const double avgLoss = static_cast<double>(loss) / static_cast<double>(std::max<std::int64_t>(1, moves));
+        return static_cast<int>(std::lround((PERF_BASE - PERF_SLOPE * std::log(avgLoss + 1.0)) / 50.0)) * 50;
+    }
+    std::string text() const {
+        const int e = elo();
+        std::string s = "games " + std::to_string(games) + " avg loss " + std::to_string((loss + moves / 2) / moves) +
+                        " cp, performance ";
+        if (e < PERF_MIN) return s + "below " + std::to_string(PERF_MIN) + " Elo";
+        if (e > PERF_MAX) return s + "above " + std::to_string(PERF_MAX) + " Elo";
+        return s + "about " + std::to_string(e) + " Elo (+-" +
+               std::to_string(games >= PERF_MANY_GAMES ? PERF_ERROR_MANY : PERF_ERROR) + ")";
     }
 };
 
@@ -129,6 +167,13 @@ bool setUpGame(const GameCollector::Game& g, Position& pos) {
     return pos.setFen(fen, c960 || Position::fenLooksLike960(fen));
 }
 
+// A game from the normal start position: only such games count for the estimated performance.
+bool isNormalGame(const GameCollector::Game& g) {
+    for (const auto& [k, v] : g.headers)
+        if (k == "FEN" || (k == "Variant" && toLower(v) != "standard")) return false;
+    return true;
+}
+
 // Reads "[time <ms>] [margin <cp>]" from the fourth token on. False for invalid arguments.
 bool parseTimeAndMargin(const std::vector<std::string>& tok, std::int64_t& ms, int& margin) {
     if (tok.size() < 3 || tok.size() % 2 == 0) return false;
@@ -199,6 +244,13 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
     SearchSettings set = currentSettings();
     set.multiPV = 1;
     set.simulateThinking = false;
+    const SearchSettings full = fullStrength(set);
+    // A weakened SiCE misjudges the moves: no estimated performance then.
+    const bool fullPower = set.npsLimit == full.npsLimit && set.evalBlur == full.evalBlur &&
+                           set.searchSkill == SearchSettings().searchSkill && set.maxDepth == full.maxDepth &&
+                           set.skillLevel == full.skillLevel && set.knowledge == full.knowledge &&
+                           set.moveError == full.moveError && set.blunderError == full.blunderError && !set.useMcts;
+    std::map<std::string, PlayerStats> players;
 
     const auto t0 = std::chrono::steady_clock::now();
     int gameNo = 0, annotated = 0, totalMistakes = 0;
@@ -300,6 +352,13 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
         out::line("info string annotate: game " + std::to_string(gameNo) + " plies " + std::to_string(plies) +
                   " marked " + std::to_string(mistakes) + (stopNote.empty() ? "" : " (" + stopNote + ")"));
         if (plies > 0) out::line("info string annotate: game " + std::to_string(gameNo) + " " + summary);
+        if (fullPower && plies >= PERF_MIN_PLIES && isNormalGame(g)) {
+            for (const auto& [k, v] : g.headers) {
+                if (v.empty() || v[0] == '?') continue;
+                if (k == "White") players[v].add(white);
+                else if (k == "Black") players[v].add(black);
+            }
+        }
     });
 
     search_.setSilent(true);
@@ -316,6 +375,8 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
         out::line("info string error: annotate: cannot write " + tok[2]);
         return 1;
     }
+    for (const auto& [name, stats] : players)
+        if (stats.games >= PERF_MIN_GAMES) out::line("info string annotate: player " + name + " " + stats.text());
     out::line("info string annotate: wrote " + tok[2] + " games " + std::to_string(annotated) + " marked " +
               std::to_string(totalMistakes) + " time " + std::to_string(sec) + " ms");
     return 0;

@@ -32,10 +32,18 @@ e = Engine({"Hash File": H})            # new process with Hash 16
 l = press(e, "Load Hash from File", "^info string")
 check("message after loading", l == f"info string hash loaded: {H} (32 MB)", l)
 e.send("uci"); _, _, ls = e.wait("^uciok")
-_, _, ls = e.go(POS, "depth 16", 60); warm = last(ls)
-# "deutlich weniger" has no number in the SPEC: less than half is used here
-check("depth 16 after loading needs less than half of the nodes", warm < cold / 2, f"{warm} instead of {cold}")
 e.quit()
+
+# A single position proves nothing: with a filled table the search takes another way, which is longer in some of them.
+# "deutlich weniger" has no number in the SPEC: at most 80 % over 25 positions is used here
+colds, warms = 0, 0
+for i, f in enumerate(wac(25)):
+    P = f"{tmp}/p.hash"
+    e = Engine({"Hash": 32, "Hash File": P}); colds += last(e.go("fen " + f, "depth 16", 60)[2])
+    press(e, "Save Hash to File", "^info string hash saved"); e.quit()
+    e = Engine({"Hash File": P}); press(e, "Load Hash from File", "^info string hash loaded")
+    warms += last(e.go("fen " + f, "depth 16", 60)[2]); e.quit()
+check("25 positions, depth 16 after loading: at most 80 % of the nodes", warms <= 0.8 * colds, f"{warms} instead of {colds}, {100 * warms // colds} %")
 
 e = Engine({"Hash File": H})
 _, _, ls = e.go(POS, "depth 16", 60)

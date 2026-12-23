@@ -44,6 +44,8 @@ constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the end
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
 constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
 constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
+constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
+                                     // from such positions, +1 +- 3 Elo from normal openings
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -809,6 +811,32 @@ void evalUnstoppable(const Board& b, EData& e) {
     if (best[1] < best[0] - 1) e.add(T_PASSED, 1, 0, 500);
 }
 
+// Rook endgames (ME-292, SPEC EXT-94): only kings, pawns and one or two rooks on each side.
+bool isRookEndgame(const Board& b) {
+    return (b.cnt[0][3] == 1 || b.cnt[0][3] == 2) && b.cnt[0][3] == b.cnt[1][3] &&
+           b.cnt[0][1] + b.cnt[0][2] + b.cnt[0][4] + b.cnt[1][1] + b.cnt[1][2] + b.cnt[1][4] == 0;
+}
+
+// Every passed pawn scores a bonus, more if the own king is closer to its promotion square than the
+// enemy king and if it has a pawn on an adjacent file, less on the rook files. Enemy pawns attacked
+// by the king score as well.
+void evalRookEndgame(const Board& b, EData& e, int sd) {
+    const EvalParams& P = evalParams;
+    const Distances& D = dist();
+    const int op = sd ^ 1;
+    int v = P[RE_KATT] * popcnt(kingAtt(b.kingSq[sd]) & b.pcs[op][0]);
+    U64 pawns = b.pcs[sd][0];
+    while (pawns) {
+        const int sq = popFirst(pawns);
+        if (D.passed[sd][sq] & b.pcs[op][0]) continue;
+        const int file = fileOf(sq), promSq = (sd == 0 ? 56 : 0) + file;
+        v += P[RE_PASSED] + P[RE_KDIST] * (D.metric[b.kingSq[op]][promSq] - D.metric[b.kingSq[sd]][promSq]);
+        if (sideways(fileBB(sq)) & b.pcs[sd][0]) v += P[RE_CONN];
+        if (file == 0 || file == 7) v += P[RE_RPAWN];
+    }
+    e.add(T_PASSED, sd, 0, v);
+}
+
 // ---------------------------------------------------------------------------------------------
 
 std::uint64_t mix(std::uint64_t x) {
@@ -823,7 +851,17 @@ std::uint64_t pawnKey(const Board& b) {
            mix(static_cast<std::uint64_t>(b.kingSq[0] * 64 + b.kingSq[1]) + 0x1234567ULL);
 }
 
+// Material hash key (FR-151): 6 bits per piece count, so that any legal or odd FEN is unique, the
+// program side in bit 60 and bit 63 always set, so that no key equals an empty entry.
+std::uint64_t materialKey(const Board& b, int prog) {
+    std::uint64_t k = (1ULL << 63) | (static_cast<std::uint64_t>(prog) << 60);
+    for (int sd = 0; sd < 2; ++sd)
+        for (int pt = 0; pt < 5; ++pt) k |= static_cast<std::uint64_t>(b.cnt[sd][pt]) << (6 * (5 * sd + pt));
+    return k;
+}
+
 constexpr std::size_t PAWN_HASH_SIZE = 1 << 14;
+constexpr std::size_t MATERIAL_HASH_SIZE = 1 << 12;
 constexpr std::size_t EVAL_HASH_SIZE = 1 << 15;
 
 // ---------------------------------------------------------------------------------------------
@@ -1072,24 +1110,10 @@ int matingHelp(const Board& b, int phase) {
 // piece-square tables, pawns, passed pawns, piece patterns and endgame knowledge are static.
 constexpr EvalTerm DYNAMIC_TERMS[] = {T_MOBILITY, T_KING, T_THREATS, T_SPACE};
 
-int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
+// Material: piece values, pairs and the Rodent imbalance terms. Depends only on the piece counts,
+// the program side (Keep*) and the parameters, so the result fits into the material hash.
+void evalMaterial(const Board& b, EData& e, int prog) {
     const EvalParams& P = evalParams;
-    Board b;
-    loadBoard(pos, b);
-    EData e;
-    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
-    const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
-    const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
-
-    e.pawnTakes[0] = pawnAttacksW(b.pcs[0][0]);
-    e.pawnTakes[1] = pawnAttacksB(b.pcs[1][0]);
-    e.twoPawnsTake[0] = pawnDoubleW(b.pcs[0][0]);
-    e.twoPawnsTake[1] = pawnDoubleB(b.pcs[1][0]);
-    e.pawnCanTake[0] = fillNorth(e.pawnTakes[0]);
-    e.pawnCanTake[1] = fillSouth(e.pawnTakes[1]);
-    for (int sd = 0; sd < 2; ++sd) e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
-
-    // Material.
     for (int sd = 0; sd < 2; ++sd) {
         const int op = sd ^ 1;
         for (int pt = 0; pt < 5; ++pt) e.add(T_MATERIAL, sd, P.mgMat[pt] * b.cnt[sd][pt], P.egMat[pt] * b.cnt[sd][pt]);
@@ -1132,6 +1156,41 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         }
         const int d = imb[0] - imb[1];
         e.add(T_MATERIAL, 0, d * P.mgMat[0] / (32 * 128), d * P.egMat[0] / (32 * 213));  // half weight
+    }
+}
+
+int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
+    const EvalParams& P = evalParams;
+    Board b;
+    loadBoard(pos, b);
+    EData e;
+    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
+    const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
+    const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
+
+    e.pawnTakes[0] = pawnAttacksW(b.pcs[0][0]);
+    e.pawnTakes[1] = pawnAttacksB(b.pcs[1][0]);
+    e.twoPawnsTake[0] = pawnDoubleW(b.pcs[0][0]);
+    e.twoPawnsTake[1] = pawnDoubleB(b.pcs[1][0]);
+    e.pawnCanTake[0] = fillNorth(e.pawnTakes[0]);
+    e.pawnCanTake[1] = fillSouth(e.pawnTakes[1]);
+    for (int sd = 0; sd < 2; ++sd) e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
+
+    // Material (material hash). The breakdown per side is only needed as a difference.
+    {
+        EvalCache::MaterialEntry* me = nullptr;
+        const std::uint64_t mk = cache ? materialKey(b, prog) : 0;
+        if (cache) me = &cache->materials[mix(mk) & (MATERIAL_HASH_SIZE - 1)];
+        if (me && me->key == mk) {
+            e.add(T_MATERIAL, 0, me->mg, me->eg);
+        } else {
+            evalMaterial(b, e, prog);
+            if (me) {
+                me->key = mk;
+                me->mg = e.mg[T_MATERIAL][0] - e.mg[T_MATERIAL][1];
+                me->eg = e.eg[T_MATERIAL][0] - e.eg[T_MATERIAL][1];
+            }
+        }
     }
 
     // Pawn structure and shelter (pawn hash).
@@ -1234,6 +1293,10 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     evalPassers(b, e, 0);
     evalPassers(b, e, 1);
     evalUnstoppable(b, e);
+    if (feature::RookEndgames && isRookEndgame(b)) {
+        evalRookEndgame(b, e, 0);
+        evalRookEndgame(b, e, 1);
+    }
     if (feature::Threats) {
         evalThreats(b, e, 0);
         evalThreats(b, e, 1);
@@ -1297,11 +1360,12 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
 
 }  // namespace
 
-EvalCache::EvalCache() : pawns(PAWN_HASH_SIZE), evals(EVAL_HASH_SIZE) {}
+EvalCache::EvalCache() : pawns(PAWN_HASH_SIZE), evals(EVAL_HASH_SIZE), materials(MATERIAL_HASH_SIZE) {}
 
 void EvalCache::clear() {
     std::fill(pawns.begin(), pawns.end(), PawnEntry{});
     std::fill(evals.begin(), evals.end(), EvalEntry{});
+    std::fill(materials.begin(), materials.end(), MaterialEntry{});
 }
 
 void EvalCache::checkVersion() {

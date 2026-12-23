@@ -9,8 +9,11 @@ fp a games 20; fp b games 20; fp c games 20 seed 2; fp d games 1 depth 1; fp e g
 ok "same seed, same output" cmp "$TMP/a" "$TMP/b"
 ok "other seed, other output" test "$(cat "$TMP/a")" != "$(cat "$TMP/c")"
 
-# The nine rows of EXT-52 as 0.3.37 printed them, before the new rows. Only valid as long as SiCE searches the same.
-if [ "$(nodes "$(sice bench)")" = 4491014 ]; then
+# The nine rows of EXT-52 as 0.3.37 printed them, before the new rows. Valid only before 0.3.62:
+# since then a repeated game position counts as a draw later (DRW-01), which changes the games but not bench.
+v="$(sice --version | sed -nE 's/^SiCE ([0-9]+)\.([0-9]+)\.([0-9]+).*/\1 \2 \3/p')"
+# shellcheck disable=SC2086
+if [ -n "$v" ] && [ "$(printf '%d%03d%03d' $v)" -lt 3062 ] && [ "$(nodes "$(sice bench)")" = 4491014 ]; then
     eq "the first nine rows are unchanged" "$(grep -v '^info string' "$TMP/a" | sed -n 2,10p | sed -E 's/ +/ /g')" "Average game length (plies) 112.4 113.8
 Draw rate (%) 15.0 10.0
 Captures per 100 plies 19.7 15.6
@@ -20,7 +23,7 @@ Pawn storm moves per 100 plies 3.6 3.6
 Sacrifices (SEE < 0) per 100 plies 3.2 7.1
 Castled (% of sides) 57.5 35.0
 Average castling move 14.8 16.0"
-else skip "first nine rows against 0.3.37: bench has changed since"; fi
+else skip "first nine rows against 0.3.37: the search has changed since"; fi
 
 py "$TMP" <<'P'
 import sys

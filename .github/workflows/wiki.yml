@@ -1,0 +1,55 @@
+name: Wiki
+
+# Builds the wiki pages from help.md and publishes them at https://github.com/silitho/SiCE/wiki
+# The wiki must have a first page, made once in the browser; before that GitHub has no repository
+# for it.
+on:
+  push:
+    branches: [main]
+    paths: [help.md, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
+  pull_request:
+    paths: [help.md, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
+  gollum:  # a page was edited, renamed or deleted in the browser: restore the generated pages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check wiki pages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Build
+        run: python3 website/wiki.py wiki
+      - name: Look for the wiki
+        run: GIT_TERMINAL_PROMPT=0 git ls-remote "https://github.com/$GITHUB_REPOSITORY.wiki.git" || echo "::warning::The wiki has no first page yet."
+
+  publish:
+    name: Publish wiki
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone --quiet "https://github.com/$GITHUB_REPOSITORY.wiki.git" wiki
+          python3 website/wiki.py wiki
+          cd wiki
+          git add --all
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git config user.name silitho
+          git config user.email 5238183+silitho@users.noreply.github.com
+          git commit --quiet -m "Update from help.md"
+          git push
