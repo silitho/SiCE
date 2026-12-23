@@ -30,7 +30,7 @@ for a in "margin x" "time x" "foo 1"; do
     # shellcheck disable=SC2086
     puzzles one $a; eq "$a: exit code" "$RC" 2
 done
-for a in "margin 0" "margin 10001" "time 0"; do
+for a in "margin 0" "margin 10001" "margin -5" "margin 99999999999999999999999" "time 0" "time -5" "time -99999999999999999999999"; do
     # shellcheck disable=SC2086
     puzzles one time 100 $a; eq "$a: nearest allowed value, exit code" "$RC" 0
 done

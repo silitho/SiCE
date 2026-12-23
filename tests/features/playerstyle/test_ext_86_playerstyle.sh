@@ -23,7 +23,7 @@ style t; eq "no player: exit code" "$RC" 2
 style t tal depth x; eq "depth x: exit code" "$RC" 2
 style t tal positions x; eq "positions x: exit code" "$RC" 2
 sice playerstyle "$TMP/missing.pgn" tal > /dev/null 2>&1; eq "missing file: exit code" "$?" 1
-for a in "depth 0" "depth 99" "positions 200000"; do     # negative numbers: see ME-283
+for a in "depth 0" "depth 99" "positions 200000" "depth -3" "positions -5" "positions 99999999999999999999999" "depth -99999999999999999999999"; do
     # shellcheck disable=SC2086
     style t tal $a; eq "$a: nearest allowed value, exit code" "$RC" 0
 done
@@ -87,6 +87,10 @@ check("the loaded profile is valid again afterwards", before == after and before
 e.quit()
 P
 has "console" "$(con "playerstyle $TMP/t.pgn tal positions 0")" '^Games: 2 of 2 '
+style p alpha positions 20 depth 1; one="$OUT"
+for d in 0 -3 -99999999999999999999999; do style p alpha positions 20 depth $d; eq "depth $d: same output as depth 1" "$([ "$OUT" = "$one" ] && echo yes)" yes; done
+style p alpha positions 0; zero="$OUT"
+for n in -5 -99999999999999999999999; do style p alpha positions $n; eq "positions $n: same output as positions 0" "$([ "$OUT" = "$zero" ] && echo yes)" yes; done
 style p alpha positions 0; hasnt "positions 0: no profiles" "$OUT" 'similar profiles|info string playerstyle'
 
 section "EXT-86  makebook with player"

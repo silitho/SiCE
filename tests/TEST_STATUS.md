@@ -29,7 +29,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `features/fingerprint/test_ext_76_aggressiveness.sh` | EXT-76 (ME-263) | 40 Prüfungen, mit 0.3.41 nur unter Linux gelaufen; fand die ungenaue Rundung in der SPEC (ME-264) |
 | `tools/test_ext_78_speedtest.sh` | EXT-78 (ME-271) | 49 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
 | `core/uci/test_ext_79_engine_about.sh` | EXT-79 (ME-272) | 11 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
-| `features/puzzles/test_ext_80_puzzles.sh` | EXT-80 (ME-275, ME-276) | 41 Prüfungen, mit 0.3.48 nur unter Linux gelaufen |
+| `features/puzzles/test_ext_80_puzzles.sh` | EXT-80 (ME-275, ME-276, ME-286) | 45 Prüfungen, mit 0.3.59 nur unter Linux gelaufen |
 | `core/cli/test_ext_81_endgame_training.sh` | EXT-81, EXT-25 (`new` mit Zusatz während `analyze`) (ME-231) | 51 Prüfungen und 1 übersprungen, mit 0.3.49 nur unter Linux gelaufen |
 | `features/book/core/test_ext_82_book_command.sh` | EXT-82 (ME-232) | 28 Prüfungen, mit 0.3.50 nur unter Linux gelaufen |
 | `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68 (teilweise, ME-282) | 12 Prüfungen, 1 übersprungen (braucht GitHub Actions), nur unter Linux gelaufen, braucht das Python-Modul yaml |
@@ -37,7 +37,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/search/test_ext_83_mate_solver.sh` | EXT-83 (ME-277) | 33 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
 | `core/eval/test_ext_84_explain.sh` | EXT-84 (ME-278) | 26 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
 | `core/cli/test_ext_85_staged_hints.sh` | EXT-85 (ME-279) | 25 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
-| `features/playerstyle/test_ext_86_playerstyle.sh` | EXT-86 (ME-280) | 44 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
+| `features/playerstyle/test_ext_86_playerstyle.sh` | EXT-86 (ME-280, ME-286) | 53 Prüfungen, mit 0.3.59 nur unter Linux gelaufen |
 | `core/profile/test_ext_87_endgame_swindler.sh` | EXT-87 (ME-281) | 21 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
 | `core/search/test_ext_89_avoid_repetitions.sh` | EXT-89 (ME-284) | 15 Prüfungen, mit 0.3.57 nur unter Linux gelaufen |
 | `features/strength/test_ext_90_between_games.sh` | EXT-90 (ME-285) | 44 Prüfungen, mit 0.3.58 nur unter Linux gelaufen |
@@ -98,7 +98,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 | Kategorie | Status | SPEC-IDs | Skripte | Prüfungen | Notiz |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| **annotate** | ✅ PASS | EXT-25 | 1 / 0 / 0 | 12 von 12 | `hint`, `analyze`, `annotate` |
+| **annotate** | ✅ PASS | EXT-25 | 1 / 0 / 0 | 12 von 12 | `hint`, `analyze`, `annotate`; 12 neue Prüfungen zu Zahlen außerhalb der Bereiche (ME-286), mit 0.3.59 nur unter Linux gelaufen |
 | **bitbases** | ✅ PASS | EXT-18 | 1 / 0 / 0 | 7 von 7, 1 übersprungen |  |
 | **book** | ✅ PASS | BOK-01 bis BOK-06, BOK-08, EXT-24 | 2 / 0 / 0 | 24 von 24 |  |
 | **book/from_pgn** | ✅ PASS | EXT-24 | 1 / 0 / 0 | 6 von 6 |  |
