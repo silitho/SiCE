@@ -1,15 +1,15 @@
 # SiCE - Teststatus
 
-**Stand: 23.12.2026, SiCE 0.3.64.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 23.12.2026, SiCE 0.3.65.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **233 von 238 voll belegt**, 2 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **234 von 239 voll belegt**, 2 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
-| 0.3.64 unter Linux | 155 Skripte und alle Compile-Schalter, kein Fehler der Engine |
+| 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; bei einer Festung hatte sich die Suche geändert, die SPEC ist angepasst (ME-315) |
 | CI auf GitHub, 0.3.64 | [grün](https://github.com/silitho/SiCE/actions/runs/51334128989) unter Linux, macOS und Windows, überall `bench` 4483101 |
 | Lange Matches | TIM-09, STR-07 und NFR-05 bestanden, NFR-10 gemessen, NFR-09 läuft mit 0.3.64 |
 
@@ -103,5 +103,6 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | `Can resign=1` in XBoard abgelehnt (EXT-61, ME-213), Hashtabelle direkt nach `bestmove` nicht speicherbar (EXT-12, ME-214), Elo-Streuung an falscher Stelle (EXT-13, EXT-16, ME-215) | 0.3.33 |
 | Stellungen, die in der Partie erst einmal vorkamen, als Remis bewertet (DRW-01, ME-291) | 0.3.62 |
 | Vorteile in Turmendspielen zu oft nicht verwertet (ME-292) | 0.3.64 |
+| Festungen werden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | offen, ME-317 |
 
 Ältere Fassungen dieses Dokuments mit den Läufen zu 0.3.31 und 0.3.33 stehen in der Git-Historie.
