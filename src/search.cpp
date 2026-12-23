@@ -11,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
 #include <iomanip>
 #include <sstream>
 
@@ -51,6 +52,10 @@ constexpr bool SingularExtension = true;    // FR-10, with multi-cut
 constexpr bool ProbCut = true;              // FR-11
 constexpr bool InternalIterativeReduction = true;  // FR-12
 constexpr bool CorrectionHistory = true;    // FR-15
+// FR-156: further correction tables, added to the one by pawn structure; each needs CorrectionHistory.
+constexpr bool NonPawnCorrection = true;       // by the pieces (without pawns) of each colour
+constexpr bool MinorCorrection = true;         // by the knights, bishops and kings of both colours
+constexpr bool ContinuationCorrection = true;  // by the last two moves
 // ME-119: the next four switches deepen the search (+0.8 plies at 800k nodes) but were Elo-neutral
 // in 600 games (+13 +- 29, then -8 +- 27), so they stay off.
 constexpr bool CheckExtensionSeeSafe = false;  // ME-119: only checks that do not lose material
@@ -212,6 +217,9 @@ std::string wdlToUci(int score, int ply) {
 
 Worker::Worker(SearchManager& mgr, int id)
     : mgr_(mgr), tt_(mgr.tt()), id_(id), contHist_(std::make_unique<ContinuationHistory>()), corrHist_(std::make_unique<int[]>(2 * CORR_SIZE)) {
+    if (feature::NonPawnCorrection) nonPawnCorr_.resize(4 * CORR_SIZE);
+    if (feature::MinorCorrection) minorCorr_.resize(2 * CORR_SIZE);
+    if (feature::ContinuationCorrection) contCorr_.resize(CONT_CORR_SLOTS * CONT_CORR_SLOTS);
     clear();
 }
 
@@ -222,6 +230,9 @@ void Worker::clear() {
     counterMoves_.clear();
     captureHistory_.clear();
     std::fill(corrHist_.get(), corrHist_.get() + 2 * CORR_SIZE, 0);
+    std::fill(nonPawnCorr_.begin(), nonPawnCorr_.end(), 0);
+    std::fill(minorCorr_.begin(), minorCorr_.end(), 0);
+    std::fill(contCorr_.begin(), contCorr_.end(), 0);
 }
 
 // Correction history (FR-15): the static evaluation tends to miss the same things in similar
@@ -237,16 +248,64 @@ int& Worker::corrEntry() {
     return corrHist_[stm * CORR_SIZE + static_cast<int>(k & (CORR_SIZE - 1))];
 }
 
-int Worker::correctedEval(int raw) {
-    if (!feature::CorrectionHistory || std::abs(raw) >= VALUE_TB_WIN_IN_MAX_PLY) return raw;
-    return std::clamp(raw + corrEntry() / CORR_GRAIN, -VALUE_TB_WIN_IN_MAX_PLY + 1, VALUE_TB_WIN_IN_MAX_PLY - 1);
+// Hash of bitboards for a table index: mixes them one after the other.
+static std::uint64_t corrKey(std::initializer_list<Bitboard> boards) {
+    std::uint64_t k = 0;
+    for (Bitboard b : boards) {
+        k = (k ^ b.getBits()) * 0x9E3779B97F4A7C15ULL;
+        k ^= k >> 32;
+    }
+    return k;
 }
 
-void Worker::updateCorrection(int raw, int best, int depth) {
-    int& e = corrEntry();
+// FR-156: further tables with the same kind of entries, by the pieces (without pawns) of each
+// colour, by the minor pieces and kings of both colours, and by the last two moves.
+int& Worker::nonPawnCorrEntry(Color c) {
+    const std::uint64_t k = corrKey({pos_.pieces(PieceType::KNIGHT, c), pos_.pieces(PieceType::BISHOP, c),
+                                     pos_.pieces(PieceType::ROOK, c), pos_.pieces(PieceType::QUEEN, c),
+                                     pos_.pieces(PieceType::KING, c)});
+    const int table = (c == Color::WHITE ? 0 : 2) + (pos_.sideToMove() == Color::WHITE ? 0 : 1);
+    return nonPawnCorr_[table * CORR_SIZE + static_cast<int>(k & (CORR_SIZE - 1))];
+}
+
+int& Worker::minorCorrEntry() {
+    const Color w = Color::WHITE, b = Color::BLACK;
+    const std::uint64_t k = corrKey({pos_.pieces(PieceType::KNIGHT, w), pos_.pieces(PieceType::KNIGHT, b),
+                                     pos_.pieces(PieceType::BISHOP, w), pos_.pieces(PieceType::BISHOP, b),
+                                     pos_.pieces(PieceType::KING, w), pos_.pieces(PieceType::KING, b)});
+    return minorCorr_[(pos_.sideToMove() == w ? 0 : 1) * CORR_SIZE + static_cast<int>(k & (CORR_SIZE - 1))];
+}
+
+int& Worker::contCorrEntry(int ply) {
+    // Piece and target square of the move made at ply p; "no move" and null moves share one slot.
+    auto slot = [&](int p) {
+        const int pc = movedPiece_[p + 2];   // 12 before the root
+        return p >= 0 && pc < 12 ? pc * 64 + currentMove_[p].to().index() : 12 * 64;
+    };
+    return contCorr_[slot(ply - 1) * CONT_CORR_SLOTS + slot(ply - 2)];
+}
+
+int Worker::correctedEval(int raw, int ply) {
+    if (!feature::CorrectionHistory || std::abs(raw) >= VALUE_TB_WIN_IN_MAX_PLY) return raw;
+    constexpr bool pawnAlone = !feature::NonPawnCorrection && !feature::MinorCorrection && !feature::ContinuationCorrection;
+    int sum = (pawnAlone ? CORR_WEIGHT_PAWN_ALONE : CORR_WEIGHT_PAWN) * corrEntry();
+    if (feature::NonPawnCorrection) sum += CORR_WEIGHT_NONPAWN * (nonPawnCorrEntry(Color::WHITE) + nonPawnCorrEntry(Color::BLACK));
+    if (feature::MinorCorrection) sum += CORR_WEIGHT_MINOR * minorCorrEntry();
+    if (feature::ContinuationCorrection) sum += CORR_WEIGHT_CONT * contCorrEntry(ply);
+    return std::clamp(raw + sum / (64 * CORR_GRAIN), -VALUE_TB_WIN_IN_MAX_PLY + 1, VALUE_TB_WIN_IN_MAX_PLY - 1);
+}
+
+void Worker::updateCorrection(int raw, int best, int depth, int ply) {
     const int weight = std::min(depth + 1, 16);
     const int target = std::clamp(best - raw, -CORR_MAX / CORR_GRAIN, CORR_MAX / CORR_GRAIN) * CORR_GRAIN;
-    e = std::clamp((e * (256 - weight) + target * weight) / 256, -CORR_MAX, CORR_MAX);
+    auto update = [&](int& e) { e = std::clamp((e * (256 - weight) + target * weight) / 256, -CORR_MAX, CORR_MAX); };
+    update(corrEntry());
+    if (feature::NonPawnCorrection) {
+        update(nonPawnCorrEntry(Color::WHITE));
+        update(nonPawnCorrEntry(Color::BLACK));
+    }
+    if (feature::MinorCorrection) update(minorCorrEntry());
+    if (feature::ContinuationCorrection) update(contCorrEntry(ply));
 }
 
 // Continuation row of the move made at ply (before it is made); null moves use the empty row.
@@ -868,7 +927,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     } else {
         rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
         if (!ttHit && !excludedSearch) tt_.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
-        eval = correctedEval(rawEval);
+        eval = correctedEval(rawEval, ply);
     }
     staticEval_[ply] = eval;
     const bool improving = !inCheck && ply >= 2 && (staticEval_[ply - 2] == VALUE_NONE || eval > staticEval_[ply - 2]);
@@ -1237,7 +1296,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     if (feature::CorrectionHistory && !inCheck && !excludedSearch && !stopped() &&
         (bestMove == Move::NO_MOVE || !pos_.isTactical(bestMove)) && std::abs(bestScore) < VALUE_TB_WIN_IN_MAX_PLY &&
         !(bestScore >= beta && bestScore <= eval) && !(bestScore <= origAlpha && bestScore >= eval))
-        updateCorrection(rawEval, bestScore, depth);
+        updateCorrection(rawEval, bestScore, depth, ply);
 
     if (!(root && pvIdx_ > 0) && !excludedSearch) {
         const Bound bound = bestScore >= beta ? BOUND_LOWER : (PV && bestScore > origAlpha ? BOUND_EXACT : BOUND_UPPER);
@@ -1285,7 +1344,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
         bestScore = -VALUE_INF;
     } else {
         rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
-        eval = correctedEval(rawEval);
+        eval = correctedEval(rawEval, ply);
         bestScore = eval;
         if (ttHit && ttScore != VALUE_NONE && std::abs(ttScore) < VALUE_TB_WIN_IN_MAX_PLY &&
             ((tte.bound == BOUND_LOWER && ttScore > eval) || (tte.bound == BOUND_UPPER && ttScore < eval)))
@@ -1308,6 +1367,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
         if (!inCheck && bestScore > -VALUE_TB_WIN_IN_MAX_PLY) {
             if (feature::SeePruning && !pos_.seeGe(m, 0)) continue;  // SEE pruning in quiescence (FR-02)
         }
+        if (feature::ContinuationCorrection) movedPiece_[ply + 2] = static_cast<int>(pos_.pieceOn(m.from()).internal());
         pos_.makeMove(m);
         currentMove_[ply] = m;
         const int v = -qsearch<PV>(-beta, -alpha, ply + 1, qply + 1);
