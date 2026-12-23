@@ -15,7 +15,6 @@ Bei Widersprüchen gilt: `docs/GUIDELINES.md` vor Architektur vor dieser SPEC. E
 - Jedes **Akzeptanzkriterium** ist so formuliert, dass es von außen prüfbar ist (über stdin/stdout, Kommandozeile oder erzeugte Dateien).
 - **Testumgebung (Standard):** Wenn ein Akzeptanzkriterium nichts anderes sagt, gilt: frisch gestartetes Programm, `uci`, `setoption name Threads value 1`, `setoption name Hash value 16`, `setoption name RandomSeed value 1`, kein Buch, kein `SyzygyPath`, kein Profil, `ucinewgame`, `isready` → `readyok`.
 - **Langläufer:** Akzeptanzkriterien mit der Kennzeichnung *(Langläufer)* brauchen Minuten bis Stunden (z. B. Turniere mit fastchess oder banksia) und gehören nicht in einen schnellen Testlauf. Alle anderen Akzeptanzkriterien brauchen je höchstens etwa eine Minute; Messungen von Geschwindigkeit (NFR-02, NFR-08, SRC-07) gelten nur auf einem sonst unbelasteten Rechner.
-- **Knotenzahl von `bench`:** Seit 0.3.62 (ME-291, DRW-01) sind es 4471482 Knoten. Wo ein Akzeptanzkriterium „`bench` unverändert 4491014“ nennt, gilt jetzt dieser Wert; Angaben zu einer bestimmten älteren Version bleiben, wie sie sind.
 - **FR-Nummern** verweisen auf `docs/FEATURE_Requests.md`.
 
 ---
@@ -158,7 +157,7 @@ Die Suchtechniken werden überwiegend indirekt über Verhalten, Knotenzahlen und
 
 | ID | Anforderung | Akzeptanzkriterium |
 | :-- | :-- | :-- |
-| DRW-01 | Dreifache Wiederholung. In der Suche gilt schon die erste Wiederholung als Remis, wenn die frühere Stellung in derselben Variante nach der Wurzel steht. Stellungen aus der Partie und die Wurzelstellung selbst zählen erst beim dritten Vorkommen (seit 0.3.62, ME-291), denn der Gegner kann vorher noch abweichen. Gilt für Alpha-Beta, Quiescence und MCTS. | B7 mit `go depth 6 searchmoves f6g8`: `score cp 0` (bei `Contempt` 0), denn der Zug wiederholt die Startstellung zum dritten Mal. B12 (K gegen K+D, `e8e7` führt zum zweiten Vorkommen) mit `go depth 12`: Bewertung unter −500 cp, auch mit `searchmoves e8e7`. B13 (`e8e7` führt zum dritten Vorkommen) mit `go depth 12 searchmoves e8e7`: `score cp 0`. |
+| DRW-01 | Dreifache Wiederholung. In der Suche gilt schon die erste Wiederholung als Remis, wenn die frühere Stellung in derselben Variante steht (Wurzelstellung eingeschlossen). Stellungen aus der Partie vor der Wurzel zählen erst beim dritten Vorkommen (seit 0.3.62, ME-291), denn der Gegner kann vorher noch abweichen. Gilt für Alpha-Beta, Quiescence und MCTS. | B7 mit `go depth 6 searchmoves f6g8`: `score cp 0` (bei `Contempt` 0), denn der Zug wiederholt die Startstellung zum dritten Mal. B12 (K gegen K+D, `e8e7` führt zum zweiten Vorkommen) mit `go depth 12`: Bewertung unter −500 cp, auch mit `searchmoves e8e7`. B13 (`e8e7` führt zum dritten Vorkommen) mit `go depth 12 searchmoves e8e7`: `score cp 0`. `bench` unverändert 4491014. |
 | DRW-02 | 50-Züge-Regel: Ab Halbzugzähler 100 ist die Stellung remis, außer der letzte Zug setzt matt. | B8 (Halbzugzähler 99, kein Matt in 1, keine Schläge oder Bauernzüge möglich): `go depth 6` meldet `score cp 0`. |
 | DRW-03 | Ungenügendes Material (K gegen K, K+L gegen K, K+S gegen K, K+L gegen K+L mit gleichfarbigen Läufern) ist remis. | B9 (K+S gegen K): `go depth 10` meldet `score cp 0`. |
 | DRW-04 | Patt ist remis. | B4: siehe UCI-09. |

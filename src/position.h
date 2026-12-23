@@ -126,8 +126,8 @@ class Position {
     // True if the position occurred at least `count` times before (2 = threefold repetition).
     bool isRepetition(int count = 1) const { return board_.isRepetition(count); }
     // Draw detection of the search, `ply` plies below its root (SPEC DRW-01): one earlier
-    // occurrence after the root is enough. Positions of the game, including the root, count
-    // only at the third occurrence, because the opponent can still deviate.
+    // occurrence in the line, including the root, is enough. Positions of the game before the
+    // root count only at the third occurrence, because the opponent can still deviate.
     bool isSearchRepetition(int ply) const {
         return board_.isRepetition(1) && (repeatsWithin(ply) || board_.isRepetition(2));
     }
@@ -184,7 +184,7 @@ class Position {
     std::vector<Key> keys_;
     std::vector<int> pfnStack_;
     int pliesFromNull_ = 0;
-    bool repeatsWithin(int plies) const;  // the same key occurred less than `plies` plies ago
+    bool repeatsWithin(int plies) const;  // the same key occurred at most `plies` plies ago
     PstSums pst_;
     std::vector<PstSums> pstStack_;
     void pstMove(Move m);  // applies the PST change of m (before it is made on the board)

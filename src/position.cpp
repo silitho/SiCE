@@ -186,7 +186,7 @@ void Position::pstMove(Move m) {
 
 bool Position::repeatsWithin(int plies) const {
     const int n = static_cast<int>(keys_.size());
-    for (int i = 2; i < plies && i <= n; i += 2)
+    for (int i = 2; i <= plies && i <= n; i += 2)
         if (keys_[n - i] == board_.hash()) return true;
     return false;
 }
