@@ -261,6 +261,8 @@ class SearchManager {
     bool xboard() const { return xboard_; }
     bool xboardPost() const { return xboardPost_; }
     const std::vector<RootMove>& lastRootMoves() const { return lastRootMoves_; }
+    // The move played by the last search. With Skill Level or human errors not always the best one.
+    Move lastBestMove() const { return lastBestMove_; }
     // Syzygy result at the root (-2..2) of the running search, or NO_TB.
     static constexpr int NO_TB = 99;
     int rootTbWdl() const { return rootTbWdl_; }
@@ -310,6 +312,7 @@ class SearchManager {
     bool xboardPost_ = true;
     bool consoleStyle_ = false;
     std::vector<RootMove> lastRootMoves_;
+    Move lastBestMove_{Move::NO_MOVE};
     int tauntPrev_ = 1 << 30;  // TAUNT_NO_PREVIOUS; score of the previous search in this game (Taunting, FR-82)
     int rootTbWdl_ = NO_TB;
     bool swindleActive_ = false;  // FR-113: no tablebases or bitbases below the root in this search

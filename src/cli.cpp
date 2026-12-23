@@ -503,7 +503,17 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (console::autosave.empty() || console::autosaved) return;
         console::autosaved = saveGame(console::autosave, console::engineColor, console::force);
     };
-        auto engineMove = [&]() {
+    // FR-181: a finished game against the player changes the strength of the next one. Games with
+    // odds, endgame training and games entered by hand (force) do not count.
+    auto countResult = [&](int result) {
+        if (!console::force && !console::endgame && !console::oddsContempt) countGame(result);
+    };
+    auto countBoardResult = [&] {
+        const std::string res = pgnResult(pos_);
+        if (res == "1/2-1/2") countResult(0);
+        else if (res != "*") countResult((res == "1-0") == (console::engineColor == Color::WHITE) ? 1 : -1);
+    };
+    auto engineMove = [&]() {
         const std::string over = gameResult(pos_);
         if (!over.empty()) {
             out::line(over);
@@ -532,6 +542,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!console::endgame && wantsResign()) {
             out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
                                                         : "SiCE resigns. Result: 1-0 (Black resigns)");
+            countResult(-1);
             return;
         }
         out::line("SiCE plays: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")");
@@ -541,6 +552,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!res.empty()) {
             out::line(res);
             autoSave();
+            countBoardResult();
         } else if (wantsDrawOffer()) {
             drawOffered_ = true;
             out::line("SiCE offers a draw (type draw to accept)");
@@ -549,8 +561,10 @@ bool Engine::consoleCommand(const std::string& rawLine) {
 
     if (cmd == "draw") {
         // FR-141: the player offers (or accepts) a draw.
-        if (drawOffered_ || acceptsDraw()) out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
-        else out::line("SiCE declines the draw");
+        if (drawOffered_ || acceptsDraw()) {
+            out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
+            countResult(0);
+        } else out::line("SiCE declines the draw");
         drawOffered_ = false;
         return true;
     }
@@ -762,6 +776,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!res.empty()) {
             out::line(res);
             autoSave();
+            countBoardResult();
         } else if (console::training && lossCp >= console::trainMargin) {
             char buf[32];
             std::snprintf(buf, sizeof(buf), "%.2f", lossCp / 100.0);

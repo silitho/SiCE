@@ -1575,6 +1575,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         cv_.wait(lock, [&] { return stopFlag.load() || (!limits.infinite && !ponderMode.load()); });
     }
 
+    lastBestMove_ = best;
     std::string bestLine;
     if (!silent_ && !xboard_) {
         if (best == Move::NO_MOVE) {
