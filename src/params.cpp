@@ -172,6 +172,12 @@ const ParamInfo paramInfo[N_OF_VAL] = {
     {"N_CLOSED_EG", nullptr, 4, -50, 50},
     {"R_CLOSED_MG", nullptr, -2, -50, 50},
     {"R_CLOSED_EG", nullptr, -2, -50, 50},
+    // Not from Rodent IV (ME-292): rook endgames, fitted on positions scored by Stockfish.
+    {"RE_PASSED", nullptr, 20, 0, 50},
+    {"RE_KDIST", nullptr, 9, 0, 50},
+    {"RE_CONN", nullptr, 24, 0, 50},
+    {"RE_RPAWN", nullptr, -16, -50, 0},
+    {"RE_KATT", nullptr, 21, 0, 50},
 };
 
 EvalParams evalParams;
