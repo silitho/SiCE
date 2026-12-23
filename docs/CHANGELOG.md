@@ -14,6 +14,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **SPRT gegen 0.3.60 bestanden (6 s + 0,06 s):** +8 ± 6 Elo nach 4.420 Partien (+914 =2693 −813), keine Zeitverluste. Gemessen sind alle drei Tabellen zusammen.
 - **Vorauswahl mit 10.000 Knoten je Zug:** alle drei zusammen +29 ± 11 Elo, einzeln +9 bis +22 ± 18 Elo. Die Gewichte stammen aus einer Anpassung an 560.000 Suchergebnisse.
 - **Tempo:** etwa 4 % weniger Knoten pro Sekunde unter Linux, im SPRT-Ergebnis schon enthalten.
+- **`Detect Fortress` meldet seltener (EXT-74):** Durch die Korrekturen steigt die Bewertung in manchen Festungen langsam weiter. Blockierte Bauernketten erkennt SiCE weiter, zum Teil einige Halbzüge später, manche Festungen mit Dame gegen Turm nicht mehr. Die SPEC nennt dafür eine andere Beispielstellung.
 - `bench` jetzt **4271467**. SPEC, README und README_de. Pull Request [#5](https://github.com/silitho/SiCE/pull/5).
 
 ## Ohne neue Version – 2026-12-23 – Prüfungen starten automatisch (ME-306)
