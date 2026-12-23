@@ -167,6 +167,11 @@ const ParamInfo paramInfo[N_OF_VAL] = {
     {"W_SPACE", "Space", 0, 0, 500},
     {"P_MOB_MG", nullptr, 2, 0, 50},
     {"P_MOB_EG", nullptr, 10, 0, 50},
+    // Not from Rodent IV (FR-152): fitted on self-play games, only used with ClosednessTerm.
+    {"N_CLOSED_MG", nullptr, -3, -50, 50},
+    {"N_CLOSED_EG", nullptr, 4, -50, 50},
+    {"R_CLOSED_MG", nullptr, -2, -50, 50},
+    {"R_CLOSED_EG", nullptr, -2, -50, 50},
 };
 
 EvalParams evalParams;
@@ -259,6 +264,7 @@ void EvalParams::recalculate() {
 bool isEvaluated(int slot) {
     // PawnStructure is read but unused, as in Rodent IV (PRF-06). Every other slot is evaluated
     // since EXT-34 to EXT-36.
+    if (!ClosednessTerm && slot >= N_CLOSED_MG && slot <= R_CLOSED_EG) return false;
     return slot >= 0 && slot < N_OF_VAL && slot != W_STRUCT;
 }
 

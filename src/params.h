@@ -32,8 +32,13 @@ enum EvalValue : int {
     QSR_EG, R_BLOCK_MG, R_BLOCK_EG, W_MATERIAL, W_PRIM, W_SECO, W_OWN_ATT, W_OPP_ATT,
     W_OWN_MOB, W_OPP_MOB, W_FLAT, W_THREATS, W_TROPISM, W_PASSERS, W_SHIELD, W_STORM,
     W_MASS, W_CHAINS, W_STRUCT, W_LINES, W_OUTPOSTS, W_SPACE, P_MOB_MG, P_MOB_EG,
+    N_CLOSED_MG, N_CLOSED_EG, R_CLOSED_MG, R_CLOSED_EG,  // not from Rodent IV: closed positions (FR-152)
     N_OF_VAL
 };
+
+// Compile switch of the closedness term (FR-152, SPEC EXT-91). Off: no measurable gain (ME-223, three
+// parameter sets, 4000 games each, +-9 Elo); the four parameters are then stored only.
+constexpr bool ClosednessTerm = false;
 
 struct ParamInfo {
     const char* id;           // Rodent internal name (paramNames in rodent.h)
