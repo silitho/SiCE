@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-73 more human errors in time trouble (FR-169). Checks the values SiCE reports, not their effect on the moves.
+# EXT-73 more human errors in time trouble (FR-169). Checks the values SiCE reports and that the moves get worse.
 . "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
 section "EXT-73"
@@ -67,6 +67,25 @@ q = Player(BlunderPercent=5); r = q.go(LOW); want = (q.base[0] * 2, 5)
 check(f"BlunderPercent 5 is kept, MoveError rises: {want}", r == want and q.base[1] == 5, (r, q.base)); q.e.quit()
 q = Player(); a = [q.go("wtime 6000 btime 60000") for _ in range(2)]; q.e.quit(); r = Player(); b = r.go("wtime 6000 btime 60000"); r.e.quit()
 check("same RandomSeed, same values", a == [b, b] and isinstance(b, tuple), (a, b))
+P
+
+section "EXT-73  the played moves get worse"
+py <<'P'
+from uciclient import *
+# depth 1 is finished with either clock, so only the error window differs; the loss is the score of the best line minus that of the played one
+fens = wac(300)[::2]
+def losses(clock):
+    e = Engine({"UCI_LimitStrength": "true", "UCI_Elo": 1200, "HumanErrors": "true", "SimulateThinkingTime": "false"}); out = []
+    for f in fens:
+        _, best, ls = e.go("fen " + f, clock + " depth 1", 10)
+        lines = [l for l in infos(ls) if "multipv" in l and "bound" not in l]
+        cp = {l.split(" pv ")[1].split()[0]: int(value(l, "cp")) for l in lines if " score cp " in l}
+        out.append(max(cp.values()) - cp[best] if best in cp and len(cp) >= 2 else None)
+    e.quit(); return out
+a, b = losses("wtime 60000 btime 60000"), losses("wtime 1000 btime 1000")
+both = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
+x, y = (sum(v) / max(1, len(both)) for v in zip(*both))
+check("average loss per move is higher at 1 s than at 60 s", len(both) >= 80 and y > 1.2 * x > 0, f"{x:.0f} -> {y:.0f} cp, {len(both)} positions")
 P
 
 section "EXT-73  xboard"

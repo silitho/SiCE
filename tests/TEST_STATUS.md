@@ -11,6 +11,16 @@ Dieses Dokument nennt nur Ergebnisse aus wirklichen Läufen. Zuerst steht der ne
 - **EXT-12:** Der Test verlangte in einer einzigen Stellung nach dem Laden der Hashtabelle weniger als halb so viele Knoten. Einzelne Stellungen brauchen aber auch mehr, mit 0.3.63 ebenso wie mit 0.3.64. Er prüft jetzt die Summe über 25 Stellungen (65 % der Knoten, erlaubt sind 80 %).
 - **Valgrind:** Die beiden Skripte brauchen ein Programm mit `SICE_ARCH=generic`, wenn der Prozessor AVX-512 hat. Damit bestehen sie.
 
+Danach auf dem Mac mini (Apple M4), ME-312:
+
+| Test | Neu geprüft | Ergebnis |
+| :-- | :-- | :-- |
+| `validation/selfplay/selfplay.py EXT-94` | Selbstspiel mit und ohne `RookEndgames`, 2158 Partien aus Turmendspielen, 4000 Knoten je Zug | +545 =1166 −447, **+15,8 Elo** (95 %: +9,0 bis +22,6); die SPEC nennt +19 ± 7 |
+| `core/cli/test_ext_72_threat.sh` | volle Stärke auch mit `HumanErrors` und einem Profil mit Fehlern | 37 von 37 |
+| `features/strength/test_ext_73_time_trouble.sh` | die gespielten Züge werden in Zeitnot schlechter | 29 von 29 |
+| `features/strength/test_ext_90_between_games.sh` | zusammen mit `Adaptive Strength` | 47 von 47 |
+| `core/build/test_ziel_01_project.sh` | VER-02: Hilfe und CHANGELOG vollständig | 21 bestanden, 1 übersprungen (braucht einen Leser) |
+
 ## Vollständiger Lauf auf dem Mac mini mit 0.3.63 (23.12.2026)
 
 `tests/run_all_suite_tests.sh`, Apple M4, macOS 27.3.1, `bench` 4491014 Knoten, 28 Minuten, nichts anderes lief daneben:

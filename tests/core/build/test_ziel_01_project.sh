@@ -33,5 +33,27 @@ if [ -f "$P/docs/CHANGELOG.md" ]; then
     has "CHANGELOG has an entry for $v" "$(cat "$P/docs/CHANGELOG.md")" "^#+ .*${v//./\\.}"
     has "CHANGELOG names the node count of bench" "$(cat "$P/docs/CHANGELOG.md")" "$BENCH_NODES"
 else skip "VER-02: docs/CHANGELOG.md is not versioned and not in this folder"; fi
+py "$P" <<'P'
+import sys
+from uciclient import *
+P = sys.argv[1]
+text = open(P + "/help.md", encoding="utf-8").read()
+def program(*a, stdin=""): return subprocess.run([os.environ["SICE_ENGINE"], *a], input=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30).stdout
+def missing(names): return [n for n in names if not re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", text, re.I)]
+opts = re.findall(r"^option name (.*?) type ", program("--no-ini", stdin="uci\nquit\n"), re.M)
+check("help.md names every UCI option", len(opts) > 100 and not missing(opts), f"{len(opts)} options, missing {missing(opts)}")
+cmds = {c for l in re.findall(r"^  ([a-z][^<\[ ]*(?: \| [a-z]+)*)(?: |$)", program("--no-ini", stdin="help\nquit\n"), re.M) for c in l.split(" | ")}
+check("help.md names every console command", len(cmds) > 35 and not missing(cmds), f"{len(cmds)} commands, missing {missing(cmds)}")
+args = set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", program("--help")))
+check("help.md names every program argument", len(args) > 3 and not missing(args), f"{len(args)} arguments, missing {missing(args)}")
+# every version that CMakeLists.txt ever had, as far as the history reaches
+log = subprocess.run(["git", "-C", P, "log", "-p", "--format=", "--", "CMakeLists.txt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout
+old = set(re.findall(r"^\+project\(SiCE VERSION ([0-9.]+)", log, re.M))
+if len(old) < 2 or not os.path.exists(P + "/docs/CHANGELOG.md"): skip("VER-02: no history in this copy")
+else:
+    heads = " ".join(re.findall(r"^#+ .*", open(P + "/docs/CHANGELOG.md", encoding="utf-8").read(), re.M))
+    lost = sorted(v for v in old if not re.search(r"(?<![\d.])" + re.escape(v) + r"(?![\d]|\.\d)", heads))
+    check("CHANGELOG has an entry for every version", not lost, f"{len(old)} versions, missing {lost}")
+P
 skip "VER-02: whether every visible change is described needs a reader"
 finish

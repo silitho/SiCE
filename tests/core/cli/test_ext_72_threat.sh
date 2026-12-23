@@ -58,6 +58,12 @@ for seed in 1 2 3; do
     eq "UCI_Elo 1320, seed $seed: same result" \
         "$(limited --option UCI_LimitStrength=true --option UCI_Elo=1320 --option RandomSeed=$seed)" "$full"
 done
+printf 'setoption name MoveError value 1000\nsetoption name BlunderError value 2000\nsetoption name BlunderPercent value 100\n' > "$TMP/errors.txt"
+eq "profile with errors: same result" "$(limited --option "PersonalityFile=$TMP/errors.txt")" "$full"
+eq "HumanErrors at UCI_Elo 1320: same result" "$(limited --option UCI_LimitStrength=true --option UCI_Elo=1320 --option HumanErrors=true)" "$full"
+# the same profile does change the moves that SiCE plays
+moves() { local s; for s in 1 2 3 4 5 6; do printf '%s\n' "level depth 6" "$QUIET" go | LIMIT=20 sice --option RandomSeed=$s "$@" 2>&1 | grep -iE '^(my move|sice|move)'; done | sort -u | wc -l; }
+ok "the profile with errors changes the played moves" test "$(moves --option "PersonalityFile=$TMP/errors.txt")" -gt 1
 
 section "EXT-72  during analyze"
 py <<'P'
