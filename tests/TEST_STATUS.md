@@ -41,6 +41,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/profile/test_ext_87_endgame_swindler.sh` | EXT-87 (ME-281) | 21 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
 | `core/search/test_ext_89_avoid_repetitions.sh` | EXT-89 (ME-284) | 15 Prüfungen, mit 0.3.57 nur unter Linux gelaufen |
 | `features/strength/test_ext_90_between_games.sh` | EXT-90 (ME-285) | 44 Prüfungen, mit 0.3.58 nur unter Linux gelaufen |
+| `core/timing/test_ext_11_simulated_time.sh` | EXT-11, Fassung ab 0.3.60 (ME-287) | 17 Prüfungen, mit 0.3.60 nur unter Linux gelaufen |
 | `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert, `--lambda` (ME-255), `threads` und Tablebases (ME-270) | 42 Prüfungen, mit 0.3.47 nur unter Linux gelaufen |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
