@@ -354,6 +354,8 @@ freien Rechner, startet `.github/workflows/rerun.yml` ihn neu. Seine Stufen:
 5. **Zusätzliche Tests**, jede Nacht oder auf Wunsch: EXT-Merkmale, Fuzzing, Valgrind, Performance
    (NPS, Determinismus, Speicher) und Langläufer.
 6. **Release:** Nur bei einem Tag `v*` werden die Pakete als Zip-Dateien veröffentlicht.
+   Danach kündigt `.github/workflows/bluesky.yml` das Release auf
+   [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social) an.
 
 Lokal listet `make -f Makefile.qa help` Kurzbefehle zum Bauen und für die Testsuiten
 (zum Beispiel `make -f Makefile.qa test`).
