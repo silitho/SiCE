@@ -31,7 +31,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
-| Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
+| Stärke | §11 | 7 | 6 |  |  | 1 |  |  |  | 85 % |
 | Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
@@ -41,7 +41,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 93 | 92 | 1 |  |  |  |  |  | 98 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **239** | **234** | **2** | **0** | **2** | **0** | **0** | **1** | **97 %** |
+| **Gesamt** | | **239** | **233** | **2** | **0** | **3** | **0** | **0** | **1** | **97 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -167,7 +167,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish mit 0.3.50: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54, alle innerhalb ± 200, 1200 und 2000 nur knapp; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| STR-07 | Elo-Treffsicherheit | ⏭️ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | Ziel ± 200 nicht bestätigt: je 200 Partien gegen Stockfish mit 0.3.65 ergeben 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60; mit 0.3.50 lagen alle drei knapp innerhalb (ME-330); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 
@@ -381,7 +381,7 @@ Pfade sind relativ zu `tests/`.
 ## Offene Punkte
 
 - **Test schlägt fehl:** keiner
-- **Ziel nicht erreicht oder nicht bestätigt:** NFR-07, NFR-09
+- **Ziel nicht erreicht oder nicht bestätigt:** STR-07, NFR-07, NFR-09
 - **Langläufer ausstehend:** keiner
 - **Kein Test:** keine Anforderung
 

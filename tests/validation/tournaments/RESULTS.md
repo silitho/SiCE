@@ -27,6 +27,18 @@ SiCE 0.3.64, Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 1 Thread, 64 MB Hash,
 
 Der Test verlangt, dass auch die untere Grenze mindestens 3000 erreicht. Das Ziel ist damit weder belegt noch widerlegt. Keine Partie endete durch Zeitverlust oder Abbruch. Ab etwa der 31. Partie lief auf demselben Rechner der Lichess-Bot mit einem Thread; die mittlere Suchtiefe von SiCE blieb gleich (16,9 bis 17,0). Die Skala ist die von `UCI_Elo`, nicht die der CCRL.
 
+## STR-07: Elo-Stufen mit 0.3.65, 23.12.2026 (ME-312)
+
+Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 200 Partien gegen Stockfish 19 auf etwa gleicher Stufe, keine Zeitverluste:
+
+| Stufe | Ergebnis | Punkte | Gemessen (95 %) | Abweichung |
+| --: | :-- | --: | --: | --: |
+| 1200 | +124 =12 −64 | 65,0 % | 1428 ± 49 | +228 |
+| 1600 | +55 =3 −142 | 28,2 % | 1438 ± 53 | −162 |
+| 2000 | +34 =7 −159 | 18,8 % | 1745 ± 60 | −255 |
+
+1200 und 2000 liegen außerhalb der erlaubten ± 200, der Fehlerbereich schließt die Grenze aber noch ein. Zwischen 1200 und 1600 ist kein Unterschied messbar. Gegenüber 0.3.50 (nächster Abschnitt) ist keine Verschlechterung belegt. Gemeldet als ME-330.
+
 ## STR-07, NFR-05 und NFR-10: lange Matches in der Nacht zum 23.12.2026 (ME-251)
 
 SiCE 0.3.50, Mac mit Apple M1, fastchess, 10 s + 0,1 s, 4 Partien gleichzeitig, gestartet mit `run_long_matches.sh`. SiCE verlor keine der 3600 Partien auf Zeit.
