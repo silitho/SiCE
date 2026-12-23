@@ -221,7 +221,9 @@ PGN file and writes the games to `<out>`:
 - the original headers, plus `[Annotator "SiCE <version>"]`. Original comments and variations
   are not copied.
 
-`time` is the search time per move in milliseconds (default 1000). A move that is not the
+`time` is the search time per move in milliseconds (default 1000). Numbers outside the allowed
+ranges (`time` 1–3600000, `margin` 1–10000), negative ones included, are set to the nearest
+allowed value. A move that is not the
 best one is searched a second time on its own, so a game of 80 half-moves takes up to about
 `2 × 80 × time`. Chess960 games (`Variant "Chess960"`) are supported; games with another
 variant or an invalid FEN are skipped. An illegal move ends the game there with a comment. Every
@@ -260,7 +262,8 @@ the number of moves instead. A position becomes a puzzle when
 - the player missed it, or it is more than simply taking back on the square where the opponent
   just captured.
 
-`time` is the time per search in milliseconds (default 1000). Every position is searched once and
+`time` is the time per search in milliseconds (default 1000). `time` and `margin` have the same
+ranges as in `annotate`, and numbers outside them are set to the nearest allowed value. Every position is searched once and
 the turning points a second time, so a game of 80 half-moves takes about 80 to 160 times `time`.
 SiCE always searches at full strength. The same position is written only once. Chess960 games,
 other variants and games without tags are treated as in `annotate`; an illegal move ends the game,
@@ -899,7 +902,8 @@ sice playerstyle games.pgn "Carlsen, Magnus"
   games, after move 8 and only where the player had a choice. Every profile in `profiles/`
   searches them at fixed `depth` (default 5). The list shows the five profiles that choose the
   player's move most often, and the average of all profiles for comparison. `positions 0` skips
-  this part.
+  this part. Numbers outside the allowed ranges (`positions` 0–100000, `depth` 1–20), negative
+  ones included, are set to the nearest allowed value.
 - **How sure is it?** Profiles agree with each other in most positions, so the values lie close
   together. The last line says over how many profiles the lead of the first one may be chance.
   In a test with eight profiles that each played 24 games (800 positions), the right profile
