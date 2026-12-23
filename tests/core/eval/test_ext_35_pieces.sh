@@ -18,5 +18,5 @@ for f in wac(249):
 check("249 positions and mirror images are equal except for the sign", bad == 0, f"{bad} differ, Pieces not 0 in {nz}")
 e.quit()
 P
-skip "effect on playing strength: SPEC asks for 300 games"
+skip "effect on playing strength, 300 games: validation/selfplay/selfplay.py EXT-35"
 finish

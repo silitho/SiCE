@@ -925,6 +925,26 @@ int complexity(const Board& b, int eg) {
     return sign * std::max(c, -std::abs(eg));
 }
 
+// Closedness (FR-152, SPEC EXT-91), after Ethereal: 0 (open) to 8 (closed) from the number of pawns,
+// the pawns blocked by an enemy pawn and the files without pawns.
+int closedness(const Board& b) {
+    const U64 pawns = b.pcs[0][0] | b.pcs[1][0];
+    const int rammed = popcnt(north(b.pcs[0][0]) & b.pcs[1][0]);
+    const int openFiles = 8 - popcnt(fillSouth(pawns) & 0xFF);
+    return std::clamp((popcnt(pawns) + 3 * rammed - 4 * openFiles) / 3, 0, 8);
+}
+
+// Knights gain and rooks lose value the more closed the position is: centipawns per piece and level.
+// Level 1 is neutral (fitted), so that the piece values keep their meaning.
+void evalClosedness(const Board& b, EData& e) {
+    const int knights = b.cnt[0][1] - b.cnt[1][1], rooks = b.cnt[0][3] - b.cnt[1][3];
+    if (!knights && !rooks) return;
+    const EvalParams& P = evalParams;
+    const int level = closedness(b) - 1;
+    e.add(T_PIECES, 0, level * (knights * P[N_CLOSED_MG] + rooks * P[R_CLOSED_MG]),
+          level * (knights * P[N_CLOSED_EG] + rooks * P[R_CLOSED_EG]));
+}
+
 int drawFactor(const Board& b, int sd, int phase) {
     const int op = sd ^ 1;
     const int(&c)[2][6] = b.cnt;
@@ -1048,12 +1068,16 @@ int matingHelp(const Board& b, int phase) {
     return result;
 }
 
+// Dynamism (FR-153, SPEC EXT-77): the terms that depend on piece activity and initiative. Material,
+// piece-square tables, pawns, passed pawns, piece patterns and endgame knowledge are static.
+constexpr EvalTerm DYNAMIC_TERMS[] = {T_MOBILITY, T_KING, T_THREATS, T_SPACE};
+
 int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     const EvalParams& P = evalParams;
     Board b;
     loadBoard(pos, b);
     EData e;
-    const int prog = gProgramSide.load(std::memory_order_relaxed);
+    const int prog = cache ? static_cast<int>(cache->programSide) : gProgramSide.load(std::memory_order_relaxed);
     const int sideAtt[2] = {prog == 0 ? P[W_OWN_ATT] : P[W_OPP_ATT], prog == 1 ? P[W_OWN_ATT] : P[W_OPP_ATT]};
     const int sideMob[2] = {prog == 0 ? P[W_OWN_MOB] : P[W_OPP_MOB], prog == 1 ? P[W_OWN_MOB] : P[W_OPP_MOB]};
 
@@ -1182,17 +1206,20 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     // Lazy evaluation (ME-126, Stockfish 11 LazyThreshold): if material, pawn structure and
     // piece-square tables alone are far from equal, the expensive terms (mobility, king attack,
     // threats, patterns) cannot change the outcome; return the partial score with draw scaling.
-    // The threshold grows with the attack and mobility weights of a profile.
+    // The threshold grows with the attack and mobility weights of a profile and with Dynamism.
     if (feature::LazyEval && !trace && gKnowledge.load(std::memory_order_relaxed) == 100) {
         int mg = pstMg, eg = pstEg;
-        for (int t : {T_MATERIAL, T_PAWNS, T_KING}) {
+        for (int t : {T_MATERIAL, T_PAWNS}) {
             mg += e.mg[t][0] - e.mg[t][1];
             eg += e.eg[t][0] - e.eg[t][1];
         }
+        mg += percent(e.mg[T_KING][0] - e.mg[T_KING][1], P.dynamism);
+        eg += percent(e.eg[T_KING][0] - e.eg[T_KING][1], P.dynamism);
         int v = taper(mg, eg, phase);
         const int npm = 300 * (b.cnt[0][1] + b.cnt[1][1] + b.cnt[0][2] + b.cnt[1][2]) +
                         500 * (b.cnt[0][3] + b.cnt[1][3]) + 900 * (b.cnt[0][4] + b.cnt[1][4]);
-        const int weight = std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]});
+        const int weight = std::max(
+            100, percent(std::max({100, sideAtt[0], sideAtt[1], sideMob[0], sideMob[1]}), P.dynamism));
         const int threshold = (feature::LazyMargin + npm / 30) * weight / 100;
         if (std::abs(v) > threshold) {
             const int scale = !feature::DrawScaling ? 64 : drawFactor(b, v > 0 ? 0 : 1, rawPhase);
@@ -1212,6 +1239,7 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         evalThreats(b, e, 1);
     }
     if (feature::PieceTerms) evalPatterns(b, e);
+    if (ClosednessTerm) evalClosedness(b, e);
     e.add(T_TEMPO, b.stm, P.tempoMg, P.tempoEg);
     evalKingAttack(b, e, 0, sideAtt);
     evalKingAttack(b, e, 1, sideAtt);
@@ -1229,6 +1257,11 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     }
     mgT[T_PST] = pstMg;
     egT[T_PST] = pstEg;
+    if (P.dynamism != 100)
+        for (int t : DYNAMIC_TERMS) {
+            mgT[t] = percent(mgT[t], P.dynamism);
+            egT[t] = percent(egT[t], P.dynamism);
+        }
     if (feature::Complexity) {
         int egSum = 0;
         for (int t = 0; t < T_NUM; ++t) egSum += egT[t];
@@ -1291,7 +1324,7 @@ int evaluate(const Position& pos, EvalCache* cache) {
     int score;
     if (cache) {
         // The asymmetric weights depend on the program side, so it is part of the key.
-        const std::uint64_t key = pos.key() ^ (gProgramSide.load(std::memory_order_relaxed) ? 0xA5A5A5A5DEADBEEFULL : 0);
+        const std::uint64_t key = pos.key() ^ (cache->programSide == Color::BLACK ? 0xA5A5A5A5DEADBEEFULL : 0);
         EvalCache::EvalEntry& ee = cache->evals[key & (EVAL_HASH_SIZE - 1)];
         if (ee.key == key) {
             score = ee.score;

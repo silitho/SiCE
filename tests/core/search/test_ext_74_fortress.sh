@@ -1,0 +1,104 @@
+#!/bin/bash
+# EXT-74 fortress detection in analysis (FR-172)
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
+
+section "EXT-74"
+eq "bench unchanged with the option" "$(nodes "$(sice --option "Detect Fortress=true" bench)")" "$BENCH_NODES"
+py "$SYZYGY" <<'P'
+import sys
+from uciclient import *
+CHAIN = "fen 4k3/8/1p1p1p1p/pPpPpPpP/P1P1P1P1/8/8/R3K3 w - - 0 1"
+QUEEN = "fen 6k1/5p2/6r1/8/6PK/8/8/3Q4 w - - 0 1"
+LEVER = "fen 4k3/8/1p1p1p1p/pPpPp1pP/P1P1P1P1/8/5P2/R3K3 w - - 0 1"
+WON = "fen 8/pp3k2/8/3p4/3P4/2B2K2/PP6/8 w - - 0 1"
+LUCENA = "fen 1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"
+KRKB = "fen 8/8/8/4k3/8/8/1b6/4K2R w - - 0 1"   # drawn, 4 pieces
+FOUND = re.compile(r"^info string possible fortress: score almost unchanged from depth (\d+) to (\d+), the advantage may not be winnable$")
+BACK = re.compile(r"^info string possible fortress withdrawn: score changed at depth (\d+)$")
+ON = {"Detect Fortress": "true", "UCI_AnalyseMode": "true"}
+
+def run(pos, go, options=ON, timeout=120):
+    """Every search in a new process: (bestmove, messages, scores of the finished iterations, last nodes)"""
+    e = Engine(options); _, best, ls = e.go(pos, go, timeout)
+    if best is None: e.p.kill()
+    else: e.quit()
+    return best, *read(ls)
+
+def read(ls):
+    scores, nodes = {}, None
+    for l in ls:
+        m = re.match(r"^info depth (\d+) .*\bscore (cp|mate) (-?\d+) (\w+)", l)
+        if m and m[4] not in ("lowerbound", "upperbound"):
+            scores[int(m[1])] = (m[2], int(m[3])); nodes = re.search(r" nodes (\d+)", l)[1]
+    return [l for l in ls if "fortress" in l], scores, nodes
+
+def expected(scores):
+    """The messages that the rule of the SPEC gives for these scores"""
+    out, window, at = [], [], None
+    for d in sorted(scores):
+        kind, s = scores[d]
+        if at is not None:
+            if kind == "cp" and abs(s - at) <= 20: continue
+            out.append(("back", d)); at, window = None, []
+        window = (window + [(d, kind, s)])[-12:]
+        v = [x[2] for x in window]
+        if d >= 20 and len(v) == 12 and all(x[1] == "cp" for x in window) and max(v) - min(v) <= 10 and min(map(abs, v)) >= 100 and (min(v) > 0) == (max(v) > 0):
+            out.append(("found", window[0][0], d)); at = s
+    return out
+
+def parsed(messages):
+    return [("found", int(m[1]), int(m[2])) if (m := FOUND.match(l)) else ("back", int(m[1])) if (m := BACK.match(l)) else ("?", l) for l in messages]
+
+e = Engine(std=False); e.send("uci"); _, _, ls = e.wait("^uciok"); e.quit()
+check("option", "option name Detect Fortress type check default false" in ls)
+
+for name, pos, go, n in (("closed pawn chain", CHAIN, "depth 26", 1), ("queen against rook", QUEEN, "depth 26", 1),
+                         ("won bishop ending", WON, "depth 26", 0), ("Lucena position", LUCENA, "depth 20", 0)):
+    best, msg, scores, _ = run(pos, go)
+    check(f"{name}, go {go}: {n} message(s)", best and len(msg) == n, msg)
+    check(f"{name}: text and depths as the scores demand", parsed(msg) == expected(scores), (parsed(msg), expected(scores)))
+best, msg, scores, _ = run(LEVER, "depth 36", timeout=300); p = parsed(msg)
+check("pawn lever, go depth 36: message, later withdrawn", best and [x[0] for x in p[:2]] == ["found", "back"], msg)
+check("pawn lever: depths as the scores demand", p == expected(scores), (p, expected(scores)))
+
+section = "only in analysis"
+_, msg, _, _ = run(CHAIN, "depth 26", {"Detect Fortress": "true"}); check(f"{section}: go depth without UCI_AnalyseMode", not msg, msg)
+_, msg, _, _ = run(CHAIN, "wtime 20000 btime 20000", {"Detect Fortress": "true"}); check(f"{section}: go with a clock", not msg, msg)
+e = Engine({"Detect Fortress": "true"}); e.send("position " + CHAIN); e.send("go infinite")
+_, l, _ = e.wait("possible fortress", 30); check(f"{section}: go infinite gives the message", l and FOUND.match(l), l)
+e.send("stop"); e.wait("^bestmove", 5); e.quit()
+
+for name, pos in (("closed pawn chain", CHAIN), ("queen against rook", QUEEN)):
+    # Without the bitbases: they are computed in the background, so the node count would differ from run to run.
+    a = run(pos, "depth 26", {**ON, "Bitbases": "false"}); b = run(pos, "depth 26", {**ON, "Bitbases": "false", "Detect Fortress": "false"})
+    check(f"{name}: same nodes, scores and bestmove without the option", a[0] == b[0] and a[2:] == b[2:], (a[0], b[0], a[3], b[3]))
+    check(f"{name}: no message without the option", a[1] and not b[1], b[1])
+
+# The hash knows the position with depth 26 from the first search: only later iterations count.
+e = Engine(ON); e.go(CHAIN, "depth 26"); _, _, ls = e.go(CHAIN, "depth 26"); check("same search again: no message", not read(ls)[0], read(ls)[0])
+_, _, ls = e.go(CHAIN, "depth 45", 120); p = parsed(read(ls)[0]); check("deeper: message, only with depths above 26", len(p) == 1 and p[0][0] == "found" and p[0][1] > 26, p); e.quit()
+
+# Known results. Without tables the drawn ending gives the message, so its absence means something.
+_, msg, _, _ = run(KRKB, "depth 26", {**ON, "Bitbases": "false"}); check("rook against bishop without tables: message", len(msg) == 1, msg)
+e = Engine(ON); e.go(KRKB, "movetime 200")
+for _ in range(30):   # the bitbases are ready as soon as the score is that of a draw
+    time.sleep(1); e.send("ucinewgame"); _, _, ls = e.go(KRKB, "depth 8")
+    if read(ls)[1].get(8, ("", 999))[1] == 0: break
+e.send("ucinewgame"); _, _, ls = e.go(KRKB, "depth 26"); check("rook against bishop with the bitbases: no message", not read(ls)[0], read(ls)[0]); e.quit()
+if sys.argv[1]:
+    _, msg, _, _ = run(KRKB, "depth 26", {**ON, "Bitbases": "false", "SyzygyPath": sys.argv[1]}); check("rook against bishop with Syzygy: no message", not msg, msg)
+else:
+    skip("Syzygy: no tables (set SICE_SYZYGY_PATH or tests/local.env)")
+
+e = Engine({**ON, "Use MCTS": "true"}); e.send("position " + CHAIN); e.send("go infinite"); time.sleep(5); e.send("stop")
+_, l, ls = e.wait("^bestmove", 10); check("Use MCTS, 5 s: no message", l and not any("fortress" in x for x in ls)); e.quit()
+
+O = ("--option", "Detect Fortress=true")
+e = Engine(std=False, args=O); e.send(CHAIN); e.send("analyze"); _, l, _ = e.wait("possible fortress", 30)
+check("console analyze: message without info string", l and re.match(r"^\s*possible fortress: score almost unchanged from depth \d+ to \d+, the advantage may not be winnable$", l), l)
+e.send("exit"); e.quit()
+e = Engine(std=False, args=O); e.send("xboard"); e.send("protover 2"); e.wait("done=1", 5)
+e.send("post"); e.send("setboard " + CHAIN[4:]); e.send("analyze")
+_, l, ls = e.wait(r"^ *26 +-?\d+ +\d+ +\d+ ", 30); check("XBoard analyze to depth 26: no message", l and not any("fortress" in x for x in ls), l); e.send("exit"); e.quit()
+P
+finish

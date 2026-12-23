@@ -30,6 +30,10 @@ class PolyglotBook {
     std::string path_;
 };
 
+// Sum of the weights, and the rounded share of one weight in percent (0 if the total is 0).
+long long totalWeight(const std::vector<PolyglotBook::Entry>& entries);
+int weightPercent(int weight, long long total);
+
 // Chooses a move from the entries: drops moves below `filterPercent` of the total weight, then
 // takes the heaviest move (bestMove) or a weighted random one. NO_MOVE if nothing is left.
 Move chooseBookMove(const std::vector<PolyglotBook::Entry>& entries, int filterPercent, bool bestMove,
@@ -44,6 +48,7 @@ struct BookMakeSettings {
     int maxPly = 30;    // half-moves per game that go into the book
     int minGames = 3;   // a move needs at least this many games
     int side = 0;       // 0 both colours, 1 only White's moves, 2 only Black's moves
+    std::string player; // only the moves of this player (FR-176), empty: all players
 };
 struct BookMakeReport {
     std::size_t games = 0, used = 0, skipped = 0, badMoves = 0, positions = 0, entries = 0, keys = 0;

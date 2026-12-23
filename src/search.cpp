@@ -4,6 +4,7 @@
 // NMP, LMR (history/PV/improving), futility pruning, reverse futility pruning, razoring,
 // late move pruning, mate distance pruning, check extension, SEE pruning (search and qsearch).
 #include "search.h"
+#include "matesolver.h"
 #include "taunt.h"
 
 #include <algorithm>
@@ -75,6 +76,12 @@ constexpr bool NullMoveEval = false;          // ME-174: static eval after a nul
 constexpr bool CounterMovePruning = false;    // ME-175: prune quiets with a bad counter/follow-up history
 constexpr bool ContHist4 = false;  // ME-182 (SF11): continuation history of the own move four plies
                                    // back in move ordering, LMR statistics and the history update; off: -20 +- 28 Elo
+// FR-158 (SPEC EXT-92): small refinements after Stockfish 15 to 17. No measurable gain in 4000 games
+// each at 6000 nodes per move (+-9 to 10 Elo), nor for the first two together with HindsightDepth.
+constexpr bool FailHighBlend = false;      // fail-high scores are moved towards beta
+constexpr bool TtCutoffHistory = false;    // a quiet TT move that causes a TT cutoff gets a history bonus
+constexpr bool LowPlyHistory = false;      // own history of the first plies in move ordering
+constexpr bool HindsightDepth = false;     // depth adjusted after a reduced move, by the change of the evaluation
 }  // namespace feature
 
 namespace {
@@ -105,6 +112,17 @@ bool pawnPassedAt(const Position& pos, Color us, Square sq) {
 int nonPawnMaterial(const Position& pos) {
     return SeeValue[1] * pos.pieces(PieceType::KNIGHT).count() + SeeValue[2] * pos.pieces(PieceType::BISHOP).count() +
            SeeValue[3] * pos.pieces(PieceType::ROOK).count() + SeeValue[4] * pos.pieces(PieceType::QUEEN).count();
+}
+
+// FR-158: history bonus for a move that causes a cutoff at this depth.
+int historyBonus(int depth) { return std::min(depth * depth * 16, 1600); }
+
+// FR-158: how far a score lies above beta is less certain than the cutoff itself, so the score is
+// averaged with beta (weight : 1). Mate and tablebase scores stay. Only in the main search: blending in
+// quiescence and reverse futility pruning as well lost 25 +- 12 Elo.
+int blendFailHigh(int score, int beta, int weight) {
+    if (!feature::FailHighBlend || score <= beta || score >= VALUE_TB_WIN_IN_MAX_PLY || beta <= -VALUE_TB_WIN_IN_MAX_PLY) return score;
+    return (score * weight + beta) / (weight + 1);
 }
 
 int scoreToTT(int s, int ply) {
@@ -164,7 +182,8 @@ std::string wdlToUci(int score, int ply) {
 // ---------------------------------------------------------------------------------------------
 // Worker
 
-Worker::Worker(SearchManager& mgr, int id) : mgr_(mgr), id_(id), contHist_(std::make_unique<ContinuationHistory>()), corrHist_(std::make_unique<int[]>(2 * CORR_SIZE)) {
+Worker::Worker(SearchManager& mgr, int id)
+    : mgr_(mgr), tt_(mgr.tt()), id_(id), contHist_(std::make_unique<ContinuationHistory>()), corrHist_(std::make_unique<int[]>(2 * CORR_SIZE)) {
     if (feature::NonPawnCorrection) nonPawnCorr_.resize(4 * CORR_SIZE);
     if (feature::MinorCorrection) minorCorr_.resize(2 * CORR_SIZE);
     if (feature::ContinuationCorrection) contCorr_.resize(CONT_CORR_SLOTS * CONT_CORR_SLOTS);
@@ -268,9 +287,25 @@ void Worker::setContRow(int ply, Move m) {
     }
 }
 
+// FR-158: history bonus for the quiet move that causes a TT cutoff; the node has no move loop.
+void Worker::rewardQuiet(Move m, int ply, int bonus) {
+    history_.update(pos_.sideToMove(), m, bonus);
+    if (feature::LowPlyHistory) lowPlyHistory_.update(ply, m, bonus);
+    if (!feature::ContinuationHistory) return;
+    ContinuationHistory::Row* const emptyRow = contHist_->row(12, 0);
+    const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
+    for (ContinuationHistory::Row* row : {contRow_[ply + 1], contRow_[ply]})
+        if (row != emptyRow) gravityUpdate((*row)[pc][m.to().index()], bonus);
+}
+
 void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     nmpMinPly_ = 0;
     lastMateLine_.clear();
+    fortressScores_.clear();
+    fortressFrom_ = 1;
+    fortressHint_ = VALUE_NONE;
+    progressSide_ = -1;
+    progressGivenUp_ = false;
     pos_ = root;
     rootColor_ = root.sideToMove();
     rootMoves.clear();
@@ -296,8 +331,11 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     for (auto& m : excludedMove_) m = Move(Move::NO_MOVE);
     for (auto& r : contRow_) r = contHist_->row(12, 0);
     for (auto& p : movedPiece_) p = 12;
+    if (feature::LowPlyHistory) lowPlyHistory_.clear();
+    for (auto& e : reduction_) e = 0;
     for (auto& e : staticEval_) e = VALUE_NONE;
     for (auto& e : nullEval_) e = VALUE_NONE;
+    evalCache_.programSide = root.sideToMove();
     evalCache_.checkVersion();
 
     // LMR table; Selectivity (Rodent default 175) scales the reductions, the option Reduction
@@ -395,13 +433,15 @@ void Worker::checkTime() {
             const TimePoint el = mgr_.elapsed();
             if (el >= expected) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(std::min<TimePoint>(5, expected - el)));
-            if (mgr_.timeLimits.active && !mgr_.ponderMode.load() && mgr_.tmElapsed() >= mgr_.timeLimits.maximum)
+            if (mgr_.timeLimits.active && !mgr_.ponderMode.load() && mgr_.tmElapsed() >= mgr_.iterationLimit(rootDepth_))
                 mgr_.stopFlag.store(true);
         }
     }
 
-    if (mgr_.ponderMode.load(std::memory_order_relaxed)) return;
-    if (mgr_.timeLimits.active && mgr_.tmElapsed() >= mgr_.timeLimits.maximum) mgr_.stopFlag.store(true);
+    // Acquire: after ponderhit() the new start time must be visible here, or the time spent
+    // pondering would count and end the search at once (ME-268).
+    if (mgr_.ponderMode.load(std::memory_order_acquire)) return;
+    if (mgr_.timeLimits.active && mgr_.tmElapsed() >= mgr_.iterationLimit(rootDepth_)) mgr_.stopFlag.store(true);
 }
 
 void Worker::reportBestLine() {
@@ -421,7 +461,7 @@ void Worker::reportPv(int depth, int alpha, int beta, int onlyIdx, bool force) {
     const std::uint64_t nps = n * 1000 / static_cast<std::uint64_t>(std::max<TimePoint>(1, ms));
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     if (!mgr_.settings.printPv) return;  // PrintPv off (Rodent option, FR-56)
-    const int hashfull = TT.hashfull();
+    const int hashfull = tt_.hashfull();
     const int bestShown = 0 <= pvIdx_ ? rootMoves[0].score : rootMoves[0].previousScore;
     for (int i = 0; i < multiPV; ++i) {
         if (onlyIdx >= 0 && i != onlyIdx) continue;
@@ -502,20 +542,112 @@ void Worker::reportXboard(int depth, int alpha, int beta, int onlyIdx) {
     out::line(os.str());
 }
 
-void Worker::iterativeDeepening() {
+// Detect Fortress (FR-172, SPEC EXT-74), after Guid and Bratko: in a won position the score grows
+// with the depth, in a fortress it stands still. Only for analysis, and not where tablebases or
+// bitbases already know the result.
+constexpr int FORTRESS_ITERATIONS = 12;  // completed iterations that must agree
+constexpr int FORTRESS_MIN_DEPTH = 20;
+constexpr int FORTRESS_MIN_SCORE = 100;  // cp: smaller advantages are not called won
+constexpr int FORTRESS_SPREAD = 10;      // cp between the lowest and the highest score
+constexpr int FORTRESS_WITHDRAW = 20;    // cp: a later change of this size takes the hint back
+
+bool Worker::fortressWanted() const {
+    const SearchSettings& s = mgr_.settings;
+    if (id_ != 0 || !s.detectFortress || mgr_.silent() || (mgr_.xboard() && !mgr_.consoleStyle())) return false;
+    if (!mgr_.limits.infinite && !s.analyseMode) return false;
+    if (mgr_.rootTbWdl() != SearchManager::NO_TB) return false;
+    return !(s.useBitbases && pos_.pieceCount() <= bitbase::MAX_PIECES && bitbase::probe(pos_) != bitbase::PROBE_FAILED);
+}
+
+void Worker::checkFortress(int depth) {
+    if (depth < fortressFrom_) return;
+    int v = rootMoves[0].score;
+    if (std::abs(v) < VALUE_TB_WIN_IN_MAX_PLY) v -= rootMoves[0].varietyBonus;
+    const std::string prefix = mgr_.xboard() ? "" : "info string ";
+
+    if (fortressHint_ != VALUE_NONE) {
+        if (std::abs(v - fortressHint_) <= FORTRESS_WITHDRAW) return;
+        out::line(prefix + "possible fortress withdrawn: score changed at depth " + std::to_string(depth));
+        fortressHint_ = VALUE_NONE;
+        fortressScores_.clear();
+    }
+    fortressScores_.push_back(v);
+    if (fortressScores_.size() > FORTRESS_ITERATIONS) fortressScores_.erase(fortressScores_.begin());
+    if (depth < FORTRESS_MIN_DEPTH || fortressScores_.size() < FORTRESS_ITERATIONS) return;
+    const auto [lo, hi] = std::minmax_element(fortressScores_.begin(), fortressScores_.end());
+    if (*hi - *lo > FORTRESS_SPREAD) return;
+    if (std::min(std::abs(*lo), std::abs(*hi)) < FORTRESS_MIN_SCORE) return;
+    if (std::max(std::abs(*lo), std::abs(*hi)) >= VALUE_TB_WIN_IN_MAX_PLY) return;
+    fortressHint_ = v;
+    out::line(prefix + "possible fortress: score almost unchanged from depth " +
+              std::to_string(depth - FORTRESS_ITERATIONS + 1) + " to " + std::to_string(depth) +
+              ", the advantage may not be winnable");
+}
+
+// Avoid Repetitions (FR-180, SPEC EXT-89), after ShashChess. The search always counts a repeated
+// position as a draw; with this option the winning side may not even return to an earlier setup
+// of its own pieces while the opponent makes waiting moves.
+constexpr int PROGRESS_SCORE = 150;   // cp: from here on a side counts as winning
+constexpr int PROGRESS_GIVE_UP = 75;  // cp: below this the option is dropped for the rest of the search
+
+void Worker::chooseProgressSide() {
+    const SearchSettings& s = mgr_.settings;
+    if (!s.avoidRepetitions || progressGivenUp_ || (!mgr_.limits.infinite && !s.analyseMode)) return;
+    const int v = rootMoves[0].previousScore;
+    if (v == -VALUE_INF) return;
+    const int rootSide = rootColor_ == Color::WHITE ? 0 : 1;
+    if (progressSide_ < 0) {
+        if (std::abs(v) >= PROGRESS_SCORE) progressSide_ = v > 0 ? rootSide : rootSide ^ 1;
+    } else if ((progressSide_ == rootSide ? v : -v) < PROGRESS_GIVE_UP) {
+        // The win may need such a manoeuvre: search on normally.
+        progressSide_ = -1;
+        progressGivenUp_ = true;
+    }
+}
+
+// True if the winning side has just moved a piece back so that all its pieces stand as earlier in
+// this line, with only reversible moves in between. Leaving check that way is allowed.
+bool Worker::returnsToEarlierSetup(int ply) {
+    std::uint64_t h = 0;
+    const Color side = progressSide_ == 0 ? Color::WHITE : Color::BLACK;
+    for (const PieceType pt : {PieceType::PAWN, PieceType::KNIGHT, PieceType::BISHOP, PieceType::ROOK, PieceType::QUEEN, PieceType::KING}) {
+        h = (h ^ pos_.board().pieces(pt, side).getBits()) * 0x9E3779B97F4A7C15ULL;
+        h ^= h >> 32;
+    }
+    setupKey_[ply] = h;
+    setupInCheck_[ply] = pos_.inCheck();
+    if (ply < 3 || pos_.sideToMove() == side || setupInCheck_[ply - 1] || currentMove_[ply - 1] == Move::NULL_MOVE) return false;
+    // The moves of one side change its setup every second ply: ply - 1 and ply - 2 differ anyway.
+    for (int i = ply - 3; i >= std::max(0, ply - pos_.halfmoveClock()); --i)
+        if (setupKey_[i] == h) return true;
+    return false;
+}
+
+void Worker::iterativeDeepening(int maxIteration) {
     const bool mainThread = id_ == 0;
+    const bool fortress = fortressWanted();
+    // Up to the depth of an earlier search of this position the scores come from the hash table
+    // and stand still in won positions as well, so only deeper iterations count.
+    TTData known;
+    if (fortress) {
+        for (const int side : {-1, 0, 1})
+            if ((side < 0 || mgr_.settings.avoidRepetitions) && tt_.probe(pos_.key() ^ progressKey(side), known))
+                fortressFrom_ = std::max(fortressFrom_, known.depth + 1);
+    }
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     int lastReportedDepth = 0;
     Move lastReportedBest(Move::NO_MOVE);
     bool shown = false;  // a complete line was printed (not skipped by Minimal Reporting)
 
     for (rootDepth_ = 1; rootDepth_ < MAX_PLY; ++rootDepth_) {
+        if (rootDepth_ > maxIteration) break;
         if (mgr_.limits.depth && rootDepth_ > mgr_.limits.depth) break;
         if (mgr_.settings.maxDepth && rootDepth_ > mgr_.settings.maxDepth) break;
         // Lazy SMP: helper threads skip some depths to diversify the search.
         if (!mainThread && rootDepth_ > 1 && (rootDepth_ + id_) % 4 == 0) continue;
 
         for (auto& rm : rootMoves) rm.previousScore = rm.score;
+        chooseProgressSide();
         // ME-128 (Stockfish 11): contempt grows when SiCE stands better and shrinks when it stands
         // worse, from the score of the last iteration; not in analysis and not with White Contempt.
         dynContempt_ = 0;
@@ -569,6 +701,7 @@ void Worker::iterativeDeepening() {
                 lastReportedBest = rootMoves[0].move;
                 shown = true;
             }
+            if (fortress) checkFortress(rootDepth_);
             if (mgr_.shouldStopAfterIteration(rootDepth_, rootMoves[0].move, rootMoves[0].score)) break;
         }
     }
@@ -582,6 +715,87 @@ void Worker::iterativeDeepening() {
     }
 }
 
+// Mate search for "go mate n" (FR-165, SPEC EXT-83). A short alpha-beta search first gives a move
+// for the case that there is no mate or that time runs out; the answer about the mate comes from
+// the proof-number search in matesolver.cpp alone.
+void Worker::mateSearch() {
+    constexpr int FIRST_DEPTH = 8;
+    constexpr std::uint64_t FIRST_BUDGET = 200000;  // nodes
+    constexpr std::size_t MIN_TABLE_MB = 64;
+
+    iterativeDeepening(FIRST_DEPTH);
+    rootDepth_ = std::max(rootDepth_, 2);  // from now on stop and the limits end the search at once
+
+    const auto& lim = mgr_.limits;
+    int limit = std::min(2 * std::min(lim.mate, MAX_PLY / 2) - 1, MAX_PLY - 1);
+    if (lim.depth) limit = std::min(limit, lim.depth);
+    if (limit % 2 == 0) --limit;  // a mate takes an odd number of plies
+
+    const bool text = !mgr_.silent() && !mgr_.xboard();
+    int plies = 1;  // all shorter mates are excluded
+    TimePoint lastReport = mgr_.elapsed();
+    auto tick = [&] {
+        addNode();
+        checkTime();
+        if (text && mgr_.settings.printPv && (nodes.load(std::memory_order_relaxed) & 1023) == 0) {
+            const TimePoint ms = mgr_.elapsed();
+            if (ms - lastReport >= 1000) {
+                lastReport = ms;
+                const std::uint64_t n = mgr_.totalNodes();
+                out::line("info depth " + std::to_string(plies) + " nodes " + std::to_string(n) + " nps " +
+                          std::to_string(n * 1000 / static_cast<std::uint64_t>(ms)) + " time " + std::to_string(ms));
+            }
+        }
+        return stopped();
+    };
+    std::vector<Move> moves;
+    for (const auto& rm : rootMoves) moves.push_back(rm.move);
+    MateSolver solver(pos_, moves, mgr_.settings.fiftyPlies, std::max(MIN_TABLE_MB, tt_.sizeMb()), tick);
+
+    // The limit grows move by move, so the first mate is the shortest. Where that takes long, the
+    // full limit gets the same effort in turn: long forced mates are often found there at once.
+    const std::size_t lines = std::min<std::size_t>(static_cast<std::size_t>(std::max(1, mgr_.settings.multiPV)), rootMoves.size());
+    std::size_t found = 0;
+    bool shortest = true, none = false;
+    std::uint64_t budget = FIRST_BUDGET;
+    while (found < lines && !none && !stopped()) {
+        MateSolver::Result r = solver.solve(plies, budget);
+        bool atLimit = plies == limit;
+        if (r.status == MateSolver::Status::NoMate && !atLimit) {
+            plies += 2;
+            continue;
+        }
+        if (r.status == MateSolver::Status::Unknown) {
+            if (!atLimit && !solver.aborted()) {
+                r = solver.solve(limit, budget);
+                if (r.status == MateSolver::Status::Mate && r.plies > plies) shortest = false;
+            }
+            budget *= 2;
+        }
+        if (r.status == MateSolver::Status::NoMate) none = true;
+        if (r.status != MateSolver::Status::Mate) continue;
+
+        const auto it = std::find_if(rootMoves.begin(), rootMoves.end(), [&](const RootMove& rm) { return rm.move == r.pv[0]; });
+        it->score = it->previousScore = VALUE_MATE - r.plies;
+        it->pv = r.pv;
+        it->seldepth = r.plies;
+        std::rotate(rootMoves.begin() + static_cast<std::ptrdiff_t>(found), it, it + 1);
+        if (found == 0) completedDepth = r.plies;
+        ++found;
+        solver.exclude(r.pv[0]);
+        budget = FIRST_BUDGET;
+    }
+
+    if (text && found == 0) {
+        if (none) out::line("info string no mate in " + std::to_string((limit + 1) / 2));
+        else out::line("info string mate search stopped" + (plies > 1 ? ", no mate in " + std::to_string((plies - 1) / 2) : std::string()));
+    } else if (text && !shortest) {
+        out::line("info string a shorter mate is not excluded" + (plies > 1 ? ", no mate in " + std::to_string((plies - 1) / 2) : std::string()));
+    }
+    pvIdx_ = static_cast<int>(lines) - 1;
+    reportPv(std::max(completedDepth, 1), -VALUE_INF, VALUE_INF, -1, true);
+}
+
 template <bool PV>
 int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     const bool root = ply == 0;
@@ -593,10 +807,11 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     if (PV && ply > seldepth) seldepth = ply;
 
     const bool inCheck = pos_.inCheck();
+    const bool noProgress = progressSide_ >= 0 && returnsToEarlierSetup(ply);
     if (!root) {
         if (stopped()) return 0;
         if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
-        if (pos_.isRepetition(1)) return drawValue();
+        if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
         if (pos_.isInsufficientMaterial()) return drawValue();
         if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies)
             return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
@@ -616,13 +831,13 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         }
     }
 
-    const Key key = pos_.key();
+    const Key key = ttKey();
     // FR-10: in the singular extension search one move is left out; that search neither reads
     // nor writes the TT entry of the position, whose values belong to the full move list.
     const Move excluded = excludedMove_[ply];
     const bool excludedSearch = excluded != Move::NO_MOVE;
     TTData tte;
-    const bool ttHit = !excludedSearch && TT.probe(key, tte);
+    const bool ttHit = !excludedSearch && tt_.probe(key, tte);
     // ttPv (FR-93): the position is or was on a principal variation.
     const bool ttPv = PV || (feature::TtPv && ttHit && tte.pv);
     const int ttScore = (ttHit && tte.bound != BOUND_NONE) ? scoreFromTT(tte.score, ply) : VALUE_NONE;
@@ -636,8 +851,11 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     const bool tacticalMode = mgr_.settings.tactical;  // Tactical Mode (FR-95): less pruning
     if (!PV && skill > 0 && ttHit && tte.depth >= depth && pos_.halfmoveClock() < 90 &&
         ((tte.bound == BOUND_LOWER && ttScore >= beta) || (tte.bound == BOUND_UPPER && ttScore <= alpha) ||
-         tte.bound == BOUND_EXACT))
+         tte.bound == BOUND_EXACT)) {
+        if (feature::TtCutoffHistory && ttScore >= beta && ttMove != Move::NO_MOVE && !pos_.isTactical(ttMove))
+            rewardQuiet(ttMove, ply, historyBonus(depth));
         return ttScore;
+    }
 
     // Syzygy WDL in the search (TB-02, SRC-08): only after a capture or pawn move (Fathom needs
     // a 50-move counter of 0) and without castling rights. Where no Syzygy table answers, a
@@ -663,7 +881,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             const int v = wdl >= 2 ? VALUE_TB_WIN - ply : wdl <= -2 ? -VALUE_TB_WIN + ply : wdl == 0 ? drawValue() : wdl;
             const Bound b = wdl >= 2 ? BOUND_LOWER : wdl <= -2 ? BOUND_UPPER : BOUND_EXACT;
             if (b == BOUND_EXACT || (b == BOUND_LOWER && v >= beta) || (b == BOUND_UPPER && v <= alpha)) {
-                TT.store(key, Move(Move::NO_MOVE), scoreToTT(v, ply), VALUE_NONE, std::min(MAX_PLY - 1, depth + 6), b, ttPv);
+                tt_.store(key, Move(Move::NO_MOVE), scoreToTT(v, ply), VALUE_NONE, std::min(MAX_PLY - 1, depth + 6), b, ttPv);
                 return v;
             }
         }
@@ -674,12 +892,23 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         eval = rawEval = VALUE_NONE;
     } else {
         rawEval = (ttHit && tte.eval != VALUE_NONE && std::abs(tte.eval) < VALUE_TB_WIN_IN_MAX_PLY) ? tte.eval : nodeEval(ply);
-        if (!ttHit && !excludedSearch) TT.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
+        if (!ttHit && !excludedSearch) tt_.store(key, Move(Move::NO_MOVE), VALUE_NONE, rawEval, -1, BOUND_NONE, ttPv);
         eval = correctedEval(rawEval, ply);
     }
     staticEval_[ply] = eval;
     const bool improving = !inCheck && ply >= 2 && (staticEval_[ply - 2] == VALUE_NONE || eval > staticEval_[ply - 2]);
     killers_.moves[ply + 1][0] = killers_.moves[ply + 1][1] = Move(Move::NO_MOVE);
+
+    // Hindsight (FR-158, as in Stockfish 17): the move to this node was searched with a reduction,
+    // and now its evaluation is known. gain is what the side to move has won by that move (the two
+    // evaluations are from opposite sides). No gain: the move is better than its large reduction
+    // assumed, so the node gets a ply back. A clear gain: the move is bad, one ply less is enough.
+    if (feature::HindsightDepth && !root && !inCheck && !excludedSearch && reduction_[ply - 1] > 0 &&
+        staticEval_[ply - 1] != VALUE_NONE) {
+        const int gain = eval + staticEval_[ply - 1];
+        if (reduction_[ply - 1] >= HINDSIGHT_REDUCTION && gain <= 0) ++depth;
+        else if (depth >= 2 && gain > HINDSIGHT_MARGIN) --depth;
+    }
 
     // Internal iterative reduction (FR-12, as in Weiss): without a TT move the move ordering is
     // poor and the node is probably new, so it is searched one ply shallower.
@@ -764,7 +993,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                     pos_.unmakeMove(m);
                     if (stopped()) return 0;
                     if (v >= rBeta) {
-                        TT.store(key, m, scoreToTT(v, ply), rawEval, depth - 3, BOUND_LOWER, ttPv);
+                        tt_.store(key, m, scoreToTT(v, ply), rawEval, depth - 3, BOUND_LOWER, ttPv);
                         return v;
                     }
                 }
@@ -798,6 +1027,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     tables.cont1 = cont1;
     tables.cont2 = cont2;
     if (cont4 != emptyRow) tables.cont4 = cont4;
+    if (feature::LowPlyHistory && ply < LowPlyHistoryTable::PLIES) tables.lowPly = &lowPlyHistory_;
     tables.captures = feature::CaptureHistory ? &captureHistory_ : nullptr;
     if (feature::CounterMoves && prevReal) tables.counterMove = counterMoves_.moves[prevPiece][prevMove.to().index()];
     MovePicker mp(pos_, ttMove, ply, tables);
@@ -925,7 +1155,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         doubleExt_[ply + 1] = doubleExt_[ply] + (extension >= 2 ? 1 : 0);
         pos_.makeMove(m);
         currentMove_[ply] = m;
-        TT.prefetch(pos_.key());
+        tt_.prefetch(ttKey());
 
         int v = -VALUE_INF;
         if (feature::LMR && mgr_.settings.useLmr && skill > 2 && prunable && depth >= 3 && moveCount > 1 + (PV ? 1 : 0) && quiet) {
@@ -940,7 +1170,9 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             if (feature::TtCaptureReduction && ttCapture) r += 1;
             r -= statScore / (2 * tune::LmrHistoryDiv);
             r = std::clamp(r, 0, std::max(0, newDepth - 1));
+            reduction_[ply] = r;
             v = -search<false>(-wa - 1, -wa, newDepth - r, ply + 1, true);
+            reduction_[ply] = 0;
             if (v > wa && r > 0) v = -search<false>(-wa - 1, -wa, newDepth, ply + 1, !cutNode);
         } else if (feature::CaptureLmr && mgr_.settings.useLmr && skill > 2 && !tacticalMode && depth >= 3 &&
                    moveCount > 1 + (PV ? 1 : 0) && tactical && !givesCheck && !inCheck && !seeGood) {
@@ -993,7 +1225,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     // History heuristic and killer moves (FR-01), continuation history and counter move
     // (FR-09), capture history (FR-13)
     if (bestMove != Move::NO_MOVE && bestScore >= beta) {
-        const int bonus = std::min(depth * depth * 16, 1600);
+        const int bonus = historyBonus(depth);
         auto contUpdate = [&](Move m, int b) {
             const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
             if (cont1 != emptyRow) gravityUpdate((*cont1)[pc][m.to().index()], b);
@@ -1004,10 +1236,12 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
             killers_.update(ply, bestMove);
             history_.update(us, bestMove, bonus);
             contUpdate(bestMove, bonus);
+            if (feature::LowPlyHistory) lowPlyHistory_.update(ply, bestMove, bonus);
             if (prevReal) counterMoves_.moves[prevPiece][prevMove.to().index()] = bestMove;
             for (int i = 0; i < quietCount; ++i) {
                 history_.update(us, quietsTried[i], -bonus);
                 contUpdate(quietsTried[i], -bonus);
+                if (feature::LowPlyHistory) lowPlyHistory_.update(ply, quietsTried[i], -bonus);
             }
         } else if (feature::CaptureHistory) {
             gravityUpdate(captureHistory_.at(pos_, bestMove), bonus);
@@ -1015,6 +1249,8 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         if (feature::CaptureHistory)
             for (int i = 0; i < captureCount; ++i) gravityUpdate(captureHistory_.at(pos_, capturesTried[i]), -bonus);
     }
+
+    if (!root) bestScore = blendFailHigh(bestScore, beta, depth);
 
     // Correction history (FR-15): only where the result says something about the static
     // evaluation (a fail high above it or a fail low below it, a quiet or no best move).
@@ -1025,7 +1261,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
 
     if (!(root && pvIdx_ > 0) && !excludedSearch) {
         const Bound bound = bestScore >= beta ? BOUND_LOWER : (PV && bestScore > origAlpha ? BOUND_EXACT : BOUND_UPPER);
-        TT.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, depth, bound, ttPv);
+        tt_.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, depth, bound, ttPv);
     }
     return bestScore;
 }
@@ -1040,7 +1276,8 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
 
     const bool inCheck = pos_.inCheck();
     if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
-    if (pos_.isRepetition(1)) return drawValue();
+    const bool noProgress = progressSide_ >= 0 && returnsToEarlierSetup(ply);
+    if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
     if (pos_.isInsufficientMaterial()) return drawValue();
     if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies) return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
     if (feature::UpcomingRepetition) {
@@ -1051,9 +1288,9 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
         }
     }
 
-    const Key key = pos_.key();
+    const Key key = ttKey();
     TTData tte;
-    const bool ttHit = TT.probe(key, tte);
+    const bool ttHit = tt_.probe(key, tte);
     const bool ttPv = PV || (feature::TtPv && ttHit && tte.pv);
     const int ttScore = (ttHit && tte.bound != BOUND_NONE) ? scoreFromTT(tte.score, ply) : VALUE_NONE;
     if (!PV && ttHit && ttScore != VALUE_NONE && tte.bound != BOUND_NONE &&
@@ -1074,7 +1311,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
             ((tte.bound == BOUND_LOWER && ttScore > eval) || (tte.bound == BOUND_UPPER && ttScore < eval)))
             bestScore = ttScore;
         if (bestScore >= beta) {
-            if (!ttHit) TT.store(key, Move(Move::NO_MOVE), scoreToTT(bestScore, ply), rawEval, -1, BOUND_LOWER, ttPv);
+            if (!ttHit) tt_.store(key, Move(Move::NO_MOVE), scoreToTT(bestScore, ply), rawEval, -1, BOUND_LOWER, ttPv);
             return bestScore;
         }
         if (bestScore > alpha) alpha = bestScore;
@@ -1112,7 +1349,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
     if (inCheck && moveCount == 0) return matedIn(ply);
 
     const Bound bound = bestScore >= beta ? BOUND_LOWER : (PV && bestScore > origAlpha ? BOUND_EXACT : BOUND_UPPER);
-    TT.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, 0, bound, ttPv);
+    tt_.store(key, bestMove, scoreToTT(bestScore, ply), rawEval, 0, bound, ttPv);
     return bestScore;
 }
 
@@ -1122,7 +1359,7 @@ template int Worker::search<false>(int, int, int, int, bool);
 // ---------------------------------------------------------------------------------------------
 // SearchManager
 
-SearchManager::SearchManager() { setThreads(1); }
+SearchManager::SearchManager(TranspositionTable& tt, int firstThread) : tt_(tt), firstThread_(firstThread) { setThreads(1); }
 
 SearchManager::~SearchManager() {
     stop();
@@ -1156,12 +1393,12 @@ std::uint64_t SearchManager::totalTbHits() const {
 void SearchManager::start(const Position& pos, const SearchLimits& lim, const SearchSettings& set,
                           std::function<void(Move, Move)> onDone) {
     wait();
-    startTime = nowMs();
+    startTime.store(nowMs(), std::memory_order_relaxed);
     limits = lim;
     settings = set;
     stopFlag.store(false);
+    stopRequested_ = false;
     ponderMode.store(lim.ponder);
-    setProgramSide(pos.sideToMove());
     setEvalKnowledge(set.knowledge);
     searching_.store(true);
     mainThread_ = NativeThread([this, pos, cb = std::move(onDone)]() mutable { run(pos, std::move(cb)); });
@@ -1171,6 +1408,7 @@ void SearchManager::stop() {
     {
         std::lock_guard<std::mutex> lock(mtx_);
         stopFlag.store(true);
+        stopRequested_ = true;
         ponderMode.store(false);
     }
     cv_.notify_all();
@@ -1180,7 +1418,7 @@ void SearchManager::ponderhit() {
     {
         std::lock_guard<std::mutex> lock(mtx_);
         // The time budget starts now; the search continues with the normal limits.
-        startTime = nowMs();
+        startTime.store(nowMs(), std::memory_order_relaxed);
         ponderMode.store(false);
     }
     cv_.notify_all();
@@ -1190,13 +1428,50 @@ void SearchManager::wait() {
     if (mainThread_.joinable()) mainThread_.join();
 }
 
+// The best move wins back at least a pawn on the square of the opponent's last capture, has not
+// changed in the last three iterations (with fewer: in all) and no other line comes close (FR-168).
+bool SearchManager::obviousRecapture(Move best) const {
+    return best == lastBest_ && bestStableCount_ >= std::min(2, iterations_ - 1) &&
+           (secondGap_ < 0 || secondGap_ >= 50) && rootPos_->isRecapture(best) && rootPos_->seeGe(best, 100);
+}
+
+// Simulated thinking time (FR-98, FR-168, SPEC EXT-11): time after which bestmove is sent at the
+// earliest. A forced move, a book move and an obvious recapture take 10-30 % of the planned time,
+// other moves 50-100 %, plus up to 75 % for a difficult decision. The random share is reproducible
+// from RandomSeed and position.
+TimePoint SearchManager::simulatedTime(const Position& pos, Move best) const {
+    std::uint64_t h = (settings.randomSeed ^ pos.key()) + 0x9E3779B97F4A7C15ULL;
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    h = (h ^ (h >> 27)) * 0x94D049BB133111EBULL;
+    h ^= h >> 31;
+    TimePoint permille;
+    if (workers_[0]->rootMoves.size() == 1 || obviousRecapture(best)) {
+        permille = 100 + static_cast<TimePoint>(h % 201);
+    } else {
+        double difficulty = std::min(1.0, swing_);
+        if (secondGap_ >= 0) difficulty = std::max(difficulty, 1.0 - secondGap_ / 30.0);
+        // Nobody ponders long in time trouble.
+        const int us = static_cast<int>(pos.sideToMove());
+        const int calm = 100 - timeTrouble(limits.time[us], limits.inc[us], limits.movestogo);
+        permille = 500 + static_cast<TimePoint>(h % 501) + static_cast<TimePoint>(750 * difficulty * calm / 100);
+    }
+    const TimePoint target = std::max(settings.minThinkingTime, timeLimits.optimum * permille / 1000);
+    return std::min(timeLimits.maximum, target);
+}
+
 bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
-    (void)depth;
     // go mate n: stop as soon as a mate in <= n moves is found.
     if (limits.mate > 0 && score >= VALUE_MATE - (2 * limits.mate - 1)) return true;
 
     if (best == lastBest_) ++bestStableCount_;
     else bestStableCount_ = 0;
+    if (settings.simulateThinking) {  // difficulty of the decision (FR-168)
+        iterations_ = depth;
+        swing_ = swing_ / 2 + (depth > 1 && best != lastBest_ ? 1 : 0);
+        const auto& rms = workers_[0]->rootMoves;
+        secondGap_ = settings.multiPV > 1 && rms.size() > 1 ? std::max(0, rms[0].score - rms[1].score) : -1;
+        if (std::abs(score) >= VALUE_MATE_IN_MAX_PLY) swing_ = 0, secondGap_ = -1;  // nothing left to weigh up
+    }
     lastBest_ = best;
 
     const bool mate = std::abs(score) >= VALUE_MATE_IN_MAX_PLY;
@@ -1225,9 +1500,22 @@ bool SearchManager::shouldStopAfterIteration(int depth, Move best, int score) {
         factor *= falling;
     }
     prevIterScore_ = score;
+    const bool obvious = settings.simulateThinking && obviousRecapture(best);  // FR-168
+    if (obvious) factor = 0.3;
     // The factors above must not undercut Minimum Thinking Time (FR-97, ME-210); the hard limit still wins.
     const TimePoint soft = std::max<TimePoint>(settings.minThinkingTime, static_cast<TimePoint>(timeLimits.optimum * factor));
+    // ME-260: a changed best move earns a running iteration more time, but only from depth 2 on, as
+    // depth 1 has nothing to compare with. A stable one never cuts an iteration short,
+    // only an obvious recapture does.
+    softLimit_ = obvious ? soft : depth > 1 ? std::max(timeLimits.optimum, soft) : timeLimits.optimum;
     return tmElapsed() >= std::min<TimePoint>(timeLimits.maximum, soft);
+}
+
+TimePoint SearchManager::iterationLimit(int depth) const {
+    if (depth <= 1 || settings.npsLimit <= 0 || !timeLimits.fromClock || limits.infinite) return timeLimits.maximum;
+    // From depth 5 on an iteration rarely takes much longer than planned. Cutting it at the soft
+    // limit too cost about 70 Elo at 2000 and 2400, so it gets twice that time.
+    return std::min(timeLimits.maximum, depth >= 5 ? 2 * softLimit_ : softLimit_);
 }
 
 void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
@@ -1252,18 +1540,23 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
     lastBest_ = Move(Move::NO_MOVE);
     bestStableCount_ = mateStableCount_ = lastMateScore_ = 0;
     prevIterScore_ = VALUE_NONE;
+    softLimit_ = timeLimits.optimum;
+    swing_ = 0;
+    secondGap_ = -1;
+    iterations_ = 0;
+    rootPos_ = &pos;
 
     Move best(Move::NO_MOVE), ponder(Move::NO_MOVE);
     if (moves.empty()) {
         if (!silent_ && !xboard_) out::line(pos.inCheck() ? "info depth 0 score mate 0" : "info depth 0 score cp 0");
     } else {
-        TT.newSearch();
+        tt_.newSearch();
         // Syzygy at the root (TB-03): DTZ keeps only the moves that preserve the best result
         // under the 50-move rule.
         rootTbWdl_ = NO_TB;
         swindleActive_ = false;
         bool rootTbHit = false;
-        if (settings.useSyzygy && limits.searchmoves.empty()) {
+        if (settings.useSyzygy && limits.searchmoves.empty() && limits.mate == 0) {
             std::vector<Move> keep;
             int wdl = 0;
             if (tb::probeRoot(pos, keep, wdl, settings.tbRule50, settings.tbProbeLimit)) {
@@ -1278,16 +1571,18 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
                                  !settings.analyseMode;
             }
         }
-        sysmem::bindThread(0);  // FR-107: main search thread on the first NUMA node
+        sysmem::bindThread(firstThread_);  // FR-107: main search thread, normally on the first NUMA node
         for (auto& w : workers_) w->startSearch(pos, moves);
         if (rootTbHit) workers_[0]->tbHits.fetch_add(moves.size(), std::memory_order_relaxed);
         std::vector<NativeThread> helpers;
-        if (settings.useMcts) {
+        if (limits.mate > 0) {
+            workers_[0]->mateSearch();
+        } else if (settings.useMcts) {
             // MCTS (FR-96) runs on the main thread only.
             workers_[0]->mcts();
         } else {
             for (std::size_t i = 1; i < workers_.size(); ++i) helpers.emplace_back([this, i] {
-                sysmem::bindThread(static_cast<int>(i));  // FR-107
+                sysmem::bindThread(firstThread_ + static_cast<int>(i));  // FR-107
                 workers_[i]->iterativeDeepening();
             });
             workers_[0]->iterativeDeepening();
@@ -1298,16 +1593,11 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
             std::unique_lock<std::mutex> lock(mtx_);
             cv_.wait(lock, [&] { return stopFlag.load() || (!limits.infinite && !ponderMode.load()); });
             // Simulated thinking time (FR-98, SPEC EXT-11): with limited strength and a clock, a
-            // search that ended early waits until 50-100 % of the planned time has passed
-            // (reproducible from RandomSeed and position). "stop" ends the wait at once.
-            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite && !stopFlag.load()) {
-                std::uint64_t h = (settings.randomSeed ^ pos.key()) + 0x9E3779B97F4A7C15ULL;
-                h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ULL;
-                h = (h ^ (h >> 27)) * 0x94D049BB133111EBULL;
-                h ^= h >> 31;
-                const TimePoint target = std::min<TimePoint>(timeLimits.maximum,
-                                                             timeLimits.optimum * static_cast<TimePoint>(500 + h % 501) / 1000);
-                while (!stopFlag.load() && elapsed() < target)
+            // search that ended early waits, also after an iteration cut short by the time limit.
+            // "stop" ends the wait at once.
+            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite && limits.nodes == 0) {
+                const TimePoint target = simulatedTime(pos, workers_[0]->rootMoves[0].move);
+                while (!stopRequested_ && elapsed() < target)
                     cv_.wait_for(lock, std::chrono::milliseconds(std::max<TimePoint>(1, target - elapsed())));
             }
         }
@@ -1360,7 +1650,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         } else {
             pos.makeMove(best);
             TTData tte;
-            if (TT.probe(pos.key(), tte) && pos.isLegal(tte.move)) ponder = tte.move;
+            if (tt_.probe(pos.key(), tte) && pos.isLegal(tte.move)) ponder = tte.move;
             pos.unmakeMove(best);
         }
         // Skill Level (FR-81, SPEC EXT-44), as Stockfish 11: among the MultiPV lines a weaker move
@@ -1438,6 +1728,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
         cv_.wait(lock, [&] { return stopFlag.load() || (!limits.infinite && !ponderMode.load()); });
     }
 
+    lastBestMove_ = best;
     std::string bestLine;
     if (!silent_ && !xboard_) {
         if (best == Move::NO_MOVE) {

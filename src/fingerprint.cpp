@@ -1,9 +1,9 @@
 // SiCE – tools: style fingerprint of a personality profile from self-play (FR-131, SPEC EXT-52).
 // Plays the same random openings once with the default settings and once with the profile
-// (the profile on both sides) and prints measured style numbers side by side.
+// (the profile on both sides) and prints measured style numbers side by side. The
+// aggressiveness values follow the EAS tool by Stefan Pohl (FR-173, SPEC EXT-76).
 #include <algorithm>
 #include <cstdint>
-#include <cstdio>
 #include <filesystem>
 #include <random>
 #include <string>
@@ -12,28 +12,11 @@
 #include "options.h"
 #include "output.h"
 #include "profile_parser.h"
+#include "style.h"
 #include "tt.h"
 #include "uci.h"
 
 namespace sice {
-
-namespace {
-
-struct StyleStats {
-    int games = 0, decisive = 0;
-    long plies = 0;
-    long captures = 0, recaptures = 0;  // recapture: capture on the square of the previous capture
-    long pawnStorm = 0;                 // pawn advances into the enemy half next to the enemy king
-    long sacrifices = 0;                // moves that lose material by static exchange (SEE < 0)
-    long checks = 0;
-    int castledSides = 0, sides = 0;
-    long castlePlySum = 0;
-};
-
-int fileOf(Square s) { return s.index() & 7; }
-int rankOf(Square s) { return s.index() >> 3; }
-
-}  // namespace
 
 // "fingerprint <profile> [games <n>] [depth <n>] [seed <n>]"; 0 ok, 1 failed, 2 bad args.
 int Engine::cmdFingerprint(const std::vector<std::string>& tok) {
@@ -113,16 +96,23 @@ int Engine::cmdFingerprint(const std::vector<std::string>& tok) {
         for (int g = 0; g < games; ++g) {
             Position pos;
             pos.setStartpos(false);
-            for (const Move& m : openings[g]) pos.makeMove(m);
+            GameMaterial material;  // after each ply, the opening included
+            for (const Move& m : openings[g]) {
+                pos.makeMove(m);
+                material.push_back(materialOf(pos));
+            }
             TT.clear();
             search_.clear();
             bool decisive = false;
+            int winner = 0;  // 0 White, 1 Black
+            bool endgame = isEndgame(pos);
             int winRun = 0, ply = RANDOM_PLIES;
             int lastCaptureSq = -1;
             int castled[2] = {-1, -1};
             for (;; ++ply) {
                 if (!pos.hasLegalMove()) {
                     decisive = pos.inCheck();
+                    winner = pos.sideToMove() == Color::WHITE ? 1 : 0;
                     break;
                 }
                 if (pos.isFiftyMoveDraw() || pos.isInsufficientMaterial() || pos.isRepetition(2) || ply >= MAX_PLIES)
@@ -137,28 +127,26 @@ int Engine::cmdFingerprint(const std::vector<std::string>& tok) {
                 winRun = std::abs(rms[0].score) >= WIN_SCORE ? winRun + 1 : 0;
                 if (winRun >= 4) {
                     decisive = true;
+                    winner = (rms[0].score > 0) == (pos.sideToMove() == Color::WHITE) ? 0 : 1;
                     break;
                 }
                 const Color us = pos.sideToMove();
                 const int side = us == Color::WHITE ? 0 : 1;
                 const int to = m.to().index();
-                if (m.typeOf() == Move::CASTLING) {
-                    if (castled[side] < 0) castled[side] = ply;
-                } else {
-                    if (pos.isCapture(m)) {
-                        ++st.captures;
-                        if (to == lastCaptureSq) ++st.recaptures;
-                    }
-                    if (!pos.seeGe(m, 0)) ++st.sacrifices;
-                    if (pos.movedPiece(m) == PieceType::PAWN) {
-                        const Square ek = pos.kingSq(~us);
-                        const int relRank = us == Color::WHITE ? rankOf(m.to()) : 7 - rankOf(m.to());
-                        if (relRank >= 4 && std::abs(fileOf(m.to()) - fileOf(ek)) <= 1) ++st.pawnStorm;
-                    }
-                }
-                if (pos.givesCheck(m)) ++st.checks;
+                if (m.typeOf() == Move::CASTLING && castled[side] < 0) castled[side] = ply;
+                st.countMove(pos, m, lastCaptureSq);
                 lastCaptureSq = pos.isCapture(m) ? to : -1;
                 pos.makeMove(m);
+                material.push_back(materialOf(pos));
+                endgame = endgame || isEndgame(pos);
+            }
+            if (decisive) {
+                st.wins.push_back({ply, firstSacrifice(material, winner)});
+            } else {
+                for (int s = 0; s < 2; ++s) {
+                    ++st.drawSides;
+                    if (isBadDraw(material, s, endgame)) ++st.badDraws;
+                }
             }
             ++st.games;
             st.plies += ply - RANDOM_PLIES;
@@ -181,39 +169,7 @@ int Engine::cmdFingerprint(const std::vector<std::string>& tok) {
     const StyleStats prof = play(profile, std::filesystem::path(tok[1]).stem().string());
     applyProfile(previous);  // back to the profile that was active before
 
-    auto fmt = [](double v, int decimals) {
-        char buf[32];
-        std::snprintf(buf, sizeof(buf), "%.*f", decimals, v);
-        return std::string(buf);
-    };
-    auto per100 = [](long n, const StyleStats& s) { return s.plies ? 100.0 * n / s.plies : 0.0; };
-    struct Row {
-        const char* name;
-        double a, b;
-        int decimals;
-    };
-    const Row rows[] = {
-        {"Average game length (plies)", double(base.plies) / base.games, double(prof.plies) / prof.games, 1},
-        {"Draw rate (%)", 100.0 * (base.games - base.decisive) / base.games,
-         100.0 * (prof.games - prof.decisive) / prof.games, 1},
-        {"Captures per 100 plies", per100(base.captures, base), per100(prof.captures, prof), 1},
-        {"Exchanges (recaptures) per 100 plies", per100(base.recaptures, base), per100(prof.recaptures, prof), 1},
-        {"Checks per 100 plies", per100(base.checks, base), per100(prof.checks, prof), 1},
-        {"Pawn storm moves per 100 plies", per100(base.pawnStorm, base), per100(prof.pawnStorm, prof), 1},
-        {"Sacrifices (SEE < 0) per 100 plies", per100(base.sacrifices, base), per100(prof.sacrifices, prof), 1},
-        {"Castled (% of sides)", 100.0 * base.castledSides / base.sides, 100.0 * prof.castledSides / prof.sides, 1},
-        {"Average castling move", base.castledSides ? base.castlePlySum / 2.0 / base.castledSides + 1 : 0.0,
-         prof.castledSides ? prof.castlePlySum / 2.0 / prof.castledSides + 1 : 0.0, 1},
-    };
-    char head[160];
-    std::snprintf(head, sizeof(head), "%-38s %10s %10s", "Style fingerprint", "default", std::filesystem::path(tok[1]).stem().string().substr(0, 10).c_str());
-    out::line(head);
-    for (const Row& r : rows) {
-        char buf[160];
-        std::snprintf(buf, sizeof(buf), "%-38s %10s %10s", r.name, fmt(r.a, r.decimals).c_str(),
-                      fmt(r.b, r.decimals).c_str());
-        out::line(buf);
-    }
+    printStyleTable("Style fingerprint", "default", base, std::filesystem::path(tok[1]).stem().string(), prof, "plies");
     out::line(std::to_string(games) + " self-play games each, depth " + std::to_string(depth) + ", seed " +
               std::to_string(seed));
     return 0;

@@ -15,7 +15,31 @@ SiCE 0.3.28, fastchess, je 100 Partien mit 20 Eröffnungen, ohne Tablebases, 21.
 
 Daraus etwa 3000 bis 3030 auf Stockfishs `UCI_Elo`-Skala. Arasans begrenzte Stärke passt nicht zu dieser Skala und zählt für die Einordnung nicht.
 
-NFR-05 und NFR-09 verlangen 1000 Partien. Ein solcher Lauf steht noch aus.
+Die Läufe mit 1000 Partien stehen in den nächsten Abschnitten.
+
+## STR-07, NFR-05 und NFR-10: lange Matches in der Nacht zum 23.12.2026 (ME-251)
+
+SiCE 0.3.50, Mac mit Apple M1, fastchess, 10 s + 0,1 s, 4 Partien gleichzeitig, gestartet mit `run_long_matches.sh`. SiCE verlor keine der 3600 Partien auf Zeit.
+
+STR-07, `UCI_LimitStrength` mit je 200 Partien gegen Stockfish 19 auf etwa gleicher Stufe:
+
+| Stufe | Ergebnis | Punkte | Gemessen (95 %) | Abweichung |
+| --: | :-- | --: | --: | --: |
+| 1200 | +113 =13 −74 | 59,8 % | 1389 ± 47 | +189 |
+| 1600 | +64 =9 −127 | 34,2 % | 1487 ± 49 | −113 |
+| 2000 | +50 =4 −146 | 26,0 % | 1818 ± 54 | −182 |
+
+Alle drei Stufen liegen innerhalb von ± 200. Bei 1200 und 2000 reicht der Fehlerbereich über diese Grenze hinaus. Niedrige Stufen spielen eher zu stark, hohe eher zu schwach.
+
+NFR-05 und NFR-10, je 1000 Partien:
+
+| Gegner | Ergebnis | Punkte | Elo-Differenz (95 %) |
+| :-- | :-- | --: | --: |
+| Arasan 24.2.2 ohne NNUE, `UCI_Elo` 2000 (NFR-05) | +1000 =0 −0 | 100,0 % | nur eine Schranke, Meilenstein 2000 erreicht |
+| Stockfish 19, volle Stärke (NFR-10) | +0 =31 −969 | 1,6 % | −721 (−796 bis −669) |
+| Arasan 24.2.2 ohne NNUE, volle Stärke (NFR-10) | +486 =368 −146 | 67,0 % | +123 (+106 bis +141) |
+
+Bei 100 % gibt es keinen Messwert für die Stärke. NFR-09 (3000 Elo) ist mit diesen Läufen nicht bestätigt.
 
 ## TIM-09 und NFR-03: 1000 Partien ohne Zeitüberschreitung
 
