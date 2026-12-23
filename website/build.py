@@ -9,6 +9,8 @@ buttons point to; .github/workflows/pages.yml passes the latest one. Needs the P
 "markdown".
 """
 import argparse, html, re, shutil
+from datetime import datetime
+from email.utils import format_datetime
 from pathlib import Path
 import markdown
 from helpdoc import load, slug
@@ -22,15 +24,24 @@ cli.add_argument('--date', default='2026-12-21')
 args = cli.parse_args()
 RELEASE = args.release.removeprefix('v')
 REPO = 'https://github.com/silitho/SiCE'
+SITE = 'https://silitho.github.io/SiCE/'
+BLUESKY = 'https://bsky.app/profile/silitho-chess.bsky.social'
 REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())
 PAGES = {'home': ('SiCE', 'SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
          'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'features': ('SiCE: Funktionen', 'SiCE features'),
          'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
+         'contribute': ('Bei SiCE mitmachen', 'Contribute to SiCE'),
          'about': ('Über SiCE', 'About SiCE')}
 DESC = ('Klassische UCI-Schach-Engine mit rund 40 Spielstilen, menschlichen Spielstufen und einer erklärbaren Bewertung. Kostenlos und quelloffen.',
         'Classical UCI chess engine with around 40 playing styles, human-like levels and an explainable evaluation. Free and open source.')
+# Icons from simple-icons.org (CC0)
+SOCIAL = '<span class="social">' + ''.join(
+    f'<a href="{url}" aria-label="{name}" title="{name}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{path}"/></svg></a>' for name, url, path in [
+        ('GitHub', REPO, 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'),
+        ('Bluesky', BLUESKY, 'M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026'),
+        ('RSS', '{{feed}}', 'M3 3v3.5C11 6.5 17.5 13 17.5 21H21C21 11 13 3 3 3zM3 9.5V13c4.4 0 8 3.6 8 8h3.5C14.5 14.6 9.4 9.5 3 9.5zM5.5 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z')]) + '</span>'
 pieces = {}
 exec((SRC / 'pieces.py').read_text(), pieces)
 
@@ -102,6 +113,7 @@ def fragments():
                    + '</div><button class="arr" id="prev" type="button" aria-label="←">‹</button><button class="arr" id="next" type="button" aria-label="→">›</button></div>',
         'toc': toc, 'docs': doc, 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
+        'bluesky': BLUESKY, 'feed': '{{feed}}',
         'behind': '' if VERSION == RELEASE else two(f' Einige Funktionen fehlen in {RELEASE} noch.', f' Some features are not yet in the {RELEASE} download.'),
     }
 
@@ -109,9 +121,9 @@ def fragments():
 def nav(page, switch):
     logo = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="5" fill="#f4a825"/><path d="M0 24h24v24H5a5 5 0 0 1-5-5zM24 0h19a5 5 0 0 1 5 5v19H24z" fill="#ffc65c"/>'
             '<text x="24" y="35" text-anchor="middle" font-size="30" font-weight="800" font-family="system-ui,sans-serif" fill="#20282d">Si</text></svg>')
-    items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('about', 'Über', 'About')]
+    items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
     links = ''.join(f'<a href="{{{{u:{k}}}}}"{" aria-current=page" if k == page else ""}>{two(a, b)}</a>' for k, a, b in items)
-    return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}<a href="{REPO}">GitHub</a>{switch}</nav>'
+    return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}{SOCIAL}{switch}</nav>'
 
 
 def fill(name, frag, switch):
@@ -128,6 +140,20 @@ def pick(text, lang):
     return re.sub(r'(?s)<span lang="%s">(.*?)</span>' % lang, r'\1', text)
 
 
+def feed(lang):
+    """RSS feed of the news."""
+    base, i = SITE + ('de/' if lang == 'de' else ''), 0 if lang == 'de' else 1
+    items = ''
+    for iso, meta, _, *body in news():
+        link = f'{base}news.html#n{iso}'
+        date = format_datetime(datetime.fromisoformat(iso + 'T12:00:00+00:00'))
+        items += (f'<item><title>{html.escape(meta[lang])}</title><link>{link}</link><guid>{link}</guid><pubDate>{date}</pubDate>'
+                  f'<description>{html.escape(body[i])}</description></item>\n')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            f'<title>{PAGES["news"][i]}</title><link>{base}news.html</link><description>{html.escape(DESC[i])}</description><language>{lang}</language>'
+            f'<atom:link href="{base}feed.xml" rel="self" type="application/rss+xml"/>\n{items}</channel></rss>\n')
+
+
 def site(frag):
     out = HERE / 'site'
     shutil.rmtree(out, ignore_errors=True)
@@ -138,21 +164,28 @@ def site(frag):
     fname = lambda p: 'index.html' if p == 'home' else p + '.html'
     shutil.copytree(SRC / 'img', out / 'img', dirs_exist_ok=True)
     for i, lang in enumerate(('de', 'en')):
+        (out / ('de' if lang == 'de' else '') / 'feed.xml').write_text(feed(lang))
         up = '../' if lang == 'de' else ''
         for page, titles in PAGES.items():
             if page == 'docs' and lang == 'de':
                 continue  # help.md is English only
             target = fname('home' if page == 'docs' else page)
             switch = f'<a id="sw" lang="en" href="../{target}">English</a>' if lang == 'de' else f'<a id="sw" lang="de" href="de/{target}">Deutsch</a>'
-            body = pick(fill(page, frag, switch) + (SRC / 'footer.html').read_text(), lang)
+            body = pick(fill(page, frag, switch) + (SRC / 'footer.html').read_text().replace('{{social}}', SOCIAL), lang)
             body = re.sub(r'\{\{u:(\w+)\}\}', lambda m: (up if m[1] == 'docs' else '') + fname(m[1]), body)
             body = re.sub(r'\{\{at:(.*?)\}\}', r'#n\1', body)
-            body = body.replace('{{img}}', up + 'img/')
+            body = body.replace('{{img}}', up + 'img/').replace('{{feed}}', 'feed.xml')
+            url = SITE + ('de/' if lang == 'de' else '') + ('' if page == 'home' else fname(page))
+            share = ''.join(f'<meta property="og:{k}" content="{html.escape(v)}">' for k, v in {
+                'type': 'website', 'site_name': 'SiCE', 'title': titles[i], 'description': DESC[i], 'url': url, 'locale': ('de_DE', 'en_GB')[i],
+                'image': f'{SITE}img/share-{lang}.png', 'image:width': '1200', 'image:height': '630',
+                'image:alt': ('SiCE, die klassische Schach-Engine mit Charakter', 'SiCE, the classical chess engine with character')[i]}.items())
             script = f'<script src="{up}board.js"></script><script src="{up}gallery.js"></script>' if page == 'home' else ''
             alt = '' if page == 'docs' else f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{html.escape(DESC[i])}">{alt}\n'
+                f'{share}<meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="{PAGES["news"][i]}" href="feed.xml">\n'
                 f'<link rel="icon" type="image/svg+xml" href="{up}favicon.svg"><link rel="stylesheet" href="{up}style.css"></head><body>\n{body}{script}</body></html>\n')
 
 
