@@ -355,7 +355,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `MoveError` | spin | 0 | 0–1000 | Error window in cp for the move choice; 0 = by `HumanErrors` (or off). |
 | `BlunderError` | spin | 0 | 0–2000 | Larger error window in cp, used with probability `BlunderPercent`; 0 = by `HumanErrors` (or off). |
 | `BlunderPercent` | spin | 0 | 0–100 | Probability in % of using `BlunderError` instead of `MoveError`; 0 = by `HumanErrors` (or off). |
-| `SimulateThinkingTime` | check | true | – | With limited strength and a clock, SiCE does not move instantly but uses part of its planned time (see *Playing strength and style*). |
+| `SimulateThinkingTime` | check | true | – | With limited strength and a clock, SiCE plays easy moves quickly and takes longer for difficult ones (see *Playing strength and style*). |
 | `Adaptive Strength` | check | false | – | With limited strength, `UCI_Elo` adapts during the game: weaker when SiCE is clearly better, stronger when it is clearly worse (see *Playing strength and style*). |
 | `Adapt Between Games` | check | false | – | With limited strength, SiCE plays 50 Elo weaker after a game it won and 50 Elo stronger after one it lost (see *Playing strength and style*). |
 | `StrengthFile` | string | `sice-strength.lrn` | path | File with the strength reached by `Adapt Between Games` (created when needed). |
@@ -429,8 +429,11 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   Setting `UCI_Elo` or `UCI_LimitStrength` prints the effective values:
   `info string strength: elo <e> nps <n> blur <b> bookdepth <d>` (`elo full` without limit).
 - **`SimulateThinkingTime`** (default on): with `UCI_LimitStrength` and a clock (`wtime`/`btime`)
-  SiCE waits before `bestmove` until 50–100 % of its planned time has passed, also for book moves
-  and forced moves, so that it feels more like a human opponent. `stop` ends the wait at once.
+  SiCE spreads its time like a human opponent. Forced moves, book moves and obvious recaptures come
+  after 10–30 % of the planned time (a recapture whose search is still busy after up to 60 %), other
+  moves after at least 50–100 %. A difficult decision, where the best move keeps changing or several
+  moves are almost equally good, takes up to 75 % of the planned time longer, but never in time
+  trouble or beyond the hard limit. `stop` ends the wait at once.
   No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`.
 - **Human errors** (`HumanErrors`, default off; `MoveError`, `BlunderError`, `BlunderPercent`):
   weaker levels should miss positional ideas and blunder now and then instead of playing

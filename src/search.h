@@ -318,6 +318,15 @@ class SearchManager {
     bool swindleActive_ = false;  // FR-113: no tablebases or bitbases below the root in this search
     int lastDepth_ = 0;
 
+    // Simulated thinking time by difficulty (FR-168, SPEC EXT-11)
+    bool obviousRecapture(Move best) const;
+    TimePoint simulatedTime(const Position& pos, Move best) const;
+    double swing_ = 0;    // changes of the best move, an older iteration counts half as much
+    int secondGap_ = -1;  // best minus second line in cp after the last iteration, -1 = unknown
+    int iterations_ = 0;  // completed iterations
+    const Position* rootPos_ = nullptr;  // only during run()
+    bool stopRequested_ = false;  // stop() was called, guarded by mtx_
+
     // Iteration statistics for the soft time limit
     Move lastBest_{Move::NO_MOVE};
     int bestStableCount_ = 0;
