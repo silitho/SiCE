@@ -4,7 +4,7 @@
 
 section "EXT-64"
 has "PawnValueMg" "$(uci)" '^option name PawnValueMg type spin default 65 min 0 max 1200$'
-eq "bench" "$(nodes "$(sice bench)")" 4491014
+eq "bench" "$(nodes "$(sice bench)")" "$BENCH_NODES"
 eq "perft 5" "$(nodes "$(sice perft 5)")" 4865609
 
 section "EXT-66  eval as in 0.3.25"
