@@ -1,8 +1,20 @@
 # SiCE
 
-SiCE ist eine klassische UCI-Schach-Engine in C++17 für macOS, Linux und Windows mit
-dem Ziel 2500+ Elo. Sie kombiniert bewährte Open-Source-Bausteine mit eigener
-Suche und Bewertung.
+SiCE ist eine klassische UCI-Schach-Engine in C++17 für macOS, Linux und Windows.
+Ihre Bewertung ist von Hand geschrieben und kommt ohne neuronales Netz aus. Sie spielt
+standardmäßig mit voller Stärke und lässt sich mit Rodent-Persönlichkeitsprofilen menschlicher
+einstellen. Sie kombiniert bewährte Open-Source-Bausteine mit eigener Suche und Bewertung.
+
+**Spielstärke:** etwa 2990 auf der `UCI_Elo`-Skala von Stockfish 19 (Version 0.3.31, 1000 Partien
+mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wie der CCRL.
+
+**Download:** Programme für macOS, Linux und Windows liegen auf der
+[Release-Seite](https://github.com/silitho/SiCE/releases). Sie können älter sein als der Quellcode;
+die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompilieren).
+
+**Mehr:** [Hilfe mit allen Befehlen und Optionen](help.md) (Englisch) ·
+[Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
+[Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
 
 *English version: [README.md](README.md)*
 

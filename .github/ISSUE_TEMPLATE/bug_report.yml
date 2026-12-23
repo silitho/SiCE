@@ -1,0 +1,72 @@
+name: Bug report
+description: SiCE crashes, plays an illegal move, loses on time or behaves differently from the documentation
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. You can write in English or German.
+        / Danke für die Meldung. Du kannst auf Englisch oder Deutsch schreiben.
+  - type: input
+    id: version
+    attributes:
+      label: SiCE version
+      description: "Output of `sice --version`"
+      placeholder: SiCE 0.3.63
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does the program come from?
+      options:
+        - Release package from GitHub
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: gui
+    attributes:
+      label: Chess GUI
+      description: Name and version, or "none" if you start SiCE in a terminal
+      placeholder: Cute Chess 1.4.0
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      description: |
+        The commands sent to SiCE, or the position as FEN and the options you changed.
+        For a problem in a game, the PGN helps.
+      placeholder: |
+        uci
+        setoption name Threads value 4
+        position fen ...
+        go movetime 1000
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        The UCI option `Debug Log File` writes all input and output to a file. Paste the part
+        around the problem. The log can contain file paths from your computer, so check it first.
+      render: text
