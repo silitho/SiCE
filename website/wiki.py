@@ -14,7 +14,9 @@ from helpdoc import load, slug
 REPO = 'https://github.com/silitho/SiCE'
 WIKI = f'{REPO}/wiki'
 MARK = '<!-- Generated from help.md by website/wiki.py. Changes made here are overwritten. -->\n\n'
-HOME = f'''SiCE is a classical UCI chess engine with around 40 playing styles, human-like levels and an
+HOME = f'''# SiCE Help
+
+SiCE is a classical UCI chess engine with around 40 playing styles, human-like levels and an
 explainable evaluation. This wiki describes how to start it, all options and commands, and the
 tools for training, analysis and tuning.
 

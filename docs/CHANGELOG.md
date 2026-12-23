@@ -12,6 +12,7 @@ the [README](../README.md) and the [help](../help.md).*
 
 - **Neu:** Das [Wiki](https://github.com/silitho/SiCE/wiki) zeigt die Hilfe auf Englisch, eine Seite je Abschnitt mit Startseite und Seitenleiste, in derselben Reihenfolge wie die Doku der Webseite.
 - Gepflegt wird weiter nur die `help.md`. Ändert sie sich auf `main`, baut `.github/workflows/wiki.yml` die Seiten mit `website/wiki.py` neu.
+- Wird eine dieser Seiten im Browser geändert, umbenannt oder gelöscht, stellt derselbe Lauf sie wieder her. Ohne `Home` hätte das Wiki keine Startseite.
 
 ## 0.3.64 – 2026-12-23 – Mehr Wissen über Turmendspiele (ME-292)
 
