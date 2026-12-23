@@ -3,7 +3,6 @@
 // Then every profile in profiles/ chooses a move in the same positions of the player's games; the
 // profile that agrees with the player most often is the most similar one.
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -156,11 +155,9 @@ int Engine::cmdPlayerStyle(const std::vector<std::string>& tok) {
         valid = !player.empty() && (tok.size() - i) % 2 == 0;
         for (; valid && i < tok.size(); i += 2) {
             const std::string key = toLower(tok[i]), &val = tok[i + 1];
-            if (val.empty() || val.size() > 9 ||
-                !std::all_of(val.begin(), val.end(), [](unsigned char c) { return std::isdigit(c); }))
-                valid = false;
-            else if (key == "positions") positions = std::clamp(std::atoi(val.c_str()), 0, 100000);
-            else if (key == "depth") depth = std::clamp(std::atoi(val.c_str()), 1, 20);
+            std::int64_t v = 0;
+            if (key == "positions" && parseClamped(val, 0, 100000, v)) positions = static_cast<int>(v);
+            else if (key == "depth" && parseClamped(val, 1, 20, v)) depth = static_cast<int>(v);
             else valid = false;
         }
     }
