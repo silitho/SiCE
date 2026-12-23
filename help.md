@@ -354,6 +354,8 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `BlunderPercent` | spin | 0 | 0–100 | Probability in % of using `BlunderError` instead of `MoveError`; 0 = by `HumanErrors` (or off). |
 | `SimulateThinkingTime` | check | true | – | With limited strength and a clock, SiCE does not move instantly but uses part of its planned time (see *Playing strength and style*). |
 | `Adaptive Strength` | check | false | – | With limited strength, `UCI_Elo` adapts during the game: weaker when SiCE is clearly better, stronger when it is clearly worse (see *Playing strength and style*). |
+| `Adapt Between Games` | check | false | – | With limited strength, SiCE plays 50 Elo weaker after a game it won and 50 Elo stronger after one it lost (see *Playing strength and style*). |
+| `StrengthFile` | string | `sice-strength.lrn` | path | File with the strength reached by `Adapt Between Games` (created when needed). |
 | `OwnBook` | check | false | – | Use the opening book. |
 | `MainBookFile` | string | `<empty>` | path | Main book (Polyglot). `BookFile` is an alias. |
 | `GuideBookFile` | string | `<empty>` | path | Guide book (Polyglot), asked before the main book. |
@@ -460,6 +462,20 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   the next `go` as
   `info string adaptive strength: score <cp> elo <elo> (offset <±n>)`. `ucinewgame` starts again
   at `UCI_Elo`. Book moves, analysis (`infinite`) and `depth`/`nodes` searches do not count.
+- **`Adapt Between Games`** (default off): with `UCI_LimitStrength`, SiCE settles over several games
+  at a strength that suits you. After a game it won, the next one is 50 Elo weaker, after a loss
+  50 Elo stronger, after a draw the same (800–2800). The strength does not change during a game.
+  It is kept in `StrengthFile` (one line: `UCI_Elo`, adapted Elo, games) in the working directory
+  and belongs to the `UCI_Elo` you set: with another `UCI_Elo` SiCE starts again there. To start
+  over, delete the file. After a counted game SiCE reports
+  `strength between games: SiCE won, next game elo 1450 (UCI_Elo 1500, games 1)`.
+  - Console: mate, draws and SiCE's resignation count, but not `force`, odds games and endgame
+    training. XBoard: the result sent by the GUI counts.
+  - UCI: the GUI does not tell SiCE the result. At `ucinewgame` or `quit` SiCE takes it from its
+    last search: mate, or a score of at least ±5.00. Otherwise, and in games with fewer than 5 moves
+    by SiCE, nothing changes. A loss on time or a resignation in an unclear position is not seen.
+  - With `Adaptive Strength` as well, each game starts at the adapted Elo and varies around it.
+  - Give each SiCE its own `StrengthFile` if several run at the same time.
 - **`NpsLimit`:** limits the nodes per second (from root depth 2 on; the search then runs on one
   thread). With a clock (`wtime`/`btime`) SiCE then also stops in the middle of a search depth
   when the planned time is used up, so that weak levels do not burn their clock: without an
