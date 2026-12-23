@@ -36,6 +36,7 @@ int MovePicker::quietScore(Move m) const {
         if (t_.cont2) s += (*t_.cont2)[pc][to];
         if (t_.cont4) s += (*t_.cont4)[pc][to];
     }
+    if (t_.lowPly) s += 4 * t_.lowPly->get(ply_, m) / (1 + 2 * ply_);
     return s;
 }
 
