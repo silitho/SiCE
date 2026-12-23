@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;padding:0;list-style:none;margin-top:28px}
 .news time{color:var(--dim);font-size:15px}.news p{color:var(--dim);margin-top:6px}
 .styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;margin:32px 0 0}
-.styles dt{font-weight:700;font-size:19px}.styles dd{margin:4px 0 0;color:var(--dim)}
+.styles dt{font-weight:700;font-size:19px}.styles dd{margin:4px 0 0;color:var(--dim)}.dark .styles dd{color:#e3e8ea}
 .flow{display:grid;grid-template-columns:1fr auto 1.2fr auto 1.2fr;gap:18px;align-items:center;margin-top:32px}
 .flow>div{background:var(--soft);border-radius:8px;padding:20px;align-self:stretch}.flow>b{font-size:28px;color:var(--dim)}
 pre{margin:12px 0 0;overflow-x:auto}

@@ -26,7 +26,8 @@ REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())
 PAGES = {'home': ('SiCE', 'SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
-         'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
+         'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'features': ('SiCE: Funktionen', 'SiCE features'),
+         'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
          'about': ('Über SiCE', 'About SiCE')}
 DESC = ('Klassische UCI-Schach-Engine mit rund 40 Spielstilen, menschlichen Spielstufen und einer erklärbaren Bewertung. Kostenlos und quelloffen.',
         'Classical UCI chess engine with around 40 playing styles, human-like levels and an explainable evaluation. Free and open source.')
@@ -108,7 +109,7 @@ def fragments():
 def nav(page, switch):
     logo = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="5" fill="#f4a825"/><path d="M0 24h24v24H5a5 5 0 0 1-5-5zM24 0h19a5 5 0 0 1 5 5v19H24z" fill="#ffc65c"/>'
             '<text x="24" y="35" text-anchor="middle" font-size="30" font-weight="800" font-family="system-ui,sans-serif" fill="#20282d">Si</text></svg>')
-    items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('docs', 'Doku', 'Docs'), ('about', 'Über', 'About')]
+    items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('about', 'Über', 'About')]
     links = ''.join(f'<a href="{{{{u:{k}}}}}"{" aria-current=page" if k == page else ""}>{two(a, b)}</a>' for k, a, b in items)
     return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}<a href="{REPO}">GitHub</a>{switch}</nav>'
 
