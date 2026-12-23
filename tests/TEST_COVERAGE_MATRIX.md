@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 90 | 87 | 3 |  |  |  |  |  | 96 % |
+| EXT | §21 | 91 | 88 | 3 |  |  |  |  |  | 96 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **236** | **227** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
+| **Gesamt** | | **237** | **228** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -358,6 +358,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-90 | Spielstärke von Partie zu Partie (`Adapt Between Games`) | ✅ | [features/strength/test_ext_90_between_games.sh](features/strength/test_ext_90_between_games.sh) | nur unter Linux gelaufen; das Zusammenspiel mit `Adaptive Strength` ist nicht geprüft |
 | EXT-91 | Geschlossenheit als Bewertungsterm (`ClosednessTerm`, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; eingeschaltet folgt `Pieces` in 302 Stellungen der Formel; die Elo-Messung der SPEC ist nicht wiederholt |
 | EXT-92 | Kleine Suchverfeinerungen (vier Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; jeder Schalter wirkt; die Elo-Messungen der SPEC sind nicht wiederholt |
+| EXT-93 | Lazy SMP nach Stockfish 11 (drei Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; `bench` ist auch eingeschaltet unverändert; die Wirkung mit mehreren Threads und die Elo-Messungen der SPEC sind nicht geprüft |
 
 ### Sonstige (§1, §5, §19)
 

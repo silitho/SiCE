@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92, EXT-93 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -134,4 +134,21 @@ if variant ClosednessTerm true ClosednessTerm; then
     n="$(bench_of "$PROG")"; ok "ClosednessTerm = true builds and evaluates differently ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
     SICE_ENGINE="$PROG" py on < "$TMP/closed.py"
 else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
+
+section "EXT-93  Lazy SMP"
+smp="Breadcrumbs HelpersAllDepths SharedInstability"
+for s in $smp; do eq "EXT-93 $s: state" "$(state $s)" false; done
+# they work with more than one thread only, bench has one
+# shellcheck disable=SC2086
+if variant EXT-93 true $smp; then
+    eq "all three switches: bench with one thread" "$(bench_of "$PROG")" "$BENCH_NODES"
+    SICE_ENGINE="$PROG" py <<'P'
+from uciclient import *
+e = Engine({"Threads": 4})
+for f in wac(300)[::60]:
+    t, m, _ = e.go("fen " + f, "wtime 20000 btime 20000", 25)
+    check("all three switches: a move with 4 threads and a clock", re.match(r"^[a-h][1-8][a-h][1-8]", str(m)), f"{m}, {t:.0f} ms" if m else "no move")
+e.quit()
+P
+else fail "EXT-93: build" "$CMAKE_OUT"; fi
 finish
