@@ -1,9 +1,9 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 23.12.2026, SiCE 0.3.63
+## Stand: 23.12.2026, SiCE 0.3.64
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
-Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
+Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
 
 **Legende**
 
@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 91 | 88 | 3 |  |  |  |  |  | 96 % |
+| EXT | §21 | 92 | 89 | 3 |  |  |  |  |  | 96 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **237** | **228** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
+| **Gesamt** | | **238** | **229** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -332,9 +332,9 @@ Pfade sind relativ zu `tests/`.
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
-| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
+| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4483101 |
 | EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960 |
-| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
+| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4483101 |
 | EXT-68 | PGO in der CI | ⚠️ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | Inhalt des Workflows und PGO-Build geprüft; die Signatur aller Plattformen braucht einen Lauf auf GitHub |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
 | EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke mit `UCI_Elo` geprüft, nicht mit einem Profil mit Fehlern |
@@ -359,6 +359,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-91 | Geschlossenheit als Bewertungsterm (`ClosednessTerm`, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | eingeschaltet folgt `Pieces` in 302 Stellungen der Formel; die Elo-Messung der SPEC ist nicht wiederholt |
 | EXT-92 | Kleine Suchverfeinerungen (vier Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | jeder Schalter wirkt; die Elo-Messungen der SPEC sind nicht wiederholt |
 | EXT-93 | Lazy SMP nach Stockfish 11 (drei Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | `bench` ist auch eingeschaltet unverändert; die Wirkung mit mehreren Threads und die Elo-Messungen der SPEC sind nicht geprüft |
+| EXT-94 | Turmendspiele (`RookEndgames`, an) | ✅ | [core/eval/test_ext_94_rook_endgames.sh](core/eval/test_ext_94_rook_endgames.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | `Passed pawns` folgt in 362 Turmendspielen der Formel, 304 andere Stellungen bleiben gleich; die Elo-Messung der SPEC ist nicht wiederholt |
 
 ### Sonstige (§1, §5, §19)
 
