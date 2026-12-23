@@ -66,7 +66,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `features/puzzles/test_ext_80_puzzles.sh` | EXT-80 (ME-275, ME-276, ME-286) | 45 Prüfungen, zuerst mit 0.3.59 unter Linux |
 | `core/cli/test_ext_81_endgame_training.sh` | EXT-81, EXT-25 (`new` mit Zusatz während `analyze`) (ME-231) | 51 Prüfungen und 1 übersprungen, zuerst mit 0.3.49 unter Linux |
 | `features/book/core/test_ext_82_book_command.sh` | EXT-82 (ME-232) | 28 Prüfungen, zuerst mit 0.3.50 unter Linux |
-| `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68 (teilweise, ME-282, ME-307) | zuletzt mit 0.3.63 gelaufen, 1 Prüfung übersprungen (braucht GitHub Actions), braucht das Python-Modul yaml |
+| `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68, dazu BLD-01 und BLD-02 unter Windows (ME-307, ME-312) | mit 0.3.64 gelaufen; `SICE_NETWORK=1` fragt den letzten erfolgreichen Lauf auf GitHub ab, braucht das Python-Modul yaml |
 | `core/build/full/test_ext_88_universal.sh` | EXT-88 (ME-282) | 22 Prüfungen, etwa 5 Minuten, mit 0.3.56 unter Linux gelaufen |
 | `core/search/test_ext_83_mate_solver.sh` | EXT-83 (ME-277) | 33 Prüfungen, zuerst mit 0.3.56 unter Linux |
 | `core/eval/test_ext_84_explain.sh` | EXT-84 (ME-278) | 26 Prüfungen, zuerst mit 0.3.56 unter Linux |
@@ -131,7 +131,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC (aktueller Stand) | 229 von 238 voll belegt, 6 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC (aktueller Stand) | 233 von 238 voll belegt, 2 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-10 | 3600 Partien mit 0.3.50 gespielt (23.12.2026), STR-07 und NFR-05 bestanden, die Schwächen aus NFR-10 stehen in ME-291 und ME-292, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
