@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the SiCE website.
 
-usage: python3 website/build.py [--release 0.3.23 --date 2026-12-21]
+usage: python3 website/build.py [--release 0.3.65 --date 2026-12-23]
 
 Writes the site for GitHub Pages to website/site/ (English at the root, German in de/). The
 documentation page comes from help.md. --release and --date name the release that the download
@@ -19,8 +19,8 @@ HERE = Path(__file__).resolve().parent
 SRC, SICE = HERE / 'src', HERE.parent
 VERSION = re.search(r'project\(SiCE VERSION ([\d.]+)', (SICE / 'CMakeLists.txt').read_text()).group(1)
 cli = argparse.ArgumentParser()
-cli.add_argument('--release', default='0.3.23')
-cli.add_argument('--date', default='2026-12-21')
+cli.add_argument('--release', default='0.3.65')
+cli.add_argument('--date', default='2026-12-23')
 args = cli.parse_args()
 RELEASE = args.release.removeprefix('v')
 REPO = 'https://github.com/silitho/SiCE'
@@ -61,11 +61,11 @@ def day(iso):
 
 def news():
     posts = []
-    for f in sorted((SRC / 'news').glob('*.md'), reverse=True):
+    for f in sorted((SRC / 'news').glob('*.md'), key=lambda f: f.stem, reverse=True):
         head, body = f.read_text().split('\n\n', 1)
         meta = dict(line.split(': ', 1) for line in head.splitlines())
         de, en = body.split('\n---\n')
-        posts.append((f.stem, meta, day(f.stem), md(de), md(en)))
+        posts.append((f.stem, meta, day(f.stem[:10]), md(de), md(en)))
     return posts
 
 
@@ -104,8 +104,8 @@ def fragments():
         'cards': ''.join(f'<div><svg viewBox="12 6 76 84" fill="#f4a825" aria-hidden="true">{icon(k)}</svg><h3>{two(a, b)}</h3><p>{two(c, d)}</p></div>' for k, a, b, c, d in cards),
         'dl': ''.join(f'<a href="{REL}{f}.zip"><b>{n}</b><span>{c} · Version {RELEASE}</span></a>'
                       for n, c, f in [('macOS', 'Apple Silicon', 'macos-apple-silicon'), ('Windows', 'x86-64', 'windows-x86-64'), ('Linux', 'x86-64', 'linux-x86-64')]),
-        'news3': ''.join(f'<li><time datetime="{s}">{t}</time><h3><a href="{{{{u:news}}}}{{{{at:{s}}}}}">{two(m["de"], m["en"])}</a></h3><p>{two(m["kurz"], m["short"])}</p></li>' for s, m, t, _, _ in posts[:3]),
-        'news': ''.join(f'<article id="n{s}"><time datetime="{s}">{t}</time><h2>{two(m["de"], m["en"])}</h2>{{{{de}}}}{d}{{{{/de}}}}{{{{en}}}}{e}{{{{/en}}}}</article>' for s, m, t, d, e in posts),
+        'news3': ''.join(f'<li><time datetime="{s[:10]}">{t}</time><h3><a href="{{{{u:news}}}}{{{{at:{s}}}}}">{two(m["de"], m["en"])}</a></h3><p>{two(m["kurz"], m["short"])}</p></li>' for s, m, t, _, _ in posts[:3]),
+        'news': ''.join(f'<article id="n{s}"><time datetime="{s[:10]}">{t}</time><h2>{two(m["de"], m["en"])}</h2>{{{{de}}}}{d}{{{{/de}}}}{{{{en}}}}{e}{{{{/en}}}}</article>' for s, m, t, d, e in posts),
         'gallery': '<div class="gal" id="gal"><div class="who tabs">' + ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}">{two(s[1], s[2])}</button>' for i, s in enumerate(shots))
                    + '</div><div class="reel" id="reel" tabindex="0" role="region" aria-label="Screenshots">'
                    + ''.join(f'<figure><div><img src="{{{{img}}}}{f}.webp" width="{w}" height="{h}" alt="SiCE: {e}"{" loading=lazy" if i else ""}></div><figcaption>{two(c, d)}</figcaption></figure>' for i, (f, _, e, w, h, c, d) in enumerate(shots))
@@ -147,7 +147,7 @@ def feed(lang):
     items = ''
     for iso, meta, _, *body in news():
         link = f'{base}news.html#n{iso}'
-        date = format_datetime(datetime.fromisoformat(iso + 'T12:00:00+00:00'))
+        date = format_datetime(datetime.fromisoformat(iso[:10] + 'T12:00:00+00:00'))
         items += (f'<item><title>{html.escape(meta[lang])}</title><link>{link}</link><guid>{link}</guid><pubDate>{date}</pubDate>'
                   f'<description>{html.escape(body[i])}</description></item>\n')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
