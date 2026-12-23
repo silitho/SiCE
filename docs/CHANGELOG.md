@@ -11,6 +11,7 @@ the [README](../README.md) and the [help](../help.md).*
 ## Ohne neue Version – 2026-12-23 – Neustart, wenn kein Rechner frei ist (ME-316)
 
 - GitHub bricht einen Job nach 15 Minuten ab, wenn kein Rechner frei ist, meist unter macOS. `.github/workflows/rerun.yml` startet solche Läufe neu, höchstens fünf Mal. Echte Fehlschläge bleiben rot.
+- Pull Requests brauchen unter macOS nur noch den Build mit `bench` und `perft 5`. Die Funktionstests laufen dort auf `main`, nachts und bei Releases.
 
 ## Ohne neue Version – 2026-12-23 – Prüfungen starten automatisch (ME-306)
 

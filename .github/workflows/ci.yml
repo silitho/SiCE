@@ -239,11 +239,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            build: linux-x86-64
-          - os: macos-latest
-            build: macos-apple-silicon
+        # GitHub often has no macOS computer free. Pull requests therefore need only the macOS build
+        # with bench and perft; the functional tests follow on main, at night and for releases.
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"os":"ubuntu-latest","build":"linux-x86-64"}]'
+          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-apple-silicon"}]') }}
 
     steps:
       - name: Checkout repository
