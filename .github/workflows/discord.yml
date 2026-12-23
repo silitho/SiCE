@@ -1,0 +1,79 @@
+name: Discord
+
+# Copies every post of https://bsky.app/profile/silitho-chess.bsky.social to #announcements on the
+# Discord server of SiCE: right after the Bluesky workflow, and every hour for posts written in the
+# Bluesky app. Deleting a post on Bluesky does not delete the message on Discord.
+#
+# Needs the repository secret DISCORD_WEBHOOK_URL (Discord: channel settings, Integrations,
+# Webhooks). Who knows this address can write to the channel.
+#
+# The artifact discord-state remembers the copied posts. If it is lost, the workflow fails instead of
+# sending everything again; then start it by hand with today's date in "since".
+on:
+  workflow_run:
+    workflows: [Bluesky]
+    types: [completed]
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Only without a record of copied posts: copy posts from this day on (YYYY-MM-DD)'
+        required: false
+        type: string
+      dry_run:
+        description: 'Dry run, send nothing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read  # reads the artifact of an earlier run
+
+concurrency:  # one after the other, so that no post is sent twice
+  group: discord
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Copy Bluesky posts to Discord
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the record of copied posts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir state
+          artifacts="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          gh api "$artifacts?name=discord-state&per_page=100" --jq '[.artifacts[]
+            | select(.expired == false and .workflow_run.head_branch == "main")]
+            | max_by(.created_at) // empty | "\(.id) \(.created_at)"' > found.txt
+          if read -r id created < found.txt; then
+            gh api "$artifacts/$id/zip" > state.zip
+            unzip -q state.zip -d state
+            # Artifacts expire after 90 days: save it again in time.
+            if [ "$(date -d "$created" +%s)" -lt "$(date -d '30 days ago' +%s)" ]; then echo "RENEW=1" >> "$GITHUB_ENV"; fi
+          fi
+          cp -r state before
+      - name: Copy
+        env:
+          BLUESKY_HANDLE: silitho-chess.bsky.social
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SINCE: ${{ inputs.since }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 tools/release/discord.py state/discord-state.json --since "$SINCE" $DRY_RUN
+      - name: Look for changes
+        id: changes
+        if: always()
+        run: if [ -n "$RENEW" ] || ! diff -rq before state; then echo "save=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always() && steps.changes.outputs.save == 'true'
+        with:
+          name: discord-state
+          path: state/discord-state.json
+          retention-days: 90

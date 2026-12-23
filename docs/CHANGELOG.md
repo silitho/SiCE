@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Bluesky-Beiträge auch auf Discord (ME-335)
+
+- **Neu:** `.github/workflows/discord.yml` übernimmt jeden Beitrag des Bluesky-Kontos in den Kanal `#announcements` auf Discord, gleich nach dem Workflow *Bluesky* und stündlich für Beiträge aus der Bluesky-App. Jeder Beitrag erscheint nur einmal, Antworten und Reposts bleiben weg.
+- Ohne das Secret `DISCORD_WEBHOOK_URL` erscheint nur ein Hinweis.
+
 ## Ohne neue Version – 2026-12-23 – Eigene Beiträge auf Bluesky (ME-331)
 
 - Der Workflow *Bluesky* veröffentlicht von Hand auch einen freien Text mit Link-Karte (Titel, Beschreibung und Vorschaubild der verlinkten Seite, sonst die Startseite der Webseite). Derselbe Text erscheint nicht zweimal.
