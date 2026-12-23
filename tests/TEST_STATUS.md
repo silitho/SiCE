@@ -15,7 +15,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/eval/test_ext_66_incremental_pst.sh` | EXT-64, EXT-66 | 162 Stellungen mit drei Profilen wie 0.3.25 |
 | `core/search/test_ext_05_movegen.sh` | EXT-05 (teilweise) | kein legaler Zug fehlt |
 | `core/timing/test_tim_04_time_adjustment.sh` | TIM-04 | stabiler bester Zug 525 ms, wechselnder 627 ms (Mac) |
-| `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60, 91, 92 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384; EXT-91 und EXT-92 mit 0.3.60 nur unter Linux gelaufen |
+| `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60, 91, 92, 93 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384; EXT-91 und EXT-92 mit 0.3.60, EXT-93 mit 0.3.62 nur unter Linux gelaufen |
 | `core/build/full/test_bld_05_compilers.sh` | BLD-01 (teilweise), BLD-05 | gleiche Knotenzahl mit GCC, Clang und als `sice.exe` unter Wine |
 | `core/build/full/test_ext_08_online.sh` | EXT-08 | mit `SICE_NETWORK=1` auf dem Mac: Lichess dreimal von drei, chessdb.cn zweimal von drei |
 | `tools/test_ext_46_elo_calibration.sh` | EXT-46 | Lauf mit zwei Stufen, 60 Partien |
@@ -96,7 +96,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 227 von 236 voll belegt, 6 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | 228 von 237 voll belegt, 6 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-10 | 3600 Partien mit 0.3.50 gespielt (23.12.2026), STR-07 und NFR-05 bestanden, die Schwächen aus NFR-10 stehen in ME-291 und ME-292, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
