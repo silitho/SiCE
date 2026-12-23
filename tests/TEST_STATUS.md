@@ -17,7 +17,6 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/timing/test_tim_04_time_adjustment.sh` | TIM-04 | stabiler bester Zug 525 ms, wechselnder 627 ms (Mac) |
 | `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384 |
 | `core/build/full/test_bld_05_compilers.sh` | BLD-01 (teilweise), BLD-05 | gleiche Knotenzahl mit GCC, Clang und als `sice.exe` unter Wine |
-| `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68 (teilweise) | nur unter Linux gelaufen, braucht das Python-Modul yaml |
 | `core/build/full/test_ext_08_online.sh` | EXT-08 | mit `SICE_NETWORK=1` auf dem Mac: Lichess dreimal von drei, chessdb.cn zweimal von drei |
 | `tools/test_ext_46_elo_calibration.sh` | EXT-46 | Lauf mit zwei Stufen, 60 Partien |
 | `tools/test_ext_69_sprt.sh` | EXT-69 | nur unter Linux gelaufen |
@@ -33,6 +32,13 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `features/puzzles/test_ext_80_puzzles.sh` | EXT-80 (ME-275, ME-276) | 41 Prüfungen, mit 0.3.48 nur unter Linux gelaufen |
 | `core/cli/test_ext_81_endgame_training.sh` | EXT-81, EXT-25 (`new` mit Zusatz während `analyze`) (ME-231) | 51 Prüfungen und 1 übersprungen, mit 0.3.49 nur unter Linux gelaufen |
 | `features/book/core/test_ext_82_book_command.sh` | EXT-82 (ME-232) | 28 Prüfungen, mit 0.3.50 nur unter Linux gelaufen |
+| `core/build/test_ext_68_ci_workflow.sh` | EXT-59, EXT-68 (teilweise, ME-282) | 12 Prüfungen, 1 übersprungen (braucht GitHub Actions), nur unter Linux gelaufen, braucht das Python-Modul yaml |
+| `core/build/full/test_ext_88_universal.sh` | EXT-88 (ME-282) | 22 Prüfungen, etwa 5 Minuten, mit 0.3.56 unter Linux gelaufen |
+| `core/search/test_ext_83_mate_solver.sh` | EXT-83 (ME-277) | 33 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
+| `core/eval/test_ext_84_explain.sh` | EXT-84 (ME-278) | 26 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
+| `core/cli/test_ext_85_staged_hints.sh` | EXT-85 (ME-279) | 25 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
+| `features/playerstyle/test_ext_86_playerstyle.sh` | EXT-86 (ME-280) | 44 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
+| `core/profile/test_ext_87_endgame_swindler.sh` | EXT-87 (ME-281) | 21 Prüfungen, mit 0.3.56 nur unter Linux gelaufen |
 | `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert, `--lambda` (ME-255), `threads` und Tablebases (ME-270) | 42 Prüfungen, mit 0.3.47 nur unter Linux gelaufen |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal, unter Linux:
@@ -77,7 +83,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 205 von 226 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | 211 von 232 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
