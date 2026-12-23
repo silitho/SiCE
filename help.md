@@ -2,7 +2,7 @@
 
 SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess GUI
 (Arena, Cute Chess, BanksiaGUI, …). This file describes how to start SiCE, the UCI
-options, the extra commands and the command line tools. It grows with every layer.
+options, the extra commands and the command line tools.
 
 ## Starting SiCE
 

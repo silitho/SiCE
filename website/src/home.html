@@ -1,0 +1,45 @@
+<header class="band dark hero">{{nav}}
+<div class="top"><div>
+<h1><span lang="de">Die klassische Schach-Engine mit Charakter</span><span lang="en">The classical chess engine with character</span></h1>
+<p><span lang="de">Rund 40 Spielstile, menschliche Spielstufen und eine Bewertung, die ihre Gründe nennt. Kostenlos und quelloffen, für macOS, Linux und Windows.</span><span lang="en">Around 40 playing styles, human-like levels and an evaluation that gives its reasons. Free and open source, for macOS, Linux and Windows.</span></p>
+<a class="btn" href="{{u:download}}"><span lang="de">Herunterladen</span><span lang="en">Download</span></a><a class="btn alt" href="https://github.com/silitho/SiCE"><span lang="de">Auf GitHub ansehen</span><span lang="en">View on GitHub</span></a>
+</div><div>
+<svg id="board" viewBox="0 0 800 800" role="img"></svg>
+<div class="who" id="who"></div>
+<p id="say" aria-live="polite"></p>
+<p class="tiny" style="margin:0;font-size:14px;max-width:none"><span lang="de">Weiß am Zug. Echte Züge von SiCE 0.3.60, je eine Million Stellungen gerechnet.</span><span lang="en">White to move. Real moves by SiCE 0.3.60, one million positions searched each.</span></p>
+</div></div></header>
+<section class="band"><h2><span lang="de">Neuigkeiten</span><span lang="en">News</span></h2><ul class="news">{{news3}}</ul></section>
+
+<section class="band soft"><h2><span lang="de">Wähle deinen Gegner</span><span lang="en">Choose your opponent</span></h2>
+<p class="lead"><span lang="de">Die meisten Profile stammen aus Rodent IV und funktionieren unverändert. Drei hat SiCE selbst beigesteuert: Antihuman, Endgame und Swindler. Dazu lässt sich die Stärke von 800 bis 2800 Elo einstellen.</span><span lang="en">Most profiles come from Rodent IV and work unchanged. SiCE adds three of its own: Antihuman, Endgame and Swindler. Strength can be set from 800 to 2800 Elo.</span></p>
+<dl class="styles">
+<div><dt>Swindler</dt><dd><span lang="de">Opfert öfter, behält die Figuren und meidet Remis.</span><span lang="en">Sacrifices more often, keeps pieces on and avoids draws.</span></dd></div>
+<div><dt>Endgame</dt><dd><span lang="de">Tauscht früh die Damen. Ein guter Partner für Endspiele.</span><span lang="en">Trades queens early. A good partner for endgame practice.</span></dd></div>
+<div><dt>Antihuman</dt><dd><span lang="de">Strebt offene, taktische Stellungen mit vielen Figuren an.</span><span lang="en">Steers for open, tactical positions with many pieces.</span></dd></div>
+<div><dt><span lang="de">Dein eigener</span><span lang="en">Your own</span></dt><dd><span lang="de">Ein Profil ist eine Textdatei. Alle Bewertungswerte lassen sich ändern.</span><span lang="en">A profile is a text file. Every evaluation value can be changed.</span></dd></div></dl></section>
+
+<section class="band"><h2><span lang="de">Was ist SiCE?</span><span lang="en">What is SiCE?</span></h2>
+<p class="lead"><span lang="de">Eine Schach-Engine berechnet zu einer Stellung den besten Zug. Brett und Figuren zeigt ein Schachprogramm deiner Wahl. Beide sprechen über das UCI-Protokoll miteinander.</span><span lang="en">A chess engine works out the best move in a position. The board and pieces come from a chess app of your choice. The two talk to each other through the UCI protocol.</span></p>
+<div class="flow"><div><h3><span lang="de">Du</span><span lang="en">You</span></h3><p><span lang="de">spielst oder analysierst</span><span lang="en">play or analyse</span></p></div><b aria-hidden="true">→</b>
+<div><h3><span lang="de">Schachprogramm fragt</span><span lang="en">Chess app asks</span></h3><pre tabindex="0">position startpos
+go depth 14</pre></div><b aria-hidden="true">→</b>
+<div><h3><span lang="de">SiCE antwortet</span><span lang="en">SiCE answers</span></h3><pre tabindex="0">info depth 14 score cp 38
+bestmove e2e4</pre></div></div></section>
+
+<section class="band soft"><h2>[[Eine Engine, viele Oberflächen||One engine, many chess apps]]</h2>
+<p class="lead">[[SiCE rechnet, das Schachprogramm suchst du dir aus. Es versteht UCI und XBoard und hat dazu eine eigene Konsole.||SiCE does the thinking, and you choose the chess app. It speaks UCI and XBoard and also has a console of its own.]]</p>
+{{gallery}}
+<p class="more">[[Einrichten kannst du SiCE genauso in <b>Arena</b>, <b>Cute Chess</b>, <b>Scid</b> und <b>WinBoard</b>.||You can set up SiCE just as well in <b>Arena</b>, <b>Cute Chess</b>, <b>Scid</b> and <b>WinBoard</b>.]] <a href="{{u:download}}">[[So geht es||Here is how]]</a></p></section>
+
+<section class="band dark"><h2><span lang="de">Warum SiCE?</span><span lang="en">Why SiCE?</span></h2><div class="cards">{{cards}}</div></section>
+
+<section class="band"><div class="two"><div><h2><span lang="de">Wie stark ist SiCE?</span><span lang="en">How strong is SiCE?</span></h2>
+<p class="big">3000–3030</p><p class="lead"><span lang="de">Elo auf der Skala, mit der Stockfish 19 seine Stärke begrenzt. Eine Schätzung aus drei Matches und keine offizielle CCRL-Wertung. Stockfish mit voller Stärke ist deutlich stärker.</span><span lang="en">Elo on the scale Stockfish 19 uses to limit its strength. An estimate from three matches, not an official CCRL rating. Full Stockfish is much stronger.</span></p></div>
+<div><h3><span lang="de">Punkte gegen Stockfish mit begrenzter Elo</span><span lang="en">Score against Stockfish at limited Elo</span></h3>{{bars}}
+<p class="tiny"><span lang="de">Je 100 Partien mit 10 s + 0,1 s, SiCE 0.3.28, gemessen am 21.12.2026. Fehlerbereich je Match ±54 bis ±84 Elo.</span><span lang="en">100 games each at 10 s + 0.1 s, SiCE 0.3.28, measured on 21 December 2026. Error margin per match ±54 to ±84 Elo.</span></p></div></div></section>
+
+<section class="band soft"><h2><span lang="de">SiCE herunterladen</span><span lang="en">Download SiCE</span></h2>
+<p class="lead"><span lang="de">Zum Spielen am Brett brauchst du zusätzlich ein Schachprogramm wie Cute Chess oder Arena.</span><span lang="en">To play on a board you also need a chess app such as Cute Chess or Arena.</span></p><div class="dl">{{dl}}</div>
+<p><a href="{{u:download}}"><span lang="de">Einrichten in drei Schritten</span><span lang="en">Set up in three steps</span></a></p></section>
+
