@@ -2,8 +2,8 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const text = {
-  en: 'The classical chess engine with character',
-  de: 'Die klassische Schach-Engine mit Charakter',
+  en: 'A chess opponent with a style of its own that tells you why',
+  de: 'Ein Schachgegner mit eigenem Stil, der dir erklärt, warum',
 };
 
 (async () => {

@@ -34,8 +34,8 @@ PAGES = {'home': ('SiCE', 'SiCE'), 'download': ('SiCE herunterladen', 'Download 
          'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
          'contribute': ('Bei SiCE mitmachen', 'Contribute to SiCE'),
          'about': ('Über SiCE', 'About SiCE')}
-DESC = ('Klassische UCI-Schach-Engine mit rund 40 Spielstilen, menschlichen Spielstufen und einer erklärbaren Bewertung. Kostenlos und quelloffen.',
-        'Classical UCI chess engine with around 40 playing styles, human-like levels and an explainable evaluation. Free and open source.')
+DESC = ('Spiel Schach gegen Tal, Petrosian und rund 40 andere Charaktere, auf deiner Stufe. SiCE erklärt in Worten, wer besser steht und warum. Kostenlos und quelloffen.',
+        'Play chess against Tal, Petrosian and around 40 other characters, at your level. SiCE explains in words who is better and why. Free and open source.')
 # Icons from simple-icons.org (CC0)
 SOCIAL = '<span class="social">' + ''.join(
     f'<a href="{url}" aria-label="{name}" title="{name}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{path}"/></svg></a>' for name, url, path in [
@@ -99,10 +99,9 @@ def fragments():
              ('xboard', 'XBoard', 'XBoard', 1268, 742, 'SiCE analysiert eine Partie und zeigt Tiefe, Bewertung und Varianten.', 'SiCE analyses a game and shows depth, score and lines.'),
              ('console', 'Konsole', 'Console', 1062, 797, 'Ganz ohne Oberfläche: Tipps in Stufen und eine Erklärung in Worten.', 'No app needed: hints in stages and an explanation in words.')]
     toc, doc = docs()
+    number = lambda v: tuple(map(int, v.split('.')))
     return {
         'cards': ''.join(f'<div><svg viewBox="12 6 76 84" fill="#f4a825" aria-hidden="true">{icon(k)}</svg><h3>{two(a, b)}</h3><p>{two(c, d)}</p></div>' for k, a, b, c, d in cards),
-        'bars': ''.join(f'<div class="bar" title="{w}"><span>Stockfish {e}</span><span><i style="width:{p*.72:.1f}%"></i><b>{two(f"{p:.1f} %".replace(".", ","), f"{p:.1f}%")}</b></span></div>'
-                        for e, p, w in [(2700, 84.5, '+79 =11 −10'), (2900, 64.5, '+51 =27 −22'), (3100, 40, '+19 =42 −39')]),
         'dl': ''.join(f'<a href="{REL}{f}.zip"><b>{n}</b><span>{c} · Version {RELEASE}</span></a>'
                       for n, c, f in [('macOS', 'Apple Silicon', 'macos-apple-silicon'), ('Windows', 'x86-64', 'windows-x86-64'), ('Linux', 'x86-64', 'linux-x86-64')]),
         'news3': ''.join(f'<li><time datetime="{s}">{t}</time><h3><a href="{{{{u:news}}}}{{{{at:{s}}}}}">{two(m["de"], m["en"])}</a></h3><p>{two(m["kurz"], m["short"])}</p></li>' for s, m, t, _, _ in posts[:3]),
@@ -114,6 +113,8 @@ def fragments():
         'toc': toc, 'docs': doc, 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
         'bluesky': BLUESKY, 'feed': '{{feed}}',
+        # The home page shows features up to 0.3.65. The note goes away once the release has them.
+        'soon': '' if number(RELEASE) >= (0, 3, 65) else two(f'<p class="tiny">Erklärungen, Aufgaben aus deinen Partien, die menschliche Bedenkzeit und der Swindler sind in {RELEASE} noch nicht enthalten. Sie kommen mit dem nächsten Release.</p>', f'<p class="tiny">Explanations, puzzles from your games, human-like thinking time and the Swindler are not yet in {RELEASE}. They come with the next release.</p>'),
         'behind': '' if VERSION == RELEASE else two(f' Einige Funktionen fehlen in {RELEASE} noch.', f' Some features are not yet in the {RELEASE} download.'),
     }
 
@@ -179,7 +180,7 @@ def site(frag):
             share = ''.join(f'<meta property="og:{k}" content="{html.escape(v)}">' for k, v in {
                 'type': 'website', 'site_name': 'SiCE', 'title': titles[i], 'description': DESC[i], 'url': url, 'locale': ('de_DE', 'en_GB')[i],
                 'image': f'{SITE}img/share-{lang}.png', 'image:width': '1200', 'image:height': '630',
-                'image:alt': ('SiCE, die klassische Schach-Engine mit Charakter', 'SiCE, the classical chess engine with character')[i]}.items())
+                'image:alt': ('SiCE, ein Schachgegner mit eigenem Stil, der dir erklärt, warum', 'SiCE, a chess opponent with a style of its own that tells you why')[i]}.items())
             script = f'<script src="{up}board.js"></script><script src="{up}gallery.js"></script>' if page == 'home' else ''
             alt = '' if page == 'docs' else f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(

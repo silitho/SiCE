@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Startseite mit Beispielpartien (ME-328)
+
+- **Webseite:** Die Startseite zeigt drei Partien von SiCE als Tal, Petrosian und Swindler zum Durchklicken, ein Beispiel für `explain` und Einstiege zum Spielen, Üben und Auswerten eigener Partien. Die Download-Seite führt mit Bildern zur ersten Partie in En Croissant.
+- **Spielstärke:** Webseite und README nennen jetzt dieselbe Messung: 3003 (2986 bis 3021) mit 0.3.64 auf der `UCI_Elo`-Skala von Stockfish 19.
+
 ## Ohne neue Version – 2026-12-23 – Releases erscheinen auf Bluesky (ME-324)
 
 - **Neu:** Nach jedem Release startet der Release-Job den Workflow `.github/workflows/bluesky.yml`. Er veröffentlicht mit `tools/release/bluesky.py` einen Beitrag mit Version und Link auf [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social), je Release höchstens einmal.

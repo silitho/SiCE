@@ -6,7 +6,7 @@ to a more human-like style with Rodent personality profiles.
 It combines proven open-source building blocks with its
 own search and evaluation.
 
-**Strength:** about 2990 on the `UCI_Elo` scale of Stockfish 19 (version 0.3.31, 1000 games at
+**Strength:** 3003 on the `UCI_Elo` scale of Stockfish 19 (range 2986 to 3021, version 0.3.64, 1000 games at
 10 s + 0.1 s). This is our own measurement, not a rating from a list such as CCRL.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
