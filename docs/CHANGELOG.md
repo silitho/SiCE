@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Eigene Beiträge auf Bluesky (ME-331)
+
+- Der Workflow *Bluesky* veröffentlicht von Hand auch einen freien Text mit Link-Karte (Titel, Beschreibung und Vorschaubild der verlinkten Seite, sonst die Startseite der Webseite). Derselbe Text erscheint nicht zweimal.
+
 ## Ohne neue Version – 2026-12-23 – Startseite mit Beispielpartien (ME-328)
 
 - **Webseite:** Die Startseite zeigt drei Partien von SiCE als Tal, Petrosian und Swindler zum Durchklicken, ein Beispiel für `explain` und Einstiege zum Spielen, Üben und Auswerten eigener Partien. Die Download-Seite führt mit Bildern zur ersten Partie in En Croissant.
