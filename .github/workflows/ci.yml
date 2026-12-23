@@ -89,6 +89,17 @@ jobs:
         if: runner.os == 'Windows'
         run: cmake --build build-msvc --config Release --target sice --parallel
 
+      # BLD-02: cmake must refuse this architecture with MSVC and say why.
+      - name: MSVC refuses apple-silicon
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if cmake -Bbuild-msvc-refuse -DSICE_ARCH=apple-silicon > refuse.txt 2>&1; then
+            echo "cmake accepted apple-silicon with MSVC"; exit 1
+          fi
+          cat refuse.txt
+          grep -q "SICE_ARCH" refuse.txt
+
       # Linux and Windows: one program for all x86-64 processors (ME-246, FR-179). On Windows
       # with the preinstalled MinGW-w64 and without a training run.
       - name: Build universal program (Windows)
