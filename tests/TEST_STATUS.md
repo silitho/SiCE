@@ -14,7 +14,7 @@
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; bei einer Festung hatte sich die Suche geändert, die SPEC ist angepasst (ME-315) |
-| CI auf GitHub, 0.3.64 | [grün](https://github.com/silitho/SiCE/actions/runs/51334128989) unter Linux, macOS und Windows, überall `bench` 4483101 |
+| CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 und STR-07 mit zwei von drei Stufen knapp nicht bestätigt |
 
 ## Was noch offen ist
