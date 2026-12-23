@@ -8,6 +8,14 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-23 – Prüfungen starten automatisch (ME-306)
+
+- **Automatischer Start:** Der Workflow `ci.yml` läuft bei jedem Pull Request nach `main`, bei jedem Push auf `main`, bei Tags `v*` und jede Nacht unter Linux, macOS und Windows. Die langen Tests (EXT, Fuzzing, Valgrind, Leistung, Langläufer) laufen nachts oder auf Wunsch.
+- **Pflichtprüfung:** Der Job *All checks passed* fasst alle Ergebnisse zusammen.
+- **Sicherheit:** nur Leserechte, keine Geheimnisse für Pull Requests aus Forks, alle Actions auf einen Commit gepinnt.
+- **Release-Pakete:** enthalten im Ordner `licenses/` die Lizenztexte von chess-library, Fathom und der MinGW-w64-Laufzeit, die bisher fehlten. Die Programme für Linux und macOS sind nach dem Entpacken direkt ausführbar.
+- SPEC (EXT-59), README, README_de, THIRD_PARTY.md. Pull Request [#61](https://github.com/silitho/SiCE/pull/61).
+
 ## 0.3.63 – 2026-12-23 – Material-Hash: rund 2 % mehr Tempo (FR-151, ME-234)
 
 - **Material-Hash (EVL-05):** Jeder Such-Thread merkt sich die Summe der Materialterme je Figurenverteilung (4096 Einträge, 64 KB), ähnlich dem Pawn-Hash. Der Cache leert sich, sobald sich ein Bewertungsparameter ändert.
