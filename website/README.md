@@ -22,4 +22,5 @@ The result is in `website/site/`, English at the root and German in `de/`.
 
 The [wiki](https://github.com/silitho/SiCE/wiki) shows `help.md` as well, one page per section, in the
 same order. `wiki.py` builds the pages and `.github/workflows/wiki.yml` publishes them when `help.md`
-changes on `main`. Do not edit these pages in the wiki, the next run overwrites them.
+changes on `main`. Do not edit or rename these pages in the wiki: every change there starts the
+workflow, which restores them. The text of the home page is `HOME` in `wiki.py`. Pages you add yourself stay.
