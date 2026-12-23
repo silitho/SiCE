@@ -11,6 +11,15 @@ update only deliberately and record the new commit here and in `docs/CHANGELOG.m
 Files are copied unchanged from the upstream commit. Fathom is compiled as C++ (supported upstream)
 so that the same sources build with Clang, GCC and MSVC.
 
+## Windows packages: MinGW-w64 runtime
+
+The published Windows program is built with MinGW-w64 and statically linked against its runtime and
+winpthreads. Their notices are in `external/mingw-w64/` (unchanged from
+https://github.com/mingw-w64/mingw-w64) and must accompany the program. The GCC runtime libraries
+(libstdc++, libgcc) are GPL-3 with the GCC Runtime Library Exception.
+
+All release packages contain these license texts in the folder `licenses/`.
+
 ## Optional: libcurl (system library)
 
 Builds with `-DSICE_ONLINE=ON` link the system libcurl (curl license, MIT-style,

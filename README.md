@@ -328,24 +328,26 @@ The template is divided into these sections:
 
 ## Automatic builds
 
-The GitHub Actions workflow `.github/workflows/ci.yml` is started by hand. It builds SiCE for
+The GitHub Actions workflow `.github/workflows/ci.yml` runs for every pull request, for every
+push to `main`, for tags `v*` and every night. It builds SiCE for
 Linux and Windows (one program each for all x86-64 processors) and for macOS (`apple-silicon`), runs
 `perft 5` and `bench` and checks that the bench signature is the same on all platforms. Each build
-is kept as a download (program, profiles and documentation). For a tag `v*` the three packages
+is kept as a download (program, profiles, documentation and licenses). For a tag `v*` the three packages
 are attached to a GitHub release as zip files. The same workflow then runs the test suites from
 `tests/` against the built programs.
 
-The workflow never starts by itself, not on a push, pull request or tag either. Start it on GitHub
-under *Actions*, *SiCE CI*, *Run workflow*; the switch `run_all_tests` adds the performance and
-long-running tests. For a release, choose the `v*` tag there instead of a branch. Its stages:
+The job *All checks passed* sums up the result. A pull request can be merged into `main` when it is
+green. You can also start the workflow by hand on GitHub under *Actions*, *SiCE CI*,
+*Run workflow*; the switches there choose the additional tests. Its stages:
 
 1. **Build** on the three platforms, each with the `perft 5` check (4,865,609 nodes) and `bench`.
 2. **Signature:** the `bench` node count must be the same on all platforms.
 3. **Functional tests** on Linux and macOS: perft, UCI, search, evaluation, book, Syzygy,
    command line, profiles and timing.
-4. **Further tests:** security and Windows tests; performance (NPS, determinism, memory)
-   and long-running tests only on request.
-5. **Release:** only when started on a `v*` tag, the packages are published as zip files.
+4. **Security and Windows tests.**
+5. **Additional tests**, every night or on request: EXT features, fuzzing, Valgrind, performance
+   (NPS, determinism, memory) and long-running tests.
+6. **Release:** only for a `v*` tag, the packages are published as zip files.
 
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).
