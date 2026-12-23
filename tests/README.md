@@ -60,7 +60,7 @@ Die ersten beiden können dauerhaft in `tests/local.env` stehen (`SICE_SYZYGY_PA
 ```
 core/        build (schnell) und build/full (baut SiCE mehrfach nach build/checks), cli draw eval perft profile search timing uci
 features/    annotate bitbases book chess960 epd fingerprint montecarlo playerstyle position_learning puzzles strength swindle syzygy xboard
-tools/       bench, perft, eval, fuzz, spsa, tuner
+tools/       bench, perft, eval, fuzz, spsa, tuner, status_charts.py (Grafiken für TEST_STATUS.md und die Matrix, nach charts/)
 performance/ Geschwindigkeit, Speicher, Threads, Taktik, Partien
 validation/  hash security selfplay tournaments
 data/        Teststellungen, Perft-Werte, Testbücher, WAC (Quellen: data/BOOKS.md)

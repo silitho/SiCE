@@ -19,6 +19,8 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 
 ## Übersicht
 
+![Anteil der voll belegten Anforderungen je Bereich](charts/categories.svg)
+
 | Kategorie | SPEC | Gesamt | ✅ | ⚠️ | ❌ | ⏭️ | ⏳ | ⬜ | — | voll belegt |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | Build | §2 | 5 | 5 |  |  |  |  |  |  | 100 % |
@@ -390,4 +392,5 @@ Pfade sind relativ zu `tests/`.
 ## Pflege
 
 - Ein neuer Test bekommt hier seine Zeile, sobald er gegen das Akzeptanzkriterium geschrieben und gelaufen ist.
+- Danach `python3 tests/tools/status_charts.py` starten, das zeichnet die Grafiken hier und in [TEST_STATUS.md](TEST_STATUS.md) neu.
 - ✅ nur nach einem echten Lauf eintragen. Übersprungene Teile gehören in die Notiz.

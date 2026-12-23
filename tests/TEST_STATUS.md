@@ -4,6 +4,10 @@
 
 ## Auf einen Blick
 
+![Anforderungen der SPEC: wie viele voll belegt, teilweise belegt, nicht bestätigt oder nicht prüfbar sind](charts/requirements.svg)
+
+![Ziel und Messwert für Spielstärke, Tempo, Taktiktest und Speicher](charts/targets.svg)
+
 | | Ergebnis |
 | :-- | :-- |
 | Anforderungen der SPEC | **234 von 239 voll belegt**, 2 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
@@ -77,6 +81,8 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 
 `validation/selfplay/selfplay.py` spielt SiCE mit gegen SiCE ohne das Merkmal, 300 Partien mit 6 s + 0,06 s (EXT-39: 1 s + 0,01 s). EXT-94 lief mit 0.3.64 über 2158 Partien aus Turmendspielen mit 4000 Knoten je Zug. Keine Partie ging durch Zeit verloren.
 
+![Elo-Gewinn je Merkmal im Selbstspiel mit Fehlerbereich](charts/features.svg)
+
 | Anforderung | Merkmal | Ergebnis | Elo (95 %) |
 | :-- | :-- | :-- | :-- |
 | EXT-26 | `CounterMoves`, `ContinuationHistory`, `CaptureHistory` | +89 =160 −51 | **+44,2 (+15,9 bis +73,2)** |
@@ -105,5 +111,7 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | Stellungen, die in der Partie erst einmal vorkamen, als Remis bewertet (DRW-01, ME-291) | 0.3.62 |
 | Vorteile in Turmendspielen zu oft nicht verwertet (ME-292) | 0.3.64 |
 | Festungen werden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | offen, ME-317 |
+
+Die Grafiken zeichnet `python3 tests/tools/status_charts.py` aus den Tabellen hier und in der Matrix, nach jeder Änderung neu starten.
 
 Ältere Fassungen dieses Dokuments mit den Läufen zu 0.3.31 und 0.3.33 stehen in der Git-Historie.
