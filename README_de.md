@@ -346,9 +346,9 @@ Der Job *All checks passed* fasst das Ergebnis zusammen. Ist er grün, kann ein 
 *Run workflow*; die Schalter dort wählen die zusätzlichen Tests. Hat GitHub für einen Job keinen
 freien Rechner, startet `.github/workflows/rerun.yml` ihn neu. Seine Stufen:
 
-1. **Build** auf den drei Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
+1. **Build** auf den drei Plattformen (bei Pull Requests ohne macOS), jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
 2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
-3. **Funktionstests** auf Linux, außer bei Pull Requests auch auf macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
+3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.
 4. **Security- und Windows-Tests.**
 5. **Zusätzliche Tests**, jede Nacht oder auf Wunsch: EXT-Merkmale, Fuzzing, Valgrind, Performance

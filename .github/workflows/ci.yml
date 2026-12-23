@@ -1,7 +1,7 @@
 name: SiCE CI
 
-# Pull requests, pushes to main and tags v*: build and bench on Linux, macOS and Windows,
-#   same bench signature everywhere, functional, security and Windows tests.
+# Pull requests, pushes to main and tags v*: build and bench on Linux, macOS and Windows, same bench
+#   signature everywhere, functional, security and Windows tests. Pull requests leave macOS out.
 # Every night on main: the same, plus EXT, fuzz, Valgrind, performance and long-running tests.
 # By hand (Actions, SiCE CI, Run workflow): the switches below choose the additional tests.
 # Tags v*: also publishes the packages as a GitHub release.
@@ -62,19 +62,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: linux-x86-64
-            os: ubuntu-latest
-            arch: universal
-            exe: sice
-          - name: macos-apple-silicon
-            os: macos-latest
-            arch: apple-silicon
-            exe: sice
-          - name: windows-x86-64
-            os: windows-latest
-            arch: universal
-            exe: sice.exe
+        # GitHub often has no macOS computer free. Pull requests therefore leave macOS out, it follows
+        # on main, at night and for releases.
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"name":"linux-x86-64","os":"ubuntu-latest","arch":"universal","exe":"sice"},
+          {"name":"windows-x86-64","os":"windows-latest","arch":"universal","exe":"sice.exe"}]'
+          || '[{"name":"linux-x86-64","os":"ubuntu-latest","arch":"universal","exe":"sice"},
+          {"name":"macos-apple-silicon","os":"macos-latest","arch":"apple-silicon","exe":"sice"},
+          {"name":"windows-x86-64","os":"windows-latest","arch":"universal","exe":"sice.exe"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -195,7 +190,9 @@ jobs:
         run: |
           set -e
           for f in signature/*.txt; do echo "$(basename "$f" .txt): $(cat "$f")"; done
-          test "$(ls signature/*.txt | wc -l)" -eq 5
+          # Linux and Windows deliver two each, macOS one.
+          n=$(ls signature/*.txt | wc -l)
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then test "$n" -eq 4; else test "$n" -eq 5; fi
           test "$(cat signature/*.txt | sort -u | wc -l)" -eq 1
 
   release:
@@ -244,8 +241,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # GitHub often has no macOS computer free. Pull requests therefore need only the macOS build
-        # with bench and perft; the functional tests follow on main, at night and for releases.
+        # Without macOS for pull requests, like the builds.
         include: ${{ fromJSON(github.event_name == 'pull_request'
           && '[{"os":"ubuntu-latest","build":"linux-x86-64"}]'
           || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-apple-silicon"}]') }}
