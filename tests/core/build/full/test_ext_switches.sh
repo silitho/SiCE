@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-91, EXT-92, EXT-93, EXT-94 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -136,8 +136,14 @@ if variant ClosednessTerm true ClosednessTerm; then
 else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
 
 section "EXT-94"; toggle EXT-94 RookEndgames true
-# without the term the evaluation is that of 0.3.63; holds only as long as nothing else changed since 0.3.64
-if [ "$BENCH_NODES" = 4483101 ]; then eq "EXT-94 RookEndgames = false: bench as in 0.3.63" "$n" 4491014; fi
+
+section "EXT-70"
+corr="NonPawnCorrection MinorCorrection ContinuationCorrection"
+for s in $corr; do toggle EXT-70 $s true; done
+# shellcheck disable=SC2086
+if variant EXT-70 false $corr; then eq "EXT-70 all three off: bench as in 0.3.64" "$(bench_of "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
+# shellcheck disable=SC2086
+if variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off: bench as in 0.3.63" "$(bench_of "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"

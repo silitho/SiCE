@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-play with and without a feature, as the SPEC asks for in EXT-26, 29-31, 33-39, 47 and 60.
+"""Self-play with and without a feature, as the SPEC asks for in EXT-26, 29-31, 33-39, 47, 60 and 94.
 
 Builds SiCE twice, once as it is and once with the compile switches of the feature turned off, and lets both
 play with fastchess. The working tree is not changed: the variants are built from a copy below build/checks.
@@ -8,7 +8,7 @@ play with fastchess. The working tree is not changed: the variants are built fro
     selfplay.py --list               all known features
     selfplay.py                      all features
 
-The games are played in blocks of 30. Finished blocks are kept in the folder --out, so an interrupted run
+The games are played in blocks of 30 (300 with fixed nodes). Finished blocks are kept in the folder --out, so an interrupted run
 continues where it stopped when it is started again. For a new version use a new or empty folder.
 
 Verdict: "not worse" fails only if the result is significantly worse, i.e. the upper end of the 95 % range is
@@ -42,7 +42,10 @@ FEATURES = {
     "EXT-47": ["SafeChecks"],
     # the three techniques that 0.3.22 added to 0.3.21
     "EXT-60": ["DoubleExtension", "FallingEvalTime", "DynamicContempt"],
+    "EXT-94": ["RookEndgames"],
 }
+# other conditions than 300 games with 6 s + 0.06 s from the usual openings: (nodes per move, openings, games), from the SPEC
+FIXED_NODES = {"EXT-94": (4000, os.path.join("tools", "sprt", "rook_endgames.epd"), 2158)}
 TIME_LOSSES = {"EXT-39"}    # the SPEC compares losses on time at 1 s + 0.01 s
 
 
@@ -119,13 +122,13 @@ def evaluate(pgns):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("features", nargs="*", metavar="EXT-nn")
-    ap.add_argument("--games", type=int, default=300)
+    ap.add_argument("--games", type=int, help="default 300, EXT-94 2158")
     ap.add_argument("--concurrency", type=int, default=1)
     ap.add_argument("--fastchess", default=shutil.which("fastchess") or os.path.join(TESTS, "validation/tournaments/tools/fastchess/fastchess"))
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "checks", "selfplay", "results"), help="folder for games and results")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
-    if a.games % 2:
+    if (a.games or 0) % 2:
         ap.error("--games must be even")
     if a.list:
         for k, v in FEATURES.items():
@@ -138,17 +141,19 @@ def main():
     for f in a.features or FEATURES:
         if f not in FEATURES:
             sys.exit(f"unknown feature {f}, see --list")
+        nodes, book, games = FIXED_NODES.get(f, (0, os.path.join("tests", "validation", "tournaments", "openings", "openings_500.epd"), 300))
+        games, book = a.games or games, os.path.join(ROOT, book)
         result = os.path.join(a.out, f + ".json")
-        if os.path.exists(result) and json.load(open(result)).get("games") == a.games:
+        if os.path.exists(result) and json.load(open(result)).get("games") == games:
             r = json.load(open(result))
         else:
             full = full or build("full", [], os.cpu_count())
             off = build(f, FEATURES[f], os.cpu_count())
-            tc = "1+0.01" if f in TIME_LOSSES else "6+0.06"
-            book = os.path.join(TESTS, "validation", "tournaments", "openings", "openings_500.epd")
+            tc = f"{nodes} nodes" if nodes else "1+0.01" if f in TIME_LOSSES else "6+0.06"
+            block = 300 if nodes else BLOCK
             parts = []
-            for first in range(0, a.games, BLOCK):
-                n = min(BLOCK, a.games - first)
+            for first in range(0, games, block):
+                n = min(block, games - first)
                 pgn = os.path.join(a.out, f"{f}.{first + 1:04d}.pgn")
                 parts.append(pgn)
                 if os.path.exists(pgn):
@@ -156,7 +161,7 @@ def main():
                         continue
                     os.remove(pgn)
                 cmd = [a.fastchess, "-engine", "cmd=" + full, "name=with", "args=--no-ini", "-engine", "cmd=" + off, "name=without", "args=--no-ini",
-                       "-each", "proto=uci", "tc=" + tc, "option.Hash=16", "option.Threads=1",
+                       "-each", "proto=uci", f"nodes={nodes}" if nodes else "tc=" + tc, "option.Hash=16", "option.Threads=1",
                        "-openings", "file=" + book, "format=epd", "order=sequential", f"start={first // 2 + 1}",
                        "-rounds", str(n // 2), "-games", "2", "-repeat", "-concurrency", str(a.concurrency), "-pgnout", "file=" + pgn, "-recover"]
                 with open(os.path.join(a.out, f + ".log"), "a") as log:
@@ -164,11 +169,11 @@ def main():
             r = dict(feature=f, switches=FEATURES[f], tc=tc, bench_with=bench(full), bench_without=bench(off), **evaluate(parts))
             json.dump(r, open(result, "w"), indent=1)
         head = f"{f}  without {', '.join(FEATURES[f])}: {r['games']} games"
-        if r["games"] < a.games or "elo" not in r:
+        if r["games"] < games or "elo" not in r:
             print(f"NOT USABLE  {head}"); code = 2; continue
         t = r["time_losses"]
         good = t["with"] <= t["without"] if f in TIME_LOSSES else r["high"] >= 0
-        print(f"{'PASS' if good else 'FAIL'}  {head}, +{r['wins']} ={r['draws']} -{r['losses']}, Elo {r['elo']:+} (95 %: {r['low']:+} to {r['high']:+}), "
+        print(f"{'PASS' if good else 'FAIL'}  {head}, +{r['wins']} ={r['draws']} -{r['losses']}, {r['tc']}, Elo {r['elo']:+} (95 %: {r['low']:+} to {r['high']:+}), "
               f"lost on time: with {t['with']}, without {t['without']}", flush=True)
         if not good:
             code = max(code, 1)
