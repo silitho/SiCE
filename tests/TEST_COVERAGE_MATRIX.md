@@ -122,7 +122,7 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| DRW-01 | Wiederholung | ✅ | [core/draw/test_drw_01_repetition.sh](core/draw/test_drw_01_repetition.sh) |  |
+| DRW-01 | Wiederholung | ✅ | [core/draw/test_drw_01_repetition.sh](core/draw/test_drw_01_repetition.sh) | Fassung ab 0.3.62 (B12, B13, MCTS) nur unter Linux gelaufen; die Quiescence ist nicht einzeln geprüft |
 | DRW-02 | 50-Züge-Regel | ✅ | [core/draw/test_drw_02_fifty_move.sh](core/draw/test_drw_02_fifty_move.sh) |  |
 | DRW-03 | Ungenügendes Material | ✅ | [core/draw/test_drw_03_insufficient_mat.sh](core/draw/test_drw_03_insufficient_mat.sh) |  |
 | DRW-04 | Patt | ✅ | [core/draw/test_drw_04_stalemate.sh](core/draw/test_drw_04_stalemate.sh) |  |
@@ -292,7 +292,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-22 | SPSA-Tuning | ✅ | [tools/spsa/test_spsa_01_basic.sh](tools/spsa/test_spsa_01_basic.sh) | Build mit `SICE_TUNE=ON` eigens geprüft, im normalen Lauf übersprungen |
 | EXT-23 | XBoard-Protokoll | ✅ | [features/xboard/test_xboard_01_protocol.sh](features/xboard/test_xboard_01_protocol.sh) |  |
 | EXT-24 | Buch aus PGN | ✅ | [features/book/from_pgn/test_ext_24_basic.sh](features/book/from_pgn/test_ext_24_basic.sh)<br>[features/book/core/test_book_makebook.sh](features/book/core/test_book_makebook.sh) |  |
-| EXT-25 | `hint`, `analyze`, `annotate` | ✅ | [features/annotate/test_ext_25_basic.sh](features/annotate/test_ext_25_basic.sh)<br>[features/annotate/test_ext_25_summary.sh](features/annotate/test_ext_25_summary.sh) | Partiebewertung ab 0.3.34, nur unter Linux gelaufen |
+| EXT-25 | `hint`, `analyze`, `annotate` | ✅ | [features/annotate/test_ext_25_basic.sh](features/annotate/test_ext_25_basic.sh)<br>[features/annotate/test_ext_25_summary.sh](features/annotate/test_ext_25_summary.sh)<br>[features/annotate/test_ext_25_performance.sh](features/annotate/test_ext_25_performance.sh) | Partiebewertung (ab 0.3.34) und geschätzte Leistung (ab 0.3.61) nur unter Linux gelaufen; die Kalibrierung der Elo-Kurve ist nicht nachgemessen |
 | EXT-26 | History-Tabellen | ✅ | [core/search/test_ext_26_history.sh](core/search/test_ext_26_history.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +44,2 Elo (+15,9 bis +73,2) |
 | EXT-27 | Syzygy-Steuerung | ✅ | [features/syzygy/test_ext_27_syzygy_control.sh](features/syzygy/test_ext_27_syzygy_control.sh) | braucht Syzygy-Tabellen |
 | EXT-28 | `datagen`, Gradienten-Tuning | ✅ | [tools/tuner/test_ext_28_tuner.sh](tools/tuner/test_ext_28_tuner.sh) |  |
