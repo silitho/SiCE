@@ -629,12 +629,53 @@ void Engine::reportOpponent() {
               std::to_string(c));
 }
 
+namespace {
+// ME-330: speed and noise of the UCI_Elo levels, measured at 10 s + 0.1 s against Stockfish 19 with
+// limited strength (SPEC STR-02). Below about 1300 every speed ends at search depth 1 in blitz, so
+// only the blur separates the levels there. Between two rows the speed grows geometrically and the
+// blur linearly.
+struct Level {
+    int elo, nps, blur;
+};
+constexpr Level LEVELS[] = {
+    {800, 14, 233},
+    {1000, 20, 166},
+    {1200, 38, 100},
+    {1400, 96, 33},
+    {1600, 318, 0},
+    {1800, 1200, 0},
+    {2000, 4714, 0},
+    {2200, 18760, 0},
+    {2400, 75459, 0},
+    {2600, 301719, 0},
+    {2800, 1206753, 0},
+};
+
+// The row at or below `elo` that has a successor; `elo` is within the table.
+const Level* levelRow(int elo) {
+    const Level* l = LEVELS;
+    while (l + 2 < std::end(LEVELS) && elo >= l[1].elo) ++l;
+    return l;
+}
+
+int levelNps(int elo) {
+    const Level* l = levelRow(elo);
+    const double part = static_cast<double>(elo - l->elo) / (l[1].elo - l->elo);
+    return static_cast<int>(std::lround(l->nps * std::pow(static_cast<double>(l[1].nps) / l->nps, part)));
+}
+
+int levelBlur(int elo) {
+    const Level* l = levelRow(elo);
+    return l->blur + (l[1].blur - l->blur) * (elo - l->elo) / (l[1].elo - l->elo);
+}
+}  // namespace
+
 void Engine::updateStrength(bool report) {
     if (!options.find("EvalBlur")) return;  // still registering options
     Strength st;
     st.limited = options.getBool("UCI_LimitStrength");
     if (st.limited) {
-        // Rodent IV cParam::SetSpeed / EloToSpeed / EloToBlur / SpeedToBookDepth. The Elo is
+        // Speed and blur come from the measured LEVELS, the book depth from Rodent IV. The Elo is
         // scattered by up to +-25 before the speed is computed (reproducible via RandomSeed).
         // FR-103: with Adaptive Strength the offset from the game so far is added.
         int eloIn = static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_;  // FR-181
@@ -643,10 +684,9 @@ void Engine::updateStrength(bool report) {
         std::mt19937_64 rng(gameSeed_ ^ 0x5DEECE66DULL);
         const int use = std::clamp(eloIn - 25 + static_cast<int>(rng() % 51), 800, 2800);
         st.baseElo = eloIn;
-        const int nodes = static_cast<int>(std::pow(1.0069555500567, (use / 1200 - 1) + (use - 1200)) * 128);
         st.elo = use;
-        st.nps = nodes / 7 + eloIn / 60;
-        st.blur = eloIn < 1500 ? (1500 - eloIn) / 3 : 0;
+        st.nps = levelNps(use);
+        st.blur = levelBlur(eloIn);
     } else {
         st.nps = options.getInt("NpsLimit");
         st.blur = static_cast<int>(options.getInt("EvalBlur"));
