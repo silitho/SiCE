@@ -37,9 +37,9 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 80 | 69 | 11 |  |  |  |  |  | 86 % |
+| EXT | §21 | 86 | 75 | 11 |  |  |  |  |  | 87 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **226** | **205** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
+| **Gesamt** | | **232** | **211** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -348,6 +348,12 @@ Pfade sind relativ zu `tests/`.
 | EXT-80 | Puzzle-Export aus PGN (`puzzles`) | ✅ | [features/puzzles/test_ext_80_puzzles.sh](features/puzzles/test_ext_80_puzzles.sh) | nur unter Linux gelaufen; der Abstand zum zweitbesten Zug ist mit einer zweiten Suche und 100 cp Toleranz geprüft |
 | EXT-81 | Endspieltraining (`new endgame`) | ✅ | [core/cli/test_ext_81_endgame_training.sh](core/cli/test_ext_81_endgame_training.sh) | nur unter Linux gelaufen; der Teil mit Syzygy-Tabellen für 5 Steine wird ohne passende Tabelle übersprungen |
 | EXT-82 | Buchzüge in der Konsole (`book`) | ✅ | [features/book/core/test_ext_82_book_command.sh](features/book/core/test_ext_82_book_command.sh) | nur unter Linux gelaufen |
+| EXT-83 | Mattlöser (`go mate`) | ✅ | [core/search/test_ext_83_mate_solver.sh](core/search/test_ext_83_mate_solver.sh) | nur unter Linux gelaufen; jede Lösung wird auf dem Brett der Engine nachgespielt |
+| EXT-84 | Stellung in Worten (`explain`) | ✅ | [core/eval/test_ext_84_explain.sh](core/eval/test_ext_84_explain.sh) | nur unter Linux gelaufen; 309 Stellungen gegen `eval`, Spiegelbild und Brett |
+| EXT-85 | Gestufte Tipps (`hint 1`, `2`, `3`) | ✅ | [core/cli/test_ext_85_staged_hints.sh](core/cli/test_ext_85_staged_hints.sh) | nur unter Linux gelaufen; Themen ohne eindeutiges Kriterium sind nur auf Format und Zugart geprüft |
+| EXT-86 | Spielerstil aus PGN (`playerstyle`, `makebook … player`) | ✅ | [features/playerstyle/test_ext_86_playerstyle.sh](features/playerstyle/test_ext_86_playerstyle.sh) | nur unter Linux gelaufen; negative Zahlen sind in der SPEC offen (ME-283) |
+| EXT-87 | Endspiel- und Schwindlerprofil | ✅ | [core/profile/test_ext_87_endgame_swindler.sh](core/profile/test_ext_87_endgame_swindler.sh) | nur unter Linux gelaufen |
+| EXT-88 | Ein Programm für alle x86-64-Prozessoren | ✅ | [core/build/full/test_ext_88_universal.sh](core/build/full/test_ext_88_universal.sh) | nur unter Linux mit x86-64 möglich; andere Prozessoren mit qemu nachgestellt, Windows ungeprüft |
 
 ### Sonstige (§1, §5, §19)
 
