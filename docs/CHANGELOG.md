@@ -14,7 +14,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **Selbstspiel gegen 0.3.63 (4.000 Knoten je Zug):** +19 ± 7 Elo in 2.158 Partien, die im Turmendspiel beginnen. Aus normalen Eröffnungen +1 ± 3 Elo in 10.000 Partien, dort also kein messbarer Unterschied.
 - **Gemessen und verworfen:** Turmendspiele nach Bauernzahl und Flügel abwerten (−13 ± 7 und −10 ± 7 Elo), alle Turmendspiele fest abwerten (normal −3 ± 4 Elo), `FiftyMoveDamping` (−6 ± 5 Elo).
 - **Neu:** `tools/sprt/rook_endgames.epd` mit 1.079 Turmendspielen als Startstellungen für Messungen.
-- `bench` jetzt **4483101**. SPEC, README, README_de und help.md. Pull Request [#@@](https://github.com/silitho/SiCE/pull/@@).
+- `bench` jetzt **4483101**. SPEC, README, README_de und help.md. Pull Request [#65](https://github.com/silitho/SiCE/pull/65).
 
 ## 0.3.63 – 2026-12-23 – Material-Hash: rund 2 % mehr Tempo (FR-151, ME-234)
 
