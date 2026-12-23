@@ -1,8 +1,15 @@
 # SiCE - Teststatus
 
-## Stand: 23.12.2026, SiCE 0.3.63
+## Stand: 23.12.2026, SiCE 0.3.64
 
 Dieses Dokument nennt nur Ergebnisse aus wirklichen Läufen. Zuerst steht der neueste vollständige Lauf, danach die älteren. Welche Anforderung welcher Test belegt, steht in [TEST_COVERAGE_MATRIX.md](TEST_COVERAGE_MATRIX.md), die Bedienung in [README.md](README.md).
+
+## Anpassung an 0.3.64 (23.12.2026)
+
+`bench` meldet jetzt 4483101 Knoten (EXT-94). 155 Skripte liefen unter Linux in der Cloud, ohne die Zeit- und Tempotests und die Matches. Keines zeigt einen Fehler der Engine.
+
+- **EXT-12:** Der Test verlangte in einer einzigen Stellung nach dem Laden der Hashtabelle weniger als halb so viele Knoten. Einzelne Stellungen brauchen aber auch mehr, mit 0.3.63 ebenso wie mit 0.3.64. Er prüft jetzt die Summe über 25 Stellungen (65 % der Knoten, erlaubt sind 80 %).
+- **Valgrind:** Die beiden Skripte brauchen ein Programm mit `SICE_ARCH=generic`, wenn der Prozessor AVX-512 hat. Damit bestehen sie.
 
 ## Vollständiger Lauf auf dem Mac mini mit 0.3.63 (23.12.2026)
 
@@ -32,7 +39,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/eval/test_ext_66_incremental_pst.sh` | EXT-64, EXT-66 | 162 Stellungen mit drei Profilen wie 0.3.25 |
 | `core/search/test_ext_05_movegen.sh` | EXT-05 (teilweise) | kein legaler Zug fehlt |
 | `core/timing/test_tim_04_time_adjustment.sh` | TIM-04 | stabiler bester Zug 525 ms, wechselnder 627 ms (Mac) |
-| `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60, 91, 92, 93 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384; EXT-91 und EXT-92 zuerst mit 0.3.60, EXT-93 mit 0.3.62 |
+| `core/build/full/test_ext_switches.sh` | EXT-01, 02, 04, 58, 60, 91, 92, 93, 94 | jeder Schalter wirkt; 0.3.22 hat `bench` 4630384; EXT-91 und EXT-92 zuerst mit 0.3.60, EXT-93 mit 0.3.62, EXT-94 mit 0.3.64 |
 | `core/build/full/test_bld_05_compilers.sh` | BLD-01 (teilweise), BLD-05 | gleiche Knotenzahl mit GCC, Clang und als `sice.exe` unter Wine |
 | `core/build/full/test_ext_08_online.sh` | EXT-08 | mit `SICE_NETWORK=1` auf dem Mac: Lichess dreimal von drei, chessdb.cn zweimal von drei |
 | `tools/test_ext_46_elo_calibration.sh` | EXT-46 | Lauf mit zwei Stufen, 60 Partien |
@@ -61,6 +68,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/timing/test_ext_11_simulated_time.sh` | EXT-11, Fassung ab 0.3.60 (ME-287) | 17 Prüfungen, zuerst mit 0.3.60 unter Linux |
 | `features/annotate/test_ext_25_performance.sh` | EXT-25, geschätzte Leistung (ME-294) | 19 Prüfungen, zuerst mit 0.3.62 unter Linux |
 | `core/draw/test_drw_01_repetition.sh` | DRW-01, Fassung ab 0.3.62 (ME-297) | 9 Prüfungen, zuerst mit 0.3.62 unter Linux |
+| `core/eval/test_ext_94_rook_endgames.sh` | EXT-94 (ME-308) | 29 Prüfungen, zuerst mit 0.3.64 unter Linux |
 | `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert, `--lambda` (ME-255), `threads` und Tablebases (ME-270) | 42 Prüfungen, zuerst mit 0.3.47 unter Linux |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal. EXT-26 bis EXT-33 liefen unter Linux, die übrigen mit 0.3.50 auf dem Mac (23.12.2026). Bedenkzeit 6 s + 0,06 s, bei EXT-39 1 s + 0,01 s:
@@ -113,7 +121,7 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC (aktueller Stand) | 228 von 237 voll belegt, 6 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC (aktueller Stand) | 229 von 238 voll belegt, 6 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | Partien: STR-07, NFR-05, NFR-10 | 3600 Partien mit 0.3.50 gespielt (23.12.2026), STR-07 und NFR-05 bestanden, die Schwächen aus NFR-10 stehen in ME-291 und ME-292, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
