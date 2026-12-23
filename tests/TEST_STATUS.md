@@ -11,13 +11,13 @@
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; bei einer Festung hatte sich die Suche geändert, die SPEC ist angepasst (ME-315) |
 | CI auf GitHub, 0.3.64 | [grün](https://github.com/silitho/SiCE/actions/runs/51334128989) unter Linux, macOS und Windows, überall `bench` 4483101 |
-| Lange Matches | TIM-09, STR-07 und NFR-05 bestanden, NFR-10 gemessen, NFR-09 läuft mit 0.3.64 |
+| Lange Matches | TIM-09, STR-07 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 
 ## Was noch offen ist
 
 | Anforderung | Stand |
 | :-- | :-- |
-| NFR-09 (3000 Elo) | zuletzt 2991 auf Stockfishs Skala mit 0.3.31 (Bereich 2972 bis 3011), neue Messung mit 1000 Partien läuft |
+| NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,29 Mio. |
 | EXT-05 (Zugerzeugung) | Ob im Suchbaum ein Zug doppelt kommt, ist von außen nicht sichtbar, dafür braucht die Engine eine Selbstprüfung (ME-313) |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
@@ -71,6 +71,7 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 | STR-07 (Elo-Stufen, erlaubt ± 200) | 0.3.50 | 600 | bestanden: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54 |
 | NFR-05 (2000 Elo) | 0.3.50 | 1000 | bestanden: 1000 : 0 gegen Arasan mit `UCI_Elo` 2000 |
 | NFR-10 (Vergleich mit starken Engines) | 0.3.50 | 2000 | −721 Elo gegen Stockfish 19, +123 gegen Arasan 24.2.2 ohne NNUE |
+| NFR-09 (3000 Elo) | 0.3.64 | 1000 | knapp nicht bestätigt: 3003 (2986 bis 3021) gegen Stockfish 19 mit `UCI_Elo` 3000 |
 
 ## Selbstspiel: Was bringt ein Merkmal?
 

@@ -261,7 +261,7 @@ Pfade sind relativ zu `tests/`.
 | NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
 | NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | auf dem Referenzrechner (iMac, M1) noch nicht erreicht: 2,29 Mio.; der Mac mini (M4) schafft 3,29 Mio. |
 | NFR-08 | P2: 4 Threads mindestens 50 % schneller | ✅ | [performance/test_nfr08_smp_scaling.sh](performance/test_nfr08_smp_scaling.sh) | 3,9-fach mit 4 Threads |
-| NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel nicht bestätigt: Der Lauf zu TIM-09 (1000 Partien, 0.3.31) ergibt 2991 auf Stockfishs Skala, Bereich 2972 bis 3011; neue Messung mit 0.3.64 über 1000 Partien läuft |
+| NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel knapp nicht bestätigt: 0.3.64 kommt in 1000 Partien auf 3003 (Stockfishs Skala), Bereich 2986 bis 3021, verlangt ist eine untere Grenze von 3000 |
 | NFR-10 | Vergleich mit Stockfish und Arasan | ✅ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | je 1000 Partien mit 0.3.50: gegen Stockfish 19 −721 Elo, gegen Arasan 24.2.2 +123 Elo; Schwächen gemeldet (ME-291, ME-292); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### EXT (§21)
