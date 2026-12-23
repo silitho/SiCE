@@ -86,10 +86,11 @@ Offene Fragen an die SPEC (EXT-63, EXT-16, EXT-18) sind mit ME-216 geklärt. Geg
 | :-- | :-- |
 | Testskripte (ohne `validation/`) | 118 bestanden, 0 fehlgeschlagen, 7 übersprungen |
 | Einzelprüfungen (ohne drei ältere Skripte, die nicht einzeln zählen) | 778 von 778 bestanden, dazu 17 als übersprungen gemeldet |
-| Anforderungen der SPEC | 213 von 234 voll belegt, 15 teilweise, 3 Langläufer stehen aus, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | 216 von 234 voll belegt, 15 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Sicherheitstests | 6 bestanden, 0 fehlgeschlagen, 2 übersprungen |
 | Partien: TIM-09 (belegt auch NFR-03) | 1000 Partien mit 0.3.31 gespielt und bestanden, SiCE 0 Zeitüberschreitungen, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
-| Partien: STR-07, NFR-05, NFR-09, NFR-10 | nicht gespielt, nur mit je 2 Partien ausprobiert |
+| Partien: STR-07, NFR-05, NFR-10 | 3600 Partien mit 0.3.50 gespielt (23.12.2026), STR-07 und NFR-05 bestanden, bei NFR-10 steht die Auswertung der Schwächen aus, siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| Partien: NFR-09 | kein eigener Lauf, der Lauf zu TIM-09 bestätigt 3000 Elo nicht |
 
 In diesem Lauf schlug kein Test fehl. Die beiden Abweichungen aus dem Lauf mit 0.3.30 sind in 0.3.31 behoben: Buchlernen zählt jetzt auch die letzte Suche der Partie (EXT-43, ME-201), und eine ersetzte Hashtabelle belegt unter macOS keinen Speicher mehr (NFR-06, ME-202).
 
@@ -119,7 +120,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | **profile** | ✅ PASS | PRF-01 bis PRF-10, EXT-45 | 13 / 0 / 0 | 58 von 58 |  |
 | **search** | ✅ PASS | SRC-01 bis SRC-05, SRC-08, SRC-09, EXT-06, EXT-26, EXT-29 bis EXT-31, EXT-37 | 12 / 0 / 0 | 51 von 51, 6 übersprungen | übersprungen: Selbstspiel mit 300 Partien |
 | **spsa** | ✅ PASS | EXT-22 | 1 / 0 / 0 | 6 von 6, 1 übersprungen |  |
-| **strength** | ✅ PASS | STR-01 bis STR-07, EXT-44, EXT-55 | 3 / 0 / 1 | 24 von 24 | übersprungen: STR-07 (Partien) |
+| **strength** | ✅ PASS | STR-01 bis STR-07, EXT-44, EXT-55 | 3 / 0 / 1 | 24 von 24 | übersprungen: STR-07 (Partien, später mit 0.3.50 gespielt und bestanden) |
 | **swindle** | ✅ PASS | EXT-50 | 1 / 0 / 0 | 7 von 7 |  |
 | **syzygy** | ✅ PASS | TB-01 bis TB-04, EXT-27, EXT-42 | 3 / 0 / 0 | 25 von 25 | mit Tabellen bis 6 Steine |
 | **timing** | ✅ PASS | TIM-01 bis TIM-07, TIM-09, EXT-39 | 7 / 0 / 2 | 27 von 27, 2 übersprungen | übersprungen: TIM-04 (SOLL), TIM-09 (Partien) |
@@ -135,7 +136,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 | **memory** | ✅ PASS | MEM-001, MEM-004 | 1 / 0 / 1 | | MEM-004 gibt nur Hinweise |
 | **static_analysis** | ✅ PASS | STAT-001, STAT-003 | 2 / 0 / 0 | | Clang Static Analyzer und Sanitizer |
 | **valgrind** | ⏭️ SKIP | VAL-001 | 0 / 0 / 1 | | auf diesem Mac nicht vorhanden |
-| **tournament** | ⏭️ SKIP | NFR-05, NFR-09, NFR-10 | | | Werkzeuge funktionieren, große Läufe stehen aus |
+| **tournament** | ⏭️ SKIP | NFR-05, NFR-09, NFR-10 | | | in diesem Lauf nicht gespielt; STR-07, NFR-05 und NFR-10 später mit 0.3.50 |
 
 ## Messwerte
 
@@ -150,7 +151,7 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 ## Nicht geprüft
 
-- **Partien:** STR-07 (200 je Stufe), NFR-05 (1000 je Gegner), NFR-09 (1000), NFR-10. Startbefehle in [README.md](README.md).
+- **Partien:** NFR-09 (kein eigener Lauf). Startbefehle in [README.md](README.md).
 - **Valgrind:** auf diesem Mac nicht vorhanden, der Test meldet sich als übersprungen.
 - **CI:** nicht gestartet, das Kontingent von GitHub Actions ist aufgebraucht. Die geänderten Skripte sind dort noch nicht gelaufen.
 
@@ -166,5 +167,5 @@ Skripte: bestanden / fehlgeschlagen / übersprungen.
 
 ## Vorschläge
 
-1. **Partien spielen:** NFR-05, NFR-09 und STR-07.
+1. **Stärkestufen nachstellen:** Bei STR-07 liegen 1200 (+189) und 2000 (−182) nur knapp innerhalb von ± 200.
 2. **Tuning prüfen:** Nach dem Texel-Tuning stehen die Werte der Bauernketten am Rand ihres Bereichs (`P_BIGCHAIN` und `P_SMALLCHAIN` 0, `P_CS1`, `P_CS2` und `P_CSEDGE` 50).
