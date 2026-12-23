@@ -279,8 +279,8 @@ int& Worker::minorCorrEntry() {
 int& Worker::contCorrEntry(int ply) {
     // Piece and target square of the move made at ply p; "no move" and null moves share one slot.
     auto slot = [&](int p) {
-        const int pc = movedPiece_[p + 2];
-        return pc < 12 ? pc * 64 + currentMove_[p].to().index() : 12 * 64;
+        const int pc = movedPiece_[p + 2];   // 12 before the root
+        return p >= 0 && pc < 12 ? pc * 64 + currentMove_[p].to().index() : 12 * 64;
     };
     return contCorr_[slot(ply - 1) * CONT_CORR_SLOTS + slot(ply - 2)];
 }
