@@ -16,6 +16,7 @@
 #include "options.h"
 #include "output.h"
 #include "params.h"
+#include "pgnplayer.h"
 #include "profile_parser.h"
 #include "syzygy.h"
 #include "bitbase.h"
@@ -146,14 +147,21 @@ void Engine::registerOptions() {
     options.add("FiftyMoveDistance", OptionType::Spin, "50", 5, 50);
     options.add("White Contempt", OptionType::Check, "false");
     options.add("Detect Fortress", OptionType::Check, "false");  // FR-172, SPEC EXT-74
+    options.add("Avoid Repetitions", OptionType::Check, "false");  // FR-180, SPEC EXT-89
     options.add("Swindle", OptionType::Check, "false");  // FR-113, SPEC EXT-50
     options.add("Ponder", OptionType::Check, "false");
     options.add("Move Overhead", OptionType::Spin, "50", 0, 5000);
     options.add("Minimum Thinking Time", OptionType::Spin, "20", 0, 5000);  // FR-97
     options.add("nodestime", OptionType::Spin, "0", 0, 10000);              // FR-97
     options.add("UCI_Chess960", OptionType::Check, "false");
-    options.add("UCI_LimitStrength", OptionType::Check, "false", 0, 0, [this](const Option&) { updateStrength(true); });
-    options.add("UCI_Elo", OptionType::Spin, "2800", 800, 2800, [this](const Option&) { updateStrength(true); });
+    options.add("UCI_LimitStrength", OptionType::Check, "false", 0, 0, [this](const Option&) {
+        loadLevel();
+        updateStrength(true);
+    });
+    options.add("UCI_Elo", OptionType::Spin, "2800", 800, 2800, [this](const Option&) {
+        loadLevel();
+        updateStrength(true);
+    });
     options.add("SimulateThinkingTime", OptionType::Check, "true");  // FR-98
     // Human errors (FR-121, SPEC EXT-55): knowledge loss and a root error window by UCI_Elo.
     options.add("HumanErrors", OptionType::Check, "false", 0, 0, [this](const Option&) { updateStrength(true); });
@@ -162,6 +170,15 @@ void Engine::registerOptions() {
     options.add("BlunderPercent", OptionType::Spin, "0", 0, 100, [this](const Option&) { updateStrength(true); });
     options.add("Adaptive Strength", OptionType::Check, "false", 0, 0, [this](const Option&) {  // FR-103
         adaptiveOffset_ = 0;
+        updateStrength(false);
+    });
+    // Strength from game to game (FR-181, SPEC EXT-90)
+    options.add("Adapt Between Games", OptionType::Check, "false", 0, 0, [this](const Option&) {
+        loadLevel();
+        updateStrength(false);
+    });
+    options.add("StrengthFile", OptionType::String, "sice-strength.lrn", 0, 0, [this](const Option&) {
+        loadLevel();
         updateStrength(false);
     });
     options.add("OwnBook", OptionType::Check, "false");
@@ -368,6 +385,7 @@ SearchSettings Engine::currentSettings() const {
     s.whiteContempt = options.getBool("White Contempt");
     s.swindle = options.getBool("Swindle");
     s.detectFortress = options.getBool("Detect Fortress");
+    s.avoidRepetitions = options.getBool("Avoid Repetitions");
     s.analyseMode = options.getBool("UCI_AnalyseMode");
     // With White Contempt the contempt also stays in analysis (FR-119).
     s.contempt = (options.getBool("UCI_AnalyseMode") && !s.whiteContempt)
@@ -435,6 +453,13 @@ void Engine::newGame() {
     onlineBookOut_ = false;
     adaptiveOffset_ = 0;
     lastWasGameSearch_ = false;
+    levelCounted_ = false;
+    levelMoves_ = 0;
+    levelSide_ = -1;
+    levelMoveNo_ = 0;
+    levelPonder_ = false;
+    levelVerdict_ = 0;
+    loadLevel();
     const std::int64_t seed = options.find("RandomSeed") ? options.getInt("RandomSeed") : 0;
     if (seed != 0) {
         gameSeed_ = static_cast<std::uint64_t>(seed);
@@ -588,7 +613,7 @@ int Engine::ratingAdvantage(bool* known) const {
     }
     if (known) *known = true;
     // The option itself, not the randomly scattered Elo of STR-02 (ME-215).
-    const int own = strength_.limited ? static_cast<int>(options.getInt("UCI_Elo")) : 2800;
+    const int own = strength_.limited ? static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_ : 2800;
     return own - rating;
 }
 
@@ -612,7 +637,7 @@ void Engine::updateStrength(bool report) {
         // Rodent IV cParam::SetSpeed / EloToSpeed / EloToBlur / SpeedToBookDepth. The Elo is
         // scattered by up to +-25 before the speed is computed (reproducible via RandomSeed).
         // FR-103: with Adaptive Strength the offset from the game so far is added.
-        int eloIn = static_cast<int>(options.getInt("UCI_Elo"));
+        int eloIn = static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_;  // FR-181
         if (options.find("Adaptive Strength") && options.getBool("Adaptive Strength"))
             eloIn = std::clamp(eloIn + adaptiveOffset_, 800, 2800);
         std::mt19937_64 rng(gameSeed_ ^ 0x5DEECE66DULL);
@@ -786,7 +811,9 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     learnPending_ = false;
     const bool gameSearch = !lim.infinite && (lim.clockGiven || lim.movetime > 0);
     positionLearningBeforeSearch(gameSearch);
+    noteUciSearch();
     adaptStrength();
+    if (gameSearch) noteUciMove(lim.ponder);
     if (options.getBool("Bitbases")) bitbase::prepare(pos_);  // FR-105: tables for this endgame
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
     const TimePoint ownTime = lim.time[lastSearchSide_];
@@ -914,7 +941,7 @@ void Engine::cmdPerft(const std::vector<std::string>& tok, bool divide) {
     while (std::getline(is, l)) out::line(l);
 }
 
-void Engine::cmdEval() {
+EvalTrace Engine::traceEval() {
     // Asymmetric weights (Keep*, Own/Opp*) are applied as if SiCE played the side to move.
     const Color saved = programSide();
     setProgramSide(pos_.sideToMove());
@@ -922,6 +949,11 @@ void Engine::cmdEval() {
     EvalTrace tr;
     evaluate(pos_, tr);
     setProgramSide(saved);
+    return tr;
+}
+
+void Engine::cmdEval() {
+    const EvalTrace tr = traceEval();
     const int blur = evalBlurOffset(pos_.key(), gameSeed_, strength_.blur);
     const int white = tr.total + blur;
     const int stm = pos_.sideToMove() == Color::WHITE ? white : -white;
@@ -1091,17 +1123,24 @@ int Engine::cmdSpeedtest(const std::vector<std::string>& tok) {
     return 0;
 }
 
-// FR-111, SPEC EXT-24: "makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]".
+// FR-111, SPEC EXT-24: "makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]
+// [player <name>]"; FR-176: the player filter.
 int Engine::cmdMakeBook(const std::vector<std::string>& tok) {
-    const char* usage = "info string error: usage: makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both]";
-    if (tok.size() < 3 || tok.size() % 2 == 0) {
+    const char* usage = "info string error: usage: makebook <pgn> <bin> [plies <n>] [min <n>] [side white|black|both] [player <name>]";
+    if (tok.size() < 3) {
         out::line(usage);
         return 2;
     }
     BookMakeSettings s;
-    for (std::size_t i = 3; i + 1 < tok.size(); i += 2) {
-        const std::string key = toLower(tok[i]);
-        const std::string val = toLower(tok[i + 1]);
+    for (std::size_t i = 3; i < tok.size();) {
+        const std::string key = toLower(tok[i++]);
+        if (key == "player") {
+            s.player = takePlayerName(tok, i, {"plies", "min", "side", "player"});
+            if (!s.player.empty()) continue;
+            out::line(usage);
+            return 2;
+        }
+        const std::string val = i < tok.size() ? toLower(tok[i++]) : std::string();
         const bool number = !val.empty() && val.size() <= 9 &&
                             std::all_of(val.begin(), val.end(), [](char c) { return c >= '0' && c <= '9'; });
         if ((key == "plies" || key == "min") && number) {
@@ -1319,6 +1358,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
             search_.stop();
             search_.wait();
         }
+        finishUciGame();
         if (!options.getBool("Never Clear Hash")) TT.clear();  // FR-99
         search_.clear();
         newGame();
@@ -1328,13 +1368,17 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "stop") {
         search_.stop();
         search_.wait();
-    } else if (cmd == "ponderhit") search_.ponderhit();
+    } else if (cmd == "ponderhit") {
+        levelPonder_ = false;
+        search_.ponderhit();
+    }
     else if (cmd == "quit") {
         search_.stop();
         search_.wait();
         return false;
     } else if (cmd == "d" || cmd == "print") cmdPrint(false, false);
     else if (cmd == "eval") cmdEval();
+    else if (cmd == "explain") cmdExplain(tok);
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
@@ -1347,6 +1391,7 @@ bool Engine::uciCommand(const std::string& rawLine) {
     else if (cmd == "tune") cmdTune();
     else if (cmd == "checkprofile") cmdCheckProfile(tok);
     else if (cmd == "fingerprint") cmdFingerprint(tok);
+    else if (cmd == "playerstyle") cmdPlayerStyle(tok);
     else if (cmd == "montecarlo") cmdMonteCarlo(tok);
     else if (cmd == "debug" || cmd == "register") {
         // accepted and ignored
@@ -1379,6 +1424,7 @@ int Engine::loop(const std::string& firstLine) {
                 // "position startpos\ngo depth 5" works without a trailing quit.
                 // Only "go infinite" and pondering are stopped, as they would never end.
                 finishSearch(false);
+                if (uciMode_) finishUciGame();
                 return 0;
             }
         }
@@ -1390,6 +1436,7 @@ int Engine::loop(const std::string& firstLine) {
         const bool goOn = xboardMode_ ? xboardCommand(line) : uciMode_ ? uciCommand(line) : consoleCommand(line);
         if (!goOn) {
             finishSearch(true);
+            if (uciMode_) finishUciGame();
             return 0;
         }
     }
@@ -1421,8 +1468,8 @@ const char* const kUsage =
     "                          default 10 s per run\n"
     "  epd <file> [ms]         EPD test suite (bm/am), ms per position, default 1000\n"
     "  tune                    tunable search constants (SPSA input, OpenBench format)\n"
-    "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]\n"
-    "                          build a Polyglot book from PGN games\n"
+    "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both] [player name]\n"
+    "                          build a Polyglot book from PGN games (of one player)\n"
     "  annotate <pgn> <out> [time ms] [margin cp]\n"
     "                          annotate the games of a PGN file\n"
     "  puzzles <pgn> <out> [time ms] [margin cp]\n"
@@ -1432,11 +1479,14 @@ const char* const kUsage =
     "  checkprofile <file>     check a personality profile (unknown keys, ranges, duplicates)\n"
     "  fingerprint <profile> [games n] [depth n] [seed n]\n"
     "                          style numbers from self-play, profile next to the defaults\n"
+    "  playerstyle <pgn> <player> [positions n] [depth n]\n"
+    "                          style numbers of a player from PGN games and the most similar profiles\n"
     "  montecarlo [games n] [depth n] [seed n]\n"
     "                          fast self-play games from the position: win/draw/loss, continuations\n"
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
     "  divide <depth> [FEN]    perft with one line per root move\n"
     "  eval [FEN]              static evaluation by term (default: start position)\n"
+    "  explain [FEN]           the position in words, from the static evaluation\n"
     "\n"
     "Exit codes: 0 success, 1 command failed, 2 invalid arguments.";
 
@@ -1550,8 +1600,9 @@ int Engine::commandLine(int argc, char** argv) {
         cmd = toLower(args[cmdIndex]);
         tok.assign(args.begin() + static_cast<std::ptrdiff_t>(cmdIndex), args.end());
         tok[0] = cmd;
-        if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "epd" && cmd != "tune" &&
-            cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint")
+        if (cmd != "bench" && cmd != "speedtest" && cmd != "perft" && cmd != "divide" && cmd != "eval" && cmd != "explain" && cmd != "epd" && cmd != "tune" &&
+            cmd != "makebook" && cmd != "annotate" && cmd != "puzzles" && cmd != "datagen" && cmd != "checkprofile" && cmd != "fingerprint" &&
+            cmd != "playerstyle")
             return argError("unknown command: " + args[cmdIndex]);
         if ((cmd == "perft" || cmd == "divide") && (tok.size() < 2 || !isNumber(tok[1])))
             return argError(cmd + " needs a depth: sice " + cmd + " <depth> [FEN]");
@@ -1624,11 +1675,12 @@ int Engine::commandLine(int argc, char** argv) {
     if (cmd == "datagen") return cmdDatagen(tok);
     if (cmd == "checkprofile") return cmdCheckProfile(tok) == 0 ? 0 : 1;
     if (cmd == "fingerprint") return cmdFingerprint(tok);
+    if (cmd == "playerstyle") return cmdPlayerStyle(tok);
     if (cmd == "tune") {
         cmdTune();
         return 0;
     }
-    // eval [FEN]
+    // eval [FEN], explain [FEN]
     if (tok.size() > 1) {
         std::string fen;
         for (std::size_t i = 1; i < tok.size(); ++i) fen += (fen.empty() ? "" : " ") + tok[i];
@@ -1637,7 +1689,8 @@ int Engine::commandLine(int argc, char** argv) {
             return 1;
         }
     }
-    cmdEval();
+    if (cmd == "explain") cmdExplain({cmd});
+    else cmdEval();
     return 0;
 }
 

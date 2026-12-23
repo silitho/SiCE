@@ -135,10 +135,9 @@ bool parseTimeAndMargin(const std::vector<std::string>& tok, std::int64_t& ms, i
     for (std::size_t i = 3; i + 1 < tok.size(); i += 2) {
         const std::string key = toLower(tok[i]);
         const std::string& val = tok[i + 1];
-        const bool number = !val.empty() && val.size() <= 9 &&
-                            std::all_of(val.begin(), val.end(), [](char c) { return c >= '0' && c <= '9'; });
-        if (key == "time" && number) ms = std::clamp<std::int64_t>(std::stoll(val), 1, 3600000);
-        else if (key == "margin" && number) margin = std::clamp(std::stoi(val), 1, 10000);
+        std::int64_t v = 0;
+        if (key == "time" && parseClamped(val, 1, 3600000, v)) ms = v;
+        else if (key == "margin" && parseClamped(val, 1, 10000, v)) margin = static_cast<int>(v);
         else return false;
     }
     return true;

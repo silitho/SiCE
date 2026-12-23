@@ -935,6 +935,26 @@ int complexity(const Board& b, int eg) {
     return sign * std::max(c, -std::abs(eg));
 }
 
+// Closedness (FR-152, SPEC EXT-91), after Ethereal: 0 (open) to 8 (closed) from the number of pawns,
+// the pawns blocked by an enemy pawn and the files without pawns.
+int closedness(const Board& b) {
+    const U64 pawns = b.pcs[0][0] | b.pcs[1][0];
+    const int rammed = popcnt(north(b.pcs[0][0]) & b.pcs[1][0]);
+    const int openFiles = 8 - popcnt(fillSouth(pawns) & 0xFF);
+    return std::clamp((popcnt(pawns) + 3 * rammed - 4 * openFiles) / 3, 0, 8);
+}
+
+// Knights gain and rooks lose value the more closed the position is: centipawns per piece and level.
+// Level 1 is neutral (fitted), so that the piece values keep their meaning.
+void evalClosedness(const Board& b, EData& e) {
+    const int knights = b.cnt[0][1] - b.cnt[1][1], rooks = b.cnt[0][3] - b.cnt[1][3];
+    if (!knights && !rooks) return;
+    const EvalParams& P = evalParams;
+    const int level = closedness(b) - 1;
+    e.add(T_PIECES, 0, level * (knights * P[N_CLOSED_MG] + rooks * P[R_CLOSED_MG]),
+          level * (knights * P[N_CLOSED_EG] + rooks * P[R_CLOSED_EG]));
+}
+
 int drawFactor(const Board& b, int sd, int phase) {
     const int op = sd ^ 1;
     const int(&c)[2][6] = b.cnt;
@@ -1250,6 +1270,7 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
         evalThreats(b, e, 1);
     }
     if (feature::PieceTerms) evalPatterns(b, e);
+    if (ClosednessTerm) evalClosedness(b, e);
     e.add(T_TEMPO, b.stm, P.tempoMg, P.tempoEg);
     evalKingAttack(b, e, 0, sideAtt);
     evalKingAttack(b, e, 1, sideAtt);

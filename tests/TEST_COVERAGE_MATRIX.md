@@ -25,21 +25,21 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 | Programmstart | §3 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
 | Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| Suche | §7 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
+| Suche | §7 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
-| Stärke | §11 | 7 | 6 |  |  |  | 1 |  |  | 85 % |
+| Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
 | Kommandozeile | §15, §16 | 23 | 23 |  |  |  |  |  |  | 100 % |
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
-| NFR | §18 | 10 | 6 |  |  | 2 | 2 |  |  | 60 % |
-| EXT | §21 | 80 | 69 | 11 |  |  |  |  |  | 86 % |
+| NFR | §18 | 10 | 7 | 1 |  | 2 |  |  |  | 70 % |
+| EXT | §21 | 88 | 77 | 11 |  |  |  |  |  | 87 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **226** | **205** | **15** | **0** | **2** | **3** | **0** | **1** | **90 %** |
+| **Gesamt** | | **234** | **216** | **15** | **0** | **2** | **0** | **0** | **1** | **92 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -110,7 +110,7 @@ Pfade sind relativ zu `tests/`.
 | :-- | :-- | :-: | :-- | :-- |
 | SRC-01 | PVS, Iterative Deepening, Quiescence | ✅ | [core/search/test_src_01_pvs.sh](core/search/test_src_01_pvs.sh) |  |
 | SRC-02 | LMR, Null Move, Futility, Razoring | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) | über die Schalter aus EXT-06 und EXT-22 |
-| SRC-03 | Zugsortierung | ⚠️ | [core/search/test_src_03_move_ordering.sh](core/search/test_src_03_move_ordering.sh) | nur die Wirkung ist messbar, die Reihenfolge selbst nicht |
+| SRC-03 | Zugsortierung | ✅ | [core/search/test_src_03_move_ordering.sh](core/search/test_src_03_move_ordering.sh) | Hash-Zug zuerst: geprüft; die übrige Reihenfolge ist laut SPEC nur indirekt über NFR-05 abgenommen |
 | SRC-04 | Aspiration Windows | ✅ | [core/search/test_src_04_aspiration.sh](core/search/test_src_04_aspiration.sh) |  |
 | SRC-05 | Mattwerte | ✅ | [core/search/test_src_05_mate_values.sh](core/search/test_src_05_mate_values.sh) |  |
 | SRC-06 | Determinismus | ✅ | [performance/test_src06_determinism.sh](performance/test_src06_determinism.sh) | 20 Stellungen; der Langläufer mit allen 300 steht aus |
@@ -165,7 +165,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ⏳ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | Test funktioniert (Probe mit 2 Partien), 200 Partien je Stufe stehen aus |
+| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish mit 0.3.50: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54, alle innerhalb ± 200, 1200 und 2000 nur knapp; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 
@@ -257,12 +257,12 @@ Pfade sind relativ zu `tests/`.
 | NFR-02 | Mindestens 1 Mio. Knoten je Sekunde | ✅ | [performance/test_nfr02_nps.sh](performance/test_nfr02_nps.sh) | 2,29 Mio. Knoten je Sekunde |
 | NFR-03 | Keine Zeitüberschreitung | ✅ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | wie TIM-09 |
 | NFR-04 | Taktik mindestens 80 % | ✅ | [performance/test_nfr04_wac.sh](performance/test_nfr04_wac.sh) | 286 von 300 gelöst (95 %) mit 1 s je Stellung |
-| NFR-05 | Meilenstein 2000 Elo | ⏳ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | Stockfish ist mit dem Lauf zu TIM-09 belegt (1000 Partien gegen `UCI_Elo` 2900, 0.3.31: untere Grenze 2972); 1000 Partien gegen Arasan stehen aus |
+| NFR-05 | Meilenstein 2000 Elo | ✅ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | Meilenstein 1: 1000 Partien gegen Arasan mit `UCI_Elo` 2000 (0.3.50), alle gewonnen; Stockfish über den Lauf zu TIM-09 (1000 Partien gegen `UCI_Elo` 2900, 0.3.31: untere Grenze 2972); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
 | NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | Ziel noch nicht erreicht: 2,26 Mio. |
 | NFR-08 | P2: 4 Threads mindestens 50 % schneller | ✅ | [performance/test_nfr08_smp_scaling.sh](performance/test_nfr08_smp_scaling.sh) | 3,9-fach mit 4 Threads |
 | NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel nicht bestätigt: Der Lauf zu TIM-09 (1000 Partien, 0.3.31) ergibt 2991 auf Stockfishs Skala, Bereich 2972 bis 3011 |
-| NFR-10 | Vergleich mit Stockfish und Arasan | ⏳ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | kein Zielwert; der große Lauf steht aus |
+| NFR-10 | Vergleich mit Stockfish und Arasan | ⚠️ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | je 1000 Partien mit 0.3.50: gegen Stockfish 19 −721 Elo, gegen Arasan 24.2.2 +123 Elo; die Auswertung der Schwächen steht aus; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### EXT (§21)
 
@@ -278,7 +278,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-08 | Online-Dienste | ✅ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; mit `SICE_NETWORK=1` auf dem Mac auch die echten Dienste. chessdb.cn antwortete in einem von drei Läufen nicht innerhalb von 1 s, dann sucht SiCE wie verlangt selbst |
 | EXT-09 | Monte-Carlo-Baumsuche | ✅ | [core/search/test_ext_09_mcts.sh](core/search/test_ext_09_mcts.sh) |  |
 | EXT-10 | Zeitoptionen | ✅ | [core/timing/test_ext_10_time_options.sh](core/timing/test_ext_10_time_options.sh) |  |
-| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) |  |
+| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) | Fassung ab 0.3.60 nur unter Linux gelaufen; der Zuschlag für schwierige Züge ist nicht einzeln geprüft |
 | EXT-12 | Persistenter Hash | ✅ | [validation/hash/test_ext_12_saved_hash.sh](validation/hash/test_ext_12_saved_hash.sh)<br>[validation/hash/test_ext_12_after_bestmove.sh](validation/hash/test_ext_12_after_bestmove.sh) | |
 | EXT-13 | Gegnerabhängiger Contempt | ✅ | [core/draw/test_ext_13_opponent_contempt.sh](core/draw/test_ext_13_opponent_contempt.sh) | |
 | EXT-14 | Armageddon | ✅ | [core/draw/test_ext_14_armageddon.sh](core/draw/test_ext_14_armageddon.sh) |  |
@@ -348,6 +348,14 @@ Pfade sind relativ zu `tests/`.
 | EXT-80 | Puzzle-Export aus PGN (`puzzles`) | ✅ | [features/puzzles/test_ext_80_puzzles.sh](features/puzzles/test_ext_80_puzzles.sh) | nur unter Linux gelaufen; der Abstand zum zweitbesten Zug ist mit einer zweiten Suche und 100 cp Toleranz geprüft |
 | EXT-81 | Endspieltraining (`new endgame`) | ✅ | [core/cli/test_ext_81_endgame_training.sh](core/cli/test_ext_81_endgame_training.sh) | nur unter Linux gelaufen; der Teil mit Syzygy-Tabellen für 5 Steine wird ohne passende Tabelle übersprungen |
 | EXT-82 | Buchzüge in der Konsole (`book`) | ✅ | [features/book/core/test_ext_82_book_command.sh](features/book/core/test_ext_82_book_command.sh) | nur unter Linux gelaufen |
+| EXT-83 | Mattlöser (`go mate`) | ✅ | [core/search/test_ext_83_mate_solver.sh](core/search/test_ext_83_mate_solver.sh) | nur unter Linux gelaufen; jede Lösung wird auf dem Brett der Engine nachgespielt |
+| EXT-84 | Stellung in Worten (`explain`) | ✅ | [core/eval/test_ext_84_explain.sh](core/eval/test_ext_84_explain.sh) | nur unter Linux gelaufen; 309 Stellungen gegen `eval`, Spiegelbild und Brett |
+| EXT-85 | Gestufte Tipps (`hint 1`, `2`, `3`) | ✅ | [core/cli/test_ext_85_staged_hints.sh](core/cli/test_ext_85_staged_hints.sh) | nur unter Linux gelaufen; Themen ohne eindeutiges Kriterium sind nur auf Format und Zugart geprüft |
+| EXT-86 | Spielerstil aus PGN (`playerstyle`, `makebook … player`) | ✅ | [features/playerstyle/test_ext_86_playerstyle.sh](features/playerstyle/test_ext_86_playerstyle.sh) | nur unter Linux gelaufen |
+| EXT-87 | Endspiel- und Schwindlerprofil | ✅ | [core/profile/test_ext_87_endgame_swindler.sh](core/profile/test_ext_87_endgame_swindler.sh) | nur unter Linux gelaufen |
+| EXT-88 | Ein Programm für alle x86-64-Prozessoren | ✅ | [core/build/full/test_ext_88_universal.sh](core/build/full/test_ext_88_universal.sh) | nur unter Linux mit x86-64 möglich; andere Prozessoren mit qemu nachgestellt, Windows ungeprüft |
+| EXT-89 | Analyse ohne Zugwiederholungen (`Avoid Repetitions`) | ✅ | [core/search/test_ext_89_avoid_repetitions.sh](core/search/test_ext_89_avoid_repetitions.sh) | nur unter Linux gelaufen; die Rücknahme unter 75 cp ist nicht einzeln geprüft |
+| EXT-90 | Spielstärke von Partie zu Partie (`Adapt Between Games`) | ✅ | [features/strength/test_ext_90_between_games.sh](features/strength/test_ext_90_between_games.sh) | nur unter Linux gelaufen; das Zusammenspiel mit `Adaptive Strength` ist nicht geprüft |
 
 ### Sonstige (§1, §5, §19)
 
@@ -367,7 +375,8 @@ Pfade sind relativ zu `tests/`.
 
 - **Test schlägt fehl:** keiner
 - **Ziel nicht erreicht oder nicht bestätigt:** NFR-07, NFR-09
-- **Langläufer ausstehend:** STR-07, NFR-05 (nur Arasan), NFR-10
+- **Langläufer ausstehend:** keiner
+- **Auswertung ausstehend:** NFR-10 (Schwächen aus den verlorenen Partien)
 - **Kein Test:** keine Anforderung
 
 ## Tests ohne eigene SPEC-ID

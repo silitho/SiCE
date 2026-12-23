@@ -22,10 +22,13 @@ Suche und Bewertung.
 - UCI-Engine für Oberflächen wie Arena oder Cute Chess
 - Chess960 (UCI-Option `UCI_Chess960`)
 - Polyglot-Eröffnungsbücher (`.bin`): erst Leitbuch, dann Hauptbuch, Auswahl zufällig nach Gewicht;
-  `makebook` erzeugt eigene Bücher aus PGN-Partien
+  `makebook` erzeugt eigene Bücher aus PGN-Partien, auf Wunsch nur aus den Zügen eines Spielers
+- Spielerstil aus PGN-Partien (`playerstyle`): Stilkennzahlen und die ähnlichsten Persönlichkeitsprofile
 - PGN-Kommentierung (`annotate`): Bewertung je Zug, Fehler mit besserer Fortsetzung, Zusammenfassung je Seite (mittlerer Verlust, `?` und `??`)
 - Puzzle-Export (`puzzles`): Trainingsaufgaben mit einem einzigen guten Zug aus eigenen Partien, als EPD
 - Endspieltraining in der Konsole (`new endgame KBNK`): zufällige gewonnene Stellungen, SiCE verteidigt
+- Stellung in Worten (`explain`): wer besser steht und warum, von der Königssicherheit bis zur schlechtesten Figur (Ausgabe auf Englisch)
+- Gestufte Tipps (`hint 1`, `hint 2`, `hint 3`): erst das Thema, dann die Figur, dann der Zug (Ausgabe auf Englisch)
 - Mattlöser (`go mate <n>`): Proof-Number-Suche, die das Matt gegen jede Verteidigung beweist oder zeigt, dass es in n Zügen keines gibt
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
@@ -36,15 +39,15 @@ Suche und Bewertung.
 - Weitere Rodent-Optionen: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, dazu `BookDepth`
 - Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien; `eval` zeigt die Bewertung je Term (siehe `help.md`)
 - Analyse-Schalter als UCI-Optionen: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
-- Begrenzte Spielstärke (`UCI_LimitStrength`, `UCI_Elo`) mit simulierter Bedenkzeit (`SimulateThinkingTime`) und auf Wunsch menschlichen Fehlern, in Zeitnot mehr davon (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
-- Adaptive Spielstärke während der Partie (`Adaptive Strength`: schwächer bei klarem Vorteil, stärker bei Nachteil)
+- Begrenzte Spielstärke (`UCI_LimitStrength`, `UCI_Elo`) mit menschlicher Bedenkzeit, kurz bei einfachen und länger bei schwierigen Zügen (`SimulateThinkingTime`), und auf Wunsch menschlichen Fehlern, in Zeitnot mehr davon (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
+- Adaptive Spielstärke während der Partie (`Adaptive Strength`: schwächer bei klarem Vorteil, stärker bei Nachteil) und von Partie zu Partie (`Adapt Between Games`: nach einem Sieg schwächer, nach einer Niederlage stärker)
 - Zugvielfalt bei voller Stärke (`Variety`: zufällige Wahl unter fast gleichwertigen Zügen)
 - Schwächung durch Auswahl unter mehreren Varianten (`Skill Level`)
 - Buch-Lernen (`BookLearning`): erfolgreiche Eröffnungen werden häufiger gespielt
 - Stellungslernen (`PositionLearning`): Stellungen, in denen SiCEs Bewertung abfiel, werden gespeichert und in späteren Partien gemieden
 - Armageddon-Modus (`Armageddon`: Remis zählt für Weiß oder Schwarz als Verlust)
 - Gegnerabhängiger Contempt (`UCI_Opponent`, `UCI_RatingAdv`)
-- Analysemodus ohne Buch und Contempt (`UCI_AnalyseMode`), Gewinn-, Remis- und Verlustquote in der Ausgabe (`UCI_ShowWDL`), kalibrierte Bewertung (`NormalizeEval`: +1.00 = 50 % Gewinnchance), Analyseoptionen `MultiPV_cp`, `FiftyMoveDistance` und `White Contempt`, Hinweis auf eine mögliche Festung (`Detect Fortress`)
+- Analysemodus ohne Buch und Contempt (`UCI_AnalyseMode`), Gewinn-, Remis- und Verlustquote in der Ausgabe (`UCI_ShowWDL`), kalibrierte Bewertung (`NormalizeEval`: +1.00 = 50 % Gewinnchance), Analyseoptionen `MultiPV_cp`, `FiftyMoveDistance` und `White Contempt`, Hinweis auf eine mögliche Festung (`Detect Fortress`), Varianten ohne Hin- und Herziehen in gewonnenen Stellungen (`Avoid Repetitions`)
 - Version, Autor, Lizenz und Projektseite für die GUI (`UCI_EngineAbout`)
 - Zeitmanagement mit Reserve für sehr kurze Bedenkzeiten (Bullet)
 - Large Pages für die Hashtabelle und NUMA-Bindung der Suchthreads auf großen Rechnern (`Large Pages`, `NumaPolicy`)
@@ -92,6 +95,19 @@ Für einen portablen Build wählt man das CPU-Ziel mit `-DSICE_ARCH=<Wert>`:
 
 Beispiel: `cmake -B build-generic -DCMAKE_BUILD_TYPE=Release -DSICE_ARCH=generic`.
 
+**Ein Programm für alle x86-64-Prozessoren** (Linux, und Windows mit MinGW-w64):
+
+```sh
+tools/universal-build.sh      # erzeugt build-universal/sice
+```
+
+Das Programm enthält die Engine zweimal, für `x86-64-avx2` und für `generic`, und wählt beim
+Start die passende. Beide sind so schnell wie die getrennt gebauten Programme und liefern
+dieselbe `bench`-Knotenzahl. `sice --cpu` zeigt, welche läuft; mit der Umgebungsvariable
+`SICE_CPU=generic` läuft die langsamere auch auf neuen Prozessoren. Nötig sind GCC ab Version 12
+und GNU binutils, für den Trainingslauf außerdem ein Rechner mit AVX2 (`PGO=0` baut ohne
+Training). Auf Macs mit Apple Silicon bringt dieser Build nichts.
+
 Release-Builds nutzen Link-Time-Optimierung, wo der Compiler sie unterstützt (etwa +4 % Knoten
 pro Sekunde auf Apple Silicon, gleiche `bench`-Knotenzahl). `-DSICE_LTO=OFF` schaltet sie ab;
 Sanitizer-Builds nutzen sie nie.
@@ -113,7 +129,7 @@ Schritte gehen auch einzeln mit `-DSICE_PGO=GENERATE`, `sice bench` und `-DSICE_
 (Profilordner `-DSICE_PGO_DIR`, Standard `<build>/pgo`). Der Gewinn hängt von Compiler und
 CPU ab; `bench` zeigt dieselben `Nodes` wie der normale Build. Gemessen: Apple Clang 21 auf
 einem iMac etwa +9 % Knoten pro Sekunde, GCC unter Linux etwa +1 % bis +6 %. Die Release-Pakete
-für Linux und macOS werden so gebaut, die Windows-Pakete sind normale Release-Builds.
+für Linux und macOS werden so gebaut, das Windows-Paket ohne Trainingslauf.
 
 ### Tuning-Build
 
@@ -180,6 +196,7 @@ SiCE/
   Alle `*.txt`-Dateien in `profiles/` erscheinen außerdem in der Auswahlliste `Personality`.
   Neben den Rodent-IV-Profilen gibt es mit `antihuman.txt` ein eigenes Profil von SiCE für
   Partien gegen Menschen (offene, taktische Stellungen, wenig frühe Abtausche und Remisen).
+  `endgame.txt` sucht Abtausch und Vereinfachung, `swindler.txt` spekulative Verwicklungen.
 - **Bücher:** `MainBookFile` und `GuideBookFile` werden wie angegeben gesucht, dann in `books/` und
   neben dem Programm. Mit `OwnBook` = true werden sie benutzt.
 - **Endspieltabellen:** Die Syzygy-Dateien (`*.rtbw`, `*.rtbz`) in einen beliebigen Ordner legen und
@@ -202,7 +219,7 @@ Die Datei `sice` als UCI-Engine in der Schach-Oberfläche eintragen. Ohne Argume
 gestartet wartet SiCE still auf eine Eingabe: `uci` startet das UCI-Protokoll, `xboard` das
 XBoard-Protokoll (WinBoard, XBoard), jeder
 andere Befehl (z. B. `new`) den Kommandozeilenmodus zum Spielen ohne GUI, mit Zügen in SAN
-oder UCI, Zugvorschlag (`hint`), Drohung des Gegners (`threat`), Buchzüge der Stellung (`book`),
+oder UCI, Zugvorschlag (`hint`, gestuft mit `hint 1` bis `hint 3`), Drohung des Gegners (`threat`), Buchzüge der Stellung (`book`), Stellung in Worten (`explain`),
 Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`), Endspieltraining (`new endgame KRK`), einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
 Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
 speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
@@ -237,7 +254,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `perft <Tiefe> [FEN]`, `divide <Tiefe> [FEN]` | Prüfung des Zuggenerators. |
 | `eval [FEN]` | Statische Bewertung je Term (ohne FEN: Startstellung). |
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |
-| `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis. |
+| `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player Name]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis; mit `player` nur aus den Zügen dieses Spielers. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | PGN-Partien kommentieren: Bewertung je Zug, Fehler mit `?`/`??` und besserer Fortsetzung, Zusammenfassung je Seite am Ende. |
 | `puzzles <pgn> <out> [time ms] [margin cp]` | Trainingsaufgaben aus PGN-Partien als EPD mit `bm`: Wendepunkte, an denen ein Zug klar besser ist als alle anderen. |
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Trainingsdaten für den Tuner aus Selbstspielpartien (EPD mit Ergebnis und Suchbewertung). `threads` spielt mehrere Partien gleichzeitig; Endspiele werden nach Syzygy oder den eingebauten Bitbases gewertet. |
@@ -245,6 +262,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |
 | `montecarlo [games n] [depth n] [seed n]` | Monte-Carlo-Analyse: viele schnelle Selbstspielpartien ab der aktuellen Stellung mit Gewinn-, Remis- und Verlustquote und den häufigsten Fortsetzungen. |
 | `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) und Aggressivitätswerte nach dem EAS-Tool (Opfersiege, frühe Opfer, Kurzsiege, unnötige Remis, Länge der Gewinnpartien) neben den Standardwerten. |
+| `playerstyle <pgn> <Spieler> [positions n] [depth n]` | Spielerstil aus PGN-Partien: Stilkennzahlen neben denen der Gegner und die Persönlichkeitsprofile, die am häufigsten dieselben Züge wählen. |
 
 Die Optionen werden von links nach rechts ausgeführt, danach läuft der Befehl und SiCE beendet
 sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche kann sie also als
@@ -284,7 +302,7 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 | Playing strength and style | Spielstärke und Stil: `UCI_Elo`, `Skill Level`, menschliche Fehler, `Contempt`, `Dynamism`, `Variety` und weitere |
 | Opponent, opening book, position learning | Angaben zum Gegner, Buchdateien und Buchauswahl, Lerndateien |
 | Endgame tablebases, online services | `SyzygyPath` und Abfrage, eingebaute Bitbases, Online-Abfragen (nur mit `SICE_ONLINE`) |
-| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, Chess960, Ausgabeformat, Protokolldatei |
+| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, `Avoid Repetitions`, Chess960, Ausgabeformat, Protokolldatei |
 | Search | Reduktionen, Null Move, Monte-Carlo-Baumsuche |
 | Evaluation parameters | Figurenwerte, Gewichte und Bauernterme mit den Namen aus Rodent IV |
 | For developers | interne Bewertungswerte und Suchkonstanten für das Tuning |
@@ -301,10 +319,10 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 ## Automatische Builds
 
 Der GitHub-Actions-Workflow `.github/workflows/ci.yml` wird von Hand gestartet. Er baut SiCE für Linux
-(`x86-64-avx2` und `generic`), macOS (`apple-silicon`) und Windows (`x86-64-avx2`), führt
+und Windows (je ein Programm für alle x86-64-Prozessoren) und für macOS (`apple-silicon`), führt
 `perft 5` und `bench` aus und prüft, dass die Bench-Signatur auf allen Plattformen gleich ist.
 Jeder Build bleibt als Download erhalten (Programm, Profile und Dokumentation). Bei einem Tag
-`v*` werden die vier Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
+`v*` werden die drei Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
 Der Workflow startet nie von selbst, auch nicht bei Push, Pull Request oder Tag. Gestartet wird er
@@ -312,7 +330,7 @@ auf GitHub unter *Actions*, *SiCE CI*, *Run workflow*; der Schalter `run_all_tes
 Performance-Tests und Langläufer mit. Für ein Release wählst du dort statt eines Branches das Tag `v*`.
 Seine Stufen:
 
-1. **Build** auf den vier Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
+1. **Build** auf den drei Plattformen, jeweils mit Prüfung `perft 5` (4.865.609 Knoten) und `bench`.
 2. **Signatur:** Die `bench`-Knotenzahl muss auf allen Plattformen gleich sein.
 3. **Funktionstests** auf Linux und macOS: Perft, UCI, Suche, Bewertung, Buch, Syzygy,
    Kommandozeile, Profile und Zeitsteuerung.

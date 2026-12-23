@@ -64,6 +64,7 @@ struct SearchSettings {
     bool swindle = false;        // Swindle (FR-113): in TB draws and losses search without TB below the root
     bool analyseMode = false;    // UCI_AnalyseMode: Swindle stays off in analysis
     bool detectFortress = false;  // Detect Fortress (FR-172): hint in analysis, the search stays the same
+    bool avoidRepetitions = false;  // Avoid Repetitions (FR-180): in analysis the winning side makes progress
     bool showWdl = false;  // UCI_ShowWDL (FR-54)
     bool normalizeEval = false;  // NormalizeEval (FR-117): +1.00 = 50 % win chance in the output
     bool printPv = true;   // PrintPv (Rodent, FR-56): info lines with the PV
@@ -165,6 +166,12 @@ class Worker {
     void reportXboard(int depth, int alpha, int beta, int onlyIdx);
     bool fortressWanted() const;
     void checkFortress(int depth);
+    // Avoid Repetitions (FR-180, SPEC EXT-89)
+    void chooseProgressSide();
+    bool returnsToEarlierSetup(int ply);
+    static Key progressKey(int side) { return side < 0 ? 0 : side == 0 ? 0x6A09E667F3BCC908ULL : 0xBB67AE8584CAA73BULL; }
+    // The scores depend on the option, so these searches have hash entries of their own.
+    Key ttKey() const { return pos_.key() ^ progressKey(progressSide_); }
     void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
 
     SearchManager& mgr_;
@@ -185,6 +192,12 @@ class Worker {
     std::unique_ptr<ContinuationHistory> contHist_;
     CounterMoveTable counterMoves_;
     CaptureHistory captureHistory_;
+    // FR-158: low-ply history, reduction of the move being searched at ply (0 = not reduced)
+    LowPlyHistoryTable lowPlyHistory_;
+    static constexpr int HINDSIGHT_REDUCTION = 3;  // plies: from this reduction on the depth may grow
+    static constexpr int HINDSIGHT_MARGIN = 60;    // cp: evaluation change that costs one ply
+    int reduction_[MAX_PLY + 4] = {};
+    void rewardQuiet(Move m, int ply, int bonus);
     // FR-15: correction history by side to move and pawn structure, in 1/256 centipawns.
     static constexpr int CORR_SIZE = 16384, CORR_GRAIN = 256, CORR_MAX = 64 * CORR_GRAIN;
     std::unique_ptr<int[]> corrHist_;
@@ -212,6 +225,12 @@ class Worker {
     std::vector<int> fortressScores_;
     int fortressFrom_ = 1;
     int fortressHint_ = VALUE_NONE;
+    // Avoid Repetitions (FR-180): the winning side (0 White, 1 Black, -1 = option not active), whether
+    // it was given up in this search, and the setup of that side's pieces at each ply of the path
+    int progressSide_ = -1;
+    bool progressGivenUp_ = false;
+    std::uint64_t setupKey_[MAX_PLY + 4];
+    bool setupInCheck_[MAX_PLY + 4];
 };
 
 class SearchManager {
@@ -248,6 +267,8 @@ class SearchManager {
     bool xboard() const { return xboard_; }
     bool xboardPost() const { return xboardPost_; }
     const std::vector<RootMove>& lastRootMoves() const { return lastRootMoves_; }
+    // The move played by the last search. With Skill Level or human errors not always the best one.
+    Move lastBestMove() const { return lastBestMove_; }
     // Syzygy result at the root (-2..2) of the running search, or NO_TB.
     static constexpr int NO_TB = 99;
     int rootTbWdl() const { return rootTbWdl_; }
@@ -297,10 +318,20 @@ class SearchManager {
     bool xboardPost_ = true;
     bool consoleStyle_ = false;
     std::vector<RootMove> lastRootMoves_;
+    Move lastBestMove_{Move::NO_MOVE};
     int tauntPrev_ = 1 << 30;  // TAUNT_NO_PREVIOUS; score of the previous search in this game (Taunting, FR-82)
     int rootTbWdl_ = NO_TB;
     bool swindleActive_ = false;  // FR-113: no tablebases or bitbases below the root in this search
     int lastDepth_ = 0;
+
+    // Simulated thinking time by difficulty (FR-168, SPEC EXT-11)
+    bool obviousRecapture(Move best) const;
+    TimePoint simulatedTime(const Position& pos, Move best) const;
+    double swing_ = 0;    // changes of the best move, an older iteration counts half as much
+    int secondGap_ = -1;  // best minus second line in cp after the last iteration, -1 = unknown
+    int iterations_ = 0;  // completed iterations
+    const Position* rootPos_ = nullptr;  // only during run()
+    bool stopRequested_ = false;  // stop() was called, guarded by mtx_
 
     // Iteration statistics for the soft time limit
     Move lastBest_{Move::NO_MOVE};

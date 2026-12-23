@@ -136,6 +136,8 @@ class Position {
 
     // Moves played since the last setFen (game history for "undo").
     const std::vector<Move>& history() const { return history_; }
+    // m captures on the square where the opponent has just captured.
+    bool isRecapture(Move m) const;
     // Keys of the positions before each of these moves, oldest first.
     const std::vector<Key>& earlierKeys() const { return keys_; }
 

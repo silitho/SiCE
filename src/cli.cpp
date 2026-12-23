@@ -6,6 +6,8 @@
 
 #include "bitbase.h"
 #include "endgame.h"
+#include "explain.h"
+#include "hint.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -80,6 +82,20 @@ int trainMargin = 100;     // loss in cp that counts as a mistake
 bool trainPending = false; // a mistake was reported: "undo" or "continue"
 std::string autosave;      // FR-142: every finished game is appended to this PGN file
 bool autosaved = false;    // the current game was already written by autosave
+
+// FR-175: the last hint, so that "hint 1", "hint 2" and "hint 3" speak about the same move.
+struct Hint {
+    Move move = Move(Move::NO_MOVE);
+    std::vector<Move> pv;
+    int score = 0;
+    std::string line;  // the full answer
+    // Valid for this position and level only.
+    std::string fen;
+    std::vector<Key> earlier;
+    int levelDepth = 0;
+    TimePoint levelMs = 0;
+};
+Hint hint;
 }  // namespace console
 
 static void showHelp() {
@@ -105,7 +121,8 @@ static void showHelp() {
         "  unicode on|off       Unicode chess symbols",
         "  profile <file>       load a Rodent personality profile",
         "  force                SiCE does not move automatically (enter both sides)",
-        "  hint                 SiCE suggests a move for the side to move",
+        "  hint [1|2|3]         SiCE suggests a move for the side to move; 1 names only the theme,",
+        "                       2 the piece, 3 the move",
         "  book                 book moves of this position with weight and share",
         "  threat               what the opponent would play if it were their turn",
         "  why [<move>]         why the best move is better than <move> (default: the last move)",
@@ -114,13 +131,16 @@ static void showHelp() {
         "  annotate <pgn> <out> [time ms] [margin cp]   comment the games of a PGN file",
         "  puzzles <pgn> <out> [time ms] [margin cp]    training positions from the games as EPD",
         "  eval                 evaluation of the current position",
+        "  explain              the current position in words: who is better and why",
         "  perft <d> | divide <d> | bench [d]   tools",
         "  speedtest [seconds]  nodes per second with 1 thread and with all threads (Threads)",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
-        "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both]   Polyglot book from PGN",
+        "  makebook <pgn> <bin> [plies n] [min n] [side white|black|both] [player name]",
+        "                       Polyglot book from PGN games, on request only the moves of one player",
         "  datagen <out> <games> [depth n] [random n] [seed n] [threads n]   training data for the tuner",
         "  checkprofile <file>  check a personality profile without loading it",
         "  fingerprint <profile> [games n] [depth n]   style numbers of a profile from self-play",
+        "  playerstyle <pgn> <player> [positions n] [depth n]   style of a player and similar profiles",
         "  montecarlo [games n] [depth n]   self-play games from this position: win/draw/loss",
         "  uci                  switch to the UCI protocol",
         "  help                 this list",
@@ -295,6 +315,68 @@ void Engine::cmdThreat() {
     out::line(text);
 }
 
+// FR-112: "hint" suggests a move for the side to move (book, else a search at the current level)
+// without playing it. FR-175: "hint 1" names only its theme, "hint 2" the piece and "hint 3" the
+// move. The stages share one search; "hint" alone always searches again.
+void Engine::cmdHint(const std::vector<std::string>& tok) {
+    const bool staged = tok.size() == 2 && (tok[1] == "1" || tok[1] == "2" || tok[1] == "3");
+    if (tok.size() > 1 && !staged) {
+        out::line("Usage: hint | hint 1 (theme) | hint 2 (piece) | hint 3 (move)");
+        return;
+    }
+    if (!pos_.hasLegalMove()) {
+        out::line(gameResult(pos_));
+        return;
+    }
+    console::Hint& h = console::hint;
+    const bool known = h.move != Move::NO_MOVE && h.fen == pos_.fen() && h.earlier == pos_.earlierKeys() &&
+                       h.levelDepth == console::levelDepth && h.levelMs == console::levelMs;
+    if (!staged || !known) {
+        h = console::Hint();
+        Move best = bookMove();
+        if (best != Move::NO_MOVE) {
+            h.line = "Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ", book)";
+        } else {
+            SearchLimits lim;
+            if (console::levelDepth > 0) lim.depth = console::levelDepth;
+            else lim.movetime = console::levelMs;
+            SearchSettings hs = currentSettings();
+            hs.knowledge = 100;  // no human errors in a hint (FR-121)
+            hs.moveError = 0;
+            hs.blunderError = 0;
+            search_.setSilent(true);
+            search_.start(pos_, lim, hs, [&best](Move b, Move) { best = b; });
+            search_.wait();
+            search_.setSilent(false);
+            if (best == Move::NO_MOVE) return;
+            h.line = "Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")";
+            const auto& rms = search_.lastRootMoves();
+            if (!rms.empty() && rms[0].move == best) {
+                const RootMove& rm = rms[0];
+                h.pv = rm.pv;
+                h.score = std::abs(rm.score) < VALUE_TB_WIN_IN_MAX_PLY ? rm.score - rm.varietyBonus : rm.score;
+                h.line += ", score " + formatScore(h.score);
+                if (std::abs(h.score) < VALUE_MATE_IN_MAX_PLY)
+                    h.line += ", depth " + std::to_string(search_.lastDepth());
+            }
+        }
+        h.move = best;
+        h.fen = pos_.fen();
+        h.earlier = pos_.earlierKeys();
+        h.levelDepth = console::levelDepth;
+        h.levelMs = console::levelMs;
+    }
+    if (!staged || tok[1] == "3") {
+        out::line(h.line);
+    } else if (tok[1] == "1") {
+        out::line("Theme: " + hintTheme(pos_, h.move, h.pv, h.score));
+    } else {
+        static const char* const names[6] = {"pawn", "knight", "bishop", "rook", "queen", "king"};
+        out::line(std::string("Piece: ") + names[static_cast<int>(pos_.movedPiece(h.move))] + " on " +
+                  static_cast<std::string>(h.move.from()));
+    }
+}
+
 // FR-164: "book" lists the moves of both opening books for the current position with weight and
 // share, heaviest first. It also works while SiCE itself plays without a book.
 void Engine::cmdBook() const {
@@ -319,6 +401,21 @@ void Engine::cmdBook() const {
     }
     const std::string off = bookOffReason();
     if (!off.empty()) out::line("SiCE does not use the book here: " + off);
+}
+
+// FR-174: "explain" describes the position in short sentences made from the evaluation terms. It does
+// not search, so tactics are not seen.
+void Engine::cmdExplain(const std::vector<std::string>& tok) {
+    if (tok.size() > 1) {
+        out::line(std::string(uciMode_ ? "info string error: " : "") + "Usage: explain (for a single move: why <move>)");
+        return;
+    }
+    const std::string over = gameResult(pos_);
+    if (!over.empty()) {
+        out::line(over);
+        return;
+    }
+    for (const std::string& l : explainPosition(pos_, traceEval())) out::line(l);
 }
 
 // FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has
@@ -399,12 +496,24 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         startAnalysis();
         return true;
     }
+    // FR-175: these change the book or the search, so the next staged hint searches again.
+    if (cmd == "setoption" || cmd == "profile" || cmd == "new") console::hint = console::Hint();
     // FR-142: append a finished game once to the autosave file.
     auto autoSave = [&] {
         if (console::autosave.empty() || console::autosaved) return;
         console::autosaved = saveGame(console::autosave, console::engineColor, console::force);
     };
-        auto engineMove = [&]() {
+    // FR-181: a finished game against the player changes the strength of the next one. Games with
+    // odds, endgame training and games entered by hand (force) do not count.
+    auto countResult = [&](int result) {
+        if (!console::force && !console::endgame && !console::oddsContempt) countGame(result);
+    };
+    auto countBoardResult = [&] {
+        const std::string res = pgnResult(pos_);
+        if (res == "1/2-1/2") countResult(0);
+        else if (res != "*") countResult((res == "1-0") == (console::engineColor == Color::WHITE) ? 1 : -1);
+    };
+    auto engineMove = [&]() {
         const std::string over = gameResult(pos_);
         if (!over.empty()) {
             out::line(over);
@@ -433,6 +542,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!console::endgame && wantsResign()) {
             out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
                                                         : "SiCE resigns. Result: 1-0 (Black resigns)");
+            countResult(-1);
             return;
         }
         out::line("SiCE plays: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")");
@@ -442,6 +552,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!res.empty()) {
             out::line(res);
             autoSave();
+            countBoardResult();
         } else if (wantsDrawOffer()) {
             drawOffered_ = true;
             out::line("SiCE offers a draw (type draw to accept)");
@@ -450,8 +561,10 @@ bool Engine::consoleCommand(const std::string& rawLine) {
 
     if (cmd == "draw") {
         // FR-141: the player offers (or accepts) a draw.
-        if (drawOffered_ || acceptsDraw()) out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
-        else out::line("SiCE declines the draw");
+        if (drawOffered_ || acceptsDraw()) {
+            out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
+            countResult(0);
+        } else out::line("SiCE declines the draw");
         drawOffered_ = false;
         return true;
     }
@@ -609,40 +722,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         console::force = true;
         out::line("Force mode: enter the moves of both sides");
     } else if (cmd == "hint") {
-        // FR-112: a move suggestion for the side to move (book, else a search at the current
-        // level); the move is not played.
-        const std::string over = gameResult(pos_);
-        if (!over.empty() && !pos_.hasLegalMove()) {
-            out::line(over);
-            return true;
-        }
-        Move best = bookMove();
-        if (best != Move::NO_MOVE) {
-            out::line("Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ", book)");
-            return true;
-        }
-        SearchLimits lim;
-        if (console::levelDepth > 0) lim.depth = console::levelDepth;
-        else lim.movetime = console::levelMs;
-        SearchSettings hs = currentSettings();
-        hs.knowledge = 100;  // no human errors in a hint (FR-121)
-        hs.moveError = 0;
-        hs.blunderError = 0;
-        search_.setSilent(true);
-        search_.start(pos_, lim, hs, [&best](Move b, Move) { best = b; });
-        search_.wait();
-        search_.setSilent(false);
-        if (best == Move::NO_MOVE) return true;
-        const auto& rms = search_.lastRootMoves();
-        std::string line2 = "Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")";
-        if (!rms.empty() && rms[0].move == best)
-        {
-            const int v = std::abs(rms[0].score) < VALUE_TB_WIN_IN_MAX_PLY ? rms[0].score - rms[0].varietyBonus
-                                                                             : rms[0].score;
-            line2 += ", score " + formatScore(v);
-            if (std::abs(v) < VALUE_MATE_IN_MAX_PLY) line2 += ", depth " + std::to_string(search_.lastDepth());
-        }
-        out::line(line2);
+        cmdHint(tok);
     } else if (cmd == "book") {
         if (tok.size() > 1) out::line("Usage: book (set the file with: setoption name MainBookFile value <file>)");
         else cmdBook();
@@ -660,6 +740,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         cmdPuzzles(tok);
     } else if (cmd == "help") showHelp();
     else if (cmd == "eval") cmdEval();
+    else if (cmd == "explain") cmdExplain(tok);
     else if (cmd == "perft") cmdPerft(tok, false);
     else if (cmd == "divide") cmdPerft(tok, true);
     else if (cmd == "bench") cmdBench(tok.size() > 1 ? std::atoi(tok[1].c_str()) : 13);
@@ -670,6 +751,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     else if (cmd == "tune") cmdTune();
     else if (cmd == "checkprofile") cmdCheckProfile(tok);
     else if (cmd == "fingerprint") cmdFingerprint(tok);
+    else if (cmd == "playerstyle") cmdPlayerStyle(tok);
     else if (cmd == "montecarlo") cmdMonteCarlo(tok);
     else if (cmd == "setoption") cmdSetOption(line);
     else {
@@ -694,6 +776,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!res.empty()) {
             out::line(res);
             autoSave();
+            countBoardResult();
         } else if (console::training && lossCp >= console::trainMargin) {
             char buf[32];
             std::snprintf(buf, sizeof(buf), "%.2f", lossCp / 100.0);

@@ -19,6 +19,9 @@
 
 namespace sice {
 
+// Result of a console game in PGN form ("1-0", "0-1", "1/2-1/2" or "*"), src/pgngame.cpp.
+std::string pgnResult(const Position& pos);
+
 class Engine {
    public:
     Engine();
@@ -48,7 +51,9 @@ class Engine {
     // Shared commands (UCI and console mode)
     void cmdPerft(const std::vector<std::string>& tok, bool divide);
     void cmdPrint(bool flipped, bool unicode);
+    EvalTrace traceEval();  // full evaluation of pos_ by term, SiCE playing the side to move
     void cmdEval();
+    void cmdExplain(const std::vector<std::string>& tok);  // FR-174: the position in words
     void cmdBench(int depth);
     int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments
     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.
@@ -60,10 +65,12 @@ class Engine {
     void cmdTune();  // FR-109: tunable search constants for SPSA
     int cmdCheckProfile(const std::vector<std::string>& tok);
     int cmdFingerprint(const std::vector<std::string>& tok);  // FR-131: style fingerprint
+    int cmdPlayerStyle(const std::vector<std::string>& tok);  // FR-176: 0 ok, 1 failed, 2 bad arguments
     int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
     void newEndgame(const std::string& material);  // FR-163: console "new endgame"
+    void cmdHint(const std::vector<std::string>& tok);  // FR-112, FR-175: console "hint [1|2|3]"
     void cmdThreat();  // FR-171: the opponent's best move after a null move
     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
     bool saveGame(const std::string& file, Color engineColor, bool force);
@@ -135,7 +142,7 @@ class Engine {
     // (Rodent IV formulas); otherwise NpsLimit and EvalBlur come from their options.
     struct Strength {
         bool limited = false;
-        int baseElo = 2800;    // UCI_Elo plus the Adaptive Strength offset, before the scatter
+        int baseElo = 2800;    // UCI_Elo plus both adaptive offsets, before the scatter
         int elo = 2800;        // Elo after the random scatter of +-25, within 800 to 2800
         std::int64_t nps = 0;  // 0 = no limit
         int blur = 0;
@@ -155,6 +162,24 @@ class Engine {
     bool lastWasGameSearch_ = false;  // last search played a move in a game (not analysis)
     int lastSearchSide_ = 0;          // side to move of that search (0 white, 1 black)
     void adaptStrength();
+
+    // FR-181 Adapt Between Games (SPEC EXT-90), src/gamelevel.cpp: Elo offset to UCI_Elo from the
+    // results of earlier games, kept in StrengthFile. A result changes the next game, not this one.
+    int levelOffset_ = 0;
+    int levelGames_ = 0;        // games counted in the file
+    bool levelCounted_ = false; // the result of this game is already in the file
+    int levelMoves_ = 0;        // SiCE's own moves in this game
+    int levelSide_ = -1;        // UCI: side SiCE plays (0 white, 1 black), -2 if it played both
+    int levelMoveNo_ = 0;       // UCI: move number of the last counted own move
+    bool levelPonder_ = false;  // UCI: the last search ponders and its move was not played
+    int levelVerdict_ = 0;      // UCI: result as far as the last own search shows it (1 won, -1 lost)
+    Position levelRoot_;        // UCI: root of the last own game search
+    bool levelActive() const;
+    void loadLevel();           // reads StrengthFile for this game
+    void countGame(int result); // from SiCE's view: 1 won, 0 drawn, -1 lost
+    void noteUciMove(bool ponder);  // before an own game move under UCI
+    void noteUciSearch();           // judges the finished own game search
+    void finishUciGame();           // UCI does not tell the result: it follows from the last search
 
     // Opening books (ME-16): GuideBookFile first, then MainBookFile (alias BookFile).
     PolyglotBook guideBook_, mainBook_;

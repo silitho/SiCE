@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "book.h"
+#include "pgnplayer.h"
 
 namespace sice {
 
@@ -57,6 +58,7 @@ class BookVisitor : public chess::pgn::Visitor {
     void startPgn() override {
         fen_.clear();
         result_.clear();
+        plays_[0] = plays_[1] = s_.player.empty();
         variant960_ = false;
         moves_.clear();
         skip_ = false;
@@ -64,6 +66,8 @@ class BookVisitor : public chess::pgn::Visitor {
     void header(std::string_view key, std::string_view value) override {
         if (key == "FEN") fen_ = std::string(value);
         else if (key == "Result") result_ = std::string(value);
+        else if (key == "White" && !s_.player.empty()) plays_[0] = playerMatches(s_.player, std::string(value));
+        else if (key == "Black" && !s_.player.empty()) plays_[1] = playerMatches(s_.player, std::string(value));
         else if (key == "Variant") {
             std::string v(value);
             for (char& c : v) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -72,6 +76,10 @@ class BookVisitor : public chess::pgn::Visitor {
     }
     void startMoves() override {
         ++report.games;
+        if (!plays_[0] && !plays_[1]) {
+            skip_ = true;
+            skipPgn(true);
+        }
         if (variant960_ || (result_ != "1-0" && result_ != "0-1" && result_ != "1/2-1/2")) {
             skip_ = true;
             skipPgn(true);
@@ -100,7 +108,7 @@ class BookVisitor : public chess::pgn::Visitor {
                 break;
             }
             const bool white = pos.sideToMove() == Color::WHITE;
-            if (s_.side == 0 || (s_.side == 1) == white) {
+            if (plays_[white ? 0 : 1] && (s_.side == 0 || (s_.side == 1) == white)) {
                 Stats& st = table_[EntryKey{pos.polyglotKey(), encode(m)}];
                 ++st.games;
                 st.score += static_cast<std::uint32_t>(white ? whiteScore : 2 - whiteScore);
@@ -117,6 +125,7 @@ class BookVisitor : public chess::pgn::Visitor {
     std::string fen_, result_;
     bool variant960_ = false;
     bool skip_ = false;
+    bool plays_[2] = {true, true};  // White, Black: the moves of this side count
     std::vector<std::string> moves_;
 };
 
@@ -135,7 +144,7 @@ bool makePolyglotBook(const std::string& pgnFile, const std::string& binFile, co
     parser.readGames(vis);
     report = vis.report;
     if (report.used == 0) {
-        error = "no usable game in " + pgnFile;
+        error = "no usable game " + (s.player.empty() ? "" : "of " + s.player + " ") + "in " + pgnFile;
         return false;
     }
 
