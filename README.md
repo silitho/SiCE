@@ -26,7 +26,7 @@ own search and evaluation.
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games, on request only from the moves of one player
 - Playing style of a player from PGN games (`playerstyle`): style numbers and the most similar personality profiles
-- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`)
+- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`), estimated performance of a player from 10 games on
 - Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Endgame training in console mode (`new endgame KBNK`): random won positions, SiCE defends
 - Position in words (`explain`): who is better and why, from king safety to the worst piece
@@ -254,7 +254,7 @@ sice [options] [command [arguments]]
 | `eval [FEN]` | Static evaluation by term (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player name]` | Build a Polyglot book from PGN games, weighted by result; with `player` only from the moves of that player. |
-| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end. |
+| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end, estimated performance (Elo) of players with at least 10 games. |
 | `puzzles <pgn> <out> [time ms] [margin cp]` | Training positions from PGN games as EPD with `bm`: turning points where one move is clearly better than all others. |
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Self-play training data for the tuner (EPD with result and search score). `threads` plays several games at the same time; endgames are scored by Syzygy or the built-in bitbases. |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
