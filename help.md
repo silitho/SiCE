@@ -231,6 +231,20 @@ game needs at least one tag such as `[Event "?"]`; games without tags are not re
 For the average loss, evaluations count as at most ±10 pawns, mates included, so one missed
 mate does not decide the whole figure. The figure depends on `time`: compare only games
 annotated with the same setting.
+
+If the file holds at least 10 games of the same player (same name in `White` or `Black`), SiCE
+also estimates that player's performance from all these games together, e.g.
+`info string annotate: player Miller games 12 avg loss 45 cp, performance about 1750 Elo (+-270)`:
+
+- The scale is that of Lichess ratings in blitz and rapid games. The estimate is calibrated with
+  games of human players from 800 to 2400; outside this range SiCE says `below 800 Elo` or
+  `above 2400 Elo`. It is not meant for games of engines.
+- It is rough: about two out of three players are within the range in brackets (±270 for 10 to 19
+  games, ±230 from 20 games on). `time` hardly matters from 50 ms on; much shorter times give
+  figures that are too low. A single game says far too little, so there is no figure for it.
+- Games from a set-up position, Chess960 games and games of fewer than 20 half-moves do not count,
+  and there is no estimate while SiCE's playing strength is reduced.
+
 SiCE reports `info string annotate: game <n> plies <n> marked <n>` and the summary for every game and finally
 `info string annotate: wrote <out> games <n> marked <n> time <ms> ms`. An existing file is
 overwritten.
@@ -506,7 +520,9 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   `info string` line, depending on its score, the change since its last move (a big jump reads
   as a blunder) and whether it captures. Pure entertainment, it does not change the play.
 - **Repetitions:** the search recognises early when a single move can repeat a position, so a
-  forced repetition is scored as a draw a few plies sooner.
+  forced repetition is scored as a draw a few plies sooner. A position that occurred only once
+  earlier in the game does not count as a draw yet, because the opponent can still deviate; the
+  third occurrence does.
 - **`Variety`** (0–100 cp, default 0): each root move gets a random bonus of up to `Variety` cp
   for the search, so SiCE varies its play among nearly equal moves, also after the book. Moves
   that lose material are not chosen; the shown score excludes the bonus. Reproducible with
@@ -1363,7 +1379,7 @@ result, with `Use MCTS`, or in XBoard mode.
 
 **`Avoid Repetitions`** (default false) makes the lines in won positions easier to read. It works
 only in analysis (`go infinite`, `UCI_AnalyseMode`, the console command `analyze` and XBoard's
-`analyze`). SiCE always counts a repeated position as a draw, but the winning side can still move
+`analyze`). SiCE counts a position repeated within a line as a draw anyway, but the winning side can still move
 to and fro while the opponent makes waiting moves. With this option, as soon as one side is at
 least 1.5 pawns ahead, a move that brings all pieces of that side back to an earlier setup of the
 line counts as a draw as well, so SiCE looks for a line that makes progress. Captures and pawn
