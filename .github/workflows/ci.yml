@@ -68,7 +68,7 @@ jobs:
             arch: universal
             exe: sice
           - name: macos-apple-silicon
-            os: macos-latest
+            os: macos-26  # the label macos-latest has the same image, but often no free computer
             arch: apple-silicon
             exe: sice
           - name: windows-x86-64
@@ -116,7 +116,12 @@ jobs:
       # The node counts are the same as without PGO; only the speed differs.
       - name: Build with PGO
         if: runner.os == 'macOS'
-        run: JOBS=4 sh tools/pgo-build.sh build -DSICE_ARCH=${{ matrix.arch }}
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '13.0'  # otherwise the program needs the macOS of the runner
+        run: |
+          JOBS=4 sh tools/pgo-build.sh build -DSICE_ARCH=${{ matrix.arch }}
+          vtool -show-build build/sice | tee minos.txt
+          grep -q 'minos 13.0' minos.txt
 
       - name: Build tuner (optional, macOS only)
         if: runner.os == 'macOS'
@@ -243,7 +248,7 @@ jobs:
         # with bench and perft; the functional tests follow on main, at night and for releases.
         include: ${{ fromJSON(github.event_name == 'pull_request'
           && '[{"os":"ubuntu-latest","build":"linux-x86-64"}]'
-          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-apple-silicon"}]') }}
+          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-26","build":"macos-apple-silicon"}]') }}
 
     steps:
       - name: Checkout repository
