@@ -16,5 +16,5 @@ T
 h="$(term "$(sice eval "8/8/8/4k3/8/8/8/3QK3 w - - 0 1")" "Mating help")"
 ok "KQK: Mating help $h > 200" test "$h" -gt 200
 eq "KQK mirrored" "$(term "$(sice eval "3qk3/8/8/8/4K3/8/8/8 b - - 0 1")" "Mating help")" "-$h"
-skip "effect on playing strength: SPEC asks for 300 games"
+skip "effect on playing strength, 300 games: validation/selfplay/selfplay.py EXT-36"
 finish

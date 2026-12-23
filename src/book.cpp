@@ -107,10 +107,19 @@ std::vector<PolyglotBook::Entry> PolyglotBook::probe(const Position& pos) const 
     return result;
 }
 
-Move chooseBookMove(const std::vector<PolyglotBook::Entry>& entries, int filterPercent, bool bestMove,
-                    std::uint64_t seed) {
+long long totalWeight(const std::vector<PolyglotBook::Entry>& entries) {
     long long total = 0;
     for (const auto& e : entries) total += e.weight;
+    return total;
+}
+
+int weightPercent(int weight, long long total) {
+    return total > 0 ? static_cast<int>((weight * 100LL + total / 2) / total) : 0;
+}
+
+Move chooseBookMove(const std::vector<PolyglotBook::Entry>& entries, int filterPercent, bool bestMove,
+                    std::uint64_t seed) {
+    const long long total = totalWeight(entries);
     std::vector<PolyglotBook::Entry> kept;
     for (const auto& e : entries)
         if (static_cast<long long>(e.weight) * 100 >= total * filterPercent && (e.weight > 0 || total == 0))

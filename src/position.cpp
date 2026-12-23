@@ -184,6 +184,13 @@ void Position::pstMove(Move m) {
     }
 }
 
+bool Position::repeatsWithin(int plies) const {
+    const int n = static_cast<int>(keys_.size());
+    for (int i = 2; i <= plies && i <= n; i += 2)
+        if (keys_[n - i] == board_.hash()) return true;
+    return false;
+}
+
 // --- Upcoming repetition detection with cuckoo tables (FR-16) ---------------------------------
 // Every reversible move of a non-pawn piece between two squares s1 < s2 has a key
 // piece(s1) ^ piece(s2) ^ side. These 3668 keys are stored in two cuckoo tables, so that the
@@ -421,6 +428,14 @@ void Position::legalQuietChecks(Movelist& moves) const {
 }
 
 std::string Position::fen() const { return board_.getFen(true); }
+
+bool Position::isRecapture(Move m) const {
+    if (history_.empty() || !isCapture(m) || history_.back().to() != m.to()) return false;
+    Position before = *this;
+    const Move last = history_.back();
+    before.unmakeMove(last);
+    return before.isCapture(last);
+}
 
 bool Position::isLegal(Move m) const {
     if (m == Move::NO_MOVE || m == Move::NULL_MOVE) return false;

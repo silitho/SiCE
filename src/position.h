@@ -123,8 +123,14 @@ class Position {
         pfnStack_.pop_back();
     }
 
-    // Draw detection used by the search: one earlier occurrence counts as repetition.
+    // True if the position occurred at least `count` times before (2 = threefold repetition).
     bool isRepetition(int count = 1) const { return board_.isRepetition(count); }
+    // Draw detection of the search, `ply` plies below its root (SPEC DRW-01): one earlier
+    // occurrence in the line, including the root, is enough. Positions of the game before the
+    // root count only at the third occurrence, because the opponent can still deviate.
+    bool isSearchRepetition(int ply) const {
+        return board_.isRepetition(1) && (repeatsWithin(ply) || board_.isRepetition(2));
+    }
     bool isFiftyMoveDraw() const { return board_.isHalfMoveDraw(); }
     // Dead positions (SPEC DRW-03), from chess-library: K vs K, K+B or K+N vs K, K+B vs K+B with
     // same-coloured bishops, K+B+B vs K with same-coloured bishops. K+N+N vs K can still be mated.
@@ -136,6 +142,10 @@ class Position {
 
     // Moves played since the last setFen (game history for "undo").
     const std::vector<Move>& history() const { return history_; }
+    // m captures on the square where the opponent has just captured.
+    bool isRecapture(Move m) const;
+    // Keys of the positions before each of these moves, oldest first.
+    const std::vector<Key>& earlierKeys() const { return keys_; }
 
     // Notation. UCI: Chess960 castling as "king takes own rook", otherwise e1g1.
     std::string toUci(Move m) const { return chess::uci::moveToUci(m, chess960()); }
@@ -174,6 +184,7 @@ class Position {
     std::vector<Key> keys_;
     std::vector<int> pfnStack_;
     int pliesFromNull_ = 0;
+    bool repeatsWithin(int plies) const;  // the same key occurred at most `plies` plies ago
     PstSums pst_;
     std::vector<PstSums> pstStack_;
     void pstMove(Move m);  // applies the PST change of m (before it is made on the board)

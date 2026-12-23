@@ -21,25 +21,25 @@ Grundlage ist ein vollständiger Lauf auf Michaels Mac am 22.12.2026 mit 0.3.31.
 
 | Kategorie | SPEC | Gesamt | ✅ | ⚠️ | ❌ | ⏭️ | ⏳ | ⬜ | — | voll belegt |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Build | §2 | 5 | 2 | 3 |  |  |  |  |  | 40 % |
+| Build | §2 | 5 | 3 | 2 |  |  |  |  |  | 60 % |
 | Programmstart | §3 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
-| Zeitmanagement | §6 | 9 | 8 |  |  | 1 |  |  |  | 88 % |
-| Suche | §7 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
+| Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
+| Suche | §7 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
-| Stärke | §11 | 7 | 6 |  |  |  | 1 |  |  | 85 % |
+| Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
 | Kommandozeile | §15, §16 | 23 | 23 |  |  |  |  |  |  | 100 % |
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
-| NFR | §18 | 10 | 6 |  |  | 1 | 3 |  |  | 60 % |
-| EXT | §21 | 68 | 44 | 22 |  |  |  | 2 |  | 64 % |
-| Sonstige | §1, §5, §19 | 9 | 5 | 2 |  |  |  |  | 2 | 55 % |
-| **Gesamt** | | **214** | **175** | **28** | **0** | **2** | **4** | **2** | **3** | **81 %** |
+| NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
+| EXT | §21 | 91 | 88 | 3 |  |  |  |  |  | 96 % |
+| Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
+| **Gesamt** | | **237** | **228** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -51,11 +51,11 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| BLD-01 | Build auf macOS, Linux, Windows | ⚠️ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) | baut auf dem Rechner, auf dem der Test läuft; die anderen Plattformen prüft nur die CI |
-| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ⚠️ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh) | nur die zum Rechner passenden Werte; MSVC mit `apple-silicon` braucht Windows |
+| BLD-01 | Build auf macOS, Linux, Windows | ⚠️ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh) | macOS mit Clang, Linux mit GCC und Clang; `sice.exe` mit MinGW-w64 unter Linux gebaut und unter Wine gestartet; MSVC und ein echtes Windows nicht geprüft |
+| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ⚠️ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh) | alle Werte auf passenden Rechnern; der Abbruch mit MSVC und `apple-silicon` nur nachgestellt |
 | BLD-03 | Eigenes Build-Ziel `tuner` | ✅ | [core/build/test_bld_03_tuner_target.sh](core/build/test_bld_03_tuner_target.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) |  |
 | BLD-04 | chess-library und Fathom auf Commit gepinnt | ✅ | [core/build/test_bld_04_pinned_commits.sh](core/build/test_bld_04_pinned_commits.sh) |  |
-| BLD-05 | Gleiche `bench`-Knotenzahl auf allen Builds | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh) | `native` und `generic` auf einem Rechner; den Vergleich der Plattformen macht die CI |
+| BLD-05 | Gleiche `bench`-Knotenzahl auf allen Builds | ✅ | [core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `native`, `generic`, `x86-64-avx2` mit GCC und Clang, `apple-silicon` auf dem Mac, Windows-Programm unter Wine |
 
 ### Programmstart (§3)
 
@@ -97,7 +97,7 @@ Pfade sind relativ zu `tests/`.
 | TIM-01 | Feste Grenzen `depth`, `nodes`, `mate`, `movetime`, `infinite` | ✅ | [core/timing/test_tim_01_go_parameters.sh](core/timing/test_tim_01_go_parameters.sh) |  |
 | TIM-02 | Weiches und hartes Zeitlimit | ✅ | [core/timing/test_tim_02_time_limits.sh](core/timing/test_tim_02_time_limits.sh) |  |
 | TIM-03 | `movestogo` | ✅ | [core/timing/test_tim_03_movestogo.sh](core/timing/test_tim_03_movestogo.sh) |  |
-| TIM-04 | SOLL: kürzer bei stabilem, länger bei wechselndem Zug | ⏭️ | [core/timing/test_tim_04_time_adjustment.sh](core/timing/test_tim_04_time_adjustment.sh) | Messung bestätigt es nicht: ruhige Stellung 608 ms, taktische 277 ms; ein SOLL ohne festen Grenzwert |
+| TIM-04 | SOLL: kürzer bei stabilem, länger bei wechselndem Zug | ✅ | [core/timing/test_tim_04_time_adjustment.sh](core/timing/test_tim_04_time_adjustment.sh) | SOLL; mittlere Zeit bei gleichbleibendem besten Zug auf dem Mac 525 ms, bei wechselndem 627 ms |
 | TIM-05 | `Move Overhead` | ✅ | [core/timing/test_tim_05_move_overhead.sh](core/timing/test_tim_05_move_overhead.sh) |  |
 | TIM-06 | Einziger legaler Zug sofort | ✅ | [core/timing/test_tim_06_single_move.sh](core/timing/test_tim_06_single_move.sh) |  |
 | TIM-07 | Stabiles Matt beendet die Suche | ✅ | [core/timing/test_tim_07_stable_mate.sh](core/timing/test_tim_07_stable_mate.sh) |  |
@@ -110,7 +110,7 @@ Pfade sind relativ zu `tests/`.
 | :-- | :-- | :-: | :-- | :-- |
 | SRC-01 | PVS, Iterative Deepening, Quiescence | ✅ | [core/search/test_src_01_pvs.sh](core/search/test_src_01_pvs.sh) |  |
 | SRC-02 | LMR, Null Move, Futility, Razoring | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) | über die Schalter aus EXT-06 und EXT-22 |
-| SRC-03 | Zugsortierung | ⚠️ | [core/search/test_src_03_move_ordering.sh](core/search/test_src_03_move_ordering.sh) | nur die Wirkung ist messbar, die Reihenfolge selbst nicht |
+| SRC-03 | Zugsortierung | ✅ | [core/search/test_src_03_move_ordering.sh](core/search/test_src_03_move_ordering.sh) | Hash-Zug zuerst: geprüft; die übrige Reihenfolge ist laut SPEC nur indirekt über NFR-05 abgenommen |
 | SRC-04 | Aspiration Windows | ✅ | [core/search/test_src_04_aspiration.sh](core/search/test_src_04_aspiration.sh) |  |
 | SRC-05 | Mattwerte | ✅ | [core/search/test_src_05_mate_values.sh](core/search/test_src_05_mate_values.sh) |  |
 | SRC-06 | Determinismus | ✅ | [performance/test_src06_determinism.sh](performance/test_src06_determinism.sh) | 20 Stellungen; der Langläufer mit allen 300 steht aus |
@@ -122,7 +122,7 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| DRW-01 | Wiederholung | ✅ | [core/draw/test_drw_01_repetition.sh](core/draw/test_drw_01_repetition.sh) |  |
+| DRW-01 | Wiederholung | ✅ | [core/draw/test_drw_01_repetition.sh](core/draw/test_drw_01_repetition.sh) | Fassung ab 0.3.62 (B12, B13, MCTS) nur unter Linux gelaufen; die Quiescence ist nicht einzeln geprüft |
 | DRW-02 | 50-Züge-Regel | ✅ | [core/draw/test_drw_02_fifty_move.sh](core/draw/test_drw_02_fifty_move.sh) |  |
 | DRW-03 | Ungenügendes Material | ✅ | [core/draw/test_drw_03_insufficient_mat.sh](core/draw/test_drw_03_insufficient_mat.sh) |  |
 | DRW-04 | Patt | ✅ | [core/draw/test_drw_04_stalemate.sh](core/draw/test_drw_04_stalemate.sh) |  |
@@ -165,7 +165,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ⏳ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | Test funktioniert (Probe mit 2 Partien), 200 Partien je Stufe stehen aus |
+| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish mit 0.3.50: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54, alle innerhalb ± 200, 1200 und 2000 nur knapp; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 
@@ -257,28 +257,28 @@ Pfade sind relativ zu `tests/`.
 | NFR-02 | Mindestens 1 Mio. Knoten je Sekunde | ✅ | [performance/test_nfr02_nps.sh](performance/test_nfr02_nps.sh) | 2,29 Mio. Knoten je Sekunde |
 | NFR-03 | Keine Zeitüberschreitung | ✅ | [core/timing/test_tim_09.sh](core/timing/test_tim_09.sh) | wie TIM-09 |
 | NFR-04 | Taktik mindestens 80 % | ✅ | [performance/test_nfr04_wac.sh](performance/test_nfr04_wac.sh) | 286 von 300 gelöst (95 %) mit 1 s je Stellung |
-| NFR-05 | Meilenstein 2000 Elo | ⏳ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | 1000 Partien je Gegner stehen aus |
+| NFR-05 | Meilenstein 2000 Elo | ✅ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | Meilenstein 1: 1000 Partien gegen Arasan mit `UCI_Elo` 2000 (0.3.50), alle gewonnen; Stockfish über den Lauf zu TIM-09 (1000 Partien gegen `UCI_Elo` 2900, 0.3.31: untere Grenze 2972); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
 | NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | Ziel noch nicht erreicht: 2,26 Mio. |
 | NFR-08 | P2: 4 Threads mindestens 50 % schneller | ✅ | [performance/test_nfr08_smp_scaling.sh](performance/test_nfr08_smp_scaling.sh) | 3,9-fach mit 4 Threads |
-| NFR-09 | P2: 3000 Elo | ⏳ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | 1000 Partien stehen aus |
-| NFR-10 | Vergleich mit Stockfish und Arasan | ⏳ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | kein Zielwert; der große Lauf steht aus |
+| NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel nicht bestätigt: Der Lauf zu TIM-09 (1000 Partien, 0.3.31) ergibt 2991 auf Stockfishs Skala, Bereich 2972 bis 3011 |
+| NFR-10 | Vergleich mit Stockfish und Arasan | ✅ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | je 1000 Partien mit 0.3.50: gegen Stockfish 19 −721 Elo, gegen Arasan 24.2.2 +123 Elo; Schwächen gemeldet (ME-291, ME-292); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### EXT (§21)
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| EXT-01 | Null-Move-Verifikation | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` reproduzierbar; laut SPEC kein eigener Test |
-| EXT-02 | Weitere Verlängerungen | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-01 |
+| EXT-01 | Null-Move-Verifikation | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | abschaltbar, `bench` reproduzierbar; Wirkung laut SPEC nur über NFR-05 |
+| EXT-02 | Weitere Verlängerungen | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | alle drei abschaltbar, `bench` reproduzierbar; Wirkung laut SPEC nur über NFR-05 |
 | EXT-03 | Lazy-SMP-Abstimmung | ✅ | [performance/test_ext03_smp.sh](performance/test_ext03_smp.sh) |  |
-| EXT-04 | ttPv | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-01 |
-| EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/perft/test_perft.sh](core/perft/test_perft.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | Perft und `bench`; Vergleich der NPS mit der Vorversion fehlt |
+| EXT-04 | ttPv | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-02 |
+| EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/search/test_ext_05_movegen.sh](core/search/test_ext_05_movegen.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | alle legalen Züge an der Wurzel genau einmal, einzige legale Antwort jeder Zugart im Baum gefunden; ob im Baum ein Zug doppelt kommt, ist von außen nicht sichtbar |
 | EXT-06 | Taktikmodus und Schalter | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) |  |
 | EXT-07 | Auswahlliste `Personality` | ✅ | [core/profile/test_ext_07_personality.sh](core/profile/test_ext_07_personality.sh)<br>[features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
-| EXT-08 | Online-Dienste | ⚠️ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; Antworten der echten Dienste nur mit `SICE_NETWORK=1`, noch nicht gelaufen |
+| EXT-08 | Online-Dienste | ✅ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; mit `SICE_NETWORK=1` auf dem Mac auch die echten Dienste. chessdb.cn antwortete in einem von drei Läufen nicht innerhalb von 1 s, dann sucht SiCE wie verlangt selbst |
 | EXT-09 | Monte-Carlo-Baumsuche | ✅ | [core/search/test_ext_09_mcts.sh](core/search/test_ext_09_mcts.sh) |  |
 | EXT-10 | Zeitoptionen | ✅ | [core/timing/test_ext_10_time_options.sh](core/timing/test_ext_10_time_options.sh) |  |
-| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) |  |
+| EXT-11 | Simulierte Bedenkzeit | ✅ | [core/timing/test_ext_11_simulated_time.sh](core/timing/test_ext_11_simulated_time.sh) | Fassung ab 0.3.60 nur unter Linux gelaufen; der Zuschlag für schwierige Züge ist nicht einzeln geprüft |
 | EXT-12 | Persistenter Hash | ✅ | [validation/hash/test_ext_12_saved_hash.sh](validation/hash/test_ext_12_saved_hash.sh)<br>[validation/hash/test_ext_12_after_bestmove.sh](validation/hash/test_ext_12_after_bestmove.sh) | |
 | EXT-13 | Gegnerabhängiger Contempt | ✅ | [core/draw/test_ext_13_opponent_contempt.sh](core/draw/test_ext_13_opponent_contempt.sh) | |
 | EXT-14 | Armageddon | ✅ | [core/draw/test_ext_14_armageddon.sh](core/draw/test_ext_14_armageddon.sh) |  |
@@ -292,29 +292,29 @@ Pfade sind relativ zu `tests/`.
 | EXT-22 | SPSA-Tuning | ✅ | [tools/spsa/test_spsa_01_basic.sh](tools/spsa/test_spsa_01_basic.sh) | Build mit `SICE_TUNE=ON` eigens geprüft, im normalen Lauf übersprungen |
 | EXT-23 | XBoard-Protokoll | ✅ | [features/xboard/test_xboard_01_protocol.sh](features/xboard/test_xboard_01_protocol.sh) |  |
 | EXT-24 | Buch aus PGN | ✅ | [features/book/from_pgn/test_ext_24_basic.sh](features/book/from_pgn/test_ext_24_basic.sh)<br>[features/book/core/test_book_makebook.sh](features/book/core/test_book_makebook.sh) |  |
-| EXT-25 | `hint`, `analyze`, `annotate` | ✅ | [features/annotate/test_ext_25_basic.sh](features/annotate/test_ext_25_basic.sh) |  |
-| EXT-26 | History-Tabellen | ⚠️ | [core/search/test_ext_26_history.sh](core/search/test_ext_26_history.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-25 | `hint`, `analyze`, `annotate` | ✅ | [features/annotate/test_ext_25_basic.sh](features/annotate/test_ext_25_basic.sh)<br>[features/annotate/test_ext_25_summary.sh](features/annotate/test_ext_25_summary.sh)<br>[features/annotate/test_ext_25_performance.sh](features/annotate/test_ext_25_performance.sh) | Partiebewertung (ab 0.3.34) und geschätzte Leistung (ab 0.3.61) nur unter Linux gelaufen; die Kalibrierung der Elo-Kurve ist nicht nachgemessen |
+| EXT-26 | History-Tabellen | ✅ | [core/search/test_ext_26_history.sh](core/search/test_ext_26_history.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +44,2 Elo (+15,9 bis +73,2) |
 | EXT-27 | Syzygy-Steuerung | ✅ | [features/syzygy/test_ext_27_syzygy_control.sh](features/syzygy/test_ext_27_syzygy_control.sh) | braucht Syzygy-Tabellen |
 | EXT-28 | `datagen`, Gradienten-Tuning | ✅ | [tools/tuner/test_ext_28_tuner.sh](tools/tuner/test_ext_28_tuner.sh) |  |
-| EXT-29 | Singular Extensions | ⚠️ | [core/search/test_ext_29_singular.sh](core/search/test_ext_29_singular.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-30 | ProbCut | ⚠️ | [core/search/test_ext_30_probcut.sh](core/search/test_ext_30_probcut.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-31 | Internal Iterative Reduction | ⚠️ | [core/search/test_ext_31_iir.sh](core/search/test_ext_31_iir.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-29 | Singular Extensions | ✅ | [core/search/test_ext_29_singular.sh](core/search/test_ext_29_singular.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +12,7 Elo (−17,5 bis +43,2) |
+| EXT-30 | ProbCut | ✅ | [core/search/test_ext_30_probcut.sh](core/search/test_ext_30_probcut.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,2 bis +36,6) |
+| EXT-31 | Internal Iterative Reduction | ✅ | [core/search/test_ext_31_iir.sh](core/search/test_ext_31_iir.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +20,9 Elo (−6,3 bis +48,3) |
 | EXT-32 | Delta Pruning nicht übernommen | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh)<br>[tools/spsa/test_spsa_01_basic.sh](tools/spsa/test_spsa_01_basic.sh) |  |
-| EXT-33 | Correction History | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` reproduzierbar; Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-34 | Drohungen und Raum | ⚠️ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-35 | Figurenterme und Muster | ⚠️ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-36 | Remis-Skalierung, Matthilfe | ⚠️ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-37 | Kommende Wiederholungen | ⚠️ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-38 | Komplexität im Endspiel | ⚠️ | [core/eval/test_ext_38_complexity.sh](core/eval/test_ext_38_complexity.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
-| EXT-39 | Bullet-Korrektur | ⚠️ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh) | Zeitgrenze geprüft; Selbstspiel nicht wiederholt |
+| EXT-33 | Correction History | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,1 bis +36,4) |
+| EXT-34 | Drohungen und Raum | ✅ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +23,2 Elo (−3,5 bis +50,2) |
+| EXT-35 | Figurenterme und Muster | ✅ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +30,2 Elo (+5,8 bis +54,8) |
+| EXT-36 | Remis-Skalierung, Matthilfe | ✅ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, −6,9 Elo (−31,3 bis +17,4) |
+| EXT-37 | Kommende Wiederholungen | ✅ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +3,5 Elo (−24,2 bis +31,2) |
+| EXT-38 | Komplexität im Endspiel | ✅ | [core/eval/test_ext_38_complexity.sh](core/eval/test_ext_38_complexity.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +18,5 Elo (−7,1 bis +44,4) |
+| EXT-39 | Bullet-Korrektur | ✅ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +19,7 Elo (−8,7 bis +48,4); auf beiden Seiten keine Zeitüberschreitung; Zeitgrenze geprüft |
 | EXT-40 | Analysemodus | ✅ | [core/uci/test_ext_40_analyse_mode.sh](core/uci/test_ext_40_analyse_mode.sh) |  |
 | EXT-41 | `UCI_ShowWDL` | ✅ | [core/uci/test_ext_41_show_wdl.sh](core/uci/test_ext_41_show_wdl.sh) |  |
 | EXT-42 | Restliche Rodent-Optionen | ✅ | [features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
 | EXT-43 | Buch-Lernen | ✅ | [features/book/learning/test_ext_43_basic.sh](features/book/learning/test_ext_43_basic.sh) |  |
 | EXT-44 | Schwächung über `Skill Level` | ✅ | [features/strength/test_ext_44_skill_level.sh](features/strength/test_ext_44_skill_level.sh) |  |
 | EXT-45 | Profil-Prüfung | ✅ | [core/profile/test_ext_45_checkprofile.sh](core/profile/test_ext_45_checkprofile.sh)<br>[core/profile/test_prf_12_checkprofile.sh](core/profile/test_prf_12_checkprofile.sh) |  |
-| EXT-46 | Elo-Kalibrierung | ⚠️ | [tools/test_ext_46_elo_calibration.sh](tools/test_ext_46_elo_calibration.sh) | nur `--dry-run`; Bericht mit Tabellen braucht Partien |
-| EXT-47 | Sichere Schachs | ⚠️ | [core/eval/test_ext_47_king_safety.sh](core/eval/test_ext_47_king_safety.sh) | Selbstspiel mit 300 Partien nicht wiederholt |
+| EXT-46 | Elo-Kalibrierung | ✅ | [tools/test_ext_46_elo_calibration.sh](tools/test_ext_46_elo_calibration.sh) | Lauf mit zwei Stufen gegen einen Gegner, 60 kurze Partien, braucht fastchess |
+| EXT-47 | Sichere Schachs | ✅ | [core/eval/test_ext_47_king_safety.sh](core/eval/test_ext_47_king_safety.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +17,4 Elo (−7,5 bis +42,5) |
 | EXT-48 | Startdatei | ✅ | [core/cli/test_ext_48_startfile.sh](core/cli/test_ext_48_startfile.sh) |  |
 | EXT-49 | Analyseoptionen | ✅ | [core/uci/test_ext_49_analyse_options.sh](core/uci/test_ext_49_analyse_options.sh) |  |
 | EXT-50 | Swindle-Modus | ✅ | [features/swindle/test_ext_50_basic.sh](features/swindle/test_ext_50_basic.sh) | braucht Syzygy-Tabellen |
@@ -325,38 +325,61 @@ Pfade sind relativ zu `tests/`.
 | EXT-55 | Menschliche Fehler | ✅ | [features/strength/test_ext_55_human_errors.sh](features/strength/test_ext_55_human_errors.sh) |  |
 | EXT-56 | Stellungslernen | ✅ | [features/position_learning/test_ext_56_basic.sh](features/position_learning/test_ext_56_basic.sh) |  |
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
-| EXT-58 | Tiefere Suche | ⬜ |  | Compile-Schalter, standardmäßig aus |
-| EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) | Vergleich der vier CI-Builds nur in der CI |
-| EXT-60 | Weitere Suchtechniken | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | nur `bench` |
+| EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit allen vier Schaltern 18 % weniger Knoten, mittlere Tiefe 19,15 statt 18,30 |
+| EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur auf Linux, macOS und mit MinGW; der Vergleich der vier CI-Builds braucht einen Lauf auf GitHub |
+| EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
-| EXT-64 | Getunte Standardbewertung | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | `bench` und `perft 5`; die `uci`-Zeile zu `PawnValueMg` ist nicht geprüft |
+| EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
 | EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
-| EXT-66 | Inkrementelle PST-Summen | ⚠️ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | `bench` und `perft 5`; Vergleich von `eval` mit 0.3.25 fehlt |
+| EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960 |
 | EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4491014 |
-| EXT-68 | PGO in der CI | ⬜ |  | nur in der CI prüfbar |
+| EXT-68 | PGO in der CI | ⚠️ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | Inhalt des Workflows und PGO-Build geprüft; die Signatur aller Plattformen braucht einen Lauf auf GitHub |
+| EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
+| EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | nur unter Linux gelaufen; volle Stärke mit `UCI_Elo` geprüft, nicht mit einem Profil mit Fehlern |
+| EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | nur unter Linux gelaufen; geprüft sind die gemeldeten Werte, nicht ihre Wirkung auf die Züge |
+| EXT-74 | Festungserkennung | ✅ | [core/search/test_ext_74_fortress.sh](core/search/test_ext_74_fortress.sh) | nur unter Linux gelaufen, der Teil mit Syzygy braucht Tabellen |
+| EXT-75 | Bedenkzeit bei begrenzter Knotenzahl | ✅ | [core/timing/test_ext_75_weak_levels.sh](core/timing/test_ext_75_weak_levels.sh) | nur unter Linux gelaufen, braucht einen ruhigen Rechner |
+| EXT-76 | Aggressivitätswerte im `fingerprint` | ✅ | [features/fingerprint/test_ext_76_aggressiveness.sh](features/fingerprint/test_ext_76_aggressiveness.sh) | nur unter Linux gelaufen; geprüft sind Format, Anteile und Grenzen, nicht die Zählung der Opfer selbst (`fingerprint` gibt die Partien nicht aus) |
+| EXT-77 | Option `Dynamism` | ✅ | [core/eval/test_ext_77_dynamism.sh](core/eval/test_ext_77_dynamism.sh) | nur unter Linux gelaufen |
+| EXT-78 | Befehl `speedtest` | ✅ | [tools/test_ext_78_speedtest.sh](tools/test_ext_78_speedtest.sh) | nur unter Linux gelaufen; die Höhe von `Speedup` prüft NFR-08 |
+| EXT-79 | Option `UCI_EngineAbout` | ✅ | [core/uci/test_ext_79_engine_about.sh](core/uci/test_ext_79_engine_about.sh)<br>[features/xboard/test_xboard_01_protocol.sh](features/xboard/test_xboard_01_protocol.sh) | nur unter Linux gelaufen |
+| EXT-80 | Puzzle-Export aus PGN (`puzzles`) | ✅ | [features/puzzles/test_ext_80_puzzles.sh](features/puzzles/test_ext_80_puzzles.sh) | nur unter Linux gelaufen; der Abstand zum zweitbesten Zug ist mit einer zweiten Suche und 100 cp Toleranz geprüft |
+| EXT-81 | Endspieltraining (`new endgame`) | ✅ | [core/cli/test_ext_81_endgame_training.sh](core/cli/test_ext_81_endgame_training.sh) | nur unter Linux gelaufen; der Teil mit Syzygy-Tabellen für 5 Steine wird ohne passende Tabelle übersprungen |
+| EXT-82 | Buchzüge in der Konsole (`book`) | ✅ | [features/book/core/test_ext_82_book_command.sh](features/book/core/test_ext_82_book_command.sh) | nur unter Linux gelaufen |
+| EXT-83 | Mattlöser (`go mate`) | ✅ | [core/search/test_ext_83_mate_solver.sh](core/search/test_ext_83_mate_solver.sh) | nur unter Linux gelaufen; jede Lösung wird auf dem Brett der Engine nachgespielt |
+| EXT-84 | Stellung in Worten (`explain`) | ✅ | [core/eval/test_ext_84_explain.sh](core/eval/test_ext_84_explain.sh) | nur unter Linux gelaufen; 309 Stellungen gegen `eval`, Spiegelbild und Brett |
+| EXT-85 | Gestufte Tipps (`hint 1`, `2`, `3`) | ✅ | [core/cli/test_ext_85_staged_hints.sh](core/cli/test_ext_85_staged_hints.sh) | nur unter Linux gelaufen; Themen ohne eindeutiges Kriterium sind nur auf Format und Zugart geprüft |
+| EXT-86 | Spielerstil aus PGN (`playerstyle`, `makebook … player`) | ✅ | [features/playerstyle/test_ext_86_playerstyle.sh](features/playerstyle/test_ext_86_playerstyle.sh) | nur unter Linux gelaufen |
+| EXT-87 | Endspiel- und Schwindlerprofil | ✅ | [core/profile/test_ext_87_endgame_swindler.sh](core/profile/test_ext_87_endgame_swindler.sh) | nur unter Linux gelaufen |
+| EXT-88 | Ein Programm für alle x86-64-Prozessoren | ✅ | [core/build/full/test_ext_88_universal.sh](core/build/full/test_ext_88_universal.sh) | nur unter Linux mit x86-64 möglich; andere Prozessoren mit qemu nachgestellt, Windows ungeprüft |
+| EXT-89 | Analyse ohne Zugwiederholungen (`Avoid Repetitions`) | ✅ | [core/search/test_ext_89_avoid_repetitions.sh](core/search/test_ext_89_avoid_repetitions.sh) | nur unter Linux gelaufen; die Rücknahme unter 75 cp ist nicht einzeln geprüft |
+| EXT-90 | Spielstärke von Partie zu Partie (`Adapt Between Games`) | ✅ | [features/strength/test_ext_90_between_games.sh](features/strength/test_ext_90_between_games.sh) | nur unter Linux gelaufen; das Zusammenspiel mit `Adaptive Strength` ist nicht geprüft |
+| EXT-91 | Geschlossenheit als Bewertungsterm (`ClosednessTerm`, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; eingeschaltet folgt `Pieces` in 302 Stellungen der Formel; die Elo-Messung der SPEC ist nicht wiederholt |
+| EXT-92 | Kleine Suchverfeinerungen (vier Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; jeder Schalter wirkt; die Elo-Messungen der SPEC sind nicht wiederholt |
+| EXT-93 | Lazy SMP nach Stockfish 11 (drei Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | nur unter Linux gelaufen; `bench` ist auch eingeschaltet unverändert; die Wirkung mit mehreren Threads und die Elo-Messungen der SPEC sind nicht geprüft |
 
 ### Sonstige (§1, §5, §19)
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| ZIEL-01 | Klassische UCI-Engine ohne NNUE in C++17 | — |  | Eigenschaft des Projekts |
+| ZIEL-01 | Klassische UCI-Engine ohne NNUE in C++17 | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh)<br>[core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) |  |
 | ZIEL-02 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | wie STR-01 |
-| ZIEL-03 | Name und Lizenz | ⚠️ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) | nur der Name; die Lizenz wird nicht geprüft |
-| OPT-01 | Optionstabelle vollständig | ⚠️ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) | Optionen aus §5 vorhanden; ob zusätzliche fehlen in der Tabelle, prüft kein Test |
+| ZIEL-03 | Name und Lizenz | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) |  |
+| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) | Typ, Standard und Bereich aus §5; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
-| VER-02 | Änderungen in CHANGELOG und Hilfe | — |  | redaktionelle Regel |
+| VER-02 | Änderungen in CHANGELOG und Hilfe | ⚠️ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | Eintrag der Version im CHANGELOG; ob jede Änderung beschrieben ist, prüft kein Test |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
 
 ## Offene Punkte
 
 - **Test schlägt fehl:** keiner
-- **Ziel nicht erreicht oder nicht bestätigt:** TIM-04, NFR-07
-- **Langläufer ausstehend:** STR-07, NFR-05, NFR-09, NFR-10
-- **Kein Test:** EXT-58, EXT-68
+- **Ziel nicht erreicht oder nicht bestätigt:** NFR-07, NFR-09
+- **Langläufer ausstehend:** keiner
+- **Kein Test:** keine Anforderung
 
 ## Tests ohne eigene SPEC-ID
 

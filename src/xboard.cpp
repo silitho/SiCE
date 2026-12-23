@@ -60,9 +60,10 @@ void Engine::xbFeatures() {
                     "colors=0 name=0 nps=0 debug=1 memory=1 smp=1 egt=\"syzygy\" exclude=0 pause=0 "
                     "variants=\"normal,fischerandom\" myname=\"SiCE " SICE_VERSION "\"";
     out::line(f);
-    // UCI options as XBoard options; those with an XBoard command of their own are left out.
+    // UCI options as XBoard options; those with an XBoard command of their own
+    // and read-only information (UCI_EngineAbout) are left out.
     for (const Option& o : options.all()) {
-        if (o.hidden) continue;
+        if (o.hidden || o.readOnly) continue;
         const std::string n = o.name;
         if (n == "Hash" || n == "Threads" || n == "SyzygyPath" || n == "Ponder" || n == "UCI_Chess960") continue;
         std::string spec;
@@ -88,7 +89,8 @@ void Engine::xbFeatures() {
 void Engine::xbStop(bool discard) {
     if (xb_.pondering) discard = true;  // a ponder search never plays its move after a stop
     xb_.pondering = false;
-    if (!search_.searching()) return;
+    // Not skipped when searching() is false: the search counts as finished before its callback has
+    // sent the move and the result (ME-267). Without a search this returns at once.
     xbDiscard_.store(discard);
     search_.stop();
     search_.wait();
@@ -114,6 +116,7 @@ void Engine::xbThink(Move ponderMove) {
             std::lock_guard<std::mutex> lk(xbMutex_);
             const std::string text = "move " + xbMove(pos_, bm);
             pos_.makeMove(bm);
+            ++levelMoves_;
             out::line(text);
             const std::string r = xbResult(pos_);
             if (!r.empty()) out::line(r);
@@ -139,7 +142,9 @@ void Engine::xbThink(Move ponderMove) {
     const bool analysis = xb_.analyze;
     xb_.pondering = pondering;
     xb_.ponderMove = ponderMove;
-    search_.start(root, lim, currentSettings(), [this, analysis](Move best, Move ponder) {
+    SearchSettings set = currentSettings();
+    applyTimeTrouble(set, lim, root.sideToMove(), xb_.timeMs, false);
+    search_.start(root, lim, set, [this, analysis](Move best, Move ponder) {
         if (analysis || xbDiscard_.load() || best == Move::NO_MOVE) return;
         std::lock_guard<std::mutex> lk(xbMutex_);
         const auto& rms = search_.lastRootMoves();
@@ -152,6 +157,7 @@ void Engine::xbThink(Move ponderMove) {
         // The position is updated before "move" is sent: the GUI may answer at once.
         const std::string text = "move " + xbMove(pos_, best);
         pos_.makeMove(best);
+        ++levelMoves_;
         out::line(text);
         const std::string r = xbResult(pos_);
         if (!r.empty()) {
@@ -209,6 +215,9 @@ void Engine::xbAfterPositionChange() {
 bool Engine::xboardCommandLocked(const std::string& line) {
     const auto tok = split(line);
     if (tok.empty()) return true;
+    // A finished search may still be sending its move and the result. No command may overtake
+    // that, or "pong" would arrive before the result (ME-267).
+    if (!search_.searching()) search_.wait();
     const std::string cmd = lower(tok[0]);
     auto arg = [&](std::size_t i) { return i < tok.size() ? tok[i] : std::string(); };
     auto rest = [&](std::size_t from) {
@@ -306,6 +315,11 @@ bool Engine::xboardCommandLocked(const std::string& line) {
     }
     if (cmd == "result") {
         xbStop(true);
+        // FR-181: only games in which SiCE itself moved
+        const std::string res = arg(1);
+        const bool whiteWon = res == "1-0", blackWon = res == "0-1";
+        if (levelMoves_ > 0 && !xb_.analyze && (whiteWon || blackWon || res == "1/2-1/2"))
+            countGame(!whiteWon && !blackWon ? 0 : whiteWon == (xb_.engineSide == 0) ? 1 : -1);
         xb_.force = true;
         return true;
     }

@@ -1,6 +1,7 @@
 // SiCE – layer 4: search (iterative deepening, PVS, quiescence, Lazy SMP).
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -16,6 +17,7 @@
 #include "evaluate.h"
 #include "position.h"
 #include "timeman.h"
+#include "tt.h"
 
 namespace sice {
 
@@ -62,6 +64,8 @@ struct SearchSettings {
     int multiPvCp = 0;           // MultiPV_cp (FR-116): hide MultiPV lines this much worse; 0 = off
     bool swindle = false;        // Swindle (FR-113): in TB draws and losses search without TB below the root
     bool analyseMode = false;    // UCI_AnalyseMode: Swindle stays off in analysis
+    bool detectFortress = false;  // Detect Fortress (FR-172): hint in analysis, the search stays the same
+    bool avoidRepetitions = false;  // Avoid Repetitions (FR-180): in analysis the winning side makes progress
     bool showWdl = false;  // UCI_ShowWDL (FR-54)
     bool normalizeEval = false;  // NormalizeEval (FR-117): +1.00 = 50 % win chance in the output
     bool printPv = true;   // PrintPv (Rodent, FR-56): info lines with the PV
@@ -129,6 +133,13 @@ struct RootMove {
 };
 
 class SearchManager;
+class Worker;
+
+// Breadcrumb (FR-148, SPEC EXT-93): the thread that is searching a node near the root, and its key.
+struct Breadcrumb {
+    std::atomic<const Worker*> owner{nullptr};
+    std::atomic<Key> key{0};
+};
 
 // One Lazy SMP search thread. All threads share only the transposition table.
 class Worker {
@@ -136,13 +147,15 @@ class Worker {
     Worker(SearchManager& mgr, int id);
     void clear();  // history and killers (ucinewgame)
     void startSearch(const Position& root, const std::vector<Move>& rootMoves);
-    void iterativeDeepening();
+    void iterativeDeepening(int maxIteration = MAX_PLY);
+    void mateSearch();  // "go mate n" (FR-165), main thread only
     void mcts();  // alternative search mode (FR-96), main thread only
     // Prints the line of rootMoves[0] (used when another thread's move is played, FR-92).
     void reportBestLine();
 
     std::atomic<std::uint64_t> nodes{0};
     std::atomic<std::uint64_t> tbHits{0};
+    std::atomic<int> bestMoveChanges{0};  // FR-148: since the main thread's last iteration
     std::vector<RootMove> rootMoves;
     int completedDepth = 0;
     int seldepth = 0;
@@ -161,9 +174,18 @@ class Worker {
     // Lines with depth below Minimal Reporting (FR-104) are skipped unless force is set.
     void reportPv(int depth, int alpha, int beta, int pvIdx, bool force = false);
     void reportXboard(int depth, int alpha, int beta, int onlyIdx);
+    bool fortressWanted() const;
+    void checkFortress(int depth);
+    // Avoid Repetitions (FR-180, SPEC EXT-89)
+    void chooseProgressSide();
+    bool returnsToEarlierSetup(int ply);
+    static Key progressKey(int side) { return side < 0 ? 0 : side == 0 ? 0x6A09E667F3BCC908ULL : 0xBB67AE8584CAA73BULL; }
+    // The scores depend on the option, so these searches have hash entries of their own.
+    Key ttKey() const { return pos_.key() ^ progressKey(progressSide_); }
     void addNode() { nodes.store(nodes.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed); }
 
     SearchManager& mgr_;
+    TranspositionTable& tt_;
     int id_;
     Position pos_;
     Color rootColor_ = Color::WHITE;
@@ -180,6 +202,12 @@ class Worker {
     std::unique_ptr<ContinuationHistory> contHist_;
     CounterMoveTable counterMoves_;
     CaptureHistory captureHistory_;
+    // FR-158: low-ply history, reduction of the move being searched at ply (0 = not reduced)
+    LowPlyHistoryTable lowPlyHistory_;
+    static constexpr int HINDSIGHT_REDUCTION = 3;  // plies: from this reduction on the depth may grow
+    static constexpr int HINDSIGHT_MARGIN = 60;    // cp: evaluation change that costs one ply
+    int reduction_[MAX_PLY + 4] = {};
+    void rewardQuiet(Move m, int ply, int bonus);
     // FR-15: correction history by side to move and pawn structure, in 1/256 centipawns.
     static constexpr int CORR_SIZE = 16384, CORR_GRAIN = 256, CORR_MAX = 64 * CORR_GRAIN;
     std::unique_ptr<int[]> corrHist_;
@@ -202,11 +230,24 @@ class Worker {
     EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
     std::vector<MctsNode> mctsTree_;
     std::string lastMateLine_;  // console analysis: a known mate line is printed once
+    // Detect Fortress (FR-172): scores of the last iterations, first depth that counts, and the
+    // score at the time of the hint (VALUE_NONE = no hint is active)
+    std::vector<int> fortressScores_;
+    int fortressFrom_ = 1;
+    int fortressHint_ = VALUE_NONE;
+    // Avoid Repetitions (FR-180): the winning side (0 White, 1 Black, -1 = option not active), whether
+    // it was given up in this search, and the setup of that side's pieces at each ply of the path
+    int progressSide_ = -1;
+    bool progressGivenUp_ = false;
+    std::uint64_t setupKey_[MAX_PLY + 4];
+    bool setupInCheck_[MAX_PLY + 4];
 };
 
 class SearchManager {
    public:
-    SearchManager();
+    // Uses the shared table TT by default. Searches that run at the same time (datagen, FR-160) have
+    // a manager and a table each; firstThread is the index of the main thread for the NUMA binding.
+    explicit SearchManager(TranspositionTable& tt = TT, int firstThread = 0);
     ~SearchManager();
 
     // Starts a search asynchronously. When it ends, "bestmove" is printed and onDone is called
@@ -236,21 +277,27 @@ class SearchManager {
     bool xboard() const { return xboard_; }
     bool xboardPost() const { return xboardPost_; }
     const std::vector<RootMove>& lastRootMoves() const { return lastRootMoves_; }
+    // The move played by the last search. With Skill Level or human errors not always the best one.
+    Move lastBestMove() const { return lastBestMove_; }
     // Syzygy result at the root (-2..2) of the running search, or NO_TB.
     static constexpr int NO_TB = 99;
     int rootTbWdl() const { return rootTbWdl_; }
     bool swindleActive() const { return swindleActive_; }
     int lastDepth() const { return lastDepth_; }
 
+    TranspositionTable& tt() const { return tt_; }
+
     // Shared state read by workers
     SearchLimits limits;
     SearchSettings settings;
     TimeLimits timeLimits;
-    TimePoint startTime = 0;
+    // Written by ponderhit() while the workers read it (ME-268). ponderhit() sets it before it clears
+    // ponderMode, so a worker that sees ponderMode == false also sees the new start time.
+    std::atomic<TimePoint> startTime{0};
     std::atomic<bool> stopFlag{false};
     std::atomic<bool> ponderMode{false};
     bool silent() const { return silent_; }
-    TimePoint elapsed() const { return nowMs() - startTime; }
+    TimePoint elapsed() const { return nowMs() - startTime.load(std::memory_order_relaxed); }
     // Elapsed time for the time management: with nodestime (FR-97) and a clock, searched nodes
     // divided by nodestime, otherwise the real time.
     TimePoint tmElapsed() const {
@@ -258,14 +305,24 @@ class SearchManager {
             return static_cast<TimePoint>(totalNodes() / static_cast<std::uint64_t>(settings.nodestime));
         return elapsed();
     }
+    // Entry for a node, or nullptr far from the root and with a single thread (FR-148).
+    Breadcrumb* breadcrumb(Key key, int ply) {
+        return ply < BREADCRUMB_PLIES && workers_.size() > 1 ? &breadcrumbs_[key % breadcrumbs_.size()] : nullptr;
+    }
     // Called by the main worker after each iteration; returns true if the search should stop.
     // bestShare: part of the iteration's nodes spent on the best move (FR-157), < 0 = unknown.
     bool shouldStopAfterIteration(int depth, Move best, int score, double bestShare);
+    // Time at which a running iteration of this depth is aborted: the hard limit; with NpsLimit and a
+    // clock earlier, near the soft limit, because an iteration can take far longer than planned (ME-260).
+    // Only for the main worker.
+    TimePoint iterationLimit(int depth) const;
     void onIterationBestMove(Move best) { (void)best; }
 
    private:
     void run(Position pos, std::function<void(Move, Move)> onDone);
 
+    TranspositionTable& tt_;
+    const int firstThread_;
     std::vector<std::unique_ptr<Worker>> workers_;
     NativeThread mainThread_;  // large stack (deep searches), see nativethread.h
     std::atomic<bool> searching_{false};
@@ -276,19 +333,36 @@ class SearchManager {
     bool xboardPost_ = true;
     bool consoleStyle_ = false;
     std::vector<RootMove> lastRootMoves_;
+    Move lastBestMove_{Move::NO_MOVE};
     int tauntPrev_ = 1 << 30;  // TAUNT_NO_PREVIOUS; score of the previous search in this game (Taunting, FR-82)
     int rootTbWdl_ = NO_TB;
     bool swindleActive_ = false;  // FR-113: no tablebases or bitbases below the root in this search
     int lastDepth_ = 0;
+
+    // Simulated thinking time by difficulty (FR-168, SPEC EXT-11)
+    bool obviousRecapture(Move best) const;
+    TimePoint simulatedTime(const Position& pos, Move best) const;
+    double swing_ = 0;    // changes of the best move, an older iteration counts half as much
+    int secondGap_ = -1;  // best minus second line in cp after the last iteration, -1 = unknown
+    int iterations_ = 0;  // completed iterations
+    const Position* rootPos_ = nullptr;  // only during run()
+    bool stopRequested_ = false;  // stop() was called, guarded by mtx_
 
     // Iteration statistics for the soft time limit
     Move lastBest_{Move::NO_MOVE};
     int bestStableCount_ = 0;
     int lastMateScore_ = 0;
     int mateStableCount_ = 0;
+    TimePoint softLimit_ = 0;  // ME-260: soft limit for the running iteration, at least the optimum
     // ME-131: score of the last iteration and of the previous search (VALUE_NONE = unknown)
     int prevIterScore_ = VALUE_NONE;
     int prevSearchScore_ = VALUE_NONE;
+
+    // Lazy SMP (FR-148, SPEC EXT-93)
+    static constexpr int BREADCRUMB_PLIES = 8;
+    std::array<Breadcrumb, 1024> breadcrumbs_;
+    static constexpr double INSTABILITY_BASE = 0.6, INSTABILITY_SLOPE = 0.6;
+    double instability_ = 0;  // best move changes per thread, an older iteration counts half as much
 };
 
 // Formats a score for UCI: "cp <n>" or "mate <n>".

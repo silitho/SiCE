@@ -37,6 +37,18 @@ bool parseInt(const std::string& s, std::int64_t& out) {
 }
 }  // namespace
 
+bool parseClamped(const std::string& s, std::int64_t min, std::int64_t max, std::int64_t& out) {
+    const std::size_t digits = !s.empty() && s[0] == '-' ? 1 : 0;
+    if (digits == s.size()) return false;
+    std::int64_t v = 0;
+    for (std::size_t i = digits; i < s.size(); ++i) {
+        if (s[i] < '0' || s[i] > '9') return false;
+        v = std::min<std::int64_t>(v * 10 + (s[i] - '0'), 1000000000000LL);  // no overflow, however long
+    }
+    out = std::clamp(digits ? -v : v, min, max);
+    return true;
+}
+
 std::int64_t Option::asInt() const {
     std::int64_t v = 0;
     parseInt(value, v);
@@ -93,6 +105,7 @@ std::vector<std::string> Options::uciLines() const {
 Options::SetResult Options::set(const std::string& name, const std::string& valueIn, bool silent) {
     Option* o = find(name);
     if (!o) return SetResult::Unknown;
+    if (o->readOnly) return SetResult::Ok;
     SetResult res = SetResult::Ok;
     switch (o->type) {
         case OptionType::Spin: {

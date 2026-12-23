@@ -20,6 +20,7 @@ struct Option {
     std::vector<std::string> vars;  // allowed values of a combo option
     std::function<void(const Option&)> onChange;
     bool hidden = false;   // accepted by setoption, not listed by "uci"
+    bool readOnly = false;  // information for the GUI: setoption is accepted but changes nothing
     bool profile = false;  // reset to its default before a personality profile is loaded (PRF-02)
 
     std::int64_t asInt() const;
@@ -59,6 +60,8 @@ class Options {
 extern Options options;
 
 std::string toLower(std::string s);
+// Whole number of a tool argument, set to the nearest value in min..max; false if s is not a number.
+bool parseClamped(const std::string& s, std::int64_t min, std::int64_t max, std::int64_t& out);
 bool iequals(const std::string& a, const std::string& b);
 void parseSetOption(const std::string& line, std::string& name, std::string& value, bool& hasValue);
 

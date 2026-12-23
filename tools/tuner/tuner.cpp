@@ -2,14 +2,19 @@
 //
 //   tuner --data <file> --out <file> [--method local|adagrad] [--iterations <n>]
 //         [--epochs <n>] [--rate <x>] [--params <list>] [--threads <n>]
+//         [--lambda <x>]
 //
 // Reads EPD lines with a game result (<FEN> c9 "1-0"; / "0-1"; / "1/2-1/2";), finds the scaling
 // constant K, then minimises the mean squared error between the game results and
 // sigmoid(K * qsearch score) over the evaluation parameters (Texel method), either by local
 // search or (FR-74) by Adagrad gradient descent on a linearised evaluation of the quiet
-// qsearch leaves. The result is written as a Rodent personality profile.
+// qsearch leaves. With --lambda below 1 (FR-159) the target of a position is a mix of the game
+// result and the win rate of its search score (EPD operation "ce <score>;" of the side to move).
+// The result is written as a Rodent personality profile.
 #include <algorithm>
 #include <atomic>
+#include <charconv>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -30,14 +35,18 @@ using namespace sice;
 
 namespace {
 
+constexpr int NoScore = INT_MIN;
+
 struct Sample {
     std::string fen;
-    double result;  // 1 white wins, 0.5 draw, 0 black wins
+    float target;         // White's view: 1 win, 0.5 draw, 0 loss; mixed with the score by mixTargets
+    int score = NoScore;  // search score, White's view
 };
 
 void usage(std::ostream& os) {
     os << "usage: tuner --data <file> --out <file> [--method local|adagrad] [--iterations <n>]\n"
           "             [--epochs <n>] [--rate <x>] [--params <list>] [--threads <n>]\n"
+          "             [--lambda <x>]\n"
           "  --data <file>      training data, EPD lines: <FEN> c9 \"1-0\"; | \"0-1\"; | \"1/2-1/2\";\n"
           "                     (sice datagen writes such files from self-play)\n"
           "  --out <file>       result as Rodent personality profile (setoption name ... value ...)\n"
@@ -47,8 +56,24 @@ void usage(std::ostream& os) {
           "  --rate <x>         adagrad: learning rate in parameter units (default 2.0)\n"
           "  --params <list>    comma separated parameter names (Rodent profile or internal names);\n"
           "                     default: all evaluated parameters except the weights\n"
+          "  --lambda <x>       target = x * game result + (1 - x) * win rate of the search score,\n"
+          "                     0 to 1 (default 1: game result only); below 1 the data needs the\n"
+          "                     search scores of sice datagen (<FEN> c9 \"1-0\"; ce 35;)\n"
           "  --threads <n>      worker threads for the error computation (default: all cores)\n"
           "  --help             this text\n";
+}
+
+// Reads the optional operation "ce <score>;" from the operations after c9. False if it is malformed.
+bool parseScore(const std::string& ops, int& score) {
+    std::stringstream ss(ops);
+    for (std::string op; std::getline(ss, op, ';');) {
+        op.erase(0, op.find_first_not_of(' '));
+        if (op.rfind("ce ", 0) != 0) continue;
+        const char* const end = op.data() + op.size();
+        const auto [p, ec] = std::from_chars(op.data() + 3, end, score);
+        return ec == std::errc() && p == end && std::abs(static_cast<long>(score)) <= 32767;
+    }
+    return true;
 }
 
 bool parseLine(const std::string& line, Sample& s) {
@@ -59,12 +84,13 @@ bool parseLine(const std::string& line, Sample& s) {
     const auto q2 = q1 == std::string::npos ? q1 : line.find('"', q1 + 1);
     if (q2 == std::string::npos) return false;
     const std::string r = line.substr(q1 + 1, q2 - q1 - 1);
-    if (r == "1-0") s.result = 1.0;
-    else if (r == "0-1") s.result = 0.0;
-    else if (r == "1/2-1/2") s.result = 0.5;
+    if (r == "1-0") s.target = 1.0f;
+    else if (r == "0-1") s.target = 0.0f;
+    else if (r == "1/2-1/2") s.target = 0.5f;
     else return false;
     Position p;
-    if (!p.setFen(fen)) return false;
+    if (!p.setFen(fen) || !parseScore(line.substr(q2 + 1), s.score)) return false;
+    if (s.score != NoScore && p.sideToMove() == Color::BLACK) s.score = -s.score;
     s.fen = fen;
     return true;
 }
@@ -165,7 +191,7 @@ class Tuner {
     double error(double k, const std::vector<int>& scores) const {
         double sum = 0;
         for (std::size_t i = 0; i < data_.size(); ++i) {
-            const double d = data_[i].result - sigmoid(k, scores[i]);
+            const double d = data_[i].target - sigmoid(k, scores[i]);
             sum += d * d;
         }
         return sum / static_cast<double>(data_.size());
@@ -191,8 +217,16 @@ class Tuner {
         k_ = (a + b) / 2;
     }
     double k() const { return k_; }
+
+    // FR-159: target = lambda * game result + (1 - lambda) * win rate of the search score. Call it
+    // once, after fitK: K is fitted to the game results and also converts the search scores.
+    // Positions without a search score keep the game result.
+    void mixTargets(double lambda) {
+        for (Sample& s : data_)
+            if (s.score != NoScore) s.target = static_cast<float>(lambda * s.target + (1.0 - lambda) * sigmoid(k_, s.score));
+    }
     std::size_t size() const { return data_.size(); }
-    double result(std::size_t i) const { return data_[i].result; }
+    double target(std::size_t i) const { return data_[i].target; }
 
     // Quiet leaves of the samples [first, first + out.size()) with the current parameters (FR-74).
     void leaves(std::size_t first, std::vector<Position>& out) {
@@ -291,7 +325,7 @@ double tuneAdagrad(Tuner& tuner, const std::vector<int>& slots, int iterations, 
                     double ev = base[i];
                     for (std::uint32_t q = rowStart[i]; q < rowStart[i + 1]; ++q) ev += colValue[q] * (x[colIndex[q]] - x0[colIndex[q]]);
                     const double s = sigmoid(tuner.k(), ev);
-                    const double g = -2.0 * (tuner.result(i) - s) * s * (1.0 - s) * kk / static_cast<double>(n);
+                    const double g = -2.0 * (tuner.target(i) - s) * s * (1.0 - s) * kk / static_cast<double>(n);
                     for (std::uint32_t q = rowStart[i]; q < rowStart[i + 1]; ++q) gr[colIndex[q]] += g * colValue[q];
                 }
             };
@@ -339,7 +373,7 @@ double tuneAdagrad(Tuner& tuner, const std::vector<int>& slots, int iterations, 
 int main(int argc, char** argv) {
     std::string dataFile, outFile, paramList, method = "local";
     int iterations = 10, epochs = 200;
-    double rate = 2.0;
+    double rate = 2.0, lambda = 1.0;
     int threads = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -365,6 +399,15 @@ int main(int argc, char** argv) {
                 return 2;
             }
         } else if (a == "--epochs") epochs = std::max(1, std::atoi(next().c_str()));
+        else if (a == "--lambda") {
+            const std::string v = next();
+            char* end = nullptr;
+            lambda = std::strtod(v.c_str(), &end);
+            if (v.empty() || *end != '\0' || !(lambda >= 0.0 && lambda <= 1.0)) {
+                std::cerr << "error: --lambda needs a number from 0 to 1\n";
+                return 2;
+            }
+        }
         else if (a == "--rate") {
             rate = std::atof(next().c_str());
             if (!(rate > 0)) {
@@ -434,8 +477,19 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    const auto scored = std::count_if(data.begin(), data.end(), [](const Sample& s) { return s.score != NoScore; });
+    if (lambda < 1.0) {
+        if (scored == 0) {
+            std::cerr << "error: --lambda below 1 needs search scores (ce <score>;), none in " << dataFile << "\n";
+            return 1;
+        }
+        std::cout << "Target: " << lambda << " * result + " << 1.0 - lambda << " * search score, " << scored << " of "
+                  << data.size() << " positions with a search score\n";
+    }
+
     Tuner tuner(std::move(data), threads);
     tuner.fitK();
+    if (lambda < 1.0) tuner.mixTargets(lambda);
     double best = tuner.error();
     const double start = best;
     std::cout << std::fixed << std::setprecision(6) << "K = " << tuner.k() << "\n"
@@ -486,7 +540,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     out << "; SiCE Texel tuner result\n"
-        << "; data: " << dataFile << ", K = " << tuner.k() << ", error " << start << " -> " << best << "\n";
+        << "; data: " << dataFile << ", K = " << tuner.k() << ", lambda " << lambda << ", error " << start << " -> " << best << "\n";
     for (int s = 0; s < N_OF_VAL; ++s) {
         if (std::find(slots.begin(), slots.end(), s) == slots.end()) continue;
         const ParamInfo& info = paramInfo[s];

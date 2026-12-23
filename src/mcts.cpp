@@ -98,7 +98,7 @@ void Worker::mcts() {
                 } else {
                     v = 1.0 - toProb(drawValue());  // stalemate
                 }
-            } else if (pos_.isRepetition(1) || pos_.isInsufficientMaterial() || pos_.halfmoveClock() >= 100) {
+            } else if (pos_.isSearchRepetition(ply + 1) || pos_.isInsufficientMaterial() || pos_.halfmoveClock() >= 100) {
                 c.terminal = true;
                 v = 1.0 - toProb(drawValue());
             } else {
@@ -254,7 +254,7 @@ void Worker::mcts() {
         double v;
         if (leaf.proven != 0) v = leaf.proven > 0 ? 1.0 : 0.0;
         else if (leaf.terminal) v = toProb(drawValue());
-        else if (ply > 0 && (pos_.isRepetition(1) || pos_.isInsufficientMaterial() ||
+        else if (ply > 0 && (pos_.isSearchRepetition(ply) || pos_.isInsufficientMaterial() ||
                              (pos_.halfmoveClock() >= 100 && pos_.hasLegalMove()))) {
             leaf.terminal = true;
             v = toProb(drawValue());

@@ -28,8 +28,8 @@ struct EvalTrace {
     int total = 0;   // sum of the blended terms times scale / 64 (White's view)
 };
 
-// Per-thread caches (FR-21, EVL-05): pawn hash and eval cache. They clear themselves whenever an
-// evaluation parameter changes (evalParamsVersion).
+// Per-thread caches (FR-21, EVL-05): pawn hash, eval cache and material hash (FR-151). They clear
+// themselves whenever an evaluation parameter changes (evalParamsVersion).
 class EvalCache {
    public:
     EvalCache();
@@ -41,23 +41,32 @@ class EvalCache {
         std::uint64_t key = 0;
         int score = 0;  // White's view
     };
+    struct MaterialEntry {
+        std::uint64_t key = 0;  // piece counts and program side, see materialKey
+        int mg = 0, eg = 0;     // white minus black
+    };
     void clear();
     void checkVersion();
 
     std::vector<PawnEntry> pawns;
     std::vector<EvalEntry> evals;
+    std::vector<MaterialEntry> materials;
     std::uint32_t version = 0;
+    // The side SiCE plays in the search that owns this cache (root side to move). It is kept here
+    // and not globally, so that independent searches can run at the same time (FR-160).
+    Color programSide = Color::WHITE;
 };
 
-// The side SiCE plays (root side to move). Keep* and Own/Opp weights apply relative to it.
-// Set by the search before it starts; the "eval" command uses the side to move.
+// The side SiCE plays for evaluations without a cache ("eval" command: side to move, tuner: White).
+// Keep* and Own/Opp weights apply relative to it. The search uses EvalCache::programSide instead.
 void setProgramSide(Color c);
 // FR-121 knowledge loss: positional terms (all but material and piece-square tables) are scaled
 // to this percentage; 100 = full knowledge. Changing it clears the evaluation caches.
 void setEvalKnowledge(int percent);
 Color programSide();
 
-// Static evaluation in centipawns from the point of view of the side to move.
+// Static evaluation in centipawns from the point of view of the side to move. With a cache, its
+// programSide applies.
 int evaluate(const Position& pos, EvalCache* cache = nullptr);
 
 // EvalBlur (Rodent IV): pseudo-random offset in [-blur/2, blur/2], from White's point of view.

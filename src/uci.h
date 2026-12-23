@@ -19,6 +19,9 @@
 
 namespace sice {
 
+// Result of a console game in PGN form ("1-0", "0-1", "1/2-1/2" or "*"), src/pgngame.cpp.
+std::string pgnResult(const Position& pos);
+
 class Engine {
    public:
     Engine();
@@ -48,19 +51,27 @@ class Engine {
     // Shared commands (UCI and console mode)
     void cmdPerft(const std::vector<std::string>& tok, bool divide);
     void cmdPrint(bool flipped, bool unicode);
+    EvalTrace traceEval();  // full evaluation of pos_ by term, SiCE playing the side to move
     void cmdEval();
+    void cmdExplain(const std::vector<std::string>& tok);  // FR-174: the position in words
     void cmdBench(int depth);
+    int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments
     // FR-108: EPD test suite (bm/am), fixed time per position. False if the file cannot be read.
     bool cmdEpd(const std::vector<std::string>& tok);
     int cmdMakeBook(const std::vector<std::string>& tok);  // FR-111: 0 ok, 1 failed, 2 bad arguments
     int cmdAnnotate(const std::vector<std::string>& tok);  // FR-112: 0 ok, 1 failed, 2 bad arguments
+    int cmdPuzzles(const std::vector<std::string>& tok);   // FR-162: 0 ok, 1 failed, 2 bad arguments
     int cmdDatagen(const std::vector<std::string>& tok);   // FR-74: 0 ok, 1 failed, 2 bad arguments
     void cmdTune();  // FR-109: tunable search constants for SPSA
     int cmdCheckProfile(const std::vector<std::string>& tok);
     int cmdFingerprint(const std::vector<std::string>& tok);  // FR-131: style fingerprint
+    int cmdPlayerStyle(const std::vector<std::string>& tok);  // FR-176: 0 ok, 1 failed, 2 bad arguments
     int cmdMonteCarlo(const std::vector<std::string>& tok);   // FR-118: Monte Carlo analysis  // FR-129: problems, -1 if not found
     int trainingLoss(Move m);  // FR-133: console training mode
     void cmdWhy(const std::vector<std::string>& tok);  // FR-132: console "why"
+    void newEndgame(const std::string& material);  // FR-163: console "new endgame"
+    void cmdHint(const std::vector<std::string>& tok);  // FR-112, FR-175: console "hint [1|2|3]"
+    void cmdThreat();  // FR-171: the opponent's best move after a null move
     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
     bool saveGame(const std::string& file, Color engineColor, bool force);
     bool loadGame(const std::string& file, int number);
@@ -81,6 +92,8 @@ class Engine {
     // Starts the search for the engine's move (or analysis); with a ponder move (FR-141) a
     // ponder search on the position after that move.
     void xbThink(Move ponderMove = Move(Move::NO_MOVE));
+    // Ends the running search before the input loop returns; abort: also one that would end by itself.
+    void finishSearch(bool abort);
     void xbPonderLoop();           // FR-141: starts ponder searches requested by the move callback
     void xbStop(bool discard);     // stops a running search; discard: no "move" output
     void xbAfterPositionChange();  // restarts analysis or lets the engine move
@@ -94,7 +107,7 @@ class Engine {
         std::int64_t timeMs = -1, otimMs = -1;  // engine's / opponent's clock ("time", "otim")
         bool post = true;
         bool analyze = false;
-        bool ponder = false;     // FR-141: "hard" / "easy"
+        std::atomic<bool> ponder{false};  // FR-141: "hard" / "easy"; the move callback reads it (ME-268)
         bool pondering = false;  // a ponder search on ponderMove runs
         Move ponderMove{Move::NO_MOVE};
     };
@@ -129,7 +142,7 @@ class Engine {
     // (Rodent IV formulas); otherwise NpsLimit and EvalBlur come from their options.
     struct Strength {
         bool limited = false;
-        int baseElo = 2800;    // UCI_Elo plus the Adaptive Strength offset, before the scatter
+        int baseElo = 2800;    // UCI_Elo plus both adaptive offsets, before the scatter
         int elo = 2800;        // Elo after the random scatter of +-25, within 800 to 2800
         std::int64_t nps = 0;  // 0 = no limit
         int blur = 0;
@@ -139,6 +152,9 @@ class Engine {
     };
     Strength strength_;
     void updateStrength(bool report);
+    // FR-169: more human errors when the own clock runs low (HumanErrors only).
+    // ownTime is the clock as received: lim.time is at least 1 ms and may lack the online query time.
+    void applyTimeTrouble(SearchSettings& s, const SearchLimits& lim, Color us, TimePoint ownTime, bool report) const;
 
     // FR-103 Adaptive Strength: Elo offset to UCI_Elo, changed after each of SiCE's own moves
     // from the score of its last search; reset by ucinewgame.
@@ -146,6 +162,24 @@ class Engine {
     bool lastWasGameSearch_ = false;  // last search played a move in a game (not analysis)
     int lastSearchSide_ = 0;          // side to move of that search (0 white, 1 black)
     void adaptStrength();
+
+    // FR-181 Adapt Between Games (SPEC EXT-90), src/gamelevel.cpp: Elo offset to UCI_Elo from the
+    // results of earlier games, kept in StrengthFile. A result changes the next game, not this one.
+    int levelOffset_ = 0;
+    int levelGames_ = 0;        // games counted in the file
+    bool levelCounted_ = false; // the result of this game is already in the file
+    int levelMoves_ = 0;        // SiCE's own moves in this game
+    int levelSide_ = -1;        // UCI: side SiCE plays (0 white, 1 black), -2 if it played both
+    int levelMoveNo_ = 0;       // UCI: move number of the last counted own move
+    bool levelPonder_ = false;  // UCI: the last search ponders and its move was not played
+    int levelVerdict_ = 0;      // UCI: result as far as the last own search shows it (1 won, -1 lost)
+    Position levelRoot_;        // UCI: root of the last own game search
+    bool levelActive() const;
+    void loadLevel();           // reads StrengthFile for this game
+    void countGame(int result); // from SiCE's view: 1 won, 0 drawn, -1 lost
+    void noteUciMove(bool ponder);  // before an own game move under UCI
+    void noteUciSearch();           // judges the finished own game search
+    void finishUciGame();           // UCI does not tell the result: it follows from the last search
 
     // Opening books (ME-16): GuideBookFile first, then MainBookFile (alias BookFile).
     PolyglotBook guideBook_, mainBook_;
@@ -157,6 +191,8 @@ class Engine {
     // Book move for the current position, or NO_MOVE (OwnBook off, Chess960, beyond the book
     // depth of a limited strength, or no usable entry).
     Move bookMove() const;
+    std::string bookOffReason() const;  // why bookMove() asks no book here, empty if it does
+    void cmdBook() const;               // FR-164: console "book"
     std::vector<std::string> bookLines() const;  // FR-141: book moves of pos_ as "e2e4 45%"
     // Online book / online tablebase move (ME-54); true if "bestmove" was printed.
     bool onlineMove(const SearchLimits& lim);
@@ -189,5 +225,7 @@ class Engine {
 };
 
 std::vector<std::string> tokenize(const std::string& s);
+// The settings for a neutral answer: full strength, one line, no style, no human errors.
+SearchSettings fullStrength(SearchSettings set);
 
 }  // namespace sice
