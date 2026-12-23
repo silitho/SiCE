@@ -26,7 +26,7 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/search/test_ext_74_fortress.sh` | EXT-74 (ME-262) | 27 Prüfungen, mit 0.3.37 nur unter Linux gelaufen |
 | `core/timing/test_ext_75_weak_levels.sh` | EXT-75 (ME-266) | 15 Prüfungen, mit 0.3.38 nur unter Linux gelaufen; mit 0.3.37 schlagen 9 davon fehl |
 | `core/eval/test_ext_77_dynamism.sh` | EXT-77 (ME-265) | 30 Prüfungen, mit 0.3.40 nur unter Linux gelaufen |
-| `features/fingerprint/test_ext_76_aggressiveness.sh` | EXT-76 (ME-263) | 40 Prüfungen, mit 0.3.41 nur unter Linux gelaufen; fand die ungenaue Rundung in der SPEC (ME-264) |
+| `features/fingerprint/test_ext_76_aggressiveness.sh` | EXT-76 (ME-263) | 40 Prüfungen, mit 0.3.41 nur unter Linux gelaufen; ab 0.3.62 entfällt der Vergleich mit den Werten von 0.3.37 (39 Prüfungen, 1 übersprungen, ME-297); fand die ungenaue Rundung in der SPEC (ME-264) |
 | `tools/test_ext_78_speedtest.sh` | EXT-78 (ME-271) | 49 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
 | `core/uci/test_ext_79_engine_about.sh` | EXT-79 (ME-272) | 11 Prüfungen, mit 0.3.46 nur unter Linux gelaufen |
 | `features/puzzles/test_ext_80_puzzles.sh` | EXT-80 (ME-275, ME-276, ME-286) | 45 Prüfungen, mit 0.3.59 nur unter Linux gelaufen |
@@ -42,6 +42,8 @@ Stand der Abdeckung: siehe Übersicht in der [Matrix](TEST_COVERAGE_MATRIX.md). 
 | `core/search/test_ext_89_avoid_repetitions.sh` | EXT-89 (ME-284) | 15 Prüfungen, mit 0.3.57 nur unter Linux gelaufen |
 | `features/strength/test_ext_90_between_games.sh` | EXT-90 (ME-285) | 44 Prüfungen, mit 0.3.58 nur unter Linux gelaufen |
 | `core/timing/test_ext_11_simulated_time.sh` | EXT-11, Fassung ab 0.3.60 (ME-287) | 17 Prüfungen, mit 0.3.60 nur unter Linux gelaufen |
+| `features/annotate/test_ext_25_performance.sh` | EXT-25, geschätzte Leistung (ME-294) | 19 Prüfungen, mit 0.3.62 nur unter Linux gelaufen |
+| `core/draw/test_drw_01_repetition.sh` | DRW-01, Fassung ab 0.3.62 (ME-297) | 9 Prüfungen, mit 0.3.62 nur unter Linux gelaufen |
 | `tools/tuner/test_ext_28_tuner.sh` | EXT-28, Format mit Suchwert, `--lambda` (ME-255), `threads` und Tablebases (ME-270) | 42 Prüfungen, mit 0.3.47 nur unter Linux gelaufen |
 
 Selbstspiel mit gegen ohne Merkmal (`validation/selfplay/selfplay.py`), 300 Partien je Zeile, Elo aus Sicht der Version mit dem Merkmal. EXT-26 bis EXT-33 liefen unter Linux, die übrigen mit 0.3.50 auf dem Mac (23.12.2026). Bedenkzeit 6 s + 0,06 s, bei EXT-39 1 s + 0,01 s:
