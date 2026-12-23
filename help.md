@@ -520,7 +520,9 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   `info string` line, depending on its score, the change since its last move (a big jump reads
   as a blunder) and whether it captures. Pure entertainment, it does not change the play.
 - **Repetitions:** the search recognises early when a single move can repeat a position, so a
-  forced repetition is scored as a draw a few plies sooner.
+  forced repetition is scored as a draw a few plies sooner. A position that occurred only once
+  earlier in the game does not count as a draw yet, because the opponent can still deviate; the
+  third occurrence does.
 - **`Variety`** (0–100 cp, default 0): each root move gets a random bonus of up to `Variety` cp
   for the search, so SiCE varies its play among nearly equal moves, also after the book. Moves
   that lose material are not chosen; the shown score excludes the bonus. Reproducible with
@@ -1377,7 +1379,7 @@ result, with `Use MCTS`, or in XBoard mode.
 
 **`Avoid Repetitions`** (default false) makes the lines in won positions easier to read. It works
 only in analysis (`go infinite`, `UCI_AnalyseMode`, the console command `analyze` and XBoard's
-`analyze`). SiCE always counts a repeated position as a draw, but the winning side can still move
+`analyze`). SiCE counts a position repeated within a line as a draw anyway, but the winning side can still move
 to and fro while the opponent makes waiting moves. With this option, as soon as one side is at
 least 1.5 pawns ahead, a move that brings all pieces of that side back to an earlier setup of the
 line counts as a draw as well, so SiCE looks for a line that makes progress. Captures and pawn
