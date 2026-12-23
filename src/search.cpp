@@ -217,6 +217,8 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     fortressScores_.clear();
     fortressFrom_ = 1;
     fortressHint_ = VALUE_NONE;
+    progressSide_ = -1;
+    progressGivenUp_ = false;
     pos_ = root;
     rootColor_ = root.sideToMove();
     rootMoves.clear();
@@ -493,13 +495,56 @@ void Worker::checkFortress(int depth) {
               ", the advantage may not be winnable");
 }
 
+// Avoid Repetitions (FR-180, SPEC EXT-89), after ShashChess. The search always counts a repeated
+// position as a draw; with this option the winning side may not even return to an earlier setup
+// of its own pieces while the opponent makes waiting moves.
+constexpr int PROGRESS_SCORE = 150;   // cp: from here on a side counts as winning
+constexpr int PROGRESS_GIVE_UP = 75;  // cp: below this the option is dropped for the rest of the search
+
+void Worker::chooseProgressSide() {
+    const SearchSettings& s = mgr_.settings;
+    if (!s.avoidRepetitions || progressGivenUp_ || (!mgr_.limits.infinite && !s.analyseMode)) return;
+    const int v = rootMoves[0].previousScore;
+    if (v == -VALUE_INF) return;
+    const int rootSide = rootColor_ == Color::WHITE ? 0 : 1;
+    if (progressSide_ < 0) {
+        if (std::abs(v) >= PROGRESS_SCORE) progressSide_ = v > 0 ? rootSide : rootSide ^ 1;
+    } else if ((progressSide_ == rootSide ? v : -v) < PROGRESS_GIVE_UP) {
+        // The win may need such a manoeuvre: search on normally.
+        progressSide_ = -1;
+        progressGivenUp_ = true;
+    }
+}
+
+// True if the winning side has just moved a piece back so that all its pieces stand as earlier in
+// this line, with only reversible moves in between. Leaving check that way is allowed.
+bool Worker::returnsToEarlierSetup(int ply) {
+    std::uint64_t h = 0;
+    const Color side = progressSide_ == 0 ? Color::WHITE : Color::BLACK;
+    for (const PieceType pt : {PieceType::PAWN, PieceType::KNIGHT, PieceType::BISHOP, PieceType::ROOK, PieceType::QUEEN, PieceType::KING}) {
+        h = (h ^ pos_.board().pieces(pt, side).getBits()) * 0x9E3779B97F4A7C15ULL;
+        h ^= h >> 32;
+    }
+    setupKey_[ply] = h;
+    setupInCheck_[ply] = pos_.inCheck();
+    if (ply < 3 || pos_.sideToMove() == side || setupInCheck_[ply - 1] || currentMove_[ply - 1] == Move::NULL_MOVE) return false;
+    // The moves of one side change its setup every second ply: ply - 1 and ply - 2 differ anyway.
+    for (int i = ply - 3; i >= std::max(0, ply - pos_.halfmoveClock()); --i)
+        if (setupKey_[i] == h) return true;
+    return false;
+}
+
 void Worker::iterativeDeepening(int maxIteration) {
     const bool mainThread = id_ == 0;
     const bool fortress = fortressWanted();
     // Up to the depth of an earlier search of this position the scores come from the hash table
     // and stand still in won positions as well, so only deeper iterations count.
     TTData known;
-    if (fortress && tt_.probe(pos_.key(), known)) fortressFrom_ = std::max(1, known.depth + 1);
+    if (fortress) {
+        for (const int side : {-1, 0, 1})
+            if ((side < 0 || mgr_.settings.avoidRepetitions) && tt_.probe(pos_.key() ^ progressKey(side), known))
+                fortressFrom_ = std::max(fortressFrom_, known.depth + 1);
+    }
     const int multiPV = std::min<int>(mgr_.settings.multiPV, static_cast<int>(rootMoves.size()));
     int lastReportedDepth = 0;
     Move lastReportedBest(Move::NO_MOVE);
@@ -513,6 +558,7 @@ void Worker::iterativeDeepening(int maxIteration) {
         if (!mainThread && rootDepth_ > 1 && (rootDepth_ + id_) % 4 == 0) continue;
 
         for (auto& rm : rootMoves) rm.previousScore = rm.score;
+        chooseProgressSide();
         // ME-128 (Stockfish 11): contempt grows when SiCE stands better and shrinks when it stands
         // worse, from the score of the last iteration; not in analysis and not with White Contempt.
         dynContempt_ = 0;
@@ -672,10 +718,11 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     if (PV && ply > seldepth) seldepth = ply;
 
     const bool inCheck = pos_.inCheck();
+    const bool noProgress = progressSide_ >= 0 && returnsToEarlierSetup(ply);
     if (!root) {
         if (stopped()) return 0;
         if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
-        if (pos_.isRepetition(1)) return drawValue();
+        if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
         if (pos_.isInsufficientMaterial()) return drawValue();
         if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies)
             return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
@@ -695,7 +742,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         }
     }
 
-    const Key key = pos_.key();
+    const Key key = ttKey();
     // FR-10: in the singular extension search one move is left out; that search neither reads
     // nor writes the TT entry of the position, whose values belong to the full move list.
     const Move excluded = excludedMove_[ply];
@@ -1004,7 +1051,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
         doubleExt_[ply + 1] = doubleExt_[ply] + (extension >= 2 ? 1 : 0);
         pos_.makeMove(m);
         currentMove_[ply] = m;
-        tt_.prefetch(pos_.key());
+        tt_.prefetch(ttKey());
 
         int v = -VALUE_INF;
         if (feature::LMR && mgr_.settings.useLmr && skill > 2 && prunable && depth >= 3 && moveCount > 1 + (PV ? 1 : 0) && quiet) {
@@ -1119,7 +1166,8 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
 
     const bool inCheck = pos_.inCheck();
     if (ply >= MAX_PLY) return inCheck ? 0 : evaluateNode();
-    if (pos_.isRepetition(1)) return drawValue();
+    const bool noProgress = progressSide_ >= 0 && returnsToEarlierSetup(ply);
+    if (pos_.isRepetition(1) || (noProgress && !(inCheck && !pos_.hasLegalMove()))) return drawValue();
     if (pos_.isInsufficientMaterial()) return drawValue();
     if (pos_.halfmoveClock() >= mgr_.settings.fiftyPlies) return (inCheck && !pos_.hasLegalMove()) ? matedIn(ply) : drawValue();
     if (feature::UpcomingRepetition) {
@@ -1130,7 +1178,7 @@ int Worker::qsearch(int alpha, int beta, int ply, int qply) {
         }
     }
 
-    const Key key = pos_.key();
+    const Key key = ttKey();
     TTData tte;
     const bool ttHit = tt_.probe(key, tte);
     const bool ttPv = PV || (feature::TtPv && ttHit && tte.pv);

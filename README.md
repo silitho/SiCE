@@ -49,7 +49,7 @@ own search and evaluation.
 - Position learning (`PositionLearning`): positions where SiCE's score fell are remembered and avoided in later games
 - Armageddon mode (`Armageddon`: a draw counts as a loss for White or Black)
 - Opponent-dependent contempt (`UCI_Opponent`, `UCI_RatingAdv`)
-- Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`, hint at a possible fortress (`Detect Fortress`)
+- Analysis mode without book and contempt (`UCI_AnalyseMode`), win/draw/loss rates in the output (`UCI_ShowWDL`), calibrated scores (`NormalizeEval`: +1.00 = 50 % win chance), analysis options `MultiPV_cp`, `FiftyMoveDistance` and `White Contempt`, hint at a possible fortress (`Detect Fortress`), lines without moving to and fro in won positions (`Avoid Repetitions`)
 - Version, author, license and project page for the GUI (`UCI_EngineAbout`)
 - Time management with a bullet reserve for very short time controls
 - Large pages for the hash table and NUMA binding of the search threads on large machines (`Large Pages`, `NumaPolicy`)
@@ -299,7 +299,7 @@ The template is divided into these sections:
 | Playing strength and style | `UCI_Elo`, `Skill Level`, human errors, `Contempt`, `Dynamism`, `Variety` and others |
 | Opponent, opening book, position learning | opponent data, book files and book choice, learning files |
 | Endgame tablebases, online services | `SyzygyPath` and probing, built-in bitbases, online queries (only with `SICE_ONLINE`) |
-| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, Chess960, output format, log file |
+| Analysis, protocol and output | `MultiPV`, `Detect Fortress`, `Avoid Repetitions`, Chess960, output format, log file |
 | Search | reductions, null move, Monte Carlo tree search |
 | Evaluation parameters | piece values, weights and pawn terms with the Rodent IV names |
 | For developers | internal evaluation values and search constants for tuning |
