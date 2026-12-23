@@ -26,7 +26,7 @@ RELEASE = args.release.removeprefix('v')
 REPO = 'https://github.com/silitho/SiCE'
 SITE = 'https://silitho.github.io/SiCE/'
 BLUESKY = 'https://bsky.app/profile/silitho-chess.bsky.social'
-DISCORD = 'https://discord.gg/INVITE'
+DISCORD = 'https://discord.gg/cTgZWJwtKd'
 REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())

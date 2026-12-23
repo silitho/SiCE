@@ -11,7 +11,7 @@ own search and evaluation.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
 
-**Community:** [Discord](https://discord.gg/INVITE) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
+**Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** programs for macOS, Linux and Windows are on the
 [releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
