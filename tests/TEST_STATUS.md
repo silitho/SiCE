@@ -18,7 +18,7 @@
 | Anforderung | Stand |
 | :-- | :-- |
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
-| NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,29 Mio. |
+| NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
 | EXT-05 (Zugerzeugung) | Ob im Suchbaum ein Zug doppelt kommt, ist von außen nicht sichtbar, dafür braucht die Engine eine Selbstprüfung (ME-313) |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
 | EVL-05 (Pawn-Hash und Eval-Cache) | laut SPEC ohne eigenen Test |
@@ -54,7 +54,7 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 
 | Messung | Ergebnis | Ziel |
 | :-- | :-- | :-- |
-| `bench`, 1 Thread | 3,29 Mio. Knoten je Sekunde | NFR-02: 1 Mio. ✅ |
+| `bench`, 1 Thread | 3,33 Mio. Knoten je Sekunde (0.3.65) | NFR-02: 1 Mio. ✅ |
 | 4 Threads gegen 1 Thread | 3,8-fach | NFR-08: 1,5-fach ✅ |
 | WAC, 1 s je Stellung | 289 von 300 (96 %) | NFR-04: 80 % ✅ |
 | Speicher bei `Hash` 16 / 64 / 256 | 22 / 70 / 262 MB | NFR-06: höchstens 80 / 128 / 320 MB ✅ |
