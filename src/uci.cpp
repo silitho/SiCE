@@ -869,7 +869,7 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
                 learning_.bookMovePlayed(pos_.key(), bm);
                 learnSide_ = lastSearchSide_;
             }
-            if (strength_.limited && lim.clockGiven && options.getBool("SimulateThinkingTime")) {
+            if (strength_.limited && lim.clockGiven && lim.depth == 0 && lim.nodes == 0 && options.getBool("SimulateThinkingTime")) {
                 // FR-98: the book move also takes some "thinking" time; the search has only
                 // this move and ends at once, then waits.
                 lim.searchmoves = {bm};
