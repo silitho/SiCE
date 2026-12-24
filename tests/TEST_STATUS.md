@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-**Stand: 23.12.2026, SiCE 0.3.65.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 24.12.2026, SiCE 0.3.66.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
@@ -13,7 +13,8 @@
 | Anforderungen der SPEC | **233 von 239 voll belegt**, 2 teilweise, 3 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
-| 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; bei einer Festung hatte sich die Suche geändert, die SPEC ist angepasst (ME-315) |
+| 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
+| 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 und STR-07 mit zwei von drei Stufen knapp nicht bestätigt |
 
@@ -113,7 +114,7 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | Stellungen, die in der Partie erst einmal vorkamen, als Remis bewertet (DRW-01, ME-291) | 0.3.62 |
 | Vorteile in Turmendspielen zu oft nicht verwertet (ME-292) | 0.3.64 |
 | `UCI_Elo`-Stufen liegen zu eng beieinander: niedrige spielen zu stark, hohe zu schwach (STR-07, ME-330) | offen |
-| Festungen werden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | offen, ME-317 |
+| Festungen wurden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | 0.3.66 |
 
 Die Grafiken zeichnet `python3 tests/tools/status_charts.py` aus den Tabellen hier und in der Matrix, nach jeder Änderung neu starten.
 
