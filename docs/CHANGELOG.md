@@ -8,18 +8,18 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
-## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-182, ME-345)
-
-- **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
-- In der Konsole schaltet `setoption name Language value German` um, dauerhaft geht es mit `Language = German` in der `sice.ini`.
-- Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
-- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
-
 ## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.
 - Erklärungen, Zugprüfung und Tipps erscheinen auf der deutschen Seite jetzt auf Deutsch (Option `Language` aus 0.3.74).
 - Der Code von SiCE ist unverändert.
+
+## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-193, ME-345)
+
+- **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
+- In der Konsole schaltet `setoption name Language value German` um, dauerhaft geht es mit `Language = German` in der `sice.ini`.
+- Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
 
 ## Ohne neue Version – 2026-12-24 – Im Browser gegen SiCE spielen (ME-385, ME-386)
 

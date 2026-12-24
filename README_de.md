@@ -58,7 +58,7 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert
 - Stilregler `Dynamism`: ein Gewicht für den dynamischen Teil der Bewertung (Mobilität, Königssicherheit, Drohungen, Raum), von ruhigem bis zu aktivem Spiel
 - Weitere Rodent-Optionen: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, dazu `BookDepth`
-- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien; `eval` zeigt die Bewertung je Term (siehe `help.md`)
+- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien und Anpassung an Bewertungen von Stockfish; `eval` zeigt die Bewertung je Term (siehe `help.md`)
 - Analyse-Schalter als UCI-Optionen: `Tactical Mode`, `Tactical Threads`, `Use LMR`, `Null Move Pruning`, `Reduction`
 - Begrenzte Spielstärke (`UCI_LimitStrength`, `UCI_Elo`, Stufen gegen Stockfish gemessen) mit menschlicher Bedenkzeit, kurz bei einfachen und länger bei schwierigen Zügen (`SimulateThinkingTime`), und auf Wunsch menschlichen Fehlern, in Zeitnot mehr davon (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive Spielstärke während der Partie (`Adaptive Strength`: schwächer bei klarem Vorteil, stärker bei Nachteil) und von Partie zu Partie (`Adapt Between Games`: nach einem Sieg schwächer, nach einer Niederlage stärker)
@@ -283,6 +283,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `speedtest [Sekunden]` | Knoten pro Sekunde mit 1 Thread und mit allen Threads (`Threads`) samt Beschleunigung; Standard 10 s je Durchlauf. |
 | `perft <Tiefe> [FEN]`, `divide <Tiefe> [FEN]` | Prüfung des Zuggenerators. |
 | `eval [FEN]` | Statische Bewertung je Term (ohne FEN: Startstellung). |
+| `explain [FEN]` | Stellung in Worten nach der statischen Bewertung (ohne FEN: Startstellung). |
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player Name]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis; mit `player` nur aus den Zügen dieses Spielers. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | PGN-Partien kommentieren: Bewertung je Zug, Fehler mit `?`/`??` und besserer Fortsetzung, Zusammenfassung je Seite am Ende, auch je Phase und mit Bedenkzeiten, Eröffnungsname, geschätzte Leistung (Elo) für Spieler mit mindestens 10 Partien. |
@@ -290,7 +291,6 @@ sice [Optionen] [Befehl [Argumente]]
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Trainingsdaten für den Tuner aus Selbstspielpartien (EPD mit Ergebnis und Suchbewertung). `threads` spielt mehrere Partien gleichzeitig; Endspiele werden nach Syzygy oder den eingebauten Bitbases gewertet. |
 | `tune` | Tunebare Suchkonstanten im SPSA-Format von OpenBench. |
 | `checkprofile <Datei>` | Persönlichkeitsprofil prüfen, ohne es zu laden: unbekannte Optionen (mit dem ähnlichsten gültigen Namen), Werte außerhalb des Bereichs, doppelte Einträge, unlesbare Zeilen. |
-| `montecarlo [games n] [depth n] [seed n]` | Monte-Carlo-Analyse: viele schnelle Selbstspielpartien ab der aktuellen Stellung mit Gewinn-, Remis- und Verlustquote und den häufigsten Fortsetzungen. |
 | `fingerprint <Profil> [games n] [depth n] [seed n]` | Stil-Fingerabdruck: Kennzahlen eines Profils aus Selbstspielpartien (Partielänge, Remisen, Abtausch, Schachgebote, Bauernstürme, Opfer, Rochade) und Aggressivitätswerte nach dem EAS-Tool (Opfersiege, frühe Opfer, Kurzsiege, unnötige Remis, Länge der Gewinnpartien) neben den Standardwerten. |
 | `playerstyle <pgn> <Spieler> [positions n] [depth n]` | Spielerstil aus PGN-Partien: Stilkennzahlen neben denen der Gegner und die Persönlichkeitsprofile, die am häufigsten dieselben Züge wählen. |
 
@@ -298,6 +298,10 @@ Die Optionen werden von links nach rechts ausgeführt, danach läuft der Befehl 
 sich. Ohne Befehl startet SiCE normal mit diesen Einstellungen; eine Oberfläche kann sie also als
 Engine-Argumente übergeben, z. B. `sice --hash 256 --threads 4 --profile aggressive.txt`.
 Exit-Codes: 0 Erfolg, 1 Befehl fehlgeschlagen, 2 ungültiger Aufruf.
+
+`montecarlo [games n] [depth n] [seed n]` gibt es nur in der Konsole und im UCI-Modus, nicht als
+direkten Aufruf: Der Befehl spielt viele schnelle Selbstspielpartien ab der aktuellen Stellung und
+zeigt Gewinn-, Remis- und Verlustquote und die häufigsten Fortsetzungen.
 
 ## Startdatei (sice.ini)
 

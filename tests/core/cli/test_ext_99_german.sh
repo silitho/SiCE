@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-99 explain, why and hint in German (option Language, FR-182), compared with the English answers
+# EXT-99 explain, why and hint in German (option Language, FR-193), compared with the English answers
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../lib/common.sh"
 M1="6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"; STALE="7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"
 DE="setoption name Language value German"

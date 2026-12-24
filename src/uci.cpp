@@ -286,7 +286,7 @@ void Engine::registerOptions() {
     // Rodent options (FR-56, FR-82, SPEC EXT-42)
     options.add("PrintPv", OptionType::Check, "true");
     options.add("Taunting", OptionType::Check, "false");
-    // Language of explain, why and hint (FR-182, SPEC EXT-99)
+    // Language of explain, why and hint (FR-193, SPEC EXT-99)
     Option& language = options.add("Language", OptionType::Combo, "English", 0, 0, [](const Option& o) {
         if (o.value == "German") sysmem::useUtf8Console();
     });

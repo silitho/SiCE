@@ -47,7 +47,7 @@ GNU General Public License v3, the same license as SiCE (full text in [`LICENSE`
 
 | Source | Used in | Upstream | Pinned commit | License |
 | :-- | :-- | :-- | :-- | :-- |
-| Rodent IV (Copyright (C) 2009-2011 Pablo Vazquez, 2011-2019 Pawel Koziol, 2020 Bernhard C. Maerz) | `src/rodent_tables.h` (tables from `sources/src/eval.h`), `src/params.h`/`src/params.cpp` (parameter names and ranges; the defaults are Rodent's values Texel-tuned on SiCE self-play games since 0.3.23), `src/evaluate.cpp` (evaluation terms from `eval.cpp`, `eval_pawn.cpp`, `eval_patterns.cpp` and `eval_draw.cpp`), `profiles/` (personality files from `personalities/`, unchanged; `basic.ini` without the alias `Classicist`, whose file is missing in Rodent IV) | https://github.com/nescitus/rodent-iv | `5760f47` | GPL-3 |
+| Rodent IV (Copyright (C) 2009-2011 Pablo Vazquez, 2011-2019 Pawel Koziol, 2020 Bernhard C. Maerz) | `src/rodent_tables.h` (tables from `sources/src/eval.h`), `src/params.h`/`src/params.cpp` (parameter names and ranges; the defaults are Rodent's values Texel-tuned on SiCE self-play games since 0.3.23 and fitted to Stockfish scores since 0.3.68), `src/evaluate.cpp` (evaluation terms from `eval.cpp`, `eval_pawn.cpp`, `eval_patterns.cpp` and `eval_draw.cpp`), `profiles/` (personality files from `personalities/`, unchanged; `basic.ini` without the alias `Classicist`, whose file is missing in Rodent IV) | https://github.com/nescitus/rodent-iv | `5760f47` | GPL-3 |
 
 Deviations from the Rodent IV code are listed in `docs/CHANGELOG.md` (ME-13) and at the top of `src/evaluate.cpp`.
 
