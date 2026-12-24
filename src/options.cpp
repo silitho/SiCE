@@ -29,8 +29,7 @@ bool parseInt(const std::string& s, std::int64_t& out) {
     std::int64_t v = 0;
     for (; i < s.size(); ++i) {
         if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
-        if (v > 100000000000000LL) return false;
-        v = v * 10 + (s[i] - '0');
+        v = std::min<std::int64_t>(v * 10 + (s[i] - '0'), 1000000000000000LL);  // no overflow, set() clamps
     }
     out = neg ? -v : v;
     return true;
