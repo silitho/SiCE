@@ -124,9 +124,10 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
 | `hint 1`, `hint 2`, `hint 3` | The same hint in stages: the theme, the piece, the move, see [Hints in stages](#hints-in-stages). |
 | `book` | Book moves of the current position from both books with weight and share, see [Opening book](#opening-book). No search, no move is played. |
+| `opening` | ECO code and name of the opening of this game, e.g. `Opening: C65 Ruy Lopez: Berlin Defense`. SiCE also shows this line below the board whenever the opening changes. The position counts, so transpositions are recognised. No names in Chess960. |
 | `explain` | Describes the current position in short sentences: who is better and why, see [The `explain` command](#the-explain-command). |
 | `threat` | What the opponent would play if it were their turn, e.g. `Threat: Qxf7# (h5f7), score #1, line Qxf7#`. The score is from the opponent's view (`+` is good for them), the line has up to 8 half-moves. Uses the current `level` and full strength, even with `UCI_LimitStrength`; the game does not change. If you are in check, there is no search, because you must answer the check first. |
-| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
+| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` for odds games or games from a FEN `SetUp` and `FEN`, and `ECO` and `Opening` if the opening has a name. A running game is saved with result `*`. |
 | `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
 | `autosave <file>` / `autosave off` | Appends every finished game to the PGN file. `autosave` alone shows the setting. |
 | `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
@@ -218,8 +219,18 @@ PGN file and writes the games to `<out>`:
 - at the end of the game a summary for each side, e.g.
   `{White: avg loss 17 cp, 7 ?, 5 ?? | Black: avg loss 14 cp, 6 ?, 3 ??}`: the average loss
   per move against SiCE's choice in centipawns and the number of moves marked `?` and `??`;
-- the original headers, plus `[Annotator "SiCE <version>"]`. Original comments and variations
-  are not copied.
+- before it the same figures for each phase of the game, e.g.
+  `{Phase middlegame: White: avg loss 31 cp, 5 ?, 3 ?? | Black: avg loss 12 cp, 2 ?, 1 ??}`;
+- if the PGN has clock times (`%clk`, as in games from Lichess and Chess.com), the thinking times:
+  `{Time: White: good moves 8.2 s, marked moves 15.3 s, longest 62.0 s (17. Nf3) | Black: …}`
+  with the average for moves without and with a mark and the longest think;
+- the original headers, plus `[Annotator "SiCE <version>"]` and, where they are missing, `ECO` and
+  `Opening`. Original comments and variations are not copied.
+
+The endgame begins when both sides together have at most 6 queens, rooks, bishops and knights. The
+middlegame begins at 10, or earlier when a side has fewer than 4 of its own pieces left on its back
+rank. The increment for the thinking times comes from the tag `TimeControl`; the first move of each
+side has no time.
 
 `time` is the search time per move in milliseconds (default 1000). Numbers outside the allowed
 ranges (`time` 1–3600000, `margin` 1–10000), negative ones included, are set to the nearest
@@ -242,10 +253,12 @@ also estimates that player's performance from all these games together, e.g.
 - It is rough: about two out of three players are within the range in brackets (±270 for 10 to 19
   games, ±230 from 20 games on). `time` hardly matters from 50 ms on; much shorter times give
   figures that are too low. A single game says far too little, so there is no figure for it.
+- A line `info string annotate: phases Miller games 12 opening avg loss 21 cp, middlegame avg loss 58 cp, endgame avg loss 40 cp`
+  shows in which phase the player loses most.
 - Games from a set-up position, Chess960 games and games of fewer than 20 half-moves do not count,
   and there is no estimate while SiCE's playing strength is reduced.
 
-SiCE reports `info string annotate: game <n> plies <n> marked <n>` and the summary for every game and finally
+SiCE reports `info string annotate: game <n> plies <n> marked <n>` the opening and the summaries for every game and finally
 `info string annotate: wrote <out> games <n> marked <n> time <ms> ms`. An existing file is
 overwritten.
 
