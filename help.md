@@ -420,6 +420,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
 | `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
 | `Tactical Mode` | check | false | – | Analysis mode that finds combinations faster: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
+| `Tactical Threads` | spin | 0 | 0–255 | Only this many of the threads search as in `Tactical Mode`, the others search normally. Needs `Threads` above 1: the main thread always searches normally, so at most `Threads` − 1 have an effect. No effect with `Tactical Mode`, which already covers all threads. In tests the normal search solved more puzzles, see [EPD test suites](#epd-test-suites). |
 | `Use LMR` | check | true | – | Late move reductions on/off. |
 | `Null Move Pruning` | check | true | – | Null move pruning on/off (off helps in zugzwang-heavy endgame analysis). |
 | `Reduction` | spin | 100 | 0–200 | Strength of the late move reductions in percent (0 = none, 200 = double). |
@@ -1106,6 +1107,12 @@ Solved: 266/300 (88.7 %)
 Nodes: 57621444
 Time: 27883
 ```
+
+`epd` also shows whether `Tactical Mode` or `Tactical Threads` help on your positions, for example
+`sice --threads 4 --option "Tactical Threads=1" epd <file> 1000`. In our test they did not: with
+4 threads and 0.25 seconds per position on 605 hard Lichess puzzles, the normal search solved
+76 %, one tactical thread 73 %, three 69 % and `Tactical Mode` 68 %. Some puzzles were solved only
+with less pruning, so they can still be worth a try when an analysis seems to miss something.
 
 ## Tuner
 
