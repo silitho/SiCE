@@ -11,5 +11,5 @@ printf 'setoption name pawnvaluemg value 121\nSETOPTION NAME PAWNVALUEEG VALUE 1
 eq "upper and lower case" "$(values "$(uci "$PF $TMP/c.txt" eval)" | cut -c1-9)" "P 121/141"
 section "PRF-03"
 printf 'setoption name Foo value 1\nsetoption name GuideBookFile value /gibtsnicht.bin\nsetoption name PawnValueMg value 122\n' > "$TMP/d.txt"
-eq "values after an unknown option still apply" "$(values "$(uci "$PF $TMP/d.txt" eval)" | cut -c1-9)" "P 122/110"
+eq "values after an unknown option still apply" "$(values "$(uci "$PF $TMP/d.txt" eval)" | cut -c1-9)" "P 122/120"
 finish

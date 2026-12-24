@@ -8,6 +8,37 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.68 – 2026-12-24 – Bewertung an Stockfish angepasst, neue Drohungsterme (ME-309)
+
+- **Anlass:** Von 119 Verlusten gegen Arasan (1000 Partien, 0.3.65) kippten 109 mit Damen oder Türmen auf dem Brett. In 57 nachgerechneten Partien sah SiCE den Nachteil im Mittel (Median) erst 5,5 Züge nach Stockfish 17.1. Eine einzelne Lücke war nicht zu finden, die Bewertung lag insgesamt daneben.
+- **Neu (EXT-96):** Sechs Terme für Drohungen nach dem Vorbild von Stockfish 11, darunter ungedeckte und mehrfach angegriffene Figuren, Angriffe durch Bauern und durch einen Bauernzug sowie Angriffe auf die Dame. Alle Bewertungsparameter außer den Gewichten sind an 181.000 Selbstspielstellungen mit Stockfish-Bewertung angepasst.
+- **Wirkung:** Der Fehler gegenüber Stockfish sinkt bei 32.000 anderen Stellungen um 7,4 %. In den Verlustpartien bleibt ein klarer Nachteil in 30 % statt 44 % der Stellungen unerkannt. SiCE rechnet dafür etwa 8 % weniger Knoten je Sekunde.
+- **Spielstärke:** +58 ± 11 Elo gegen 0.3.66 mit 2.500 Knoten je Zug (2.937 Partien, fast gleiche Vorfassung). SPRT mit 6 s + 0,06 s gegen 0.3.67 bestanden: **+28 ± 17 Elo** (672 Partien). Ein so früh beendeter Test überschätzt den Gewinn eher.
+- Persönlichkeitsprofile setzen ihre Werte weiter selbst. Für nicht genannte Parameter gelten die neuen Standardwerte.
+- `bench` jetzt **4017203**. SPEC, help.md und sice.example.ini.
+
+## 0.3.67 – 2026-12-24 – Taktische Helferthreads (FR-178, ME-245)
+
+- **Neue UCI-Option `Tactical Threads` (EXT-95), Standard 0:** So viele der Threads suchen mit wenig Pruning wie im `Tactical Mode`, die übrigen normal. Der Hauptthread sucht immer normal, die Option braucht also mindestens 2 Threads.
+- **Gemessen mit `epd`, 4 Threads, schwere Lichess-Aufgaben ab 2700:** kein Gewinn, die normale Suche löst am meisten.
+
+| Suche | 400 Aufgaben, je 0,1 s, 3 Läufe | 605 Aufgaben, an denen eine kurze Suche scheiterte, je 0,25 s | dieselben 605 Aufgaben, je 1 s, Apple M4 |
+| :-- | :-- | :-- | :-- |
+| normal | 91,6 % | 76,2 % | 94,2 % |
+| `Tactical Threads` 1 | 90,4 % | 73,2 % | 93,7 % |
+| `Tactical Threads` 2 | 90,3 % | 70,6 % | – |
+| `Tactical Threads` 3 | 89,1 % | 68,8 % | 92,1 % |
+| `Tactical Mode` | 88,2 % | 67,9 % | 89,8 % |
+
+- Die Option bleibt für die Analyse einzelner Stellungen, denn manche Aufgaben löst nur die Suche mit weniger Pruning.
+- Suche und Spielstärke mit Standardwerten unverändert, `bench` bleibt 4271467. SPEC, README, README_de, help.md und sice.example.ini.
+
+## Ohne neue Version – 2026-12-24 – Selbstprüfung der Zugsortierung (ME-313)
+
+- **Neu (EXT-05):** Mit der CMake-Option `SICE_CHECK_MOVEPICKER=ON` prüft jeder Knoten im Suchbaum, dass die Zugsortierung keinen Zug illegal, doppelt oder gar nicht liefert. Ein Fehler wird mit Stellung und Zug gemeldet und beendet das Programm mit Exit-Code 1. Standard ist aus, am normalen Programm ändert sich nichts.
+- **Ergebnis:** kein Fehler. `bench 16` prüft 7,0 Millionen Knoten mit 43,9 Millionen Zügen. Drei absichtlich eingebaute Fehler wurden alle erkannt.
+- `bench` bleibt 4271467, auch mit der Prüfung. SPEC, README und README_de.
+
 ## 0.3.66 – 2026-12-24 – Festungen mit Dame gegen Turm werden wieder gemeldet (ME-315, ME-317)
 
 - **Behoben (EXT-74):** Seit 0.3.65 fehlte bei `Detect Fortress` oft die Meldung bei Dame gegen Turm, weil die Bewertung durch die neuen Korrekturtabellen langsam weitersteigt. SiCE sieht jetzt auch auf die Hauptvariante: Ändert sich die Bewertung über 10 Tiefen um höchstens 5 % und kommt die stärkere Seite trotz eigener Bauern nicht mit Schlagen oder Bauernzügen voran, folgt die Meldung.

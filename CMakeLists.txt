@@ -3,7 +3,7 @@
 #   include/chess-library/  chess-library (Disservin, MIT), header-only
 #   external/fathom/        Fathom (MIT), Syzygy probing, compiled as C++
 cmake_minimum_required(VERSION 3.16)
-project(SiCE VERSION 0.3.66 LANGUAGES CXX)
+project(SiCE VERSION 0.3.68 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -195,6 +195,14 @@ option(SICE_TUNE "List the tunable search constants as UCI options (for SPSA tun
 if(SICE_TUNE)
   target_compile_definitions(sice PRIVATE SICE_TUNE)
   message(STATUS "SiCE: tunable search constants listed as UCI options")
+endif()
+
+# Self-check of the move ordering (ME-313, SPEC EXT-05): every node compares the moves of the
+# MovePicker with the legal moves; an error is reported and ends the program with exit code 1.
+option(SICE_CHECK_MOVEPICKER "Check that the MovePicker delivers every move exactly once (slow)" OFF)
+if(SICE_CHECK_MOVEPICKER)
+  target_compile_definitions(sice PRIVATE SICE_CHECK_MOVEPICKER)
+  message(STATUS "SiCE: MovePicker self-check enabled")
 endif()
 
 # Sanitizer build: -DSICE_SANITIZE=address|undefined|address,undefined|thread,

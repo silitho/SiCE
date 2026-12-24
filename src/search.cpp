@@ -339,6 +339,7 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     fortressHint_ = VALUE_NONE;
     progressSide_ = -1;
     progressGivenUp_ = false;
+    tactical_ = mgr_.tacticalThread(id_);
     pos_ = root;
     rootColor_ = root.sideToMove();
     rootMoves.clear();
@@ -915,7 +916,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     // > 1 null move, > 2 LMR, > 3 razoring, > 4 futility and SEE pruning, > 5 late move pruning,
     // > 6 aspiration windows, > 7 reverse futility pruning (9 and 10 are equal in SiCE).
     const int skill = mgr_.settings.searchSkill;
-    const bool tacticalMode = mgr_.settings.tactical;  // Tactical Mode (FR-95): less pruning
+    const bool tacticalMode = tactical_;  // Tactical Mode (FR-95), Tactical Threads (FR-178): less pruning
     if (!PV && skill > 0 && ttHit && tte.depth >= depth && pos_.halfmoveClock() < 90 &&
         ((tte.bound == BOUND_LOWER && ttScore >= beta) || (tte.bound == BOUND_UPPER && ttScore <= alpha) ||
          tte.bound == BOUND_EXACT)) {

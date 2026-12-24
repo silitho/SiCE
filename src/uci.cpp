@@ -330,6 +330,7 @@ void Engine::registerOptions() {
 #undef SICE_TUNE_OPTION
     // Analysis switches (FR-95, SPEC EXT-06)
     options.add("Tactical Mode", OptionType::Check, "false");
+    options.add("Tactical Threads", OptionType::Spin, "0", 0, 255);  // FR-178, SPEC EXT-95
     options.add("Use LMR", OptionType::Check, "true");
     options.add("Null Move Pruning", OptionType::Check, "true");
     options.add("Reduction", OptionType::Spin, "100", 0, 200);
@@ -403,6 +404,7 @@ SearchSettings Engine::currentSettings() const {
     s.useSyzygy = tb::largest() > 0 && s.tbProbeLimit > 0;
     s.useBitbases = options.getBool("Bitbases");
     s.tactical = options.getBool("Tactical Mode");
+    s.tacticalThreads = static_cast<int>(options.getInt("Tactical Threads"));
     s.useLmr = options.getBool("Use LMR");
     s.useNullMove = options.getBool("Null Move Pruning");
     s.reduction = static_cast<int>(options.getInt("Reduction"));
@@ -1072,6 +1074,9 @@ void Engine::cmdBench(int depth) {
     out::line("Nodes: " + std::to_string(nodes));
     out::line("NPS: " + std::to_string(nodes * 1000 / static_cast<std::uint64_t>(ms)));
     out::line("Time: " + std::to_string(ms));
+#ifdef SICE_CHECK_MOVEPICKER
+    out::line(movePickerCheckSummary());
+#endif
 }
 
 // FR-161, SPEC EXT-78: "speedtest [seconds]" measures the nodes per second over the bench

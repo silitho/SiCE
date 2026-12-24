@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94, EXT-96 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -20,6 +20,9 @@ variant() {
     PROG="$d/build/sice"
 }
 state() { sed -nE "s/.*constexpr bool $1 = (true|false);.*/\1/p" "$PROJECT_DIR"/src/*; }
+
+# the node counts of older versions need their parameters, too (EXT-96)
+old_bench() { nodes "$("$1" --no-ini --option "PersonalityFile=$DATA/params_0_3_67.txt" bench 2>&1)"; }
 
 section "bench is reproducible"
 a="$(bench_of "$ENGINE")"; eq "first run" "$a" "$BENCH_NODES"; eq "second run" "$(bench_of "$ENGINE")" "$a"
@@ -70,8 +73,11 @@ all="CheckExtensionSeeSafe CaptureLmr TtCaptureReduction HistoryPruning"
 for s in $all; do eq "EXT-58 $s: state" "$(state $s)" false; done
 # shellcheck disable=SC2086
 if variant EXT-58 true $all; then
+    # the 17 % were measured before the new evaluation of 0.3.68, so this part takes the parameters from before
+    n="$(old_bench "$PROG")"; p=$((100 - 100 * n / 4271467))
+    ok "all four switches, old parameters: about 17 % fewer nodes ($n, $p %)" test $p -ge 12 -a $p -le 22
     n="$(bench_of "$PROG")"; p=$((100 - 100 * n / BENCH_NODES))
-    ok "all four switches: about 17 % fewer nodes ($n, $p %)" test $p -ge 12 -a $p -le 22
+    ok "all four switches, standard parameters: fewer nodes ($n, $p %)" test $p -ge 5
     py "$PROG" <<'P'
 import sys
 from uciclient import *
@@ -137,13 +143,17 @@ else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
 
 section "EXT-94"; toggle EXT-94 RookEndgames true
 
+section "EXT-96"; toggle EXT-96 MoreThreats true
+[ -n "$n" ] && hasnt "MoreThreats = false: the parameters have no effect" \
+    "$(for v in -100 200; do nodes "$("$PROG" --no-ini --option TH_HANG_MG=$v --option TH_RESTR_EG=$v bench 2>&1)"; done | grep -v "^$n\$")" "."
+
 section "EXT-70"
 corr="NonPawnCorrection MinorCorrection ContinuationCorrection"
 for s in $corr; do toggle EXT-70 $s true; done
 # shellcheck disable=SC2086
-if variant EXT-70 false $corr; then eq "EXT-70 all three off: bench as in 0.3.64" "$(bench_of "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
+if variant EXT-70 false $corr; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off: bench as in 0.3.63" "$(bench_of "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
+if variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"
