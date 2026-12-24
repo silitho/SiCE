@@ -15,6 +15,13 @@ the [README](../README.md) and the [help](../help.md).*
 - Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
 - Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
 
+## Ohne neue Version – 2026-12-24 – Im Browser gegen SiCE spielen (ME-385, ME-386)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) läuft SiCE direkt im Browser, ohne Installation und ohne Konto. Gegner, Stufe, Farbe und Bedenkzeit sind wählbar, dazu erklärt SiCE die Stellung und prüft den letzten eigenen Zug.
+- SiCE wird dafür mit Emscripten nach WebAssembly übersetzt (`web/`). Das passiert bei jedem Bau der Webseite. Eine Partie in Chromium, Firefox und WebKit prüft die Seite vor dem Veröffentlichen.
+- Der Code von SiCE ist unverändert, `bench` ergibt auch im Browser 4017203. Dort rechnet SiCE mit einem Thread und ohne Bitbases, die Elo-Stufen sind ein Richtwert.
+- THIRD_PARTY.md, README, README_de und help.md.
+
 ## Ohne neue Version – 2026-12-24 – Release-Meldungen kommen auch in Discord an (ME-363)
 
 - **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.

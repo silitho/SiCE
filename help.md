@@ -4,6 +4,9 @@ SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess 
 (Arena, Cute Chess, BanksiaGUI, …). This file describes how to start SiCE, the UCI
 options, the extra commands and the command line tools.
 
+To try SiCE without installing it, [play in your browser](https://silitho.github.io/SiCE/play.html).
+There it uses one thread and no bitbases, and the Elo levels are only a guide.
+
 ## Starting SiCE
 
 ```
