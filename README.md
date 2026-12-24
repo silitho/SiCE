@@ -11,6 +11,8 @@ own search and evaluation.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
 
+**Play now:** [against SiCE in your browser](https://silitho.github.io/SiCE/play.html), with nothing to install
+
 **Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** programs for macOS, Linux and Windows are on the

@@ -15,6 +15,7 @@ for page, text in pages.items():
         if link.startswith(('http', 'mailto:')):
             continue
         path, _, anchor = link.partition('#')
+        path = path.partition('?')[0]
         target = (page.parent / path).resolve() if path else page
         if not target.exists() or (anchor and f' id="{anchor}"' not in pages[target]):
             errors.append(f'{name}: broken link {link}')

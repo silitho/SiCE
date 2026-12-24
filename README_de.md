@@ -10,6 +10,8 @@ mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wi
 
 **Webseite:** [silitho.github.io/SiCE/de](https://silitho.github.io/SiCE/de/)
 
+**Gleich spielen:** [gegen SiCE im Browser](https://silitho.github.io/SiCE/de/play.html), ohne Installation
+
 **Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** Programme für macOS, Linux und Windows liegen auf der

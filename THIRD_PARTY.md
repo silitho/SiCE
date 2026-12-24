@@ -20,6 +20,14 @@ https://github.com/mingw-w64/mingw-w64) and must accompany the program. The GCC 
 
 All release packages contain these license texts in the folder `licenses/`.
 
+## Browser version: Emscripten
+
+SiCE on the page https://silitho.github.io/SiCE/play.html is built with Emscripten 7.0.5 and contains
+parts of its runtime, of musl (both MIT) and of the LLVM libraries libc++, libc++abi, libunwind and
+compiler-rt (Apache 2.0 with LLVM exception). Their notices are in `external/emscripten/` (unchanged
+from https://github.com/emscripten-core/emscripten). The website publishes all licenses of the browser
+version in `engine/licenses.txt`.
+
 ## Optional: libcurl (system library)
 
 Builds with `-DSICE_ONLINE=ON` link the system libcurl (curl license, MIT-style,
