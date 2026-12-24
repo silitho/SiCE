@@ -13,7 +13,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **Anlass:** Von 119 Verlusten gegen Arasan (1000 Partien, 0.3.65) kippten 109 mit Damen oder Türmen auf dem Brett. In 57 nachgerechneten Partien sah SiCE den Nachteil im Mittel (Median) erst 5,5 Züge nach Stockfish 17.1. Eine einzelne Lücke war nicht zu finden, die Bewertung lag insgesamt daneben.
 - **Neu (EXT-96):** Sechs Terme für Drohungen nach dem Vorbild von Stockfish 11, darunter ungedeckte und mehrfach angegriffene Figuren, Angriffe durch Bauern und durch einen Bauernzug sowie Angriffe auf die Dame. Alle Bewertungsparameter außer den Gewichten sind an 181.000 Selbstspielstellungen mit Stockfish-Bewertung angepasst.
 - **Wirkung:** Der Fehler gegenüber Stockfish sinkt bei 32.000 anderen Stellungen um 7,4 %. In den Verlustpartien bleibt ein klarer Nachteil in 30 % statt 44 % der Stellungen unerkannt. SiCE rechnet dafür etwa 8 % weniger Knoten je Sekunde.
-- **Spielstärke:** +58 ± 11 Elo gegen 0.3.66 mit 2.500 Knoten je Zug (2.937 Partien, fast gleiche Vorfassung). SPRT mit 6 s + 0,06 s: Ergebnis steht noch aus.
+- **Spielstärke:** +58 ± 11 Elo gegen 0.3.66 mit 2.500 Knoten je Zug (2.937 Partien, fast gleiche Vorfassung). SPRT mit 6 s + 0,06 s gegen 0.3.67 bestanden: **+28 ± 17 Elo** (672 Partien). Ein so früh beendeter Test überschätzt den Gewinn eher.
 - Persönlichkeitsprofile setzen ihre Werte weiter selbst. Für nicht genannte Parameter gelten die neuen Standardwerte.
 - `bench` jetzt **4017203**. SPEC, help.md und sice.example.ini.
 
