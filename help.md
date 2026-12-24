@@ -419,7 +419,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `RandomSeed` | spin | 0 | 0–2147483647 | 0 = new random seed per game; otherwise fixed seed for all random decisions (reproducible tests). |
 | `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
 | `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
-| `Tactical Mode` | check | false | – | Analysis mode that finds combinations faster: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
+| `Tactical Mode` | check | false | – | Analysis mode with less pruning, for combinations that the normal search misses: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
 | `Tactical Threads` | spin | 0 | 0–255 | Only this many of the threads search as in `Tactical Mode`, the others search normally. Needs `Threads` above 1: the main thread always searches normally, so at most `Threads` − 1 have an effect. No effect with `Tactical Mode`, which already covers all threads. In tests the normal search solved more puzzles, see [EPD test suites](#epd-test-suites). |
 | `Use LMR` | check | true | – | Late move reductions on/off. |
 | `Null Move Pruning` | check | true | – | Null move pruning on/off (off helps in zugzwang-heavy endgame analysis). |
@@ -1111,7 +1111,8 @@ Time: 27883
 `epd` also shows whether `Tactical Mode` or `Tactical Threads` help on your positions, for example
 `sice --threads 4 --option "Tactical Threads=1" epd <file> 1000`. In our test they did not: with
 4 threads and 0.25 seconds per position on 605 hard Lichess puzzles, the normal search solved
-76 %, one tactical thread 73 %, three 69 % and `Tactical Mode` 68 %. Some puzzles were solved only
+76 %, one tactical thread 73 %, three 69 % and `Tactical Mode` 68 %; with 1 second on an Apple M4
+94, 94, 92 and 90 %. Some puzzles were solved only
 with less pruning, so they can still be worth a try when an analysis seems to miss something.
 
 ## Tuner
