@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **235 von 241 voll belegt**, 2 teilweise, 3 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **236 von 241 voll belegt**, 1 teilweise, 3 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
@@ -26,7 +26,6 @@
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
 | STR-07 (Elo-Stufen, erlaubt ± 200) | mit 0.3.65 liegen 1200 (+228) und 2000 (−255) knapp daneben, 1600 (−162) liegt im Rahmen; die Stufen sind zu eng beieinander (ME-330) |
-| EXT-05 (Zugerzeugung) | Ob im Suchbaum ein Zug doppelt kommt, ist von außen nicht sichtbar, dafür braucht die Engine eine Selbstprüfung (ME-313) |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
 | EVL-05 (Pawn-Hash und Eval-Cache) | laut SPEC ohne eigenen Test |
 
