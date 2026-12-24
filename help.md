@@ -349,7 +349,7 @@ en passant square on the wrong rank) and illegal moves in
 
 ## UCI options
 
-Option names are case-insensitive. Spin values outside the range are clamped to the
+Option names are case-insensitive. Spin values outside the range, however large, are clamped to the
 nearest valid value (with an `info string warning`). `<empty>` means an empty string.
 
 | Option | Type | Default | Range | Effect |
@@ -615,13 +615,13 @@ table of the `UCI_Elo` setting for a wanted strength. SiCE itself is not changed
 
 SiCE reads Polyglot books (`.bin`). With `OwnBook` = true it asks `GuideBookFile` first and
 then `MainBookFile` (alias `BookFile`) before every search; on a hit it answers `bestmove`
-at once, without a search. Not used for `go infinite`, `go ponder` and in Chess960 mode.
+at once, without a search. Not used for `go infinite`, `go ponder`, `go mate`, `go searchmoves` and in Chess960 mode.
 
 - **Choice:** random, weighted by the book weights. `BookFilter` drops moves whose weight is
   below that percentage of the total weight; `BookBestMove` = true always plays the heaviest
   move. The same `RandomSeed` gives the same choice.
-- **Book depth:** with a limited strength (or an `NpsLimit`) the book is only used up to the
-  book depth from the calibration table above. `BookDepth` (plies, 0 = no limit) limits it in
+- **Book depth:** with a limited strength (or an `NpsLimit` from 1 to 100000) the book is only used up to
+  the book depth, NpsLimit · 256 / 100000 plies (see the calibration table above). `BookDepth` (plies, 0 = no limit) limits it in
   any case; the smaller limit wins.
 - **Book learning:** with `BookLearning` = true SiCE remembers the book moves it played in a
   game. The average score of its first 6 searches after the book (at least 2, if the game ends

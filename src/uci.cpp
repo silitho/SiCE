@@ -508,7 +508,7 @@ std::string Engine::bookOffReason() const {
     if (options.getBool("UCI_Chess960") || pos_.chess960()) return "Chess960";
     const int ply = (pos_.fullmoveNumber() - 1) * 2 + (pos_.sideToMove() == Color::BLACK ? 1 : 0);
     if (strength_.bookDepth < 256 && ply >= strength_.bookDepth)  // BOK-08
-        return "book depth of the limited strength reached";
+        return strength_.limited ? "book depth of the limited strength reached" : "book depth of the NpsLimit reached";
     const std::int64_t maxPly = options.getInt("BookDepth");  // FR-60
     if (maxPly > 0 && ply >= maxPly) return "BookDepth reached";
     return {};
@@ -861,8 +861,9 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
     const TimePoint ownTime = lim.time[lastSearchSide_];
     // Book probe before the search (BOK-02); not for analysis (infinite), pondering or a mate search.
+    // With searchmoves the book is not asked, as its move may not be among the allowed ones (UCI-05).
     if (!lim.infinite && !lim.ponder && lim.mate == 0) {
-        const Move bm = bookMove();
+        const Move bm = lim.searchmoves.empty() ? bookMove() : Move(Move::NO_MOVE);
         if (bm != Move::NO_MOVE) {
             if (learn && gameSearch) {
                 learning_.bookMovePlayed(pos_.key(), bm);

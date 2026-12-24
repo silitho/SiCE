@@ -13,6 +13,13 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.
 - Beiträge aus der Bluesky-App holt weiter ein geplanter Lauf ab, jetzt dreimal statt einmal pro Stunde vorgesehen. GitHub lässt solche Läufe oft aus, es kann also einige Stunden dauern.
 
+## 0.3.71 – 2026-12-24 – Buch beachtet `searchmoves`, sehr große Zahlen werden begrenzt (ME-364, ME-365, ME-366)
+
+- **Behoben (UCI-05, BOK-02):** Mit Eröffnungsbuch spielte `go … searchmoves` den Buchzug, auch wenn er nicht in der Liste stand. Mit `searchmoves` wird das Buch jetzt nicht mehr befragt.
+- **Behoben (UCI-11):** Sehr große Zahlen bei `spin`-Optionen, zum Beispiel `Threads` mit 16 oder mehr Stellen, wurden als ungültig abgelehnt. Jetzt werden sie wie andere zu große oder zu kleine Werte auf die Grenze gesetzt, mit Warnung.
+- **Klargestellt (BOK-08):** Die begrenzte Buchtiefe gilt auch, wenn nur `NpsLimit` (1 bis 100000) gesetzt ist. Das Verhalten ist unverändert, die SPEC nannte es bisher nicht. Der Befehl `book` nennt in diesem Fall jetzt `book depth of the NpsLimit reached` als Grund.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC und help.md.
+
 ## 0.3.70 – 2026-12-24 – Elo-Stufen neu abgestimmt (ME-330)
 
 - **Die `UCI_Elo`-Stufen treffen ihre Zahl jetzt deutlich genauer (STR-02):** Bisher kamen Tempo und Bewertungsrauschen aus der Formel von Rodent IV. Damit spielten schwache Stufen zu stark und starke zu schwach, zwischen 1200 und 1600 war kein Unterschied messbar. Jetzt stehen gemessene Werte in einer Tabelle.
