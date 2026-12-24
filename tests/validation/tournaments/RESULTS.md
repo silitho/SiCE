@@ -39,6 +39,17 @@ Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 200 Par
 
 1200 und 2000 liegen außerhalb der erlaubten ± 200, der Fehlerbereich schließt die Grenze aber noch ein. Zwischen 1200 und 1600 ist kein Unterschied messbar. Gegenüber 0.3.50 (nächster Abschnitt) ist keine Verschlechterung belegt. Gemeldet als ME-330.
 
+## NFR-10 mit 0.3.65, Nacht zum 24.12.2026 (ME-312)
+
+Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 1000 Partien, keine Zeitverluste:
+
+| Gegner (volle Stärke) | Ergebnis | Punkte | Elo-Differenz (95 %) | mit 0.3.50 |
+| :-- | :-- | --: | --: | --: |
+| Stockfish 19 | +0 =27 −973 | 1,4 % | −746 (−827 bis −690) | −721 |
+| Arasan 24.2.2 ohne NNUE | +520 =361 −119 | 70,0 % | +148 (+130 bis +166) | +123 |
+
+Gegen Arasan deutet der Wert auf eine Verbesserung hin, belegt sie aber nicht sicher: Der Unterschied von 25 Elo entspricht etwa dem Messfehler, und die Messung mit 0.3.50 lief auf einem anderen Rechner (M1, 4 Partien gleichzeitig).
+
 ## STR-07, NFR-05 und NFR-10: lange Matches in der Nacht zum 23.12.2026 (ME-251)
 
 SiCE 0.3.50, Mac mit Apple M1, fastchess, 10 s + 0,1 s, 4 Partien gleichzeitig, gestartet mit `run_long_matches.sh`. SiCE verlor keine der 3600 Partien auf Zeit.
