@@ -1,6 +1,6 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 24.12.2026, SiCE 0.3.74
+## Stand: 24.12.2026, SiCE 0.3.75
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
 Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 und 0.3.65 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux, mit 0.3.66 die Funktionstests in der CI, mit 0.3.68 die Funktionstests und die Compile-Schalter unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
@@ -32,7 +32,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
 | Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
-| Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
+| Buch | §12 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
 | Kommandozeile | §15, §16 | 23 | 23 |  |  |  |  |  |  | 100 % |
@@ -41,7 +41,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 98 | 98 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **244** | **240** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
+| **Gesamt** | | **245** | **241** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -181,6 +181,7 @@ Pfade sind relativ zu `tests/`.
 | BOK-06 | Fehlende Buchdatei | ✅ | [features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh) |  |
 | BOK-07 | Kein Buch in Chess960 | ✅ | [features/chess960/test_c960_book_disabled.sh](features/chess960/test_c960_book_disabled.sh) |  |
 | BOK-08 | Buchtiefe bei begrenzter Stärke | ✅ | [features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh) |  |
+| BOK-09 | Leere oder beschädigte Buchdatei | ✅ | [features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh) | leer, abgeschnitten und falsch sortiert, je als Haupt- und Leitbuch, dazu Profile |
 
 ### Syzygy (§13)
 

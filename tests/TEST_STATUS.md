@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-**Stand: 24.12.2026, SiCE 0.3.74.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 24.12.2026, SiCE 0.3.75.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **240 von 244 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **241 von 245 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
@@ -21,6 +21,7 @@
 | 0.3.72 unter Linux | sechs Skripte mit den neuen Prüfungen zu UCI-05, UCI-11, BOK-02, BOK-08, EXT-63, EXT-82, EXT-85 und ARG-01 bestanden (ME-376, ME-380), `bench` unverändert |
 | 0.3.73 unter Linux | Test zur simulierten Bedenkzeit mit den neuen Prüfungen bestanden (EXT-11, ME-384) |
 | 0.3.74 unter Linux | EXT-99 (Erklärungen auf Deutsch) und zehn Skripte rund um Konsole, Optionen, `explain`, `why` und `hint` bestanden (ME-345), `bench` unverändert |
+| 0.3.75 unter Linux | Test zum Eröffnungsbuch mit den neuen Prüfungen zu BOK-09 und 14 weitere Skripte rund um Buch, Profile, Optionen und Kommandozeile bestanden (ME-396), `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 

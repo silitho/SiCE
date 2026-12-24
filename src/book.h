@@ -10,6 +10,8 @@
 
 namespace sice {
 
+enum class BookStatus { Ok, NotFound, Empty, Damaged };
+
 class PolyglotBook {
    public:
     struct Entry {
@@ -17,8 +19,9 @@ class PolyglotBook {
         int weight;
     };
 
-    // Opens a book. Returns false if the file cannot be found or read. An empty name closes it.
-    bool open(const std::string& name);
+    // Opens a book, which stays closed unless the result is Ok. An empty name closes it (Ok).
+    // NotFound also covers unreadable files (BOK-06), Empty and Damaged see BOK-09.
+    BookStatus open(const std::string& name);
     void close() { path_.clear(); }
     bool isOpen() const { return !path_.empty(); }
     const std::string& path() const { return path_; }

@@ -487,9 +487,14 @@ void Engine::applyProfile(const std::string& file) {
     updateStrength(false);
 }
 
-void Engine::openBook(PolyglotBook& book, const std::string& name, bool quiet) {
+void Engine::openBook(PolyglotBook& book, const std::string& name, bool missingIsFine) {
+    const BookStatus status = book.open(name);
+    // While a profile loads, nothing is reported: applyProfile opens the books again at the end.
+    if (status == BookStatus::Ok || loadingProfile_) return;
+    if (status == BookStatus::Empty) out::line("info string error: book is empty: " + name);
+    else if (status == BookStatus::Damaged) out::line("info string error: book is damaged: " + name);
     // Profiles name Rodent's own book paths; a missing book there is not an error (PRF-03).
-    if (!book.open(name) && !quiet && !loadingProfile_) out::line("info string error: book not found: " + name);
+    else if (!missingIsFine) out::line("info string error: book not found: " + name);
 }
 
 std::vector<std::string> Engine::bookLines() const {

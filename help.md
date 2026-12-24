@@ -641,6 +641,10 @@ at once, without a search. Not used for `go infinite`, `go ponder`, `go mate`, `
   `books/<name>` and `<name>` next to the SiCE program.
 - **Missing file:** `info string error: book not found: <name>`; SiCE plays without that book.
   Book paths from personality profiles that do not exist are skipped silently.
+- **Empty or damaged file:** `info string error: book is empty: <name>` or
+  `info string error: book is damaged: <name>`; SiCE plays without that book. A book counts as
+  damaged if its size is not a multiple of 16 bytes or its entries are not sorted by key, for
+  example after an interrupted download or if the file is not a Polyglot book.
 
 ### Checking the book in console mode
 
@@ -1030,7 +1034,7 @@ Mating help                  0       0         0
 Complexity                   0       6         0
 Total                                         14
 Phase: 24/24 (24 = opening, 0 = endgame)
-Piece values Mg/Eg: P 90/110  N 380/360  B 390/370  R 530/650  Q 1160/1190  (Material 100%)
+Piece values Mg/Eg: P 71/120  N 501/383  B 503/410  R 456/705  Q 1058/1130  (Material 100%)
 Eval (White): 14
 Eval (side to move): 14
 ```
@@ -1043,10 +1047,10 @@ difference, the heaviest first, and finally the worst piece of each side:
 ```
 fen r2qr1k1/pp1n1pp1/2p2n1p/3pN3/1b1P4/2NBP3/PPQ2PPP/R4RK1 w - - 0 13
 explain
-White is better (+1.19 without a search).
+White is clearly better (+1.72 without a search).
+Black's king on g8 is less safe: two white pieces attack the squares around it (+0.91).
 White's pieces and pawns stand on better squares (+0.39).
-Black's king on g8 is less safe: two white pieces attack the squares around it (+0.30).
-White's pieces are more mobile: 26 safe squares against 22 (+0.17).
+White's pieces are more mobile: 26 safe squares against 22 (+0.19).
 ```
 
 - Values are in pawns from White's point of view: `+` is good for White, `-` for Black.
@@ -1385,7 +1389,9 @@ same as in UCI mode.
 
 - `protover 2` is answered with the features (`ping`, `setboard`, `usermove`, `time`, `draw`,
   `analyze`, `memory`, `smp`, `egt="syzygy"`, variants `normal` and `fischerandom`) and one
-  `feature option=…` per UCI option (without `UCI_EngineAbout`), so the GUI can show the engine settings.
+  `feature option=…` per UCI option, so the GUI can show the engine settings.
+  Not listed are `Hash`, `Threads` and `SyzygyPath` (set with `memory`, `cores` and `egtpath`),
+  `Ponder`, `UCI_Chess960` and `UCI_EngineAbout`.
 - Supported commands: `new`, `variant`, `force`, `go`, `playother`, `usermove` (and plain
   moves), `?` (move now), `level`, `st`, `sd`, `time`, `otim`, `post`, `nopost`, `setboard`,
   `undo`, `remove`, `analyze`, `exit`, `ping`, `result`, `memory` (sets `Hash`), `cores`
