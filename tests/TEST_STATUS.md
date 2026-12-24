@@ -10,12 +10,12 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **234 von 239 voll belegt**, 2 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **233 von 239 voll belegt**, 2 teilweise, 3 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; bei einer Festung hatte sich die Suche geändert, die SPEC ist angepasst (ME-315) |
-| CI auf GitHub, 0.3.64 | [grün](https://github.com/silitho/SiCE/actions/runs/51334128989) unter Linux, macOS und Windows, überall `bench` 4483101 |
-| Lange Matches | TIM-09, STR-07 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
+| CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
+| Lange Matches | TIM-09 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 und STR-07 mit zwei von drei Stufen knapp nicht bestätigt |
 
 ## Was noch offen ist
 
@@ -23,6 +23,7 @@
 | :-- | :-- |
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
+| STR-07 (Elo-Stufen, erlaubt ± 200) | mit 0.3.65 liegen 1200 (+228) und 2000 (−255) knapp daneben, 1600 (−162) liegt im Rahmen; die Stufen sind zu eng beieinander (ME-330) |
 | EXT-05 (Zugerzeugung) | Ob im Suchbaum ein Zug doppelt kommt, ist von außen nicht sichtbar, dafür braucht die Engine eine Selbstprüfung (ME-313) |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
 | EVL-05 (Pawn-Hash und Eval-Cache) | laut SPEC ohne eigenen Test |
@@ -72,7 +73,8 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 | Anforderung | Version | Partien | Ergebnis |
 | :-- | :-- | --: | :-- |
 | TIM-09, NFR-03 (keine Zeitüberschreitung) | 0.3.31 | 1000 | bestanden |
-| STR-07 (Elo-Stufen, erlaubt ± 200) | 0.3.50 | 600 | bestanden: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54 |
+| STR-07 (Elo-Stufen, erlaubt ± 200) | 0.3.50 | 600 | alle innerhalb: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54 |
+| STR-07 | 0.3.65 | 600 | eine von drei innerhalb: 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60 |
 | NFR-05 (2000 Elo) | 0.3.50 | 1000 | bestanden: 1000 : 0 gegen Arasan mit `UCI_Elo` 2000 |
 | NFR-10 (Vergleich mit starken Engines) | 0.3.50 | 2000 | −721 Elo gegen Stockfish 19, +123 gegen Arasan 24.2.2 ohne NNUE |
 | NFR-09 (3000 Elo) | 0.3.64 | 1000 | knapp nicht bestätigt: 3003 (2986 bis 3021) gegen Stockfish 19 mit `UCI_Elo` 3000 |
@@ -110,6 +112,7 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | `Can resign=1` in XBoard abgelehnt (EXT-61, ME-213), Hashtabelle direkt nach `bestmove` nicht speicherbar (EXT-12, ME-214), Elo-Streuung an falscher Stelle (EXT-13, EXT-16, ME-215) | 0.3.33 |
 | Stellungen, die in der Partie erst einmal vorkamen, als Remis bewertet (DRW-01, ME-291) | 0.3.62 |
 | Vorteile in Turmendspielen zu oft nicht verwertet (ME-292) | 0.3.64 |
+| `UCI_Elo`-Stufen liegen zu eng beieinander: niedrige spielen zu stark, hohe zu schwach (STR-07, ME-330) | offen |
 | Festungen werden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | offen, ME-317 |
 
 Die Grafiken zeichnet `python3 tests/tools/status_charts.py` aus den Tabellen hier und in der Matrix, nach jeder Änderung neu starten.

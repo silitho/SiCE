@@ -31,7 +31,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
-| Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
+| Stärke | §11 | 7 | 6 |  |  | 1 |  |  |  | 85 % |
 | Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
@@ -41,7 +41,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 93 | 92 | 1 |  |  |  |  |  | 98 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **239** | **234** | **2** | **0** | **2** | **0** | **0** | **1** | **97 %** |
+| **Gesamt** | | **239** | **233** | **2** | **0** | **3** | **0** | **0** | **1** | **97 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -53,8 +53,8 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| BLD-01 | Build auf macOS, Linux, Windows | ✅ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | macOS mit Clang, Linux mit GCC und Clang; Windows mit MSVC und MinGW-w64 in der CI, [Lauf 51324960349](https://github.com/silitho/SiCE/actions/runs/51324960349) |
-| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ✅ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | alle Werte auf passenden Rechnern; den Abbruch mit MSVC und `apple-silicon` prüft die CI unter Windows, [Lauf 51324960349](https://github.com/silitho/SiCE/actions/runs/51324960349) |
+| BLD-01 | Build auf macOS, Linux, Windows | ✅ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | macOS mit Clang, Linux mit GCC und Clang; Windows mit MSVC und MinGW-w64 in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
+| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ✅ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | alle Werte auf passenden Rechnern; den Abbruch mit MSVC und `apple-silicon` prüft die CI unter Windows, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | BLD-03 | Eigenes Build-Ziel `tuner` | ✅ | [core/build/test_bld_03_tuner_target.sh](core/build/test_bld_03_tuner_target.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) |  |
 | BLD-04 | chess-library und Fathom auf Commit gepinnt | ✅ | [core/build/test_bld_04_pinned_commits.sh](core/build/test_bld_04_pinned_commits.sh) |  |
 | BLD-05 | Gleiche `bench`-Knotenzahl auf allen Builds | ✅ | [core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `native`, `generic`, `x86-64-avx2` mit GCC und Clang, `apple-silicon` auf dem Mac, Windows-Programm unter Wine |
@@ -167,7 +167,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish mit 0.3.50: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54, alle innerhalb ± 200, 1200 und 2000 nur knapp; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| STR-07 | Elo-Treffsicherheit | ⏭️ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | Ziel ± 200 nicht bestätigt: je 200 Partien gegen Stockfish mit 0.3.65 ergeben 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60; mit 0.3.50 lagen alle drei knapp innerhalb (ME-330); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 
@@ -328,7 +328,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-56 | Stellungslernen | ✅ | [features/position_learning/test_ext_56_basic.sh](features/position_learning/test_ext_56_basic.sh) |  |
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
 | EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit allen vier Schaltern 18 % weniger Knoten, mittlere Tiefe 19,15 statt 18,30 |
-| EXT-59 | Build und Qualitätssicherung | ✅ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur 4483101 auf Linux, macOS und Windows in der CI, [Lauf 51324960349](https://github.com/silitho/SiCE/actions/runs/51324960349) |
+| EXT-59 | Build und Qualitätssicherung | ✅ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur 4271467 auf Linux, macOS und Windows in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
@@ -337,7 +337,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4271467 |
 | EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960 |
 | EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4271467 |
-| EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51324960349](https://github.com/silitho/SiCE/actions/runs/51324960349) |
+| EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
 | EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
 | EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke auch mit `UCI_Elo`, `HumanErrors` und einem Profil mit Fehlern |
@@ -381,7 +381,7 @@ Pfade sind relativ zu `tests/`.
 ## Offene Punkte
 
 - **Test schlägt fehl:** keiner
-- **Ziel nicht erreicht oder nicht bestätigt:** NFR-07, NFR-09
+- **Ziel nicht erreicht oder nicht bestätigt:** STR-07, NFR-07, NFR-09
 - **Langläufer ausstehend:** keiner
 - **Kein Test:** keine Anforderung
 

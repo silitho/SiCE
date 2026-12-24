@@ -11,6 +11,8 @@ own search and evaluation.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
 
+**Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
+
 **Download:** programs for macOS, Linux and Windows are on the
 [releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
 to get the current version, [compile SiCE](#compiling-sice) yourself.
@@ -350,7 +352,8 @@ job, `.github/workflows/rerun.yml` starts it again. Its stages:
    (NPS, determinism, memory) and long-running tests.
 6. **Release:** only for a `v*` tag, the packages are published as zip files.
    `.github/workflows/bluesky.yml` then announces the release on
-   [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social).
+   [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social), and `.github/workflows/discord.yml`
+   copies every Bluesky post to the Discord server of SiCE.
 
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).
