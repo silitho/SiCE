@@ -929,7 +929,9 @@ sice playerstyle games.pgn "Carlsen, Magnus"
   In a test with eight profiles that each played 24 games (800 positions), the right profile
   came first three times out of eight and was among the first two five times; Marshall ended up
   in the middle of the list. So read the result as a hint, and use as many games as you can.
-  How well it works for human players has not been measured.
+  For human players the list mostly shows which profiles play well: in 17,470 positions from games
+  of Tal, the profile `tal` chose Tal's move in 35.0 %, the default values in 38.0 %. Of the
+  profiles `tal`, `petrosian`, `karpov` and `kasparov`, `karpov` came first for all four players.
 - Games without a result, Chess960 games and games with another variant are skipped. The profile
   that was active before is restored afterwards; the hash table is cleared.
 
