@@ -13,6 +13,13 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.
 - Beiträge aus der Bluesky-App holt weiter ein geplanter Lauf ab, jetzt dreimal statt einmal pro Stunde vorgesehen. GitHub lässt solche Läufe oft aus, es kann also einige Stunden dauern.
 
+## 0.3.72 – 2026-12-24 – Aufgegebene und remis vereinbarte Partien werden gespeichert (ME-377, ME-378, ME-379)
+
+- **Behoben (EXT-63):** `autosave` speicherte Partien nicht, die durch Aufgabe von SiCE oder ein vereinbartes Remis endeten. `savegame` schrieb danach das Ergebnis `*`. Beide schreiben jetzt das richtige Ergebnis. `autosave` speichert außerdem auch Partien, die nach einer schon gespeicherten Partie mit `endgame` beginnen.
+- **Behoben:** `sice --help` nannte `montecarlo` als direkten Aufruf, den es nicht gibt. Der Befehl wertet die aktuelle Stellung aus und bleibt in der Konsole und im UCI-Modus.
+- **Behoben (EXT-85):** `hint 1` nannte `give check`, wenn ein Schachgebot ein drohendes Matt abwehrt. Jetzt heißt es `stop a mate threat`, wie in der SPEC beschrieben.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC und help.md.
+
 ## 0.3.71 – 2026-12-24 – Buch beachtet `searchmoves`, sehr große Zahlen werden begrenzt (ME-364, ME-365, ME-366)
 
 - **Behoben (UCI-05, BOK-02):** Mit Eröffnungsbuch spielte `go … searchmoves` den Buchzug, auch wenn er nicht in der Liste stand. Mit `searchmoves` wird das Buch jetzt nicht mehr befragt.

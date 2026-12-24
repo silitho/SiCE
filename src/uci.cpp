@@ -1528,8 +1528,6 @@ const char* const kUsage =
     "                          style numbers from self-play, profile next to the defaults\n"
     "  playerstyle <pgn> <player> [positions n] [depth n]\n"
     "                          style numbers of a player from PGN games and the most similar profiles\n"
-    "  montecarlo [games n] [depth n] [seed n]\n"
-    "                          fast self-play games from the position: win/draw/loss, continuations\n"
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
     "  divide <depth> [FEN]    perft with one line per root move\n"
     "  eval [FEN]              static evaluation by term (default: start position)\n"

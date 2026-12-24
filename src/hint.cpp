@@ -202,7 +202,7 @@ std::string hintTheme(const Position& pos, Move best, const std::vector<Move>& p
     after.makeMove(best);
     Position passed = pos;  // the opponent to move without our move: what is threatened
     passed.makeNullMove();
-    if (!after.inCheck() && mateInOne(passed) && !mateInOne(after)) return "stop a mate threat";
+    if (mateInOne(passed) && !mateInOne(after)) return "stop a mate threat";
     if (!after.inCheck()) {
         Position again = after;
         again.makeNullMove();
