@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-24 – Bedenkzeit nach Knotenanteil gemessen (ME-220)
+
+- **Neuer Compile-Schalter `NodeShareTime`, aus:** SiCE denkt damit länger nach, wenn der beste Zug nur einen kleinen Teil der Knoten bekommen hat, und kürzer, wenn er klar ist (FR-157, EXT-71).
+- **Kein Gewinn:** Der SPRT-Test gegen 0.3.68 endete nach 6220 Partien mit −0,5 ± 4,9 Elo. Das Programm spielt deshalb unverändert, `bench` bleibt 4017203.
+
 ## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.

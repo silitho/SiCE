@@ -126,6 +126,7 @@ struct RootMove {
     int previousScore = -VALUE_INF;
     int seldepth = 0;
     int varietyBonus = 0;  // FR-102: random bonus added to this root move's score in the search
+    std::uint64_t nodes = 0;  // FR-157: nodes below this move in the current iteration
     std::vector<Move> pv;
     bool operator<(const RootMove& o) const {
         return score != o.score ? score > o.score : previousScore > o.previousScore;
@@ -328,7 +329,8 @@ class SearchManager {
         return ply < BREADCRUMB_PLIES && workers_.size() > 1 ? &breadcrumbs_[key % breadcrumbs_.size()] : nullptr;
     }
     // Called by the main worker after each iteration; returns true if the search should stop.
-    bool shouldStopAfterIteration(int depth, Move best, int score);
+    // bestShare: part of the iteration's nodes spent on the best move (FR-157), < 0 = unknown.
+    bool shouldStopAfterIteration(int depth, Move best, int score, double bestShare);
     // Time at which a running iteration of this depth is aborted: the hard limit; with NpsLimit and a
     // clock earlier, near the soft limit, because an iteration can take far longer than planned (ME-260).
     // Only for the main worker.
