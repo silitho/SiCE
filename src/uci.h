@@ -183,7 +183,7 @@ class Engine {
 
     // Opening books (ME-16): GuideBookFile first, then MainBookFile (alias BookFile).
     PolyglotBook guideBook_, mainBook_;
-    void openBook(PolyglotBook& book, const std::string& name, bool quiet = false);
+    void openBook(PolyglotBook& book, const std::string& name, bool missingIsFine = false);
     bool loadingProfile_ = false;
     std::string activeProfile_;  // file of the profile in effect, empty without one (ME-216)
 

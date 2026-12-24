@@ -1,5 +1,5 @@
 #!/bin/bash
-# BOK-01 to BOK-08 opening book
+# BOK-01 to BOK-09 opening book
 . "$(dirname "${BASH_SOURCE[0]}")/../../../lib/common.sh"
 
 E4=("setoption name OwnBook value true" "setoption name MainBookFile value $DATA/book_e4.bin")
@@ -70,4 +70,31 @@ for n in 0 391 100001; do
     out="$(nps $n)"
     eq "NpsLimit $n: book move" "$(best "$out")" e2e4; hasnt "NpsLimit $n: no search" "$out" '^info depth'
 done
+section "BOK-09"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+: > "$tmp/empty.bin"
+{ cat "$DATA/book_e4.bin"; printf x; } > "$tmp/size.bin"                            # 17 bytes
+{ printf '\377%.0s' {1..16}; cat "$DATA/book_e4.bin"; } > "$tmp/order.bin"           # keys descend
+damaged() { # <option> <file> <expected message>
+    out="$(uci "setoption name OwnBook value true" "setoption name $1 value $tmp/$2" "position startpos" "go depth 4")"
+    eq "$1 $2: one message" "$(grep -c '^info string error: book ' <<< "$out")" 1
+    has "$1 $2: $3" "$out" "^info string error: book is $3: $tmp/$2\$"
+    has "$1 $2: SiCE searches" "$out" '^info depth 4 '
+}
+for o in MainBookFile GuideBookFile; do
+    damaged $o empty.bin empty
+    damaged $o size.bin damaged
+    damaged $o order.bin damaged
+done
+out="$(uci "${E4[@]}" "setoption name GuideBookFile value $tmp/size.bin" "position startpos" "go depth 1")"
+eq "damaged guide book: the main book still answers" "$(best "$out")" e2e4
+for b in book_e4 book_e4_a3; do
+    out="$(uci "setoption name OwnBook value true" "setoption name MainBookFile value $DATA/$b.bin" "position startpos" "go depth 1")"
+    hasnt "$b: no message" "$out" 'error: book'; hasnt "$b: book move" "$out" '^info depth'
+done
+printf 'setoption name MainBookFile value %s\n' "$tmp/size.bin" > "$tmp/damaged.txt"
+printf 'setoption name MainBookFile value /gibtsnicht.bin\n' > "$tmp/missing.txt"
+has "profile with a damaged book: message" "$(uci "setoption name PersonalityFile value $tmp/damaged.txt")" '^info string error: book is damaged: '
+hasnt "profile with a missing book: silent (PRF-03)" "$(uci "setoption name PersonalityFile value $tmp/missing.txt")" 'error: book'
 finish

@@ -1,6 +1,7 @@
 // SiCE – tools: Polyglot opening book reader.
 #include "book.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <random>
@@ -49,6 +50,32 @@ Move decode(const Position& pos, unsigned raw) {
     return Move(Move::NO_MOVE);
 }
 
+// BOK-09: a Polyglot book consists of whole entries sorted by key. The order is checked on up to
+// ORDER_SAMPLES evenly spaced entries, so that huge books open without delay.
+BookStatus checkBook(std::ifstream& in) {
+    constexpr std::int64_t ORDER_SAMPLES = 1024;
+    constexpr std::int64_t entrySize = static_cast<std::int64_t>(ENTRY_SIZE);
+    in.seekg(0, std::ios::end);
+    const std::int64_t size = static_cast<std::int64_t>(in.tellg());
+    if (size < 0) return BookStatus::NotFound;
+    if (size == 0) return BookStatus::Empty;
+    if (size % entrySize != 0) return BookStatus::Damaged;
+    const std::int64_t count = size / entrySize;
+    const std::int64_t samples = std::min(count, ORDER_SAMPLES);
+    std::uint64_t previous = 0;
+    for (std::int64_t i = 0; i < samples; ++i) {
+        const std::int64_t index = samples > 1 ? i * (count - 1) / (samples - 1) : 0;
+        unsigned char buf[8];
+        in.seekg(index * entrySize);
+        in.read(reinterpret_cast<char*>(buf), sizeof buf);
+        if (!in) return BookStatus::NotFound;
+        const std::uint64_t key = readBE(buf, 8);
+        if (key < previous) return BookStatus::Damaged;
+        previous = key;
+    }
+    return BookStatus::Ok;
+}
+
 }  // namespace
 
 std::string findBook(const std::string& name) {
@@ -65,15 +92,16 @@ std::string findBook(const std::string& name) {
     return {};
 }
 
-bool PolyglotBook::open(const std::string& name) {
+BookStatus PolyglotBook::open(const std::string& name) {
     path_.clear();
-    if (name.empty()) return true;
+    if (name.empty()) return BookStatus::Ok;
     const std::string p = findBook(name);
-    if (p.empty()) return false;
+    if (p.empty()) return BookStatus::NotFound;
     std::ifstream in(p, std::ios::binary);
-    if (!in) return false;
-    path_ = p;
-    return true;
+    if (!in) return BookStatus::NotFound;
+    const BookStatus status = checkBook(in);
+    if (status == BookStatus::Ok) path_ = p;
+    return status;
 }
 
 std::vector<PolyglotBook::Entry> PolyglotBook::probe(const Position& pos) const {

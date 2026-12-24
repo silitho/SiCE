@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.75 – 2026-12-24 – Meldung bei leerem oder beschädigtem Eröffnungsbuch (ME-392 bis ME-395)
+
+- **Neu (BOK-09, ME-395):** Ist ein Eröffnungsbuch leer oder beschädigt, meldet SiCE das jetzt (`book is empty` bzw. `book is damaged`) und spielt ohne dieses Buch. Bisher nahm SiCE solche Dateien ohne Hinweis an. Als beschädigt gilt auch ein unvollständig heruntergeladenes Buch, wenn der letzte Eintrag abgeschnitten ist.
+- **help.md berichtigt:** Die Beispiele zu `eval` (ME-392) und `explain` (ME-393) zeigen wieder die Ausgabe der aktuellen Version. Beim XBoard-Protokoll sind alle sechs Optionen genannt, die nicht als `feature option` gemeldet werden (ME-394).
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC und Tests (ME-396).
+
 ## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.
