@@ -1031,6 +1031,9 @@ void Engine::cmdBench(int depth) {
     out::line("Nodes: " + std::to_string(nodes));
     out::line("NPS: " + std::to_string(nodes * 1000 / static_cast<std::uint64_t>(ms)));
     out::line("Time: " + std::to_string(ms));
+#ifdef SICE_CHECK_MOVEPICKER
+    out::line(movePickerCheckSummary());
+#endif
 }
 
 // FR-161, SPEC EXT-78: "speedtest [seconds]" measures the nodes per second over the bench

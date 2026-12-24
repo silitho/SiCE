@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-24 – Selbstprüfung der Zugsortierung (ME-313)
+
+- **Neu (EXT-05):** Mit der CMake-Option `SICE_CHECK_MOVEPICKER=ON` prüft jeder Knoten im Suchbaum, dass die Zugsortierung keinen Zug illegal, doppelt oder gar nicht liefert. Ein Fehler wird mit Stellung und Zug gemeldet und beendet das Programm mit Exit-Code 1. Standard ist aus, am normalen Programm ändert sich nichts.
+- **Ergebnis:** kein Fehler. `bench 16` prüft 7,0 Millionen Knoten mit 43,9 Millionen Zügen. Drei absichtlich eingebaute Fehler wurden alle erkannt.
+- `bench` bleibt 4271467, auch mit der Prüfung. SPEC, README und README_de.
+
 ## 0.3.66 – 2026-12-24 – Festungen mit Dame gegen Turm werden wieder gemeldet (ME-315, ME-317)
 
 - **Behoben (EXT-74):** Seit 0.3.65 fehlte bei `Detect Fortress` oft die Meldung bei Dame gegen Turm, weil die Bewertung durch die neuen Korrekturtabellen langsam weitersteigt. SiCE sieht jetzt auch auf die Hauptvariante: Ändert sich die Bewertung über 10 Tiefen um höchstens 5 % und kommt die stärkere Seite trotz eigener Bauern nicht mit Schlagen oder Bauernzügen voran, folgt die Meldung.
