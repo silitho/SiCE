@@ -752,7 +752,7 @@ void evalMoreThreats(const Board& b, EData& e, int sd) {
     const U64 all = e.allAttacks[sd], opAll = e.allAttacks[op], twice = e.twiceAttacks[sd];
     const U64 pieces = b.own[op] & ~b.pcs[op][0] & ~b.pcs[op][5];
     const U64 strong = e.pawnTakes[op] | (e.twiceAttacks[op] & ~twice);
-    const U64 weak = b.own[op] & ~strong & all;
+    const U64 weak = b.own[op] & ~b.pcs[op][5] & ~strong & all;  // a king in check is not hanging
     int mg = 0, eg = 0;
     auto score = [&](EvalValue m, EvalValue g, U64 set) {
         const int n = popcnt(set);
