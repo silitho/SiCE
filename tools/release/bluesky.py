@@ -164,6 +164,9 @@ def main():
         answer = call("com.atproto.repo.createRecord", session["accessJwt"],
                       {"repo": session["did"], "collection": POST, "record": post})
         print(f"::notice::Posted: https://bsky.app/profile/{handle}/post/{answer['uri'].rsplit('/', 1)[-1]}")
+        if os.environ.get("GITHUB_OUTPUT"):  # for the job that copies the post to Discord
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
+                file.write(f"uri={answer['uri']}\n")
 
 
 if __name__ == "__main__":
