@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.
+- Erklärungen, Zugprüfung und Tipps erscheinen auf der deutschen Seite jetzt auf Deutsch (Option `Language` aus 0.3.74).
+- Der Code von SiCE ist unverändert.
+
 ## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-193, ME-345)
 
 - **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
