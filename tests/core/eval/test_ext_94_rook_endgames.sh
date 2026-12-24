@@ -29,7 +29,7 @@ py "$PROJECT_DIR/tools/sprt/rook_endgames.epd" <<'P'
 import sys
 from uciclient import *
 NAMES = ("RE_PASSED", "RE_KDIST", "RE_CONN", "RE_RPAWN", "RE_KATT")
-STD, ZERO = (20, 9, 24, -16, 21), (0, 0, 0, 0, 0)
+STD, ZERO = (50, 17, 37, -21, 22), (0, 0, 0, 0, 0)
 def board(fen):                                              # {(file, rank): piece}, rank 0 = first rank
     b = {}
     for r, row in enumerate(fen.split()[0].split("/")):
@@ -88,7 +88,7 @@ e.quit()
 
 e = Engine()                                                 # nothing set: the standard values
 got = [evaluate(e, f) for f in fens[:60]]
-check("standard values are 20 / 9 / 24 / -16 / 21", got == [ev(f, STD) for f in fens[:60]])
+check("standard values are 50 / 17 / 37 / -21 / 22", got == [ev(f, STD) for f in fens[:60]])
 
 other = [f for f in wac(300) if not rook(f)] + [
     "4k3/pp6/8/8/8/8/6PP/4K3 w - - 0 1", "4k2r/pp6/8/8/8/8/6PP/4K3 w - - 0 1", "4k2r/pp6/8/8/8/8/6PP/R3K2R w - - 0 1",

@@ -25,8 +25,8 @@ DATA="$TESTS_DIR/data"
 export SICE_ENGINE="$ENGINE" SICE_SYZYGY_PATH="$SYZYGY" SICE_PROJECT_DIR="$PROJECT_DIR"
 export PYTHONPATH="$TESTS_DIR/lib" PYTHONDONTWRITEBYTECODE=1
 
-# node count of `bench` for the current version (docs/SPEC.md, EXT-64)
-BENCH_NODES=4271467
+# node count of `bench` for the current version (docs/SPEC.md, TOOL-01)
+BENCH_NODES=4017203
 STARTFEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 PASS=0; FAIL=0; SKIP=0
@@ -101,7 +101,9 @@ py() {
     [ $rc -eq 0 ] || fail "python part ended with code $rc" "$(cat "$TMP/py.err")"
 }
 
-# Piece values line of eval, e.g. "$(values "$out")" = "P 65/110 N 396/362 B 421/377 R 456/670 Q 1165/980"
+# Piece values line of eval, e.g. "$(values "$out")" = "P 71/120 N 501/383 B 503/410 R 456/705 Q 1058/1130"
 values() { printf '%s\n' "$1" | sed -n 's/^Piece values Mg\/Eg: //p' | tail -1 | sed -E 's/ *\(.*//; s/  +/ /g'; }
-DEFAULT_VALUES="P 65/110 N 396/362 B 421/377 R 456/670 Q 1165/980"
+DEFAULT_VALUES="P 71/120 N 501/383 B 503/410 R 456/705 Q 1058/1130"
+# DEFAULT_VALUES with other numbers for a piece, e.g. "$(values_with P 90/120)"
+values_with() { printf '%s\n' "$DEFAULT_VALUES" | sed -E "s#$1 [0-9]+/[0-9]+#$1 $2#"; }
 PF="setoption name PersonalityFile value"

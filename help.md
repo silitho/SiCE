@@ -939,17 +939,17 @@ the player's openings (`makebook … player …`).
 ## Evaluation parameters (Rodent IV names)
 
 Besides the options above, `uci` lists the evaluation parameters of Rodent IV under their
-original names. The defaults are Rodent's values after Texel tuning on SiCE self-play games (version 0.3.23). They can be set with `setoption` and by personality profiles. Names are case-insensitive.
+original names. The defaults are Rodent's values after Texel tuning on SiCE self-play games (version 0.3.23) and a fit to Stockfish scores (version 0.3.68). They can be set with `setoption` and by personality profiles. Names are case-insensitive.
 
 | Group | Options |
 | :-- | :-- |
-| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 65/110, 396/362, 421/377, 456/670, 1165/980) |
+| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 71/120, 501/383, 503/410, 456/705, 1058/1130) |
 | Material adjustments | `BishopPairMg`, `BishopPairEg`, `KnightPair`, `RookPair`, `MinorVsQueen`, `ExchangeImbalance`, `KnightLikesClosed`, `RookLikesOpen`, `Material` (weight in %) |
 | Keeping pieces (own side only) | `KeepPawn`, `KeepKnight`, `KeepBishop`, `KeepRook`, `KeepQueen` |
 | Piece-square tables | `PrimaryPstStyle`, `SecondaryPstStyle` (0–4), `PrimaryPstWeight`, `SecondaryPstWeight` |
 | King safety and mobility | `OwnAttack`, `OppAttack`, `OwnMobility`, `OppMobility`, `FlatMobility`, `KingTropism`, `PawnShield`, `PawnStorm`, `PawnChains` |
 | Pawns | `DoubledPawnMg`, `DoubledPawnEg`, `IsolatedPawnMg`, `IsolatedPawnEg`, `IsolatedOnOpenMg`, `BackwardPawnMg`, `BackwardPawnEg`, `BackwardOnOpenMg`, `PawnMass`, `PassedPawns` |
-| Threats and space | `PiecePressure` (hanging and attacked pieces), `Space` (central squares, default 0) |
+| Threats and space | `PiecePressure` (hanging and attacked pieces, only the part taken from Rodent), `Space` (central squares, default 0) |
 | Pieces and patterns | `Lines` (rooks on open files and the 7th rank), `Outposts`, `FianchBase`, `FianchKing`, `ReturningB`, `blockedcpawn` |
 | Stored, no effect | `PawnStructure` (unused in Rodent IV as well) |
 
