@@ -1,6 +1,6 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 24.12.2026, SiCE 0.3.72
+## Stand: 24.12.2026, SiCE 0.3.74
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
 Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 und 0.3.65 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux, mit 0.3.66 die Funktionstests in der CI, mit 0.3.68 die Funktionstests und die Compile-Schalter unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
@@ -39,9 +39,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 97 | 97 |  |  |  |  |  |  | 100 % |
+| EXT | §21 | 98 | 98 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **243** | **239** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
+| **Gesamt** | | **244** | **240** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -367,6 +367,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-96 | Weitere Drohungen (`MoreThreats`, an) und Anpassung der Bewertung | ✅ | [core/eval/test_ext_96_threats.sh](core/eval/test_ext_96_threats.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | alle sechs Terme in 346 Stellungen aus der SPEC nachgerechnet; die Elo-Messungen der SPEC sind nicht wiederholt |
 | EXT-97 | Eröffnungsnamen | ✅ | [core/cli/test_ext_97_openings.sh](core/cli/test_ext_97_openings.sh) | Konsole, `savegame`, `autosave` und `annotate`; die 3865 Namen der Liste sind nicht einzeln geprüft |
 | EXT-98 | Partieauswertung nach Phasen und Bedenkzeit | ✅ | [features/annotate/test_ext_98_phases_time.sh](features/annotate/test_ext_98_phases_time.sh) | Phasen, Werte und Bedenkzeiten in 38 Partien aus der SPEC nachgerechnet |
+| EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
 
 ### Sonstige (§1, §5, §19)
 

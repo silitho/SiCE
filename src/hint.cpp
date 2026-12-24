@@ -5,6 +5,7 @@
 #include "hint.h"
 
 #include <cstdlib>
+#include <utility>
 
 #include "search.h"
 
@@ -181,9 +182,8 @@ std::string quietTheme(const Position& pos, const Position& after, Move m, Color
     return "improve your position";
 }
 
-}  // namespace
-
-std::string hintTheme(const Position& pos, Move best, const std::vector<Move>& pv, int score) {
+// The first theme that fits, in English.
+std::string findTheme(const Position& pos, Move best, const std::vector<Move>& pv, int score) {
     const Color us = pos.sideToMove();
     Movelist moves;
     pos.legalMoves(moves);
@@ -223,6 +223,47 @@ std::string hintTheme(const Position& pos, Move best, const std::vector<Move>& p
     if (after.inCheck()) return "give check";
     if (canWinMaterial(passed) && !canWinMaterial(after)) return "meet a threat to your material";
     return quietTheme(pos, after, best, us);
+}
+
+std::string germanTheme(const std::string& theme) {
+    static const std::pair<const char*, const char*> table[] = {
+        {"there is only one legal move", "es gibt nur einen legalen Zug"},
+        {"delay the mate", "das Matt hinauszögern"},
+        {"answer the check", "das Schach abwehren"},
+        {"promote a pawn", "einen Bauern umwandeln"},
+        {"bring the king into safety", "den König in Sicherheit bringen"},
+        {"recapture", "zurückschlagen"},
+        {"win material", "Material gewinnen"},
+        {"stop a mate threat", "eine Mattdrohung abwehren"},
+        {"threaten mate", "Matt drohen"},
+        {"a sacrifice", "ein Opfer"},
+        {"a discovered attack", "ein Abzugsangriff"},
+        {"a double attack", "ein Doppelangriff"},
+        {"pin a piece", "eine Figur fesseln"},
+        {"win material by force", "erzwungen Material gewinnen"},
+        {"an exchange", "ein Abtausch"},
+        {"a capture", "ein Schlagzug"},
+        {"give check", "Schach geben"},
+        {"meet a threat to your material", "eine Drohung gegen dein Material abwehren"},
+        {"advance a passed pawn", "einen Freibauern vorrücken"},
+        {"a pawn break", "ein Bauernhebel"},
+        {"fight for the centre", "um das Zentrum kämpfen"},
+        {"develop a piece", "eine Figur entwickeln"},
+        {"use an open file", "eine offene Linie nutzen"},
+        {"activate the king", "den König aktivieren"},
+        {"improve your position", "deine Stellung verbessern"},
+    };
+    for (const auto& [english, german] : table)
+        if (theme == english) return german;
+    const std::string mate = "mate in ";
+    return theme.compare(0, mate.size(), mate) == 0 ? "Matt in " + theme.substr(mate.size()) : theme;
+}
+
+}  // namespace
+
+std::string hintTheme(const Position& pos, Move best, const std::vector<Move>& pv, int score, Language lang) {
+    const std::string theme = findTheme(pos, best, pv, score);
+    return lang == Language::German ? germanTheme(theme) : theme;
 }
 
 }  // namespace sice

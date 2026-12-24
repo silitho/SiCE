@@ -286,6 +286,11 @@ void Engine::registerOptions() {
     // Rodent options (FR-56, FR-82, SPEC EXT-42)
     options.add("PrintPv", OptionType::Check, "true");
     options.add("Taunting", OptionType::Check, "false");
+    // Language of explain, why and hint (FR-182, SPEC EXT-99)
+    Option& language = options.add("Language", OptionType::Combo, "English", 0, 0, [](const Option& o) {
+        if (o.value == "German") sysmem::useUtf8Console();
+    });
+    language.vars = {"English", "German"};
     // FR-141 (ME-132): resignation in XBoard and console games (not used in UCI mode).
     options.add("Can resign", OptionType::Check, "false");
     options.add("Resign threshold", OptionType::Spin, "700", 100, 10000);

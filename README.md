@@ -48,6 +48,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Endgame training in console mode (`new endgame KBNK`): random won positions, SiCE defends
 - Position in words (`explain`): who is better and why, from king safety to the worst piece
 - Hints in stages (`hint 1`, `hint 2`, `hint 3`): first the theme, then the piece, then the move
+- Explanations and hints in English or German (`Language`)
 - Mate solver (`go mate <n>`): proof-number search that proves the mate against every defence, or that there is none in n moves
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by

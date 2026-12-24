@@ -24,7 +24,12 @@ constexpr std::size_t MAX_FACTS = 3;  // facts per sentence
 const char* const sideNames[2] = {"White", "Black"};
 const char* const sideAdjectives[2] = {"white", "black"};
 const char* const pieceNames[6] = {"pawn", "knight", "bishop", "rook", "queen", "king"};
+const char* const germanSides[2] = {"Weiß", "Schwarz"};
+const char* const germanAdjectives[2] = {"weiß", "schwarz"};  // without the ending
+const char* const germanPieces[6] = {"Bauer", "Springer", "Läufer", "Turm", "Dame", "König"};
+const char* const germanPlurals[6] = {"Bauern", "Springer", "Läufer", "Türme", "Damen", "Könige"};
 const char* const numbers[9] = {"no", "a", "two", "three", "four", "five", "six", "seven", "eight"};
+const char* const germanNumbers[9] = {"kein", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht"};
 
 Color colorOf(int sd) { return sd == 0 ? Color::WHITE : Color::BLACK; }
 PieceType typeOf(int pt) { return PieceType(static_cast<PieceType::underlying>(pt)); }
@@ -39,10 +44,10 @@ std::string value(int cp) {
 }
 
 // "a", "a and b", "a, b and c"
-std::string join(const std::vector<std::string>& items) {
+std::string join(const std::vector<std::string>& items, const char* last = " and ") {
     std::string s;
     for (std::size_t i = 0; i < items.size(); ++i)
-        s += (i == 0 ? "" : i + 1 == items.size() ? " and " : ", ") + items[i];
+        s += (i == 0 ? "" : i + 1 == items.size() ? last : ", ") + items[i];
     return s;
 }
 
@@ -59,6 +64,26 @@ std::string pawnsOn(const std::string& kind, const std::vector<int>& squares) {
     return kind + (squares.size() == 1 ? " pawn on " : " pawns on ") + join(names);
 }
 
+std::string germanJoin(const std::vector<std::string>& items) { return join(items, " und "); }
+
+// "auf d5", "auf a2 und c3"
+std::string germanSquares(const std::vector<int>& squares) {
+    std::vector<std::string> names;
+    for (int sq : squares) names.push_back(squareName(sq));
+    return "auf " + germanJoin(names);
+}
+
+// "auf der g-Linie", "auf den Linien g und h"
+std::string germanFiles(const std::vector<std::string>& files) {
+    return files.size() == 1 ? "auf der " + files[0] + "-Linie" : "auf den Linien " + germanJoin(files);
+}
+
+// "der schwarze Läufer auf g4", "die weiße Dame auf d1"; without a side "der Läufer auf g4"
+std::string germanPiece(int pt, int sq, int sd = -1) {
+    return std::string(pt == 4 ? "die " : "der ") + (sd < 0 ? "" : germanAdjectives[sd] + std::string("e ")) +
+           germanPieces[pt] + " auf " + squareName(sq);
+}
+
 struct PieceInfo {
     int sq, type;
     Bitboard attacks;
@@ -68,7 +93,8 @@ struct PieceInfo {
 
 class Explainer {
    public:
-    Explainer(const Position& pos, const EvalTrace& trace) : pos_(pos), tr_(trace) {
+    Explainer(const Position& pos, const EvalTrace& trace, Language lang)
+        : pos_(pos), tr_(trace), de_(lang == Language::German) {
         for (int sd = 0; sd < 2; ++sd) {
             for (int sq : squaresOf(sd, 0)) {
                 pawns_[sd].push_back(sq);
@@ -89,7 +115,7 @@ class Explainer {
         lines.push_back(verdict());
         if (tr_.scale != 64) lines.push_back(drawish());
         if (pos_.inCheck())
-            lines.push_back(std::string(sideNames[static_cast<int>(pos_.sideToMove())]) + " is in check.");
+            lines.push_back(nameOf(static_cast<int>(pos_.sideToMove())) + (de_ ? " steht im Schach." : " is in check."));
         std::vector<std::pair<int, int>> terms;  // (blended value, term)
         for (int t = 0; t < T_NUM; ++t)
             if (std::abs(tr_.blended[t]) >= MIN_TERM) terms.emplace_back(tr_.blended[t], t);
@@ -97,7 +123,8 @@ class Explainer {
                          [](const auto& a, const auto& b) { return std::abs(a.first) > std::abs(b.first); });
         for (const auto& [v, t] : terms)
             lines.push_back(sentence(static_cast<EvalTerm>(t), v > 0 ? 0 : 1) + " (" + value(v) + ").");
-        if (terms.empty()) lines.push_back("No part of the evaluation stands out.");
+        if (terms.empty()) 
+            lines.push_back(de_ ? "Kein Teil der Bewertung sticht hervor." : "No part of the evaluation stands out.");
         for (int sd = 0; sd < 2; ++sd) {
             const std::string s = worstPiece(sd);
             if (!s.empty()) lines.push_back(s);
@@ -106,6 +133,7 @@ class Explainer {
     }
 
    private:
+    std::string nameOf(int sd) const { return (de_ ? germanSides : sideNames)[sd]; }
     std::vector<int> squaresOf(int sd, int pt) const {
         std::vector<int> v;
         Bitboard b = pos_.pieces(typeOf(pt), colorOf(sd));
@@ -153,7 +181,15 @@ class Explainer {
 
     std::string verdict() const {
         const int v = std::abs(tr_.total);
-        const std::string end = " (" + value(tr_.total) + " without a search).";
+        const std::string end = " (" + value(tr_.total) + (de_ ? " ohne Suche)." : " without a search).");
+        if (de_) {
+            if (v < 25) return "Die Stellung ist ungefähr ausgeglichen" + end;
+            const std::string better = nameOf(tr_.total > 0 ? 0 : 1);
+            if (v < 70) return better + " steht etwas besser" + end;
+            if (v < 150) return better + " steht besser" + end;
+            if (v < 300) return better + " steht klar besser" + end;
+            return better + " hat entscheidenden Vorteil" + end;
+        }
         if (v < 25) return "The position is about equal" + end;
         const std::string side = sideNames[tr_.total > 0 ? 0 : 1];
         if (v < 70) return side + " is slightly better" + end;
@@ -165,11 +201,37 @@ class Explainer {
     std::string drawish() const {
         int sum = 0;
         for (int v : tr_.blended) sum += v;
+        if (de_)
+            return "Das Endspiel ist remislich: Der Vorteil von " + nameOf(sum > 0 ? 0 : 1) + " zählt nur " +
+                   std::to_string(tr_.scale) + "/64.";
         return std::string("The ending is drawish: ") + sideNames[sum > 0 ? 0 : 1] + "'s advantage counts only " +
                std::to_string(tr_.scale) + "/64.";
     }
 
-    std::string sentence(EvalTerm t, int sd) const {
+    std::string sentence(EvalTerm t, int sd) const { return de_ ? germanSentence(t, sd) : englishSentence(t, sd); }
+
+    std::string germanSentence(EvalTerm t, int sd) const {
+        const std::string name = germanSides[sd], adjective = germanAdjectives[sd], other = germanAdjectives[sd ^ 1];
+        switch (t) {
+            case T_MATERIAL: return germanMaterial(sd);
+            case T_PST: return pos_.us(colorOf(sd)).count() == 1
+                                   ? "Der " + adjective + "e König steht auf dem besseren Feld"
+                                   : "Die " + adjective + "en Figuren und Bauern stehen auf besseren Feldern";
+            case T_MOBILITY: return mobility(sd);
+            case T_KING: return "Der " + other + "e König auf " + squareName(kingSquare(sd ^ 1)) +
+                                " steht weniger sicher" + factList(kingFacts(sd ^ 1));
+            case T_PAWNS: return pawnStructure(sd);
+            case T_PASSED: return germanPassedPawns(sd);
+            case T_THREATS: return name + " hat die stärkeren Drohungen" + factList(threatFacts(sd));
+            case T_SPACE: return name + " kontrolliert mehr Raum im Zentrum";
+            case T_PIECES: return "Die " + adjective + "en Figuren wirken besser" + factList(pieceFacts(sd));
+            case T_MATING: return mating(sd);
+            case T_COMPLEXITY: return complexity(sd);
+            default: return name + " ist am Zug";
+        }
+    }
+
+    std::string englishSentence(EvalTerm t, int sd) const {
         const std::string side = sideNames[sd], other = sideNames[sd ^ 1];
         switch (t) {
             case T_MATERIAL: return material(sd);
@@ -194,6 +256,11 @@ class Explainer {
     std::string mating(int sd) const {
         const bool cornerOnly = (tr_.blended[T_MATERIAL] > 0 ? 0 : 1) != sd;
         const int strong = cornerOnly ? sd ^ 1 : sd;
+        if (de_)
+            return "In diesem Endspiel " + std::string(cornerOnly ? "muss " : "kann ") + germanSides[strong] + " den " +
+                   germanAdjectives[strong ^ 1] + "en König " +
+                   (cornerOnly ? "zum Mattsetzen in eine Ecke von der Farbe des Läufers treiben"
+                               : "an den Rand treiben und mattsetzen");
         return std::string("In this ending ") + sideNames[strong] + (cornerOnly ? " must" : " can") + " drive the " +
                sideAdjectives[strong ^ 1] + " king to " +
                (cornerOnly ? "a corner of the bishop's colour to mate" : "the edge and mate");
@@ -217,13 +284,31 @@ class Explainer {
         return "The material favours " + side;
     }
 
+    std::string germanMaterial(int sd) const {
+        std::vector<std::string> more, less;
+        for (int pt = 4; pt >= 0; --pt) {
+            const int d = count(sd, pt) - count(sd ^ 1, pt);
+            if (d == 0) continue;
+            const int n = std::min(std::abs(d), 8);
+            const std::string one = pt == 4 ? "eine Dame" : pt == 0 ? "einen Bauern" : std::string("einen ") + germanPieces[pt];
+            (d > 0 ? more : less).push_back(n == 1 ? one : std::string(germanNumbers[n]) + " " + germanPlurals[pt]);
+        }
+        const bool pair = count(sd, 2) == 2 && count(sd ^ 1, 2) == 1;  // as in material()
+        const std::string name = germanSides[sd];
+        if (!more.empty() && !less.empty())
+            return name + " hat " + germanJoin(more) + " für " + germanJoin(less) + (pair ? ", dazu das Läuferpaar" : "");
+        if (!more.empty()) return name + " hat " + germanJoin(more) + " mehr";
+        return "Das Material spricht für " + name;
+    }
+
     std::string mobility(int sd) const {
         int n[2] = {0, 0};
         for (int s = 0; s < 2; ++s)
             for (const PieceInfo& p : pieces_[s]) n[s] += p.moves;
-        std::string s = std::string(sideNames[sd]) + "'s pieces are more mobile";
+        std::string s = de_ ? std::string("Die ") + germanAdjectives[sd] + "en Figuren sind beweglicher"
+                            : std::string(sideNames[sd]) + "'s pieces are more mobile";
         if (n[sd] > n[sd ^ 1])
-            s += ": " + std::to_string(n[sd]) + " safe squares against " + std::to_string(n[sd ^ 1]);
+            s += ": " + std::to_string(n[sd]) + (de_ ? " sichere Felder gegen " : " safe squares against ") + std::to_string(n[sd ^ 1]);
         return s;
     }
 
@@ -235,17 +320,21 @@ class Explainer {
         const auto attackers = std::count_if(pieces_[sd ^ 1].begin(), pieces_[sd ^ 1].end(),
                                              [&](const PieceInfo& p) { return static_cast<bool>(p.attacks & zone); });
         if (attackers > 1)
-            facts.push_back(std::string(numbers[std::min<std::ptrdiff_t>(attackers, 8)]) + " " +
-                            sideAdjectives[sd ^ 1] + " pieces attack the squares around it");
+            facts.push_back(de_ ? std::string(germanNumbers[std::min<std::ptrdiff_t>(attackers, 8)]) + " " +
+                                      germanAdjectives[sd ^ 1] + "e Figuren greifen die Felder um ihn an"
+                                : std::string(numbers[std::min<std::ptrdiff_t>(attackers, 8)]) + " " +
+                                      sideAdjectives[sd ^ 1] + " pieces attack the squares around it");
         if (tr_.phase < 12) return facts;  // the rest counts in the opening and middlegame only
         std::vector<std::string> open;
         for (int f = std::max(0, file - 1); f <= std::min(7, file + 1); ++f)
             if (!pawnOnFile(sd, f)) open.push_back(std::string(1, static_cast<char>('a' + f)));
         if (!open.empty())
-            facts.push_back("no pawn protects it on the " + join(open) + (open.size() == 1 ? " file" : " files"));
+            facts.push_back(de_ ? germanFiles(open) + " schützt ihn kein Bauer"
+                                : "no pawn protects it on the " + join(open) + (open.size() == 1 ? " file" : " files"));
         if ((file == 3 || file == 4) && relRank(king, sd) < 2)
-            facts.push_back(pos_.board().castlingRights().has(colorOf(sd)) ? "it has not castled yet"
-                                                                           : "it can no longer castle");
+            facts.push_back(pos_.board().castlingRights().has(colorOf(sd))
+                                ? (de_ ? "er hat noch nicht rochiert" : "it has not castled yet")
+                                : (de_ ? "er kann nicht mehr rochieren" : "it can no longer castle"));
         return facts;
     }
 
@@ -271,14 +360,24 @@ class Explainer {
         return w;
     }
 
+    std::string weakPawns(const char* english, const char* german, const std::vector<int>& squares) const {
+        if (!de_) return pawnsOn(english, squares);
+        return german + std::string(squares.size() == 1 ? "er Bauer " : "e Bauern ") + germanSquares(squares);
+    }
+
     std::string pawnStructure(int sd) const {
         const PawnFaults own = pawnFaults(sd), opp = pawnFaults(sd ^ 1);
         std::vector<std::string> facts;
-        if (opp.isolated.size() > own.isolated.size()) facts.push_back(pawnsOn("isolated", opp.isolated));
+        if (opp.isolated.size() > own.isolated.size()) facts.push_back(weakPawns("isolated", "isoliert", opp.isolated));
         if (opp.doubledFiles.size() > own.doubledFiles.size())
-            facts.push_back("doubled pawns on the " + join(opp.doubledFiles) +
-                            (opp.doubledFiles.size() == 1 ? " file" : " files"));
-        if (opp.backward.size() > own.backward.size()) facts.push_back(pawnsOn("backward", opp.backward));
+            facts.push_back(de_ ? "Doppelbauern " + germanFiles(opp.doubledFiles)
+                                : "doubled pawns on the " + join(opp.doubledFiles) +
+                                      (opp.doubledFiles.size() == 1 ? " file" : " files"));
+        if (opp.backward.size() > own.backward.size()) facts.push_back(weakPawns("backward", "rückständig", opp.backward));
+        if (de_)
+            return facts.empty() ? std::string(germanSides[sd]) + " hat die bessere Bauernstruktur"
+                                 : std::string("Die ") + germanAdjectives[sd ^ 1] + "e Bauernstruktur ist schwächer" +
+                                       factList(facts);
         if (facts.empty()) return std::string(sideNames[sd]) + " has the better pawn structure";
         return std::string(sideNames[sd ^ 1]) + "'s pawn structure is weaker" + factList(facts);
     }
@@ -309,6 +408,25 @@ class Explainer {
         return s;
     }
 
+    std::string germanPassedPawns(int sd) const {
+        const std::vector<int> own = passers(sd), opp = passers(sd ^ 1);
+        const std::string name = germanSides[sd];
+        if (own.empty()) return "Die Freibauern sprechen für " + name;
+        const bool one = own.size() == 1;
+        if (!opp.empty())
+            return (one ? "Der " : "Die ") + std::string(germanAdjectives[sd]) + (one ? "e Freibauer " : "en Freibauern ") +
+                   germanSquares(own) + (one ? " ist" : " sind") + " stärker als " + (opp.size() == 1 ? "der " : "die ") +
+                   germanAdjectives[sd ^ 1] + (opp.size() == 1 ? "e Freibauer " : "en Freibauern ") + germanSquares(opp);
+        std::string s = name + (one ? " hat einen Freibauern " : " hat Freibauern ") + germanSquares(own);
+        if (one) {
+            const bool isProtected = pawnAttacks_[sd].check(own[0]);
+            const bool blocked = pos_.occupied().check(own[0] + (sd == 0 ? 8 : -8));
+            if (isProtected) s += ", von einem Bauern gedeckt";
+            if (blocked) s += isProtected ? ", aber blockiert" : ", aber er ist blockiert";
+        }
+        return s;
+    }
+
     // Pieces of the other side that side sd attacks with a pawn, or that nobody defends.
     std::vector<std::string> threatFacts(int sd) const {
         const int op = sd ^ 1;
@@ -317,9 +435,12 @@ class Explainer {
             for (const PieceInfo& p : pieces_[op]) {
                 if (p.type != pt || !allAttacks_[sd].check(p.sq)) continue;
                 const std::string name =
-                    std::string("the ") + sideAdjectives[op] + " " + pieceNames[pt] + " on " + squareName(p.sq);
-                if (pawnAttacks_[sd].check(p.sq)) facts.push_back(name + " is attacked by a pawn");
-                else if (!allAttacks_[op].check(p.sq)) facts.push_back(name + " is attacked and undefended");
+                    de_ ? germanPiece(pt, p.sq, op)
+                        : std::string("the ") + sideAdjectives[op] + " " + pieceNames[pt] + " on " + squareName(p.sq);
+                if (pawnAttacks_[sd].check(p.sq))
+                    facts.push_back(name + (de_ ? " wird von einem Bauern angegriffen" : " is attacked by a pawn"));
+                else if (!allAttacks_[op].check(p.sq))
+                    facts.push_back(name + (de_ ? " ist angegriffen und ungedeckt" : " is attacked and undefended"));
             }
         return facts;
     }
@@ -328,25 +449,29 @@ class Explainer {
         std::vector<std::string> facts;
         const int op = sd ^ 1;
         for (const PieceInfo& p : pieces_[sd]) {
-            const std::string name = std::string(pieceNames[p.type]) + " on " + squareName(p.sq);
+            const std::string name = de_ ? germanPiece(p.type, p.sq)
+                                         : std::string("the ") + pieceNames[p.type] + " on " + squareName(p.sq);
             const int rank = relRank(p.sq, sd), file = p.sq & 7;
             if (p.type <= 2 && rank >= 3 && rank <= 5 && file > 0 && file < 7 && pawnAttacks_[sd].check(p.sq) &&
                 !enemyPawnAhead(sd, p.sq, false))
-                facts.push_back("the " + name + " has an outpost");
+                facts.push_back(name + (de_ ? " steht auf einem Vorposten" : " has an outpost"));
             if (p.type == 3 && !pawnOnFile(sd, file) && !pawnOnFile(op, file))
-                facts.push_back("the " + name + " has an open file");
+                facts.push_back(name + (de_ ? " hat eine offene Linie" : " has an open file"));
             else if (p.type >= 3 && rank == 6 &&
                      (relRank(kingSquare(op), sd) == 7 ||
                       std::any_of(pawns_[op].begin(), pawns_[op].end(), [&](int s) { return relRank(s, sd) == 6; })))
-                facts.push_back("the " + name + " is active on the " + (sd == 0 ? "7th" : "2nd") + " rank");
+                facts.push_back(de_ ? name + " ist aktiv auf der " + (sd == 0 ? "7" : "2") + ". Reihe"
+                                    : name + " is active on the " + (sd == 0 ? "7th" : "2nd") + " rank");
         }
         for (const PieceInfo& p : pieces_[op]) {
             if (p.type != 2) continue;
             const auto same = std::count_if(pawns_[op].begin(), pawns_[op].end(),
                                             [&](int s) { return lightSquare(s) == lightSquare(p.sq); });
             if (same >= 5)
-                facts.push_back(std::string("the ") + sideAdjectives[op] + " bishop on " + squareName(p.sq) + " has " +
-                                numbers[same] + " own pawns on its colour");
+                facts.push_back(de_ ? germanPiece(2, p.sq, op) + " hat " + germanNumbers[same] +
+                                          " eigene Bauern auf Feldern seiner Farbe"
+                                    : std::string("the ") + sideAdjectives[op] + " bishop on " + squareName(p.sq) +
+                                          " has " + numbers[same] + " own pawns on its colour");
         }
         return facts;
     }
@@ -356,6 +481,9 @@ class Explainer {
         for (int t = 0; t < T_NUM; ++t)
             if (t != T_COMPLEXITY) eg += tr_.eg[t];
         const int better = eg > 0 ? 0 : 1;
+        if (de_)
+            return std::string("Der Endspielvorteil von ") + germanSides[better] + " ist " +
+                   (better == sd ? "leichter" : "schwerer") + " zu verwerten als sonst";
         return std::string(sideNames[better]) + "'s endgame advantage is " + (better == sd ? "easier" : "harder") +
                " to convert than usual";
     }
@@ -364,6 +492,9 @@ class Explainer {
         const auto it = std::min_element(pieces_[sd].begin(), pieces_[sd].end(),
                                          [](const PieceInfo& a, const PieceInfo& b) { return a.rating < b.rating; });
         if (it == pieces_[sd].end() || it->rating > BAD_PIECE) return {};
+        if (de_)
+            return std::string("Die schlechteste ") + germanAdjectives[sd] + "e Figur ist " + germanPiece(it->type, it->sq) +
+                   " mit " + std::to_string(it->moves) + (it->moves == 1 ? " sicherem Feld." : " sicheren Feldern.");
         return std::string(sideNames[sd]) + "'s worst piece is the " + pieceNames[it->type] + " on " +
                squareName(it->sq) + ", with " + std::to_string(it->moves) + " safe square" +
                (it->moves == 1 ? "." : "s.");
@@ -371,6 +502,7 @@ class Explainer {
 
     const Position& pos_;
     const EvalTrace& tr_;
+    const bool de_;
     std::vector<int> pawns_[2];
     std::vector<PieceInfo> pieces_[2];
     Bitboard pawnAttacks_[2], allAttacks_[2];
@@ -378,8 +510,8 @@ class Explainer {
 
 }  // namespace
 
-std::vector<std::string> explainPosition(const Position& pos, const EvalTrace& trace) {
-    return Explainer(pos, trace).run();
+std::vector<std::string> explainPosition(const Position& pos, const EvalTrace& trace, Language lang) {
+    return Explainer(pos, trace, lang).run();
 }
 
 }  // namespace sice
