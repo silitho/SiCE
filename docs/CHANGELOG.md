@@ -8,7 +8,7 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
-## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-182, ME-345)
+## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-193, ME-345)
 
 - **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
 - In der Konsole schaltet `setoption name Language value German` um, dauerhaft geht es mit `Language = German` in der `sice.ini`.

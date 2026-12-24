@@ -1,4 +1,4 @@
-// SiCE – tools: language of the answers of "explain", "why" and "hint" (FR-182, SPEC EXT-99).
+// SiCE – tools: language of the answers of "explain", "why" and "hint" (FR-193, SPEC EXT-99).
 #pragma once
 
 namespace sice {
