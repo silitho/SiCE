@@ -39,9 +39,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 95 | 95 |  |  |  |  |  |  | 100 % |
+| EXT | §21 | 97 | 97 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **241** | **237** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
+| **Gesamt** | | **243** | **239** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -365,6 +365,8 @@ Pfade sind relativ zu `tests/`.
 | EXT-94 | Turmendspiele (`RookEndgames`, an) | ✅ | [core/eval/test_ext_94_rook_endgames.sh](core/eval/test_ext_94_rook_endgames.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | `Passed pawns` folgt in 362 Turmendspielen der Formel, 304 andere Stellungen bleiben gleich; Selbstspiel aus Turmendspielen, 2158 Partien mit 4000 Knoten: +15,8 Elo (+9,0 bis +22,6) |
 | EXT-95 | Taktische Helferthreads (`Tactical Threads`) | ✅ | [core/search/test_ext_95_tactical_threads.sh](core/search/test_ext_95_tactical_threads.sh) | alle Kriterien der SPEC; dass die Helfer anders suchen, ist von außen nicht sichtbar, die Messung mit den Lichess-Aufgaben ist nicht wiederholt |
 | EXT-96 | Weitere Drohungen (`MoreThreats`, an) und Anpassung der Bewertung | ✅ | [core/eval/test_ext_96_threats.sh](core/eval/test_ext_96_threats.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | alle sechs Terme in 346 Stellungen aus der SPEC nachgerechnet; die Elo-Messungen der SPEC sind nicht wiederholt |
+| EXT-97 | Eröffnungsnamen | ✅ | [core/cli/test_ext_97_openings.sh](core/cli/test_ext_97_openings.sh) | Konsole, `savegame`, `autosave` und `annotate`; die 3865 Namen der Liste sind nicht einzeln geprüft |
+| EXT-98 | Partieauswertung nach Phasen und Bedenkzeit | ✅ | [features/annotate/test_ext_98_phases_time.sh](features/annotate/test_ext_98_phases_time.sh) | Phasen, Werte und Bedenkzeiten in 38 Partien aus der SPEC nachgerechnet |
 
 ### Sonstige (§1, §5, §19)
 
