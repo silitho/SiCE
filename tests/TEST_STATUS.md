@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-**Stand: 24.12.2026, SiCE 0.3.68.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 24.12.2026, SiCE 0.3.70.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
@@ -10,14 +10,15 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **236 von 241 voll belegt**, 1 teilweise, 3 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **237 von 241 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
 | 0.3.68 unter Linux | 151 Skripte bestanden, 4 übersprungen (drei brauchen Syzygy-Tabellen, eines ist ein langes Match); dazu alle Compile-Schalter, `bench` 4017203 |
+| 0.3.70 unter Linux | 18 Skripte rund um die Elo-Stufen bestanden, `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
-| Lange Matches | TIM-09 und NFR-05 bestanden, NFR-10 gemessen; NFR-09 mit 3003 und STR-07 mit zwei von drei Stufen knapp nicht bestätigt |
+| Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 
 ## Was noch offen ist
 
@@ -25,7 +26,6 @@
 | :-- | :-- |
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
-| STR-07 (Elo-Stufen, erlaubt ± 200) | mit 0.3.65 liegen 1200 (+228) und 2000 (−255) knapp daneben, 1600 (−162) liegt im Rahmen; die Stufen sind zu eng beieinander (ME-330) |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
 | EVL-05 (Pawn-Hash und Eval-Cache) | laut SPEC ohne eigenen Test |
 
@@ -76,12 +76,13 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 | TIM-09, NFR-03 (keine Zeitüberschreitung) | 0.3.31 | 1000 | bestanden |
 | STR-07 (Elo-Stufen, erlaubt ± 200) | 0.3.50 | 600 | alle innerhalb: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54 |
 | STR-07 | 0.3.65 | 600 | eine von drei innerhalb: 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60 |
+| STR-07 | 0.3.68 mit der Tabelle aus 0.3.70 | 1600 | alle acht Stufen innerhalb: 1200 → 1181 ± 51, 1600 → 1539 ± 48, 2000 → 2021 ± 47; größte Abweichung −61 (ME-330) |
 | NFR-05 (2000 Elo) | 0.3.50 | 1000 | bestanden: 1000 : 0 gegen Arasan mit `UCI_Elo` 2000 |
 | NFR-10 (Vergleich mit starken Engines) | 0.3.50 | 2000 | −721 Elo gegen Stockfish 19, +123 gegen Arasan 24.2.2 ohne NNUE |
 | NFR-10 | 0.3.65 | 2000 | −746 Elo gegen Stockfish 19, +148 gegen Arasan 24.2.2 ohne NNUE |
 | NFR-09 (3000 Elo) | 0.3.64 | 1000 | knapp nicht bestätigt: 3003 (2986 bis 3021) gegen Stockfish 19 mit `UCI_Elo` 3000 |
 
-Diese Matches liefen vor der neuen Bewertung in 0.3.68 (EXT-96) und sind damit nicht wiederholt.
+Bis auf die letzte Messung zu STR-07 liefen diese Matches vor der neuen Bewertung in 0.3.68 (EXT-96) und sind damit nicht wiederholt.
 
 ## Selbstspiel: Was bringt ein Merkmal?
 
@@ -116,7 +117,7 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | `Can resign=1` in XBoard abgelehnt (EXT-61, ME-213), Hashtabelle direkt nach `bestmove` nicht speicherbar (EXT-12, ME-214), Elo-Streuung an falscher Stelle (EXT-13, EXT-16, ME-215) | 0.3.33 |
 | Stellungen, die in der Partie erst einmal vorkamen, als Remis bewertet (DRW-01, ME-291) | 0.3.62 |
 | Vorteile in Turmendspielen zu oft nicht verwertet (ME-292) | 0.3.64 |
-| `UCI_Elo`-Stufen liegen zu eng beieinander: niedrige spielen zu stark, hohe zu schwach (STR-07, ME-330) | offen |
+| `UCI_Elo`-Stufen liegen zu eng beieinander: niedrige spielen zu stark, hohe zu schwach (STR-07, ME-330) | 0.3.70 |
 | König im Schach zählte bei den neuen Drohungen als hängende Figur (EXT-96, ME-340) | 0.3.68, vor der Veröffentlichung |
 | Festungen wurden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | 0.3.66 |
 

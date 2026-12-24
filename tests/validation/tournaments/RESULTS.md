@@ -27,6 +27,23 @@ SiCE 0.3.64, Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 1 Thread, 64 MB Hash,
 
 Der Test verlangt, dass auch die untere Grenze mindestens 3000 erreicht. Das Ziel ist damit weder belegt noch widerlegt. Keine Partie endete durch Zeitverlust oder Abbruch. Ab etwa der 31. Partie lief auf demselben Rechner der Lichess-Bot mit einem Thread; die mittlere Suchtiefe von SiCE blieb gleich (16,9 bis 17,0). Die Skala ist die von `UCI_Elo`, nicht die der CCRL.
 
+## STR-07: neue Elo-Stufen aus 0.3.70, 24.12.2026 (ME-330)
+
+SiCE 0.3.68 mit der Tabelle aus 0.3.70 (`bench` gleich), Mac mini (Apple M4), 10 s + 0,1 s, 16 MB Hash, je 200 Partien gegen Stockfish 19 auf gleicher Stufe (bei 1200 gegen 1320, die niedrigste), keine Zeitverluste:
+
+| Stufe | Ergebnis | Punkte | Gemessen (95 %) | Abweichung |
+| --: | :-- | --: | --: | --: |
+| 1200 | +57 =10 −133 | 31,0 % | 1181 ± 51 | −19 |
+| 1400 | +101 =7 −92 | 52,3 % | 1416 ± 47 | +16 |
+| 1600 | +80 =5 −115 | 41,3 % | 1539 ± 48 | −61 |
+| 1800 | +84 =18 −98 | 46,5 % | 1776 ± 46 | −24 |
+| 2000 | +102 =8 −90 | 53,0 % | 2021 ± 47 | +21 |
+| 2200 | +89 =18 −93 | 49,0 % | 2193 ± 46 | −7 |
+| 2400 | +105 =22 −73 | 58,0 % | 2456 ± 46 | +56 |
+| 2600 | +103 =24 −73 | 57,5 % | 2653 ± 46 | +53 |
+
+Alle acht Stufen liegen weit innerhalb von ± 200, auch mit dem Fehlerbereich. Die Messung stammt aus der Abstimmung der Tabelle und lief mit einem eigenen Skript, nicht mit `test_str07_elo_calibration.sh`; die Werte sind aus den Ergebnissen nachgerechnet. Neben 1400, 1800, 2200, 2400 und 2600 lief ein weiteres Match mit zwei Partien. Stufen unter 1200 und über 2600 sind nicht gemessen.
+
 ## STR-07: Elo-Stufen mit 0.3.65, 23.12.2026 (ME-312)
 
 Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 200 Partien gegen Stockfish 19 auf etwa gleicher Stufe, keine Zeitverluste:
