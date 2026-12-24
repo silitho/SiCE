@@ -448,10 +448,9 @@ Changes to `Hash` and `Threads` during a search take effect with the next search
 Without a profile and with `UCI_LimitStrength` = false SiCE plays at full strength.
 
 - **`UCI_LimitStrength` + `UCI_Elo`:** the Elo sets `NpsLimit`, `EvalBlur` and the book depth
-  together, with the formulas of Rodent IV:
-  nodes = 128 · 1.0069555500567^((⌊Elo/1200⌋ − 1) + (Elo − 1200)),
-  NpsLimit = nodes / 7 + Elo / 60, EvalBlur = (1500 − Elo) / 3 below 1500 (else 0),
-  book depth = NpsLimit · 256 / 100000 plies (unlimited above 100000 nps).
+  together. The values come from the table *Calibration* below, which was fitted to games against
+  Stockfish with limited strength. Between two rows the speed grows geometrically and the noise
+  linearly. Book depth = NpsLimit · 256 / 100000 plies (unlimited above 100000 nps).
   Before the speed is computed, the Elo is scattered randomly by up to ±25 (reproducible with
   `RandomSeed`). While the limit is on, the `NpsLimit` and `EvalBlur` options are not used.
   Setting `UCI_Elo` or `UCI_LimitStrength` prints the effective values:
@@ -553,27 +552,37 @@ Calibration (without the random scatter):
 
 | Elo | NpsLimit | EvalBlur | Book depth (plies) |
 | --: | --: | --: | --: |
-| 800 | 14 | 233 | 0 |
-| 900 | 17 | 200 | 0 |
-| 1000 | 20 | 166 | 0 |
-| 1100 | 27 | 133 | 0 |
-| 1200 | 38 | 100 | 0 |
-| 1300 | 57 | 66 | 0 |
-| 1400 | 96 | 33 | 0 |
+| 800 | 14 | 940 | 0 |
+| 900 | 17 | 795 | 0 |
+| 1000 | 20 | 650 | 0 |
+| 1100 | 28 | 505 | 0 |
+| 1200 | 38 | 360 | 0 |
+| 1300 | 60 | 230 | 0 |
+| 1400 | 96 | 100 | 0 |
 | 1500 | 171 | 0 | 0 |
-| 1600 | 318 | 0 | 0 |
-| 1700 | 613 | 0 | 1 |
-| 1800 | 1 200 | 0 | 3 |
-| 1900 | 2 371 | 0 | 6 |
-| 2000 | 4 714 | 0 | 12 |
-| 2100 | 9 397 | 0 | 24 |
-| 2200 | 18 760 | 0 | 48 |
-| 2300 | 37 487 | 0 | 95 |
-| 2400 | 75 459 | 0 | 193 |
-| 2500 | 150 879 | 0 | unlimited |
-| 2600 | 301 719 | 0 | unlimited |
-| 2700 | 603 398 | 0 | unlimited |
-| 2800 | 1 206 753 | 0 | unlimited |
+| 1600 | 2 800 | 0 | 7 |
+| 1700 | 4 233 | 0 | 10 |
+| 1800 | 6 400 | 0 | 16 |
+| 1900 | 8 466 | 0 | 21 |
+| 2000 | 11 200 | 0 | 28 |
+| 2100 | 14 778 | 0 | 37 |
+| 2200 | 19 500 | 0 | 49 |
+| 2300 | 28 102 | 0 | 71 |
+| 2400 | 40 500 | 0 | 103 |
+| 2500 | 59 017 | 0 | 151 |
+| 2600 | 86 000 | 0 | 220 |
+| 2700 | 136 294 | 0 | unlimited |
+| 2800 | 216 000 | 0 | unlimited |
+
+Measured with version 0.3.68 and this table at 10 s + 0.1 s, 200 games per level against Stockfish 19
+with `UCI_Elo` (level 1200 against its lowest level, 1320); the 95 % error is about ±50 Elo:
+
+| Level | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 |
+| -- | --: | --: | --: | --: | --: | --: | --: | --: |
+| Measured | 1181 | 1416 | 1539 | 1776 | 2021 | 2193 | 2456 | 2653 |
+
+The levels below 1200 and above 2600 were not measured themselves. With more time per move the levels
+play stronger than their number, because the speed is limited, not the number of nodes per move.
 
 ### Calibrating the Elo levels
 

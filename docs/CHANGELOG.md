@@ -8,6 +8,26 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.70 – 2026-12-24 – Elo-Stufen neu abgestimmt (ME-330)
+
+- **Die `UCI_Elo`-Stufen treffen ihre Zahl jetzt deutlich genauer (STR-02):** Bisher kamen Tempo und Bewertungsrauschen aus der Formel von Rodent IV. Damit spielten schwache Stufen zu stark und starke zu schwach, zwischen 1200 und 1600 war kein Unterschied messbar. Jetzt stehen gemessene Werte in einer Tabelle.
+- **Ursache:** Die erste Suchtiefe läuft immer ungebremst. Bei 10 s + 0,1 s rechneten deshalb alle Stufen von 800 bis 1400 gleich tief. Unterhalb von 1500 trennt sie nun ein stärkeres Rauschen (`EvalBlur`), darüber steigt das Tempo anders als bisher.
+- **Gemessen** auf dem Mac mini (M4) mit 0.3.68 und der neuen Tabelle, 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit `UCI_Elo`, etwa ± 50 Elo, keine Zeitverluste:
+
+| Stufe | vorher (0.3.65) | jetzt | Abweichung |
+| --: | --: | --: | --: |
+| 1200 | 1428 | 1181 | −19 |
+| 1400 | – | 1416 | +16 |
+| 1600 | 1438 | 1539 | −61 |
+| 1800 | – | 1776 | −24 |
+| 2000 | 1745 | 2021 | +21 |
+| 2200 | – | 2193 | −7 |
+| 2400 | – | 2456 | +56 |
+| 2600 | – | 2653 | +53 |
+
+- **Grenzen:** Die Stufen unter 1200 und über 2600 sind nicht selbst gemessen. Mit längerer Bedenkzeit spielen die Stufen stärker als ihre Zahl.
+- Volle Stärke unverändert, `bench` bleibt 4017203. SPEC, help.md, README und README_de.
+
 ## 0.3.69 – 2026-12-24 – Eröffnungsnamen, Auswertung nach Phasen und Bedenkzeit (ME-357, ME-355)
 
 - **Neu (EXT-97):** SiCE nennt ECO-Code und Namen der Eröffnung: in der Konsole, sobald sie sich ändert, und mit dem Befehl `opening`, in `savegame` und `autosave` als Tags `ECO` und `Opening`. `annotate` ergänzt fehlende Tags. Die 3865 Namen stammen von Lichess (CC0), sind englisch und im Programm enthalten. Zugumstellungen werden erkannt.
