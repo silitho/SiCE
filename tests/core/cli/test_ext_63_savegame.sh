@@ -61,4 +61,18 @@ con "autosave $A" new force f3 e5 g4 Qh4 d fen new force e4 new force f3 e5 g4 Q
 eq "each finished game once, nothing after off" "$(grep -c '^\[Event ' "$A" 2>/dev/null)" 2
 eq "Result tag" "$(tag "$A" Result)" "0-1"
 has "mating move" "$(cat "$A")" 'Qh4# 0-1$'
+
+section "EXT-63 games that end by agreement or resignation (since 0.3.72)"
+W="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1"; D="$TMP/draw.pgn"; V="$TMP/draw_saved.pgn"
+out="$(con "autosave $D" "level depth 4" "fen $W" go draw "savegame $V" undo "savegame $V")"
+eq "draw: saved once" "$(grep -c '^\[Event ' "$D" 2>/dev/null)" 1
+eq "draw: Result tag" "$(tag "$D" Result 2>/dev/null)" "1/2-1/2"
+has "draw: result after the moves" "$(grep -v '^\[' "$D" 2>/dev/null)" ' 1/2-1/2$'
+eq "savegame: same result, * again after undo" "$(sed -n 's/^\[Result "\(.*\)"\]$/\1/p' "$V" | tr '\n' ' ')" "1/2-1/2 * "
+R="$TMP/resign.pgn"  # Black is played by the test, SiCE resigns after three bad searches of its own
+out="$(printf '%s\n' "autosave $R" "level depth 4" "fen $W" go e5 d5 Nf6 Nc6 a6 h6 | sice --option "Can resign=true" --option "Resign threshold=100" 2>&1)"
+has "SiCE resigns a queen down" "$out" 'SiCE resigns'
+eq "resignation: saved once" "$(grep -c '^\[Event ' "$R" 2>/dev/null)" 1
+eq "resignation: Result tag" "$(tag "$R" Result 2>/dev/null)" "0-1"
+has "resignation: result after the moves" "$(grep -v '^\[' "$R" 2>/dev/null)" ' 0-1$'
 finish

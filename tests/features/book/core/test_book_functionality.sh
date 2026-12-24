@@ -44,6 +44,17 @@ for s in range(1, 21):
 check("BOK-05: the same RandomSeed gives the same move", same)
 e.quit()
 P
+section "BOK-02, UCI-05  searchmoves: search instead of book (since 0.3.71)"
+out="$(uci "${E4[@]}" "position startpos" "go depth 1 searchmoves a2a3")"
+eq "searchmoves a2a3: this move" "$(best "$out")" a2a3
+has "searchmoves a2a3: SiCE searches" "$out" '^info depth'
+has "searchmoves with the book move: also a search" "$(uci "${E4[@]}" "position startpos" "go depth 1 searchmoves e2e4")" '^info depth'
+out="$(uci "${E4[@]}" "position startpos" "go depth 1 searchmoves a2a3" "go depth 1")"
+eq "afterwards without searchmoves: book move" "$(best "$out")" e2e4
+hasnt "without searchmoves: no search" "$(uci "${E4[@]}" "position startpos" "go depth 1")" '^info depth'
+for g in "mate 1" infinite "ponder wtime 1000 btime 1000"; do
+    has "go $g: no book" "$(uci "${E4[@]}" "position startpos" "go $g" stop)" '^info depth'
+done
 section "BOK-06"
 out="$(uci "setoption name OwnBook value true" "setoption name MainBookFile value /gibtsnicht.bin" "position startpos" "go depth 4")"
 has "message" "$out" '^info string error: book not found: /gibtsnicht.bin$'
@@ -52,4 +63,11 @@ section "BOK-08"
 L=("setoption name UCI_LimitStrength value true")
 has "Elo 800: search instead of book" "$(uci "${E4[@]}" "${L[@]}" "setoption name UCI_Elo value 800" "position startpos" "go movetime 1000")" '^info depth'
 hasnt "Elo 2800: book move" "$(uci "${E4[@]}" "${L[@]}" "setoption name UCI_Elo value 2800" "position startpos" "go movetime 200")" '^info depth'
+# NpsLimit counts without UCI_LimitStrength as well: 1 to 100000 has the book depth of STR-02
+nps() { uci "${E4[@]}" "setoption name UCI_LimitStrength value false" "setoption name NpsLimit value $1" "position startpos" "go depth 1"; }
+has "NpsLimit 390: search (book depth 0)" "$(nps 390)" '^info depth'
+for n in 0 391 100001; do
+    out="$(nps $n)"
+    eq "NpsLimit $n: book move" "$(best "$out")" e2e4; hasnt "NpsLimit $n: no search" "$out" '^info depth'
+done
 finish

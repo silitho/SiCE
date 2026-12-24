@@ -28,6 +28,8 @@ theme "answer the check" "rnbqk1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKBNR w KQ
 theme "recapture" "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4" force b5c6
 theme "win material" "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1"
 theme "improve your position" "4k3/pppppppp/8/8/8/8/PPPPPPPP/4KR2 w - - 0 1"
+# a check that stops a mate threat: the threat comes first (since 0.3.72)
+eq "stop a mate threat with a check" "$(hints "$(con "level depth 14" "fen 6k1/5p1p/8/2Q5/8/5bPq/r4P1P/6K1 w - - 0 1" "hint 1")")" "Theme: stop a mate threat"
 
 section "EXT-85  the stages belong together"
 py "$DATA/wac.epd" <<'P'

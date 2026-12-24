@@ -1,6 +1,6 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 24.12.2026, SiCE 0.3.70
+## Stand: 24.12.2026, SiCE 0.3.72
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
 Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 und 0.3.65 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux, mit 0.3.66 die Funktionstests in der CI, mit 0.3.68 die Funktionstests und die Compile-Schalter unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
@@ -79,13 +79,13 @@ Pfade sind relativ zu `tests/`.
 | UCI-02 | `isready` auch während der Suche | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | UCI-03 | `ucinewgame` leert Hash und History | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-04 | `position` mit `startpos`, `fen`, `moves` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
-| UCI-05 | Parameter von `go` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
+| UCI-05 | Parameter von `go` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh)<br>[features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh) | `searchmoves` mit Buch steht im Buchtest |
 | UCI-06 | Genau ein legaler `bestmove` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-07 | `stop` innerhalb von 50 bzw. 100 ms | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-08 | `ponderhit` | ✅ | [core/uci/test_multipv_ponder.sh](core/uci/test_multipv_ponder.sh)<br>[core/uci/test_uci_08_ponderhit.sh](core/uci/test_uci_08_ponderhit.sh) |  |
 | UCI-09 | Kein legaler Zug | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
-| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
+| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) | seit 0.3.71 auch beliebig lange Zahlen |
 | UCI-12 | Inhalt der `info`-Zeilen | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-13 | `score cp` und `score mate` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-14 | `info currmove` | ✅ | [core/uci/test_uci_14_currmove.sh](core/uci/test_uci_14_currmove.sh) |  |
