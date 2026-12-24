@@ -26,4 +26,7 @@ bool bindingActive();
 // Binds the calling thread to NUMA node (index % numaNodes()) if binding is active.
 void bindThread(int index);
 
+// Windows: the console shows the output as UTF-8 (umlauts). Elsewhere nothing to do.
+void useUtf8Console();
+
 }  // namespace sice::sysmem

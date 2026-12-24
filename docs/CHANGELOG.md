@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-193, ME-345)
+
+- **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
+- In der Konsole schaltet `setoption name Language value German` um, dauerhaft geht es mit `Language = German` in der `sice.ini`.
+- Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
+
 ## Ohne neue Version – 2026-12-24 – Im Browser gegen SiCE spielen (ME-385, ME-386)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) läuft SiCE direkt im Browser, ohne Installation und ohne Konto. Gegner, Stufe, Farbe und Bedenkzeit sind wählbar, dazu erklärt SiCE die Stellung und prüft den letzten eigenen Zug.

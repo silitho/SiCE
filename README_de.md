@@ -47,8 +47,9 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 - Eröffnungsnamen mit ECO-Code in der Konsole (`opening`), in gespeicherten und in kommentierten Partien (Namen auf Englisch)
 - Puzzle-Export (`puzzles`): Trainingsaufgaben mit einem einzigen guten Zug aus eigenen Partien, als EPD
 - Endspieltraining in der Konsole (`new endgame KBNK`): zufällige gewonnene Stellungen, SiCE verteidigt
-- Stellung in Worten (`explain`): wer besser steht und warum, von der Königssicherheit bis zur schlechtesten Figur (Ausgabe auf Englisch)
-- Gestufte Tipps (`hint 1`, `hint 2`, `hint 3`): erst das Thema, dann die Figur, dann der Zug (Ausgabe auf Englisch)
+- Stellung in Worten (`explain`): wer besser steht und warum, von der Königssicherheit bis zur schlechtesten Figur
+- Gestufte Tipps (`hint 1`, `hint 2`, `hint 3`): erst das Thema, dann die Figur, dann der Zug
+- Erklärungen und Tipps auf Deutsch: Option `Language` auf `German` stellen (Standard ist Englisch), in der Konsole mit `setoption name Language value German`, dauerhaft mit `Language = German` in der `sice.ini`
 - Mattlöser (`go mate <n>`): Proof-Number-Suche, die das Matt gegen jede Verteidigung beweist oder zeigt, dass es in n Zügen keines gibt
 - Mehrkern-Suche (Lazy SMP)
 - Syzygy-Endspieltabellen bis 7 Steine (über `SyzygyPath`), Zugriffe steuerbar mit
