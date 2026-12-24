@@ -9,4 +9,3 @@
 | INT-001 to INT-003 | Integer overflow, underflow, division by zero (UBSan covers part of it) | CWE-190, CWE-191 |
 | STAT-006 | MemorySanitizer, needs Linux and an instrumented standard library | CWE-908 |
 | - | Fuzzing with libFuzzer or AFL (`tests/tools/fuzz/` sends random commands) | CWE-20 |
-| EXT-12 | Test for the saved hash table, belongs to `tests/validation/hash/` | SPEC EXT-12 |

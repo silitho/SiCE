@@ -58,7 +58,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
-- Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games; `eval` shows the score per term (see `help.md`)
+- Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games and fitted to Stockfish scores; `eval` shows the score per term (see `help.md`)
 - Analysis switches as UCI options: `Tactical Mode`, `Tactical Threads`, `Use LMR`, `Null Move Pruning`, `Reduction`
 - Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`, levels measured against Stockfish) with human-like thinking time, quick for easy moves and longer for difficult ones (`SimulateThinkingTime`), and optional human-like errors, more of them in time trouble (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive strength during the game (`Adaptive Strength`: weaker when clearly ahead, stronger when behind) and from game to game (`Adapt Between Games`: weaker after a win, stronger after a loss)
@@ -280,6 +280,7 @@ sice [options] [command [arguments]]
 | `speedtest [seconds]` | Nodes per second with 1 thread and with all threads (`Threads`), and the speedup; default 10 s per run. |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
 | `eval [FEN]` | Static evaluation by term (default: start position). |
+| `explain [FEN]` | The position in words, from the static evaluation (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player name]` | Build a Polyglot book from PGN games, weighted by result; with `player` only from the moves of that player. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end, also per phase and with thinking times, opening name, estimated performance (Elo) of players with at least 10 games. |
@@ -287,7 +288,6 @@ sice [options] [command [arguments]]
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Self-play training data for the tuner (EPD with result and search score). `threads` plays several games at the same time; endgames are scored by Syzygy or the built-in bitbases. |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
-| `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
 | `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) and aggressiveness values after the EAS tool (sacrifice wins, early sacrifices, short wins, bad draws, length of won games) next to the defaults. |
 | `playerstyle <pgn> <player> [positions n] [depth n]` | Playing style of a player from PGN games: style numbers next to those of the opponents, and the personality profiles that choose the same moves most often. |
 
@@ -295,6 +295,10 @@ Options are applied from left to right, then the command runs and SiCE exits. Wi
 command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,
 e.g. `sice --hash 256 --threads 4 --profile aggressive.txt`. Exit codes: 0 success,
 1 command failed, 2 invalid arguments.
+
+`montecarlo [games n] [depth n] [seed n]` works only in the console and in UCI mode, not as a direct
+command: it plays many fast self-play games from the current position and shows the win/draw/loss
+rates and the most frequent continuations.
 
 ## Startup file (sice.ini)
 
