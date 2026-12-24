@@ -631,24 +631,25 @@ void Engine::reportOpponent() {
 
 namespace {
 // ME-330: speed and noise of the UCI_Elo levels, measured at 10 s + 0.1 s against Stockfish 19 with
-// limited strength (SPEC STR-02). Below about 1300 every speed ends at search depth 1 in blitz, so
-// only the blur separates the levels there. Between two rows the speed grows geometrically and the
+// limited strength (SPEC STR-02). Up to about 1000 nodes per second the speed makes no measurable
+// difference in blitz, because depth 1 is never throttled, so only the blur separates the levels there. Between two rows the speed grows geometrically and the
 // blur linearly.
 struct Level {
     int elo, nps, blur;
 };
 constexpr Level LEVELS[] = {
-    {800, 14, 233},
-    {1000, 20, 166},
-    {1200, 38, 100},
-    {1400, 96, 33},
-    {1600, 318, 0},
-    {1800, 1200, 0},
-    {2000, 4714, 0},
-    {2200, 18760, 0},
-    {2400, 75459, 0},
-    {2600, 301719, 0},
-    {2800, 1206753, 0},
+    {800, 14, 940},
+    {1000, 20, 650},
+    {1200, 38, 360},
+    {1400, 96, 100},
+    {1500, 171, 0},
+    {1600, 2800, 0},
+    {1800, 6400, 0},
+    {2000, 11200, 0},
+    {2200, 19500, 0},
+    {2400, 40500, 0},
+    {2600, 86000, 0},
+    {2800, 216000, 0},
 };
 
 // The row at or below `elo` that has a successor; `elo` is within the table.
