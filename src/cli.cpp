@@ -8,6 +8,7 @@
 #include "endgame.h"
 #include "explain.h"
 #include "hint.h"
+#include "openings.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -81,6 +82,7 @@ TimePoint trainMs = 1000;  // search time per check
 int trainMargin = 100;     // loss in cp that counts as a mistake
 bool trainPending = false; // a mistake was reported: "undo" or "continue"
 std::string autosave;      // FR-142: every finished game is appended to this PGN file
+const Opening* opening = nullptr;  // ME-357: the opening named last
 bool autosaved = false;    // the current game was already written by autosave
 
 // FR-175: the last hint, so that "hint 1", "hint 2" and "hint 3" speak about the same move.
@@ -124,6 +126,7 @@ static void showHelp() {
         "  hint [1|2|3]         SiCE suggests a move for the side to move; 1 names only the theme,",
         "                       2 the piece, 3 the move",
         "  book                 book moves of this position with weight and share",
+        "  opening              ECO code and name of the opening of this game",
         "  threat               what the opponent would play if it were their turn",
         "  why [<move>]         why the best move is better than <move> (default: the last move)",
         "  analyze              endless search with output; moves and undo keep it running,",
@@ -452,7 +455,13 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     if (tok.empty()) return true;
     const std::string cmd = toLower(tok[0]);
 
-    auto show = [&] { cmdPrint(console::flipped, console::unicode); };
+    auto show = [&] {
+        cmdPrint(console::flipped, console::unicode);
+        // ME-357: a new opening name is reported once.
+        const Opening* o = openingOfGame(pos_);
+        if (o && o != console::opening) out::line("Opening: " + o->text());
+        console::opening = o;
+    };
 
     // FR-112: "analyze" searches the current position without end and prints one readable line
     // per iteration. Moves, "undo" and "new" restart it on the new position; "exit", "analyze",
@@ -566,6 +575,11 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             countResult(0);
         } else out::line("SiCE declines the draw");
         drawOffered_ = false;
+        return true;
+    }
+    if (cmd == "opening") {
+        const Opening* o = openingOfGame(pos_);
+        out::line(o ? "Opening: " + o->text() : "No opening name for this game");
         return true;
     }
     if (cmd == "savegame") {

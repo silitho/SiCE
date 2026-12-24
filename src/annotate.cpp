@@ -2,9 +2,11 @@
 // games in a PGN file and writes them with evaluations, marks and better lines.
 // Puzzle export (FR-162, SPEC EXT-80): writes the positions with a single good move as EPD.
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -14,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "openings.h"
 #include "options.h"
 #include "output.h"
 #include "tt.h"
@@ -57,16 +60,91 @@ struct SideStats {
     }
 };
 
+// ME-355: the phases of a game, by the position before the move. A game never goes back a phase.
+enum Phase { OPENING, MIDDLEGAME, ENDGAME, PHASE_NB };
+constexpr const char* PHASE_NAME[PHASE_NB] = {"opening", "middlegame", "endgame"};
+constexpr int PHASE_MIDDLEGAME_PIECES = 10;  // queens, rooks, bishops and knights of both sides
+constexpr int PHASE_ENDGAME_PIECES = 6;
+constexpr int PHASE_BACK_RANK = 4;           // fewer own pieces on the back rank: middlegame
+using PhaseStats = std::array<SideStats, PHASE_NB>;
+
+Phase phaseOf(const Position& p) {
+    const int pieces = (p.pieces(PieceType::QUEEN) | p.pieces(PieceType::ROOK) | p.pieces(PieceType::BISHOP) |
+                        p.pieces(PieceType::KNIGHT)).count();
+    if (pieces <= PHASE_ENDGAME_PIECES) return ENDGAME;
+    const bool developed = (p.us(Color::WHITE) & Bitboard(0xFFULL)).count() < PHASE_BACK_RANK ||
+                           (p.us(Color::BLACK) & Bitboard(0xFFULL << 56)).count() < PHASE_BACK_RANK;
+    return pieces <= PHASE_MIDDLEGAME_PIECES || developed ? MIDDLEGAME : OPENING;
+}
+
+// ME-355: thinking times of one side from the clock times of the PGN.
+struct TimeStats {
+    std::int64_t goodMs = 0, markedMs = 0, longestMs = -1;
+    int good = 0, marked = 0;
+    std::string longestMove;
+
+    static std::string seconds(std::int64_t ms) {
+        const std::int64_t tenths = (ms + 50) / 100;
+        return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " s";
+    }
+    void add(std::int64_t ms, bool isMarked, const std::string& move) {
+        (isMarked ? markedMs : goodMs) += ms;
+        ++(isMarked ? marked : good);
+        if (ms > longestMs) longestMs = ms, longestMove = move;
+    }
+    bool empty() const { return longestMs < 0; }
+    std::string text() const {
+        if (empty()) return "no times";
+        return "good moves " + (good ? seconds((goodMs + good / 2) / good) : "-") + ", marked moves " +
+               (marked ? seconds((markedMs + marked / 2) / marked) : "-") + ", longest " + seconds(longestMs) + " (" +
+               longestMove + ")";
+    }
+};
+
+// The clock time in a PGN comment, "[%clk 0:04:58.3]", in ms; -1 without one.
+std::int64_t clockOf(const std::string& comment) {
+    const std::size_t at = comment.rfind("[%clk");
+    if (at == std::string::npos) return -1;
+    int h = 0, m = 0;
+    double s = 0;
+    if (std::sscanf(comment.c_str() + at, "[%%clk %d:%d:%lf", &h, &m, &s) != 3) return -1;
+    if (h < 0 || h > 999 || m < 0 || m > 59 || !(s >= 0 && s < 60)) return -1;
+    return (h * 60 + m) * 60000LL + std::llround(s * 1000);
+}
+
+// Increment per move of a TimeControl tag ("300+3", "40/5400+30:1800+30") in ms, 0 without one.
+std::int64_t incrementOf(const std::string& timeControl) {
+    const std::string first = timeControl.substr(0, timeControl.find(':'));
+    const std::size_t plus = first.find('+');
+    double inc = 0;
+    if (plus == std::string::npos || std::sscanf(first.c_str() + plus + 1, "%lf", &inc) != 1) return 0;
+    return inc > 0 && inc < 86400 ? std::llround(inc * 1000) : 0;
+}
+
 // FR-170: the games of one player of the file, for the estimated performance over several games.
 struct PlayerStats {
     int games = 0;
     std::int64_t moves = 0;
     std::int64_t loss = 0;   // cp
+    PhaseStats phases;       // ME-355
 
-    void add(const SideStats& s) {
+    void add(const SideStats& s, const PhaseStats& ph) {
         ++games;
+        for (int i = 0; i < PHASE_NB; ++i) {
+            phases[i].moves += ph[i].moves;
+            phases[i].loss += ph[i].loss;
+        }
         moves += s.moves;
         loss += s.loss;
+    }
+    std::string phaseText() const {
+        std::string s = "games " + std::to_string(games);
+        for (int i = 0; i < PHASE_NB; ++i) {
+            const SideStats& p = phases[i];
+            s += std::string(i ? ", " : " ") + PHASE_NAME[i] +
+                 (p.moves ? " avg loss " + std::to_string((p.loss + p.moves / 2) / p.moves) + " cp" : " no moves");
+        }
+        return s;
     }
     // The rating falls with the logarithm of the average loss. The search time hardly matters.
     int elo() const {
@@ -100,6 +178,7 @@ class GameCollector : public chess::pgn::Visitor {
     struct Game {
         std::vector<std::pair<std::string, std::string>> headers;
         std::vector<std::string> moves;
+        std::vector<std::int64_t> clocks;  // per move: clock time after it in ms, -1 = none
     };
     explicit GameCollector(std::function<void(const Game&)> onGame) : onGame_(std::move(onGame)) {}
     void startPgn() override { game_ = Game(); }
@@ -107,7 +186,10 @@ class GameCollector : public chess::pgn::Visitor {
         game_.headers.emplace_back(std::string(key), std::string(value));
     }
     void startMoves() override {}
-    void move(std::string_view move, std::string_view) override { game_.moves.emplace_back(move); }
+    void move(std::string_view move, std::string_view comment) override {
+        game_.moves.emplace_back(move);
+        game_.clocks.push_back(clockOf(std::string(comment)));
+    }
     void endPgn() override { onGame_(game_); }
 
    private:
@@ -276,15 +358,17 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
         TT.clear();
         search_.clear();
 
-        std::string header;
-        for (const auto& [k, v] : g.headers)
-            if (k != "Annotator") header += "[" + k + " \"" + escapeHeader(v) + "\"]\n";
-        header += std::string("[Annotator \"SiCE ") + SICE_VERSION + "\"]\n\n";
-
         MoveText text;
         bool needNumber = true;
         int plies = 0, mistakes = 0;
         SideStats white, black;
+        PhaseStats whitePhases, blackPhases;
+        int phase = OPENING;
+        TimeStats whiteTime, blackTime;
+        std::int64_t lastClock[2] = {-1, -1}, increment = 0;
+        for (const auto& [k, v] : g.headers)
+            if (k == "TimeControl") increment = incrementOf(v);
+        const Opening* opening = openingAt(pos);
         std::string stopNote;
         for (const std::string& san : g.moves) {
             const Move played = pos.parseSan(san);
@@ -312,11 +396,15 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
             const int loss = scoreOf(best) - playedScore;
             SideStats& side = stm == Color::WHITE ? white : black;
             side.add(scoreOf(best), playedScore);
+            phase = std::max<int>(phase, phaseOf(pos));
+            SideStats& sidePhase = (stm == Color::WHITE ? whitePhases : blackPhases)[phase];
+            sidePhase.add(scoreOf(best), playedScore);
             std::string nag;
             if (best.move != played && loss >= margin) {
                 const bool blunder = loss >= 3 * margin;
                 nag = blunder ? "$4" : "$2";
                 ++(blunder ? side.blunders : side.mistakes);
+                ++(blunder ? sidePhase.blunders : sidePhase.mistakes);
                 ++mistakes;
             }
             if (!numberText.empty()) text.add(numberText);
@@ -338,25 +426,59 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
                 }
                 text.add("{" + whiteScore(scoreOf(best), stm, depthBest) + "})");
             }
+            // Thinking time: the clock after the side's previous move, plus the increment, minus the
+            // clock after this move. Negative after a time control: more time was added, unknown.
+            std::int64_t& before = lastClock[stm == Color::WHITE ? 0 : 1];
+            const std::int64_t after = g.clocks[static_cast<std::size_t>(plies)];
+            if (before >= 0 && after >= 0 && before + increment >= after)
+                (stm == Color::WHITE ? whiteTime : blackTime)
+                    .add(before + increment - after, !nag.empty(), number(pos, true) + " " + moveTok);
+            before = after;
             pos.makeMove(played);
+            if (const Opening* o = openingAt(pos)) opening = o;
             needNumber = true;  // after a comment Black's move needs its number again
             ++plies;
         }
         if (!stopNote.empty()) text.add("{" + stopNote + "}");
+        // ME-355: one line per phase of the game and one for the thinking times.
+        std::vector<std::string> details;
+        for (int i = 0; i < PHASE_NB; ++i)
+            if (whitePhases[i].moves + blackPhases[i].moves > 0)
+                details.push_back(std::string("Phase ") + PHASE_NAME[i] + ": White: " + whitePhases[i].text() +
+                                  " | Black: " + blackPhases[i].text());
+        if (!whiteTime.empty() || !blackTime.empty())
+            details.push_back("Time: White: " + whiteTime.text() + " | Black: " + blackTime.text());
+        for (const std::string& d : details) text.add("{" + d + "}");
         const std::string summary = "White: " + white.text() + " | Black: " + black.text();
         if (plies > 0) text.add("{" + summary + "}");
         text.add(result);
+        // Tags of the file are kept; ECO and Opening are only added where they are missing (ME-357).
+        std::string header;
+        bool hasEco = false, hasOpening = false;
+        for (const auto& [k, v] : g.headers) {
+            const bool isEco = k == "ECO", isOpening = k == "Opening";
+            if (k == "Annotator" || (opening && (isEco || isOpening) && (v.empty() || v[0] == '?'))) continue;
+            hasEco |= isEco;
+            hasOpening |= isOpening;
+            header += "[" + k + " \"" + escapeHeader(v) + "\"]\n";
+        }
+        if (opening && !hasEco) header += std::string("[ECO \"") + opening->eco + "\"]\n";
+        if (opening && !hasOpening) header += "[Opening \"" + escapeHeader(opening->name) + "\"]\n";
+        header += std::string("[Annotator \"SiCE ") + SICE_VERSION + "\"]\n\n";
         outFile << header << text.finish() << "\n";
         ++annotated;
         totalMistakes += mistakes;
         out::line("info string annotate: game " + std::to_string(gameNo) + " plies " + std::to_string(plies) +
                   " marked " + std::to_string(mistakes) + (stopNote.empty() ? "" : " (" + stopNote + ")"));
-        if (plies > 0) out::line("info string annotate: game " + std::to_string(gameNo) + " " + summary);
+        const std::string info = "info string annotate: game " + std::to_string(gameNo) + " ";
+        if (opening) out::line(info + "ECO " + opening->text());
+        for (const std::string& d : details) out::line(info + d);
+        if (plies > 0) out::line(info + summary);
         if (fullPower && plies >= PERF_MIN_PLIES && isNormalGame(g)) {
             for (const auto& [k, v] : g.headers) {
                 if (v.empty() || v[0] == '?') continue;
-                if (k == "White") players[v].add(white);
-                else if (k == "Black") players[v].add(black);
+                if (k == "White") players[v].add(white, whitePhases);
+                else if (k == "Black") players[v].add(black, blackPhases);
             }
         }
     });
@@ -375,6 +497,8 @@ int Engine::cmdAnnotate(const std::vector<std::string>& tok) {
         out::line("info string error: annotate: cannot write " + tok[2]);
         return 1;
     }
+    for (const auto& [name, stats] : players)
+        if (stats.games >= PERF_MIN_GAMES) out::line("info string annotate: phases " + name + " " + stats.phaseText());
     for (const auto& [name, stats] : players)
         if (stats.games >= PERF_MIN_GAMES) out::line("info string annotate: player " + name + " " + stats.text());
     out::line("info string annotate: wrote " + tok[2] + " games " + std::to_string(annotated) + " marked " +

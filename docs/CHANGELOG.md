@@ -8,6 +8,29 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.69 – 2026-12-24 – Eröffnungsnamen, Auswertung nach Phasen und Bedenkzeit (ME-357, ME-355)
+
+- **Neu (EXT-97):** SiCE nennt ECO-Code und Namen der Eröffnung: in der Konsole, sobald sie sich ändert, und mit dem Befehl `opening`, in `savegame` und `autosave` als Tags `ECO` und `Opening`. `annotate` ergänzt fehlende Tags. Die 3865 Namen stammen von Lichess (CC0), sind englisch und im Programm enthalten. Zugumstellungen werden erkannt.
+- **Neu (EXT-98):** `annotate` zeigt mittleren Verlust und Fehler getrennt nach Eröffnung, Mittelspiel und Endspiel. Enthält die PGN Uhrzeiten (`%clk`), kommen die Bedenkzeit für gute und für markierte Züge und der längste Denkzug hinzu. Ab 10 Partien eines Spielers folgt sein mittlerer Verlust je Phase über alle Partien.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, README_de, help.md, THIRD_PARTY.md und Webseite.
+
+## Ohne neue Version – 2026-12-24 – Spielerprofile aus echten Partien: kein brauchbarer Gewinn (ME-318)
+
+- **Versuch:** Die Bewertungsgewichte wurden so angepasst, dass der gespielte Zug eines Spielers besser abschneidet als die Alternativen. Grundlage waren Partien von Tal, Petrosjan, Karpow und Kasparow aus der Sammlung von PGN Mentor (nicht im Repository). Ein Viertel der Partien diente nur zum Messen.
+- **Gleicher Zug wie der Spieler** auf den zurückgehaltenen Partien, Suchtiefe 5, Zahlen in Prozent:
+
+| Spieler | Stellungen | Standardwerte | Rodent-Profil des Spielers | gelerntes Profil des Spielers | gelernte Profile der drei anderen |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Tal | 17.470 | 38,0 | 35,0 | 38,3 | 38,2 bis 38,5 |
+| Petrosjan | 12.622 | 34,0 | 34,2 | 34,9 | 34,7 bis 34,8 |
+| Karpow | 17.000 | 36,2 | 36,0 | 36,8 | 36,5 bis 36,6 |
+| Kasparow | 16.237 | 37,0 | 35,5 | 37,6 | 37,3 bis 37,8 |
+
+- **Ergebnis:** Im Mittel treffen die gelernten Profile 0,6 ± 0,3 Punkte öfter als die Standardwerte, bei Tal ist der Gewinn nicht gesichert (+0,3 ± 0,5). Das Profil des Spielers selbst ist dabei nicht messbar besser als die Profile der drei anderen (+0,1 ± 0,2 Punkte). Gelernt wird also, wie Meister spielen, kaum der Stil eines einzelnen. Die Bewertung allein reicht dafür nicht aus.
+- **Gegenprobe:** Mit Zügen des Rodent-Profils `tal` statt echter Partien gewinnt dasselbe Verfahren 2,4 ± 0,9 Punkte. Einen so deutlichen Stil würde es also erkennen.
+- **Stil und Stärke:** Im `fingerprint` (400 Partien) liegt das gelernte Tal-Profil nah an den Standardwerten, zum Beispiel 3,0 statt 3,1 Opfer je 100 Halbzüge; das Rodent-Profil `tal` kommt auf 8,2, Tal selbst auf 3,0 je 100 eigene Züge. Gegen die Standardwerte mit 3.000 Knoten je Zug (je 2.000 Partien): gelerntes Profil −6 Elo (−20 bis +8), Rodent-Profil `tal` −250 Elo (−268 bis −232).
+- Es kommen keine neuen Profile hinzu, die Rodent-Profile bleiben unverändert. help.md nennt bei `playerstyle` jetzt Messwerte für menschliche Spieler.
+
 ## 0.3.68 – 2026-12-24 – Bewertung an Stockfish angepasst, neue Drohungsterme (ME-309)
 
 - **Anlass:** Von 119 Verlusten gegen Arasan (1000 Partien, 0.3.65) kippten 109 mit Damen oder Türmen auf dem Brett. In 57 nachgerechneten Partien sah SiCE den Nachteil im Mittel (Median) erst 5,5 Züge nach Stockfish 17.1. Eine einzelne Lücke war nicht zu finden, die Bewertung lag insgesamt daneben.

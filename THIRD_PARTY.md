@@ -43,6 +43,12 @@ GNU General Public License v3, the same license as SiCE (full text in [`LICENSE`
 
 Deviations from the Rodent IV code are listed in `docs/CHANGELOG.md` (ME-13) and at the top of `src/evaluate.cpp`.
 
+## Opening names (CC0)
+
+| Data | Path | Upstream | Pinned commit | License |
+| :-- | :-- | :-- | :-- | :-- |
+| Chess opening names of Lichess, 3865 entries | `src/openings_data.h` (written by `tools/openings/make_openings.py`) | https://github.com/lichess-org/chess-openings | `48a8c0e733facfdc9a3723fe882e51ec28014074` | CC0 1.0 |
+
 ## Test data
 
 | Data | Path | Upstream | Pinned commit | License |
