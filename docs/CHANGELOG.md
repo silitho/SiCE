@@ -8,6 +8,22 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.67 – 2026-12-24 – Taktische Helferthreads (FR-178, ME-245)
+
+- **Neue UCI-Option `Tactical Threads` (EXT-95), Standard 0:** So viele der Threads suchen mit wenig Pruning wie im `Tactical Mode`, die übrigen normal. Der Hauptthread sucht immer normal, die Option braucht also mindestens 2 Threads.
+- **Gemessen mit `epd`, 4 Threads, schwere Lichess-Aufgaben ab 2700:** kein Gewinn, die normale Suche löst am meisten.
+
+| Suche | 400 Aufgaben, je 0,1 s, 3 Läufe | 605 Aufgaben, an denen eine kurze Suche scheiterte, je 0,25 s |
+| :-- | :-- | :-- |
+| normal | 91,6 % | 76,2 % |
+| `Tactical Threads` 1 | 90,4 % | 73,2 % |
+| `Tactical Threads` 2 | 90,3 % | 70,6 % |
+| `Tactical Threads` 3 | 89,1 % | 68,8 % |
+| `Tactical Mode` | 88,2 % | 67,9 % |
+
+- Die Option bleibt für die Analyse einzelner Stellungen, denn manche Aufgaben löst nur die Suche mit weniger Pruning.
+- Suche und Spielstärke mit Standardwerten unverändert, `bench` bleibt 4271467. SPEC, README, README_de, help.md und sice.example.ini.
+
 ## Ohne neue Version – 2026-12-24 – Selbstprüfung der Zugsortierung (ME-313)
 
 - **Neu (EXT-05):** Mit der CMake-Option `SICE_CHECK_MOVEPICKER=ON` prüft jeder Knoten im Suchbaum, dass die Zugsortierung keinen Zug illegal, doppelt oder gar nicht liefert. Ein Fehler wird mit Stellung und Zug gemeldet und beendet das Programm mit Exit-Code 1. Standard ist aus, am normalen Programm ändert sich nichts.

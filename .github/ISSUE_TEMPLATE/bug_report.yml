@@ -12,7 +12,7 @@ body:
     attributes:
       label: SiCE version
       description: "Output of `sice --version`"
-      placeholder: SiCE 0.3.66
+      placeholder: SiCE 0.3.67
     validations:
       required: true
   - type: dropdown
