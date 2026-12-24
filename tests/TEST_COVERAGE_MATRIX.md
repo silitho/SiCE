@@ -39,9 +39,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 95 | 94 | 1 |  |  |  |  |  | 98 % |
+| EXT | §21 | 95 | 95 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **241** | **235** | **2** | **0** | **3** | **0** | **0** | **1** | **97 %** |
+| **Gesamt** | | **241** | **236** | **1** | **0** | **3** | **0** | **0** | **1** | **97 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -274,7 +274,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-02 | Weitere Verlängerungen | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | alle drei abschaltbar, `bench` reproduzierbar; Wirkung laut SPEC nur über NFR-05 |
 | EXT-03 | Lazy-SMP-Abstimmung | ✅ | [performance/test_ext03_smp.sh](performance/test_ext03_smp.sh) |  |
 | EXT-04 | ttPv | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | wie EXT-02 |
-| EXT-05 | Gestufte Zugerzeugung | ⚠️ | [core/search/test_ext_05_movegen.sh](core/search/test_ext_05_movegen.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | alle legalen Züge an der Wurzel genau einmal, einzige legale Antwort jeder Zugart im Baum gefunden; ob im Baum ein Zug doppelt kommt, ist von außen nicht sichtbar |
+| EXT-05 | Gestufte Zugerzeugung | ✅ | [core/build/full/test_ext_05_movepicker.sh](core/build/full/test_ext_05_movepicker.sh)<br>[core/search/test_ext_05_movegen.sh](core/search/test_ext_05_movegen.sh)<br>[core/perft/test_perft.sh](core/perft/test_perft.sh) | Selbstprüfung der Engine im Suchbaum ohne Fehler, in `bench` 1,9 Mio. Knoten, dazu 103 weitere Stellungen; alle legalen Züge an der Wurzel genau einmal |
 | EXT-06 | Taktikmodus und Schalter | ✅ | [core/search/test_src_02_techniques.sh](core/search/test_src_02_techniques.sh) |  |
 | EXT-07 | Auswahlliste `Personality` | ✅ | [core/profile/test_ext_07_personality.sh](core/profile/test_ext_07_personality.sh)<br>[features/syzygy/test_ext_42_rodent_options.sh](features/syzygy/test_ext_42_rodent_options.sh) |  |
 | EXT-08 | Online-Dienste | ✅ | [core/build/full/test_ext_08_online.sh](core/build/full/test_ext_08_online.sh) | eigener Build, braucht libcurl; mit `SICE_NETWORK=1` auf dem Mac auch die echten Dienste. chessdb.cn antwortete in einem von drei Läufen nicht innerhalb von 1 s, dann sucht SiCE wie verlangt selbst |
