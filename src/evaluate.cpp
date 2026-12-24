@@ -744,10 +744,9 @@ void evalThreats(const Board& b, EData& e, int sd) {
     e.add(T_SPACE, sd, percent(spaceBonus, P[W_SPACE]), 0);
 }
 
-// More threats (ME-309, SPEC EXT-95), after Stockfish 11: "strong" squares are defended by an enemy
+// More threats (ME-309, SPEC EXT-96), after Stockfish 11: "strong" squares are defended by an enemy
 // pawn, or twice while attacked only once; a "weak" piece is attacked and not on a strong square.
 void evalMoreThreats(const Board& b, EData& e, int sd) {
-    const EvalParams& P = evalParams;
     const int op = sd ^ 1;
     const U64 all = e.allAttacks[sd], opAll = e.allAttacks[op], twice = e.twiceAttacks[sd];
     const U64 pieces = b.own[op] & ~b.pcs[op][0] & ~b.pcs[op][5];
@@ -756,8 +755,8 @@ void evalMoreThreats(const Board& b, EData& e, int sd) {
     int mg = 0, eg = 0;
     auto score = [&](EvalValue m, EvalValue g, U64 set) {
         const int n = popcnt(set);
-        mg += n * P[m];
-        eg += n * P[g];
+        mg += n * evalParams[m];
+        eg += n * evalParams[g];
     };
     score(TH_HANG_MG, TH_HANG_EG, weak & (~opAll | (pieces & twice)));
     score(TH_MINOR_MG, TH_MINOR_EG, ((pieces & strong) | weak) & e.minorAttacks[sd] & (b.pcs[op][1] | b.pcs[op][2]));
