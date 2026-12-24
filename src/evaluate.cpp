@@ -46,6 +46,8 @@ constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clea
 constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
 constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
                                      // from such positions, +1 +- 3 Elo from normal openings
+constexpr bool MoreThreats = true;  // ME-309: pawn threats, squares contested by both sides, attacks on the queen;
+                                    // +46 +- 18 Elo at 2,500 nodes per move, parameters tuned with and without them
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
 }  // namespace feature
 
@@ -199,6 +201,7 @@ struct EData {
     int eg[T_NUM][2] = {};
     U64 pawnTakes[2], twoPawnsTake[2], allAttacks[2], nbrqAttacks[2] = {0, 0};
     U64 nbrAttacks[2] = {0, 0};  // knights, bishops, rooks (Rodent GetNbrAttacks)
+    U64 minorAttacks[2] = {0, 0}, bishopAttacks[2] = {0, 0}, rookAttacks[2] = {0, 0}, twiceAttacks[2] = {0, 0};  // ME-309
     U64 pawnCanTake[2] = {0, 0};  // squares the pawns can attack after advancing
     int att[2] = {0, 0};
     U64 checks[2][4] = {};  // FR-25: squares from which knights, bishops, rooks, queens give check
@@ -404,6 +407,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     int mobMg = 0, mobEg = 0, flatMg = 0, flatEg = 0, tropism = 0;
     // Accumulated in locals and written back at the end, so that the compiler can keep them in
     // registers instead of storing to EData after every piece.
+    U64 twice = e.twiceAttacks[sd], minorAtt = 0;
     U64 allAtt = e.allAttacks[sd], nbrqAtt = e.nbrqAttacks[sd], nbrAtt = e.nbrAttacks[sd];
     U64 chk[4] = {e.checks[sd][0], e.checks[sd][1], e.checks[sd][2], e.checks[sd][3]};
     int att = e.att[sd];
@@ -456,7 +460,9 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.nTrop[sq][kingSq];
         const U64 control = knightAtt(sq) & ~b.own[sd];
+        twice |= allAtt & knightAtt(sq);
         allAtt |= knightAtt(sq);
+        minorAtt |= knightAtt(sq);
         nbrqAtt |= control;
         nbrAtt |= control;
         if (!(control & ~e.pawnTakes[op] & away)) pieceAdd(P[N_OWH_MG], P[N_OWH_EG]);
@@ -480,7 +486,10 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const U64 control = bishopAtt(sq, b.occ);
         nbrqAtt |= control;
         nbrAtt |= control;
+        twice |= allAtt & control;
         allAtt |= control;
+        minorAtt |= control;
+        e.bishopAttacks[sd] |= control;
         if (!(control & away)) pieceAdd(P[B_OWH_MG], P[B_OWH_EG]);
         reach(control, B_REACH_MG, B_REACH_EG);
         shielded(sq, B_SH_MG, B_SH_EG);
@@ -514,6 +523,8 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const U64 control = rookAtt(sq, b.occ);
         nbrqAtt |= control;
         nbrAtt |= control;
+        e.rookAttacks[sd] |= control;
+        twice |= allAtt & control;
         allAtt |= control;
         if (control & ~b.own[sd] & rChecks) att += P[R_CHK];
         chk[2] |= control & ~b.own[sd] & rChecks;
@@ -543,6 +554,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const int sq = popFirst(pcs);
         tropism += D.qTrop[sq][kingSq];
         const U64 control = bishopAtt(sq, b.occ) | rookAtt(sq, b.occ);
+        twice |= allAtt & control;
         allAtt |= control;
         nbrqAtt |= control;
         chk[3] |= control & qChecks & ~b.own[sd];
@@ -587,6 +599,8 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     pieceAdd(percent(P[W_LINES], linesMg), percent(P[W_LINES], linesEg));
     pieceAdd(percent(P[W_OUTPOSTS], outpostMg), percent(P[W_OUTPOSTS], outpostEg));
     e.allAttacks[sd] = allAtt;
+    e.twiceAttacks[sd] = twice;
+    e.minorAttacks[sd] = minorAtt;
     e.nbrqAttacks[sd] = nbrqAtt;
     e.nbrAttacks[sd] = nbrAtt;
     for (int i = 0; i < 4; ++i) e.checks[sd][i] = chk[i];
@@ -728,6 +742,38 @@ void evalThreats(const Board& b, EData& e, int sd) {
     space |= behind;
     spaceBonus += minors * popcnt(space);
     e.add(T_SPACE, sd, percent(spaceBonus, P[W_SPACE]), 0);
+}
+
+// More threats (ME-309, SPEC EXT-95), after Stockfish 11: "strong" squares are defended by an enemy
+// pawn, or twice while attacked only once; a "weak" piece is attacked and not on a strong square.
+void evalMoreThreats(const Board& b, EData& e, int sd) {
+    const EvalParams& P = evalParams;
+    const int op = sd ^ 1;
+    const U64 all = e.allAttacks[sd], opAll = e.allAttacks[op], twice = e.twiceAttacks[sd];
+    const U64 pieces = b.own[op] & ~b.pcs[op][0] & ~b.pcs[op][5];
+    const U64 strong = e.pawnTakes[op] | (e.twiceAttacks[op] & ~twice);
+    const U64 weak = b.own[op] & ~strong & all;
+    int mg = 0, eg = 0;
+    auto score = [&](EvalValue m, EvalValue g, U64 set) {
+        const int n = popcnt(set);
+        mg += n * P[m];
+        eg += n * P[g];
+    };
+    score(TH_HANG_MG, TH_HANG_EG, weak & (~opAll | (pieces & twice)));
+    score(TH_MINOR_MG, TH_MINOR_EG, ((pieces & strong) | weak) & e.minorAttacks[sd] & (b.pcs[op][1] | b.pcs[op][2]));
+    score(TH_RESTR_MG, TH_RESTR_EG, opAll & ~strong & all);
+    const U64 safe = ~opAll | all;
+    auto pawnHits = [&](U64 pawns) { return (sd == 0 ? pawnAttacksW(pawns) : pawnAttacksB(pawns)) & pieces; };
+    score(TH_SAFEP_MG, TH_SAFEP_EG, pawnHits(b.pcs[sd][0] & safe));
+    U64 push = fwd(b.pcs[sd][0], sd) & ~b.occ;
+    push |= fwd(push & relRankBB(sd, 2), sd) & ~b.occ;
+    score(TH_PUSH_MG, TH_PUSH_EG, pawnHits(push & ~e.pawnTakes[op] & safe));
+    if (b.cnt[op][4] == 1) {  // squares from which a slider can attack the queen
+        const int q = lsb(b.pcs[op][4]);
+        const U64 hits = (e.bishopAttacks[sd] & bishopAtt(q, b.occ)) | (e.rookAttacks[sd] & rookAtt(q, b.occ));
+        score(TH_QATT_MG, TH_QATT_EG, hits & ~b.own[sd] & ~strong & twice);
+    }
+    e.add(T_THREATS, sd, mg, eg);
 }
 
 constexpr int kSafeCheck[4] = {12, 10, 14, 12};  // knight, bishop, rook, queen (attack units)
@@ -1174,7 +1220,10 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     e.twoPawnsTake[1] = pawnDoubleB(b.pcs[1][0]);
     e.pawnCanTake[0] = fillNorth(e.pawnTakes[0]);
     e.pawnCanTake[1] = fillSouth(e.pawnTakes[1]);
-    for (int sd = 0; sd < 2; ++sd) e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
+    for (int sd = 0; sd < 2; ++sd) {
+        e.allAttacks[sd] = e.pawnTakes[sd] | kingAtt(b.kingSq[sd]);
+        e.twiceAttacks[sd] = e.twoPawnsTake[sd] | (e.pawnTakes[sd] & kingAtt(b.kingSq[sd]));
+    }
 
     // Material (material hash). The breakdown per side is only needed as a difference.
     {
@@ -1300,6 +1349,10 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     if (feature::Threats) {
         evalThreats(b, e, 0);
         evalThreats(b, e, 1);
+    }
+    if (feature::MoreThreats) {
+        evalMoreThreats(b, e, 0);
+        evalMoreThreats(b, e, 1);
     }
     if (feature::PieceTerms) evalPatterns(b, e);
     if (ClosednessTerm) evalClosedness(b, e);
