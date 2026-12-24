@@ -169,12 +169,12 @@ class Explainer {
         // Mobility as the evaluation counts it: a knight's own pieces block it, for the others
         // only own pawns do.
         const int cnt = pt == 1 ? info.moves : (safe & ~pos_.pieces(PieceType::PAWN, colorOf(sd))).count();
-        static const int* const mobMg[5] = {nullptr, n_mob_mg_decreasing, b_mob_mg_decreasing, r_mob_mg_decreasing,
+        static const int* const mobMg[4] = {n_mob_mg_decreasing, b_mob_mg_decreasing, r_mob_mg_decreasing,
                                             q_mob_mg_decreasing};
-        static const int* const mobEg[5] = {nullptr, n_mob_eg_decreasing, b_mob_eg_decreasing, r_mob_eg_decreasing,
+        static const int* const mobEg[4] = {n_mob_eg_decreasing, b_mob_eg_decreasing, r_mob_eg_decreasing,
                                             q_mob_eg_decreasing};
-        const int mg = mobMg[pt][cnt] + (P.mgPst[0][sd][pt][sq] * P[W_PRIM] + P.mgPst[1][sd][pt][sq] * P[W_SECO]) / 100;
-        const int eg = mobEg[pt][cnt] + (P.egPst[0][sd][pt][sq] * P[W_PRIM] + P.egPst[1][sd][pt][sq] * P[W_SECO]) / 100;
+        const int mg = mobMg[pt - 1][cnt] + (P.mgPst[0][sd][pt][sq] * P[W_PRIM] + P.mgPst[1][sd][pt][sq] * P[W_SECO]) / 100;
+        const int eg = mobEg[pt - 1][cnt] + (P.egPst[0][sd][pt][sq] * P[W_PRIM] + P.egPst[1][sd][pt][sq] * P[W_SECO]) / 100;
         info.rating = (mg * tr_.phase + eg * (24 - tr_.phase)) / 24;
         return info;
     }

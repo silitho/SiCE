@@ -19,6 +19,7 @@
 | 0.3.70 unter Linux | 18 Skripte rund um die Elo-Stufen und die Tests zu den neuen Funktionen aus 0.3.69 bestanden, `bench` unverändert |
 | 0.3.70 auf dem Mac mini | zwei vorher schwankende Tests (EXT-81, EXT-25) in acht Läufen immer bestanden, dazu EXT-97 und EXT-98 (ME-361) |
 | 0.3.72 unter Linux | sechs Skripte mit den neuen Prüfungen zu UCI-05, UCI-11, BOK-02, BOK-08, EXT-63, EXT-82, EXT-85 und ARG-01 bestanden (ME-376, ME-380), `bench` unverändert |
+| 0.3.73 unter Linux | Test zur simulierten Bedenkzeit mit den neuen Prüfungen bestanden (EXT-11, ME-384) |
 | 0.3.74 unter Linux | EXT-99 (Erklärungen auf Deutsch) und zehn Skripte rund um Konsole, Optionen, `explain`, `why` und `hint` bestanden (ME-345), `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
@@ -124,6 +125,7 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | König im Schach zählte bei den neuen Drohungen als hängende Figur (EXT-96, ME-340) | 0.3.68, vor der Veröffentlichung |
 | Buch missachtete `go searchmoves` (BOK-02, ME-364), sehr große Zahlen bei `spin`-Optionen abgelehnt (UCI-11, ME-366) | 0.3.71 |
 | Aufgegebene und remis vereinbarte Partien nicht gespeichert (EXT-63, ME-377), `--help` nannte `montecarlo` als direkten Aufruf, den es nicht gibt (ME-378), falsches Thema bei `hint 1` (EXT-85, ME-379) | 0.3.72 |
+| SiCE wartete mit Stärkebegrenzung und Uhr auch bei fester Suchtiefe (EXT-11, ME-381) | 0.3.73 |
 | Festungen wurden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | 0.3.66 |
 
 Die Grafiken zeichnet `python3 tests/tools/status_charts.py` aus den Tabellen hier und in der Matrix, nach jeder Änderung neu starten.
