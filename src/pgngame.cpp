@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "openings.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -92,6 +93,8 @@ bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
     pgn += "[Event \"SiCE console game\"]\n[Site \"?\"]\n[Date \"" + today() + "\"]\n[Round \"-\"]\n";
     pgn += "[White \"" + escapeTag(white) + "\"]\n[Black \"" + escapeTag(black) + "\"]\n";
     pgn += "[Result \"" + result + "\"]\n";
+    if (const Opening* o = openingOfGame(pos_))
+        pgn += std::string("[ECO \"") + o->eco + "\"]\n[Opening \"" + escapeTag(o->name) + "\"]\n";
     // Only the file name: the folder is of no use to others who read the game (ME-216).
     const std::string profile = std::filesystem::path(activeProfile_).filename().string();
     if (!profile.empty()) pgn += "[SiCEProfile \"" + escapeTag(profile) + "\"]\n";

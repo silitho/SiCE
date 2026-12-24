@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.69 – 2026-12-24 – Eröffnungsnamen, Auswertung nach Phasen und Bedenkzeit (ME-357, ME-355)
+
+- **Neu (EXT-97):** SiCE nennt ECO-Code und Namen der Eröffnung: in der Konsole, sobald sie sich ändert, und mit dem Befehl `opening`, in `savegame` und `autosave` als Tags `ECO` und `Opening`. `annotate` ergänzt fehlende Tags. Die 3865 Namen stammen von Lichess (CC0), sind englisch und im Programm enthalten. Zugumstellungen werden erkannt.
+- **Neu (EXT-98):** `annotate` zeigt mittleren Verlust und Fehler getrennt nach Eröffnung, Mittelspiel und Endspiel. Enthält die PGN Uhrzeiten (`%clk`), kommen die Bedenkzeit für gute und für markierte Züge und der längste Denkzug hinzu. Ab 10 Partien eines Spielers folgt sein mittlerer Verlust je Phase über alle Partien.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, README_de, help.md, THIRD_PARTY.md und Webseite.
+
 ## Ohne neue Version – 2026-12-24 – Spielerprofile aus echten Partien: kein brauchbarer Gewinn (ME-318)
 
 - **Versuch:** Die Bewertungsgewichte wurden so angepasst, dass der gespielte Zug eines Spielers besser abschneidet als die Alternativen. Grundlage waren Partien von Tal, Petrosjan, Karpow und Kasparow aus der Sammlung von PGN Mentor (nicht im Repository). Ein Viertel der Partien diente nur zum Messen.
