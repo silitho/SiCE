@@ -78,6 +78,7 @@ Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien 
 | STR-07 | 0.3.65 | 600 | eine von drei innerhalb: 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60 |
 | NFR-05 (2000 Elo) | 0.3.50 | 1000 | bestanden: 1000 : 0 gegen Arasan mit `UCI_Elo` 2000 |
 | NFR-10 (Vergleich mit starken Engines) | 0.3.50 | 2000 | −721 Elo gegen Stockfish 19, +123 gegen Arasan 24.2.2 ohne NNUE |
+| NFR-10 | 0.3.65 | 2000 | −746 Elo gegen Stockfish 19, +148 gegen Arasan 24.2.2 ohne NNUE |
 | NFR-09 (3000 Elo) | 0.3.64 | 1000 | knapp nicht bestätigt: 3003 (2986 bis 3021) gegen Stockfish 19 mit `UCI_Elo` 3000 |
 
 ## Selbstspiel: Was bringt ein Merkmal?
