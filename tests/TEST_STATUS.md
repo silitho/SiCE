@@ -10,13 +10,13 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **237 von 241 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **239 von 243 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
 | 0.3.68 unter Linux | 151 Skripte bestanden, 4 übersprungen (drei brauchen Syzygy-Tabellen, eines ist ein langes Match); dazu alle Compile-Schalter, `bench` 4017203 |
-| 0.3.70 unter Linux | 18 Skripte rund um die Elo-Stufen bestanden, `bench` unverändert |
+| 0.3.70 unter Linux | 18 Skripte rund um die Elo-Stufen und die Tests zu den neuen Funktionen aus 0.3.69 bestanden, `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 

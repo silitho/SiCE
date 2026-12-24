@@ -111,15 +111,17 @@ else:
     skip("EXT-81: comparison with Syzygy (no tables)")
 c.quit()
 
-# White is played by the second engine. SiCE must play on to the mate although it may resign.
+# White is played by the second engine. It gets all moves of the game, otherwise it could repeat positions. SiCE must play on to the mate although it may resign.
 g = Engine(std=False, args=("--option", "Can resign=true", "--option", "Resign threshold=100", "--option", "SyzygyPath=<empty>"))
 for m in ("KRK", "KQK"):
     g.log.clear(); g.send("level depth 6"); g.send("new endgame " + m); g.wait("^Endgame", 60); g.send("fen")
-    fen = g.wait(r"^[1-8a-zA-Z]+/[1-8a-zA-Z/]+ [wb] ", 10)[1]; n = 0; res = None
+    fen = g.wait(r"^[1-8a-zA-Z]+/[1-8a-zA-Z/]+ [wb] ", 10)[1]; start = fen; moves = []; n = 0; res = None
     u.send("ucinewgame")
     while fen and n < 60 and not res:
-        mv = u.go("fen " + fen, "movetime 150")[1]; n += 1
+        mv = u.go("fen " + start + (" moves " + " ".join(moves) if moves else ""), "movetime 150")[1]; n += 1
         g.send(mv); g.send("fen"); _, fen, seen = g.wait(r"^[1-8a-zA-Z]+/[1-8a-zA-Z/]+ [wb] ", 30)
+        reply = next((m[1] for m in (re.match(r"^SiCE plays: .*\(([a-h][1-8][a-h][1-8])\)", x) for x in seen) if m), None)
+        moves += [mv] + ([reply] if reply else [])
         res = next((x for x in seen if "Result:" in x or "resigns" in x), None)
     check(f"{m} with Can resign: game goes on to the mate", res and "1-0" in res and "resigns" not in res, f"{n} moves, {res}")
 g.quit(); u.quit()
