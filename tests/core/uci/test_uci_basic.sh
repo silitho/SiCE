@@ -72,6 +72,14 @@ out="$(uci "setoption name Threads value 100000")"
 has "too large value is limited to 256" "$out" '^info string .*Threads.*256'
 out="$(uci "setoption name BookFilter value -5")"
 has "too small value is limited to 0" "$out" '^info string .*BookFilter.* 0$'
+# numbers of any length are limited as well (since 0.3.71)
+has "very large number: 256" "$(uci "setoption name Threads value 99999999999999999999999")" '^info string warning.*Threads.*256'
+out="$(uci "setoption name Threads value 4" "setoption name Threads value -9999999999999999")"
+has "very small number: 1" "$out" '^info string warning.*Threads.* 1$'
+has "very large number for another option" "$(uci "setoption name MultiPV value 99999999999999999999999")" '^info string warning.*MultiPV'
+for v in 12a 99999999999999999999999a; do
+    has "$v is still no number (ERR-04)" "$(uci "setoption name Threads value $v")" '^info string error: invalid value for Threads'
+done
 hasnt "<empty> is no path" "$(uci "setoption name SyzygyPath value <empty>")" 'info string error'
 
 section "MOD-01, MOD-06  start and quit"
