@@ -73,7 +73,7 @@ class Engine {
     void cmdHint(const std::vector<std::string>& tok);  // FR-112, FR-175: console "hint [1|2|3]"
     void cmdThreat();  // FR-171: the opponent's best move after a null move
     // FR-142 (ME-133), src/pgngame.cpp: append the console game to a PGN file / set up game n.
-    bool saveGame(const std::string& file, Color engineColor, bool force);
+    bool saveGame(const std::string& file, Color engineColor, bool force, const std::string& result);
     bool loadGame(const std::string& file, int number);
 
    private:

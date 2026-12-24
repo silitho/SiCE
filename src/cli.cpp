@@ -85,6 +85,14 @@ std::string autosave;      // FR-142: every finished game is appended to this PG
 const Opening* opening = nullptr;  // ME-357: the opening named last
 bool autosaved = false;    // the current game was already written by autosave
 
+// A result that is not on the board: resignation or an agreed draw. It ends with the next move.
+struct Agreed {
+    std::string result;  // "1-0", "0-1" or "1/2-1/2"; empty = none
+    std::string fen;
+    std::size_t plies = 0;
+};
+Agreed agreed;
+
 // FR-175: the last hint, so that "hint 1", "hint 2" and "hint 3" speak about the same move.
 struct Hint {
     Move move = Move(Move::NO_MOVE);
@@ -441,6 +449,8 @@ void Engine::newEndgame(const std::string& material) {
     console::endgame = true;
     console::engineColor = Color::BLACK;
     console::force = false;
+    console::autosaved = false;
+    console::agreed = {};
     newGame();
     out::line("Endgame " + start.material + ": you play White, SiCE defends. " +
               (start.status == endgame::Status::Won ? "White wins with best play."
@@ -507,10 +517,22 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     }
     // FR-175: these change the book or the search, so the next staged hint searches again.
     if (cmd == "setoption" || cmd == "profile" || cmd == "new") console::hint = console::Hint();
+    // Result for the PGN: the one on the board, else resignation or an agreed draw in this position.
+    auto savedResult = [&]() -> std::string {
+        const std::string onBoard = pgnResult(pos_);
+        const console::Agreed& a = console::agreed;
+        if (onBoard != "*" || a.result.empty() || a.plies != pos_.history().size() || a.fen != pos_.fen()) return onBoard;
+        return a.result;
+    };
     // FR-142: append a finished game once to the autosave file.
     auto autoSave = [&] {
         if (console::autosave.empty() || console::autosaved) return;
-        console::autosaved = saveGame(console::autosave, console::engineColor, console::force);
+        console::autosaved = saveGame(console::autosave, console::engineColor, console::force, savedResult());
+    };
+    // The game ended by resignation or agreement (ME-377).
+    auto endGame = [&](const std::string& result) {
+        console::agreed = {result, pos_.fen(), pos_.history().size()};
+        autoSave();
     };
     // FR-181: a finished game against the player changes the strength of the next one. Games with
     // odds, endgame training and games entered by hand (force) do not count.
@@ -551,6 +573,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!console::endgame && wantsResign()) {
             out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
                                                         : "SiCE resigns. Result: 1-0 (Black resigns)");
+            endGame(pos_.sideToMove() == Color::WHITE ? "0-1" : "1-0");
             countResult(-1);
             return;
         }
@@ -572,6 +595,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         // FR-141: the player offers (or accepts) a draw.
         if (drawOffered_ || acceptsDraw()) {
             out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
+            endGame("1/2-1/2");
             countResult(0);
         } else out::line("SiCE declines the draw");
         drawOffered_ = false;
@@ -584,7 +608,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     }
     if (cmd == "savegame") {
         if (tok.size() < 2) out::line("Usage: savegame <file>");
-        else saveGame(tok[1], console::engineColor, console::force);
+        else saveGame(tok[1], console::engineColor, console::force, savedResult());
         return true;
     }
     if (cmd == "loadgame") {
@@ -596,6 +620,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
                 console::force = true;
                 console::endgame = false;
                 console::autosaved = false;
+                console::agreed = {};
                 out::line("Force mode: enter moves for both sides, or go to let SiCE play the side to move");
                 show();
                 const std::string res = gameResult(pos_);
@@ -636,7 +661,10 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         }
         if (cmd == "new") console::trainPending = false;
     }
-    if (cmd == "new" || cmd == "undo" || cmd == "fen") console::autosaved = false;
+    if (cmd == "new" || cmd == "undo" || cmd == "fen") {
+        console::autosaved = false;
+        console::agreed = {};
+    }
     if (cmd == "new") {
         // FR-123: "new odds <piece>": SiCE plays Black without the named piece.
         int contempt = 0;

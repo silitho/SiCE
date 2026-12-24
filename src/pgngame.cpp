@@ -77,14 +77,13 @@ std::string pgnResult(const Position& pos) {
     return "*";
 }
 
-bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
+bool Engine::saveGame(const std::string& file, Color engineColor, bool force, const std::string& result) {
     // The start position is found by taking back every move of the game.
     Position start = pos_;
     const std::vector<Move> moves = pos_.history();
     for (auto it = moves.rbegin(); it != moves.rend(); ++it) start.unmakeMove(*it);
     const std::string startFen = start.fen();
     const bool c960 = options.getBool("UCI_Chess960");
-    const std::string result = pgnResult(pos_);
 
     const std::string sice = std::string("SiCE ") + SICE_VERSION;
     const std::string white = force ? "?" : (engineColor == Color::WHITE ? sice : "Player");
