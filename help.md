@@ -461,7 +461,7 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   moves after at least 50–100 %. A difficult decision, where the best move keeps changing or several
   moves are almost equally good, takes up to 75 % of the planned time longer, but never in time
   trouble or beyond the hard limit. `stop` ends the wait at once.
-  No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`.
+  No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`, also if a clock is given too.
 - **Human errors** (`HumanErrors`, default off; `MoveError`, `BlunderError`, `BlunderPercent`):
   weaker levels should miss positional ideas and blunder now and then instead of playing
   randomly. With `UCI_LimitStrength` and `HumanErrors`, below 2200 Elo (b = 2200 − Elo):
