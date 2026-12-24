@@ -48,6 +48,9 @@ r "Chess960" OwnBook=true UCI_Chess960=true -- book
 r "BookDepth reached" OwnBook=true BookDepth=1 -- force e4 book
 hasnt "BookDepth 1 in the start position: used" "$(o "MainBookFile=$MAIN" OwnBook=true BookDepth=1 -- book)" "$NOT"
 r "book depth of the limited strength reached" OwnBook=true UCI_LimitStrength=true UCI_Elo=800 -- force e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O book
+r "book depth of the NpsLimit reached" OwnBook=true NpsLimit=390 -- book
+r "book depth of the limited strength reached" OwnBook=true UCI_LimitStrength=true UCI_Elo=800 NpsLimit=390 -- book
+hasnt "NpsLimit 391 in the start position: used" "$(o "MainBookFile=$MAIN" OwnBook=true NpsLimit=391 -- book)" "$NOT"
 r "OwnBook is off" UseBook=false UCI_AnalyseMode=true UCI_Chess960=true BookDepth=1 -- force e4 book
 r "UseBook is off" OwnBook=true UseBook=false UCI_AnalyseMode=true UCI_Chess960=true -- book
 r "UCI_AnalyseMode is on" OwnBook=true UCI_AnalyseMode=true UCI_Chess960=true -- book

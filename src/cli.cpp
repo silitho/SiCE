@@ -8,11 +8,16 @@
 #include "endgame.h"
 #include "explain.h"
 #include "hint.h"
+#include "openings.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
 
 namespace sice {
+
+Language answerLanguage() {
+    return options.getString("Language") == "German" ? Language::German : Language::English;
+}
 
 namespace {
 
@@ -51,15 +56,20 @@ void Engine::cmdPrint(bool flipped, bool unicode) {
 namespace {
 
 // Returns the game result text if the game is over, else an empty string.
-std::string gameResult(const Position& pos) {
+std::string gameResult(const Position& pos, Language lang = Language::English) {
+    const bool de = lang == Language::German;
     if (!pos.hasLegalMove()) {
         if (pos.inCheck())
-            return pos.sideToMove() == Color::WHITE ? "Result: 0-1 (Black mates)" : "Result: 1-0 (White mates)";
-        return "Result: 1/2-1/2 (stalemate)";
+            return pos.sideToMove() == Color::WHITE
+                       ? (de ? "Ergebnis: 0-1 (Schwarz setzt matt)" : "Result: 0-1 (Black mates)")
+                       : (de ? "Ergebnis: 1-0 (Weiß setzt matt)" : "Result: 1-0 (White mates)");
+        return de ? "Ergebnis: 1/2-1/2 (Patt)" : "Result: 1/2-1/2 (stalemate)";
     }
-    if (pos.isFiftyMoveDraw()) return "Result: 1/2-1/2 (50-move rule)";
-    if (pos.isInsufficientMaterial()) return "Result: 1/2-1/2 (insufficient material)";
-    if (pos.isRepetition(2)) return "Result: 1/2-1/2 (threefold repetition)";
+    if (pos.isFiftyMoveDraw()) return de ? "Ergebnis: 1/2-1/2 (50-Züge-Regel)" : "Result: 1/2-1/2 (50-move rule)";
+    if (pos.isInsufficientMaterial())
+        return de ? "Ergebnis: 1/2-1/2 (zu wenig Material)" : "Result: 1/2-1/2 (insufficient material)";
+    if (pos.isRepetition(2))
+        return de ? "Ergebnis: 1/2-1/2 (dreifache Stellungswiederholung)" : "Result: 1/2-1/2 (threefold repetition)";
     return {};
 }
 
@@ -81,7 +91,16 @@ TimePoint trainMs = 1000;  // search time per check
 int trainMargin = 100;     // loss in cp that counts as a mistake
 bool trainPending = false; // a mistake was reported: "undo" or "continue"
 std::string autosave;      // FR-142: every finished game is appended to this PGN file
+const Opening* opening = nullptr;  // ME-357: the opening named last
 bool autosaved = false;    // the current game was already written by autosave
+
+// A result that is not on the board: resignation or an agreed draw. It ends with the next move.
+struct Agreed {
+    std::string result;  // "1-0", "0-1" or "1/2-1/2"; empty = none
+    std::string fen;
+    std::size_t plies = 0;
+};
+Agreed agreed;
 
 // FR-175: the last hint, so that "hint 1", "hint 2" and "hint 3" speak about the same move.
 struct Hint {
@@ -124,6 +143,7 @@ static void showHelp() {
         "  hint [1|2|3]         SiCE suggests a move for the side to move; 1 names only the theme,",
         "                       2 the piece, 3 the move",
         "  book                 book moves of this position with weight and share",
+        "  opening              ECO code and name of the opening of this game",
         "  threat               what the opponent would play if it were their turn",
         "  why [<move>]         why the best move is better than <move> (default: the last move)",
         "  analyze              endless search with output; moves and undo keep it running,",
@@ -132,6 +152,7 @@ static void showHelp() {
         "  puzzles <pgn> <out> [time ms] [margin cp]    training positions from the games as EPD",
         "  eval                 evaluation of the current position",
         "  explain              the current position in words: who is better and why",
+        "                       (explain, why and hint in German: setoption name Language value German)",
         "  perft <d> | divide <d> | bench [d]   tools",
         "  speedtest [seconds]  nodes per second with 1 thread and with all threads (Threads)",
         "  epd <file> [ms]   EPD test suite (bm/am), ms per position",
@@ -169,17 +190,18 @@ SearchSettings fullStrength(SearchSettings set) {
 // the current position) and lists the evaluation terms that make the difference, measured at
 // the end of each move's principal variation.
 void Engine::cmdWhy(const std::vector<std::string>& tok) {
+    const bool de = answerLanguage() == Language::German;
     Position before = pos_;
     Move m(Move::NO_MOVE);
     if (tok.size() >= 2) {
         m = before.parseMove(tok[1]);
         if (m == Move::NO_MOVE) {
-            out::line("Illegal move: " + tok[1]);
+            out::line((de ? "Unzulässiger Zug: " : "Illegal move: ") + tok[1]);
             return;
         }
     } else {
         if (pos_.history().empty()) {
-            out::line("Usage: why <move>, or play a move first");
+            out::line(de ? "Aufruf: why <Zug>, oder spiele zuerst einen Zug" : "Usage: why <move>, or play a move first");
             return;
         }
         m = pos_.history().back();
@@ -202,7 +224,7 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
     if (best.move == Move::NO_MOVE) return;
     const std::string mSan = before.toSan(m);
     if (best.move == m) {
-        out::line(mSan + " is the best move SiCE finds.");
+        out::line(mSan + (de ? " ist der beste Zug, den SiCE findet." : " is the best move SiCE finds."));
         return;
     }
     const RootMove played = run({m});
@@ -235,15 +257,21 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
     };
     const int bs = std::abs(best.score) < VALUE_TB_WIN_IN_MAX_PLY ? best.score - best.varietyBonus : best.score;
     const int ps = std::abs(played.score) < VALUE_TB_WIN_IN_MAX_PLY ? played.score - played.varietyBonus : played.score;
-    out::line("Best: " + before.toSan(best.move) + " " + formatScore(bs) + ", " + mSan + ": " + formatScore(ps) +
-              " (side to move's view)");
+    out::line((de ? "Bester Zug: " : "Best: ") + before.toSan(best.move) + " " + formatScore(bs) + ", " + mSan + ": " +
+              formatScore(ps) + (de ? " (aus Sicht der Seite am Zug)" : " (side to move's view)"));
     if (diff.empty()) {
-        out::line("No single evaluation term differs by 0.05 or more; the difference comes from the search (tactics).");
+        out::line(de ? "Kein einzelner Teil der Bewertung unterscheidet sich um 0.05 oder mehr; der Unterschied kommt aus "
+                       "der Suche (Taktik)."
+                     : "No single evaluation term differs by 0.05 or more; the difference comes from the search (tactics).");
         return;
     }
-    std::string text = "Difference at the end of both lines:";
+    // The terms of evalTermNames in German
+    static const char* const germanTerms[T_NUM] = {
+        "Material", "Feldtabellen", "Beweglichkeit", "Königssicherheit", "Bauernstruktur",       "Freibauern",
+        "Tempo",    "Drohungen",    "Raum",          "Figuren",          "Hilfe zum Mattsetzen", "Komplexität"};
+    std::string text = de ? "Unterschied am Ende beider Varianten:" : "Difference at the end of both lines:";
     for (std::size_t i = 0; i < diff.size() && i < 6; ++i)
-        text += std::string(i ? ", " : " ") + evalTermNames[diff[i].second] + " " + cp(diff[i].first);
+        text += std::string(i ? ", " : " ") + (de ? germanTerms : evalTermNames)[diff[i].second] + " " + cp(diff[i].first);
     out::line(text);
 }
 
@@ -319,13 +347,16 @@ void Engine::cmdThreat() {
 // without playing it. FR-175: "hint 1" names only its theme, "hint 2" the piece and "hint 3" the
 // move. The stages share one search; "hint" alone always searches again.
 void Engine::cmdHint(const std::vector<std::string>& tok) {
+    const Language lang = answerLanguage();
+    const bool de = lang == Language::German;
     const bool staged = tok.size() == 2 && (tok[1] == "1" || tok[1] == "2" || tok[1] == "3");
     if (tok.size() > 1 && !staged) {
-        out::line("Usage: hint | hint 1 (theme) | hint 2 (piece) | hint 3 (move)");
+        out::line(de ? "Aufruf: hint | hint 1 (Thema) | hint 2 (Figur) | hint 3 (Zug)"
+                     : "Usage: hint | hint 1 (theme) | hint 2 (piece) | hint 3 (move)");
         return;
     }
     if (!pos_.hasLegalMove()) {
-        out::line(gameResult(pos_));
+        out::line(gameResult(pos_, lang));
         return;
     }
     console::Hint& h = console::hint;
@@ -334,8 +365,9 @@ void Engine::cmdHint(const std::vector<std::string>& tok) {
     if (!staged || !known) {
         h = console::Hint();
         Move best = bookMove();
+        const auto text = [&] { return (de ? "Tipp: " : "Hint: ") + pos_.toSan(best) + " (" + pos_.toUci(best); };
         if (best != Move::NO_MOVE) {
-            h.line = "Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ", book)";
+            h.line = text() + (de ? ", Buch)" : ", book)");
         } else {
             SearchLimits lim;
             if (console::levelDepth > 0) lim.depth = console::levelDepth;
@@ -349,15 +381,15 @@ void Engine::cmdHint(const std::vector<std::string>& tok) {
             search_.wait();
             search_.setSilent(false);
             if (best == Move::NO_MOVE) return;
-            h.line = "Hint: " + pos_.toSan(best) + " (" + pos_.toUci(best) + ")";
+            h.line = text() + ")";
             const auto& rms = search_.lastRootMoves();
             if (!rms.empty() && rms[0].move == best) {
                 const RootMove& rm = rms[0];
                 h.pv = rm.pv;
                 h.score = std::abs(rm.score) < VALUE_TB_WIN_IN_MAX_PLY ? rm.score - rm.varietyBonus : rm.score;
-                h.line += ", score " + formatScore(h.score);
+                h.line += (de ? ", Wert " : ", score ") + formatScore(h.score);
                 if (std::abs(h.score) < VALUE_MATE_IN_MAX_PLY)
-                    h.line += ", depth " + std::to_string(search_.lastDepth());
+                    h.line += (de ? ", Tiefe " : ", depth ") + std::to_string(search_.lastDepth());
             }
         }
         h.move = best;
@@ -369,11 +401,12 @@ void Engine::cmdHint(const std::vector<std::string>& tok) {
     if (!staged || tok[1] == "3") {
         out::line(h.line);
     } else if (tok[1] == "1") {
-        out::line("Theme: " + hintTheme(pos_, h.move, h.pv, h.score));
+        out::line((de ? "Thema: " : "Theme: ") + hintTheme(pos_, h.move, h.pv, h.score, lang));
     } else {
-        static const char* const names[6] = {"pawn", "knight", "bishop", "rook", "queen", "king"};
-        out::line(std::string("Piece: ") + names[static_cast<int>(pos_.movedPiece(h.move))] + " on " +
-                  static_cast<std::string>(h.move.from()));
+        static const char* const names[2][6] = {{"pawn", "knight", "bishop", "rook", "queen", "king"},
+                                                {"Bauer", "Springer", "Läufer", "Turm", "Dame", "König"}};
+        out::line(std::string(de ? "Figur: " : "Piece: ") + names[de][static_cast<int>(pos_.movedPiece(h.move))] +
+                  (de ? " auf " : " on ") + static_cast<std::string>(h.move.from()));
     }
 }
 
@@ -406,16 +439,19 @@ void Engine::cmdBook() const {
 // FR-174: "explain" describes the position in short sentences made from the evaluation terms. It does
 // not search, so tactics are not seen.
 void Engine::cmdExplain(const std::vector<std::string>& tok) {
+    const Language lang = answerLanguage();
     if (tok.size() > 1) {
-        out::line(std::string(uciMode_ ? "info string error: " : "") + "Usage: explain (for a single move: why <move>)");
+        out::line(std::string(uciMode_ ? "info string error: " : "") +
+                  (lang == Language::German ? "Aufruf: explain (für einen einzelnen Zug: why <Zug>)"
+                                            : "Usage: explain (for a single move: why <move>)"));
         return;
     }
-    const std::string over = gameResult(pos_);
+    const std::string over = gameResult(pos_, lang);
     if (!over.empty()) {
         out::line(over);
         return;
     }
-    for (const std::string& l : explainPosition(pos_, traceEval())) out::line(l);
+    for (const std::string& l : explainPosition(pos_, traceEval(), lang)) out::line(l);
 }
 
 // FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has
@@ -438,6 +474,8 @@ void Engine::newEndgame(const std::string& material) {
     console::endgame = true;
     console::engineColor = Color::BLACK;
     console::force = false;
+    console::autosaved = false;
+    console::agreed = {};
     newGame();
     out::line("Endgame " + start.material + ": you play White, SiCE defends. " +
               (start.status == endgame::Status::Won ? "White wins with best play."
@@ -452,7 +490,13 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     if (tok.empty()) return true;
     const std::string cmd = toLower(tok[0]);
 
-    auto show = [&] { cmdPrint(console::flipped, console::unicode); };
+    auto show = [&] {
+        cmdPrint(console::flipped, console::unicode);
+        // ME-357: a new opening name is reported once.
+        const Opening* o = openingOfGame(pos_);
+        if (o && o != console::opening) out::line("Opening: " + o->text());
+        console::opening = o;
+    };
 
     // FR-112: "analyze" searches the current position without end and prints one readable line
     // per iteration. Moves, "undo" and "new" restart it on the new position; "exit", "analyze",
@@ -498,10 +542,22 @@ bool Engine::consoleCommand(const std::string& rawLine) {
     }
     // FR-175: these change the book or the search, so the next staged hint searches again.
     if (cmd == "setoption" || cmd == "profile" || cmd == "new") console::hint = console::Hint();
+    // Result for the PGN: the one on the board, else resignation or an agreed draw in this position.
+    auto savedResult = [&]() -> std::string {
+        const std::string onBoard = pgnResult(pos_);
+        const console::Agreed& a = console::agreed;
+        if (onBoard != "*" || a.result.empty() || a.plies != pos_.history().size() || a.fen != pos_.fen()) return onBoard;
+        return a.result;
+    };
     // FR-142: append a finished game once to the autosave file.
     auto autoSave = [&] {
         if (console::autosave.empty() || console::autosaved) return;
-        console::autosaved = saveGame(console::autosave, console::engineColor, console::force);
+        console::autosaved = saveGame(console::autosave, console::engineColor, console::force, savedResult());
+    };
+    // The game ended by resignation or agreement (ME-377).
+    auto endGame = [&](const std::string& result) {
+        console::agreed = {result, pos_.fen(), pos_.history().size()};
+        autoSave();
     };
     // FR-181: a finished game against the player changes the strength of the next one. Games with
     // odds, endgame training and games entered by hand (force) do not count.
@@ -542,6 +598,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         if (!console::endgame && wantsResign()) {
             out::line(pos_.sideToMove() == Color::WHITE ? "SiCE resigns. Result: 0-1 (White resigns)"
                                                         : "SiCE resigns. Result: 1-0 (Black resigns)");
+            endGame(pos_.sideToMove() == Color::WHITE ? "0-1" : "1-0");
             countResult(-1);
             return;
         }
@@ -563,14 +620,20 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         // FR-141: the player offers (or accepts) a draw.
         if (drawOffered_ || acceptsDraw()) {
             out::line("SiCE accepts the draw. Result: 1/2-1/2 (agreed)");
+            endGame("1/2-1/2");
             countResult(0);
         } else out::line("SiCE declines the draw");
         drawOffered_ = false;
         return true;
     }
+    if (cmd == "opening") {
+        const Opening* o = openingOfGame(pos_);
+        out::line(o ? "Opening: " + o->text() : "No opening name for this game");
+        return true;
+    }
     if (cmd == "savegame") {
         if (tok.size() < 2) out::line("Usage: savegame <file>");
-        else saveGame(tok[1], console::engineColor, console::force);
+        else saveGame(tok[1], console::engineColor, console::force, savedResult());
         return true;
     }
     if (cmd == "loadgame") {
@@ -582,6 +645,7 @@ bool Engine::consoleCommand(const std::string& rawLine) {
                 console::force = true;
                 console::endgame = false;
                 console::autosaved = false;
+                console::agreed = {};
                 out::line("Force mode: enter moves for both sides, or go to let SiCE play the side to move");
                 show();
                 const std::string res = gameResult(pos_);
@@ -622,7 +686,10 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         }
         if (cmd == "new") console::trainPending = false;
     }
-    if (cmd == "new" || cmd == "undo" || cmd == "fen") console::autosaved = false;
+    if (cmd == "new" || cmd == "undo" || cmd == "fen") {
+        console::autosaved = false;
+        console::agreed = {};
+    }
     if (cmd == "new") {
         // FR-123: "new odds <piece>": SiCE plays Black without the named piece.
         int contempt = 0;

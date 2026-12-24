@@ -3,7 +3,7 @@
 #   include/chess-library/  chess-library (Disservin, MIT), header-only
 #   external/fathom/        Fathom (MIT), Syzygy probing, compiled as C++
 cmake_minimum_required(VERSION 3.16)
-project(SiCE VERSION 0.3.68 LANGUAGES CXX)
+project(SiCE VERSION 0.3.74 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -141,6 +141,7 @@ add_executable(sice
   src/endgame.cpp
   src/explain.cpp
   src/hint.cpp
+  src/openings.cpp
   src/pgngame.cpp
   src/movepick.cpp
   src/search.cpp

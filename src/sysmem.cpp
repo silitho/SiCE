@@ -183,6 +183,12 @@ void release(void* p, std::size_t bytes) {
 #endif
 }
 
+void useUtf8Console() {
+#if defined(_WIN32)
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+}
+
 int numaNodes() {
     const auto& n = nodes();
     return n.empty() ? 1 : static_cast<int>(n.size());

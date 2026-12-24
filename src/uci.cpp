@@ -286,6 +286,11 @@ void Engine::registerOptions() {
     // Rodent options (FR-56, FR-82, SPEC EXT-42)
     options.add("PrintPv", OptionType::Check, "true");
     options.add("Taunting", OptionType::Check, "false");
+    // Language of explain, why and hint (FR-193, SPEC EXT-99)
+    Option& language = options.add("Language", OptionType::Combo, "English", 0, 0, [](const Option& o) {
+        if (o.value == "German") sysmem::useUtf8Console();
+    });
+    language.vars = {"English", "German"};
     // FR-141 (ME-132): resignation in XBoard and console games (not used in UCI mode).
     options.add("Can resign", OptionType::Check, "false");
     options.add("Resign threshold", OptionType::Spin, "700", 100, 10000);
@@ -508,7 +513,7 @@ std::string Engine::bookOffReason() const {
     if (options.getBool("UCI_Chess960") || pos_.chess960()) return "Chess960";
     const int ply = (pos_.fullmoveNumber() - 1) * 2 + (pos_.sideToMove() == Color::BLACK ? 1 : 0);
     if (strength_.bookDepth < 256 && ply >= strength_.bookDepth)  // BOK-08
-        return "book depth of the limited strength reached";
+        return strength_.limited ? "book depth of the limited strength reached" : "book depth of the NpsLimit reached";
     const std::int64_t maxPly = options.getInt("BookDepth");  // FR-60
     if (maxPly > 0 && ply >= maxPly) return "BookDepth reached";
     return {};
@@ -631,12 +636,54 @@ void Engine::reportOpponent() {
               std::to_string(c));
 }
 
+namespace {
+// ME-330: speed and noise of the UCI_Elo levels, measured at 10 s + 0.1 s against Stockfish 19 with
+// limited strength (SPEC STR-02). Up to about 1000 nodes per second the speed makes no measurable
+// difference in blitz, because depth 1 is never throttled, so only the blur separates the levels
+// there. Between two rows the speed grows geometrically and the blur linearly.
+struct Level {
+    int elo, nps, blur;
+};
+constexpr Level LEVELS[] = {
+    {800, 14, 940},
+    {1000, 20, 650},
+    {1200, 38, 360},
+    {1400, 96, 100},
+    {1500, 171, 0},
+    {1600, 2800, 0},
+    {1800, 6400, 0},
+    {2000, 11200, 0},
+    {2200, 19500, 0},
+    {2400, 40500, 0},
+    {2600, 86000, 0},
+    {2800, 216000, 0},
+};
+
+// The row at or below `elo` that has a successor; `elo` is within the table.
+const Level* levelRow(int elo) {
+    const Level* l = LEVELS;
+    while (l + 2 < std::end(LEVELS) && elo >= l[1].elo) ++l;
+    return l;
+}
+
+int levelNps(int elo) {
+    const Level* l = levelRow(elo);
+    const double part = static_cast<double>(elo - l->elo) / (l[1].elo - l->elo);
+    return static_cast<int>(std::lround(l->nps * std::pow(static_cast<double>(l[1].nps) / l->nps, part)));
+}
+
+int levelBlur(int elo) {
+    const Level* l = levelRow(elo);
+    return l->blur + (l[1].blur - l->blur) * (elo - l->elo) / (l[1].elo - l->elo);
+}
+}  // namespace
+
 void Engine::updateStrength(bool report) {
     if (!options.find("EvalBlur")) return;  // still registering options
     Strength st;
     st.limited = options.getBool("UCI_LimitStrength");
     if (st.limited) {
-        // Rodent IV cParam::SetSpeed / EloToSpeed / EloToBlur / SpeedToBookDepth. The Elo is
+        // Speed and blur come from the measured LEVELS, the book depth from Rodent IV. The Elo is
         // scattered by up to +-25 before the speed is computed (reproducible via RandomSeed).
         // FR-103: with Adaptive Strength the offset from the game so far is added.
         int eloIn = static_cast<int>(options.getInt("UCI_Elo")) + levelOffset_;  // FR-181
@@ -645,10 +692,9 @@ void Engine::updateStrength(bool report) {
         std::mt19937_64 rng(gameSeed_ ^ 0x5DEECE66DULL);
         const int use = std::clamp(eloIn - 25 + static_cast<int>(rng() % 51), 800, 2800);
         st.baseElo = eloIn;
-        const int nodes = static_cast<int>(std::pow(1.0069555500567, (use / 1200 - 1) + (use - 1200)) * 128);
         st.elo = use;
-        st.nps = nodes / 7 + eloIn / 60;
-        st.blur = eloIn < 1500 ? (1500 - eloIn) / 3 : 0;
+        st.nps = levelNps(use);
+        st.blur = levelBlur(eloIn);
     } else {
         st.nps = options.getInt("NpsLimit");
         st.blur = static_cast<int>(options.getInt("EvalBlur"));
@@ -820,14 +866,15 @@ void Engine::cmdGo(const std::vector<std::string>& tok) {
     lastSearchSide_ = pos_.sideToMove() == Color::BLACK ? 1 : 0;
     const TimePoint ownTime = lim.time[lastSearchSide_];
     // Book probe before the search (BOK-02); not for analysis (infinite), pondering or a mate search.
+    // With searchmoves the book is not asked, as its move may not be among the allowed ones (UCI-05).
     if (!lim.infinite && !lim.ponder && lim.mate == 0) {
-        const Move bm = bookMove();
+        const Move bm = lim.searchmoves.empty() ? bookMove() : Move(Move::NO_MOVE);
         if (bm != Move::NO_MOVE) {
             if (learn && gameSearch) {
                 learning_.bookMovePlayed(pos_.key(), bm);
                 learnSide_ = lastSearchSide_;
             }
-            if (strength_.limited && lim.clockGiven && options.getBool("SimulateThinkingTime")) {
+            if (strength_.limited && lim.clockGiven && lim.depth == 0 && lim.nodes == 0 && options.getBool("SimulateThinkingTime")) {
                 // FR-98: the book move also takes some "thinking" time; the search has only
                 // this move and ends at once, then waits.
                 lim.searchmoves = {bm};
@@ -1486,8 +1533,6 @@ const char* const kUsage =
     "                          style numbers from self-play, profile next to the defaults\n"
     "  playerstyle <pgn> <player> [positions n] [depth n]\n"
     "                          style numbers of a player from PGN games and the most similar profiles\n"
-    "  montecarlo [games n] [depth n] [seed n]\n"
-    "                          fast self-play games from the position: win/draw/loss, continuations\n"
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
     "  divide <depth> [FEN]    perft with one line per root move\n"
     "  eval [FEN]              static evaluation by term (default: start position)\n"

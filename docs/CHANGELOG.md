@@ -8,6 +8,98 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-24 – Bedenkzeit nach Knotenanteil gemessen (ME-220)
+
+- **Neuer Compile-Schalter `NodeShareTime`, aus:** SiCE denkt damit länger nach, wenn der beste Zug nur einen kleinen Teil der Knoten bekommen hat, und kürzer, wenn er klar ist (FR-157, EXT-71).
+- **Kein Gewinn:** Der SPRT-Test gegen 0.3.68 endete nach 6220 Partien mit −0,5 ± 4,9 Elo. Das Programm spielt deshalb unverändert, `bench` bleibt 4017203.
+
+## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.
+- Erklärungen, Zugprüfung und Tipps erscheinen auf der deutschen Seite jetzt auf Deutsch (Option `Language` aus 0.3.74).
+- Der Code von SiCE ist unverändert.
+
+## 0.3.74 – 2026-12-24 – Erklärungen und Tipps auf Deutsch (FR-193, ME-345)
+
+- **Neu (EXT-99):** Mit der Option `Language` = `German` antworten `explain`, `why` und `hint` (auch `hint 1` bis `hint 3`) auf Deutsch, zum Beispiel `Weiß hat einen Turm mehr (+6.81).` oder `Thema: ein Doppelangriff`. Standard bleibt Englisch.
+- In der Konsole schaltet `setoption name Language value German` um, dauerhaft geht es mit `Language = German` in der `sice.ini`.
+- Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
+
+## Ohne neue Version – 2026-12-24 – Im Browser gegen SiCE spielen (ME-385, ME-386)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) läuft SiCE direkt im Browser, ohne Installation und ohne Konto. Gegner, Stufe, Farbe und Bedenkzeit sind wählbar, dazu erklärt SiCE die Stellung und prüft den letzten eigenen Zug.
+- SiCE wird dafür mit Emscripten nach WebAssembly übersetzt (`web/`). Das passiert bei jedem Bau der Webseite. Eine Partie in Chromium, Firefox und WebKit prüft die Seite vor dem Veröffentlichen.
+- Der Code von SiCE ist unverändert, `bench` ergibt auch im Browser 4017203. Dort rechnet SiCE mit einem Thread und ohne Bitbases, die Elo-Stufen sind ein Richtwert.
+- THIRD_PARTY.md, README, README_de und help.md.
+
+## Ohne neue Version – 2026-12-24 – Release-Meldungen kommen auch in Discord an (ME-363)
+
+- **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.
+- Beiträge aus der Bluesky-App holt weiter ein geplanter Lauf ab, jetzt dreimal statt einmal pro Stunde vorgesehen. GitHub lässt solche Läufe oft aus, es kann also einige Stunden dauern.
+
+## 0.3.73 – 2026-12-24 – Keine simulierte Bedenkzeit bei fester Suchtiefe (ME-381)
+
+- **Behoben (EXT-11):** Mit `UCI_LimitStrength` und Uhr wartete SiCE auch dann mit dem Zug, wenn zusätzlich eine feste Tiefe vorgegeben war (`go wtime … depth …`, in XBoard `sd`). Jetzt kommt der Zug sofort nach der Suche, wie schon bei `nodes`. Das gilt auch für Buchzüge.
+- Ohne feste Tiefe oder Knotenzahl ändert sich nichts, `bench` bleibt 4017203. SPEC und help.md.
+
+## 0.3.72 – 2026-12-24 – Aufgegebene und remis vereinbarte Partien werden gespeichert (ME-377, ME-378, ME-379)
+
+- **Behoben (EXT-63):** `autosave` speicherte Partien nicht, die durch Aufgabe von SiCE oder ein vereinbartes Remis endeten. `savegame` schrieb danach das Ergebnis `*`. Beide schreiben jetzt das richtige Ergebnis. `autosave` speichert außerdem auch Partien, die nach einer schon gespeicherten Partie mit `endgame` beginnen.
+- **Behoben:** `sice --help` nannte `montecarlo` als direkten Aufruf, den es nicht gibt. Der Befehl wertet die aktuelle Stellung aus und bleibt in der Konsole und im UCI-Modus.
+- **Behoben (EXT-85):** `hint 1` nannte `give check`, wenn ein Schachgebot ein drohendes Matt abwehrt. Jetzt heißt es `stop a mate threat`, wie in der SPEC beschrieben.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC und help.md.
+
+## 0.3.71 – 2026-12-24 – Buch beachtet `searchmoves`, sehr große Zahlen werden begrenzt (ME-364, ME-365, ME-366)
+
+- **Behoben (UCI-05, BOK-02):** Mit Eröffnungsbuch spielte `go … searchmoves` den Buchzug, auch wenn er nicht in der Liste stand. Mit `searchmoves` wird das Buch jetzt nicht mehr befragt.
+- **Behoben (UCI-11):** Sehr große Zahlen bei `spin`-Optionen, zum Beispiel `Threads` mit 16 oder mehr Stellen, wurden als ungültig abgelehnt. Jetzt werden sie wie andere zu große oder zu kleine Werte auf die Grenze gesetzt, mit Warnung.
+- **Klargestellt (BOK-08):** Die begrenzte Buchtiefe gilt auch, wenn nur `NpsLimit` (1 bis 100000) gesetzt ist. Das Verhalten ist unverändert, die SPEC nannte es bisher nicht. Der Befehl `book` nennt in diesem Fall jetzt `book depth of the NpsLimit reached` als Grund.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC und help.md.
+
+## 0.3.70 – 2026-12-24 – Elo-Stufen neu abgestimmt (ME-330)
+
+- **Die `UCI_Elo`-Stufen treffen ihre Zahl jetzt deutlich genauer (STR-02):** Bisher kamen Tempo und Bewertungsrauschen aus der Formel von Rodent IV. Damit spielten schwache Stufen zu stark und starke zu schwach, zwischen 1200 und 1600 war kein Unterschied messbar. Jetzt stehen gemessene Werte in einer Tabelle.
+- **Ursache:** Die erste Suchtiefe läuft immer ungebremst. Bei 10 s + 0,1 s rechneten deshalb alle Stufen von 800 bis 1400 gleich tief. Unterhalb von 1500 trennt sie nun ein stärkeres Rauschen (`EvalBlur`), darüber steigt das Tempo anders als bisher.
+- **Gemessen** auf dem Mac mini (M4) mit 0.3.68 und der neuen Tabelle, 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit `UCI_Elo`, etwa ± 50 Elo, keine Zeitverluste:
+
+| Stufe | vorher (0.3.65) | jetzt | Abweichung |
+| --: | --: | --: | --: |
+| 1200 | 1428 | 1181 | −19 |
+| 1400 | – | 1416 | +16 |
+| 1600 | 1438 | 1539 | −61 |
+| 1800 | – | 1776 | −24 |
+| 2000 | 1745 | 2021 | +21 |
+| 2200 | – | 2193 | −7 |
+| 2400 | – | 2456 | +56 |
+| 2600 | – | 2653 | +53 |
+
+- **Grenzen:** Die Stufen unter 1200 und über 2600 sind nicht selbst gemessen. Mit längerer Bedenkzeit spielen die Stufen stärker als ihre Zahl.
+- Volle Stärke unverändert, `bench` bleibt 4017203. SPEC, help.md, README und README_de.
+
+## 0.3.69 – 2026-12-24 – Eröffnungsnamen, Auswertung nach Phasen und Bedenkzeit (ME-357, ME-355)
+
+- **Neu (EXT-97):** SiCE nennt ECO-Code und Namen der Eröffnung: in der Konsole, sobald sie sich ändert, und mit dem Befehl `opening`, in `savegame` und `autosave` als Tags `ECO` und `Opening`. `annotate` ergänzt fehlende Tags. Die 3865 Namen stammen von Lichess (CC0), sind englisch und im Programm enthalten. Zugumstellungen werden erkannt.
+- **Neu (EXT-98):** `annotate` zeigt mittleren Verlust und Fehler getrennt nach Eröffnung, Mittelspiel und Endspiel. Enthält die PGN Uhrzeiten (`%clk`), kommen die Bedenkzeit für gute und für markierte Züge und der längste Denkzug hinzu. Ab 10 Partien eines Spielers folgt sein mittlerer Verlust je Phase über alle Partien.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, README_de, help.md, THIRD_PARTY.md und Webseite.
+
+## Ohne neue Version – 2026-12-24 – Spielerprofile aus echten Partien: kein brauchbarer Gewinn (ME-318)
+
+- **Versuch:** Die Bewertungsgewichte wurden so angepasst, dass der gespielte Zug eines Spielers besser abschneidet als die Alternativen. Grundlage waren Partien von Tal, Petrosjan, Karpow und Kasparow aus der Sammlung von PGN Mentor (nicht im Repository). Ein Viertel der Partien diente nur zum Messen.
+- **Gleicher Zug wie der Spieler** auf den zurückgehaltenen Partien, Suchtiefe 5, Zahlen in Prozent:
+
+| Spieler | Stellungen | Standardwerte | Rodent-Profil des Spielers | gelerntes Profil des Spielers | gelernte Profile der drei anderen |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Tal | 17.470 | 38,0 | 35,0 | 38,3 | 38,2 bis 38,5 |
+| Petrosjan | 12.622 | 34,0 | 34,2 | 34,9 | 34,7 bis 34,8 |
+| Karpow | 17.000 | 36,2 | 36,0 | 36,8 | 36,5 bis 36,6 |
+| Kasparow | 16.237 | 37,0 | 35,5 | 37,6 | 37,3 bis 37,8 |
+
+- **Ergebnis:** Im Mittel treffen die gelernten Profile 0,6 ± 0,3 Punkte öfter als die Standardwerte, bei Tal ist der Gewinn nicht gesichert (+0,3 ± 0,5). Das Profil des Spielers selbst ist dabei nicht messbar besser als die Profile der drei anderen (+0,1 ± 0,2 Punkte). Gelernt wird also, wie Meister spielen, kaum der Stil eines einzelnen. Die Bewertung allein reicht dafür nicht aus.
+- **Gegenprobe:** Mit Zügen des Rodent-Profils `tal` statt echter Partien gewinnt dasselbe Verfahren 2,4 ± 0,9 Punkte. Einen so deutlichen Stil würde es also erkennen.
+- **Stil und Stärke:** Im `fingerprint` (400 Partien) liegt das gelernte Tal-Profil nah an den Standardwerten, zum Beispiel 3,0 statt 3,1 Opfer je 100 Halbzüge; das Rodent-Profil `tal` kommt auf 8,2, Tal selbst auf 3,0 je 100 eigene Züge. Gegen die Standardwerte mit 3.000 Knoten je Zug (je 2.000 Partien): gelerntes Profil −6 Elo (−20 bis +8), Rodent-Profil `tal` −250 Elo (−268 bis −232).
+- Es kommen keine neuen Profile hinzu, die Rodent-Profile bleiben unverändert. help.md nennt bei `playerstyle` jetzt Messwerte für menschliche Spieler.
+
 ## 0.3.68 – 2026-12-24 – Bewertung an Stockfish angepasst, neue Drohungsterme (ME-309)
 
 - **Anlass:** Von 119 Verlusten gegen Arasan (1000 Partien, 0.3.65) kippten 109 mit Damen oder Türmen auf dem Brett. In 57 nachgerechneten Partien sah SiCE den Nachteil im Mittel (Median) erst 5,5 Züge nach Stockfish 17.1. Eine einzelne Lücke war nicht zu finden, die Bewertung lag insgesamt daneben.

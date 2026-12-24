@@ -3,12 +3,13 @@ name: Website
 # Builds website/ and publishes it at https://silitho.github.io/SiCE/
 # The download buttons point to the latest release. A release does not start this workflow by
 # itself (GitHub ignores releases made by another workflow), so the release job starts it.
+# SiCE for the page "Play against SiCE" is built here as WebAssembly and tested in three browsers.
 on:
   push:
     branches: [main]
-    paths: ['website/**', help.md, CMakeLists.txt, .github/workflows/pages.yml]
+    paths: ['website/**', 'web/**', help.md, CMakeLists.txt, .github/workflows/pages.yml]
   pull_request:
-    paths: ['website/**', help.md, .github/workflows/pages.yml]
+    paths: ['website/**', 'web/**', help.md, CMakeLists.txt, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -24,14 +25,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Build SiCE for the browser
+        run: |
+          git init --quiet "$RUNNER_TEMP/emsdk" && cd "$RUNNER_TEMP/emsdk"
+          git fetch --quiet --depth 1 https://github.com/emscripten-core/emsdk 8a318c8b9a41a21936328f0fdff3498d46b7b518
+          git checkout --quiet FETCH_HEAD
+          ./emsdk install 7.0.5 > install.txt 2>&1 || { cat install.txt; exit 1; }
+          ./emsdk activate 7.0.5 > /dev/null
+          . ./emsdk_env.sh
+          "$GITHUB_WORKSPACE/web/build.sh" "$GITHUB_WORKSPACE/build-web"
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           pip install --quiet markdown==3.11.4
           read -r tag date < <(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name + " " + .published_at[:10]')
-          python3 website/build.py --release "$tag" --date "$date"
+          python3 website/build.py --release "$tag" --date "$date" --engine build-web
           python3 website/check_links.py
+      - name: Test the play page in three browsers
+        run: |
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium firefox webkit > pw.txt 2>&1 || { cat pw.txt; exit 1; }
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test.js
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:
           path: website/site

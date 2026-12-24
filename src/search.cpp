@@ -1481,6 +1481,8 @@ void SearchManager::start(const Position& pos, const SearchLimits& lim, const Se
     startTime.store(nowMs(), std::memory_order_relaxed);
     limits = lim;
     settings = set;
+    // A fixed depth or node count is not played like a human, even with a clock (SPEC EXT-11).
+    if (limits.depth > 0 || limits.nodes > 0) settings.simulateThinking = false;
     stopFlag.store(false);
     stopRequested_ = false;
     ponderMode.store(lim.ponder);
@@ -1699,7 +1701,7 @@ void SearchManager::run(Position pos, std::function<void(Move, Move)> onDone) {
             // Simulated thinking time (FR-98, SPEC EXT-11): with limited strength and a clock, a
             // search that ended early waits, also after an iteration cut short by the time limit.
             // "stop" ends the wait at once.
-            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite && limits.nodes == 0) {
+            if (settings.simulateThinking && timeLimits.fromClock && !limits.infinite) {
                 const TimePoint target = simulatedTime(pos, workers_[0]->rootMoves[0].move);
                 while (!stopRequested_ && elapsed() < target)
                     cv_.wait_for(lock, std::chrono::milliseconds(std::max<TimePoint>(1, target - elapsed())));

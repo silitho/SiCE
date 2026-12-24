@@ -28,6 +28,10 @@ ms, m, _ = go(B2, CLOCK, UCI_LimitStrength="false")
 check("without strength limit: at once", m == "h1g1" and ms <= 50, f"{ms:.0f} ms")
 for g in ("depth 1", "nodes 100"):
     ms, _, _ = go(B2, g); check(f"go {g}: no waiting", ms <= 50, f"{ms:.0f} ms")
+# a fixed depth or node count beats the clock (depth since 0.3.73); the clock alone still waits
+for g in ("depth 1", "nodes 50"):
+    ms, _, _ = go("startpos", f"{CLOCK} {g}"); check(f"clock and {g}: no waiting", ms <= 50, f"{ms:.0f} ms")
+ms, _, _ = go("startpos", CLOCK); check("the clock alone: at least 400 ms", ms >= 400, f"{ms:.0f} ms")
 ms, _, _ = go("startpos", "movetime 300"); check("go movetime 300: unchanged", 250 <= ms <= 350, f"{ms:.0f} ms")
 
 e = Engine(LIMIT); e.ready(); e.send("position " + B2); e.send("go " + LONG)
@@ -44,5 +48,16 @@ check("same position without the previous move: slower", n > ms and n >= 2700, f
 book = {"MainBookFile": sys.argv[1] + "/book_e4.bin", "OwnBook": "true"}
 ms, m, _ = go("startpos", CLOCK, **book); check("book move waits too: 100 to 350 ms", m == "e2e4" and 100 <= ms <= 350, f"{ms:.0f} ms")
 ms, m, _ = go("startpos", CLOCK, SimulateThinkingTime="false", **book); check("book move without simulation: at once", m == "e2e4" and ms <= 50, f"{ms:.0f} ms")
+ms, m, _ = go("startpos", CLOCK + " depth 1", **book); check("book move with clock and depth 1: at once", m == "e2e4" and ms <= 50, f"{ms:.0f} ms")
+
+# XBoard: sd sets the depth, the clock runs as well
+def xb(*lines):
+    x = Engine(std=False)
+    for l in ("xboard", "protover 2", "option UCI_LimitStrength=1", "option UCI_Elo=2400", "new", "level 0 0:30 0", "time 3000", "otim 3000", *lines): x.send(l)
+    x.send("ping 1"); x.wait("^pong 1", 5)
+    t0 = x.send("go"); t, l, _ = x.wait("^move ", 10); x.quit()
+    return (t - t0) * 1000 if l else 9999
+a, b = xb("sd 1"), xb()
+check("XBoard with sd 1: at once, without it SiCE waits", a <= 50 and b >= 400, f"{a:.0f} and {b:.0f} ms")
 P
 finish

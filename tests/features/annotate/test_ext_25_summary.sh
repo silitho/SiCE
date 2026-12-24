@@ -36,8 +36,10 @@ cat > "$TMP/g.pgn" <<'P'
 
 1. e5 *
 P
-# margin 1 marks every move with a loss, so the evaluations in the PGN give the average loss; margin 40 gives "?" as well
-for margin in 1 40; do
+# margin 1 marks every move with a loss, so the evaluations in the PGN give the average loss; margin 40 gives "?" as well.
+# margin 200: "?" is a loss of 200 to 599 cp. In "many mistakes" 4... h5 and 5. Nxe5 lose a piece (350 to 480 cp) and 6. Qxh5
+# loses more than 1000 cp, so both marks occur on every computer.
+for margin in 1 40 200; do
     sice annotate "$TMP/g.pgn" "$TMP/o$margin.pgn" time 200 margin $margin > "$TMP/o$margin.txt" 2>&1
     eq "margin $margin: exit code" "$?" "0"
 done
@@ -53,7 +55,7 @@ def cp(comment):
         return -1000 if "-" in comment else 1000
     return max(-1000, min(1000, round(float(comment.split("/")[0]) * 100)))
 
-for margin in (1, 40):
+for margin in (1, 40, 200):
     text = open(f"{sys.argv[1]}/o{margin}.pgn").read()
     log = open(f"{sys.argv[1]}/o{margin}.txt").read()
     games = [g for g in re.split(r"(?=^\[Event )", text, flags=re.M) if g.strip()]
@@ -101,7 +103,7 @@ for margin in (1, 40):
                 check(f"{what}, {side}: {want}", got == want, got)
             else:
                 check(f"{what}, {side}: {q} ?, {qq} ??", got.endswith(f" cp, {q} ?, {qq} ??"), got)
-    if margin == 40:
+    if margin == 200:
         check("both marks occur in the games", seen["?"] and seen["??"], seen)
 P
 finish

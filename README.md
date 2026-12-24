@@ -11,6 +11,8 @@ own search and evaluation.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
 
+**Play now:** [against SiCE in your browser](https://silitho.github.io/SiCE/play.html), with nothing to install
+
 **Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** programs for macOS, Linux and Windows are on the
@@ -33,7 +35,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 | 3. Move generation | `chess-library` + own move ordering | open source | Legal moves only; staged move picker: TT move, good captures (SEE, capture history), killer moves, counter move, quiet moves by history and continuation history, bad captures |
 | 4. Search | `search.cpp`, `mcts.cpp`, `matesolver.cpp` | own code | Principal Variation Search, shared lock-free transposition table, LMR, null move pruning with verification, futility pruning, razoring, extra extensions, singular extensions with multi-cut, ProbCut, internal iterative reduction, correction histories (pawn structure, pieces of each colour, minor pieces, last moves), upcoming-repetition detection (cuckoo tables), ttPv, thread voting in Lazy SMP, Syzygy DTZ at the root |
 | 5. Evaluation | `evaluate.cpp` | own code | Syzygy WDL, quiescence search, material, piece-square tables, mobility, king safety, pawn structure, passed pawns, rook endgames, threats, space, outposts, open files, piece patterns, endgame complexity and draw scaling with Rodent-compatible names; pawn, material and evaluation caches per thread |
-| Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels, SPRT matches between two builds |
+| Tools | `book.cpp`, `bookmaker.cpp`, `annotate.cpp`, `openings.cpp`, `bitbase.cpp`, `datagen.cpp`, `tuner.cpp`, `tools/spsa/spsa.py`, `tools/elo-calibration/`, `tools/sprt/` | Polyglot, `Fathom` | Opening book reader and builder, PGN annotation, opening names, Syzygy bridge, built-in bitbases (up to 4 pieces), offline Texel tuning (local search or Adagrad) with self-play data (`datagen`), SPSA tuning of the search constants, Elo calibration of the `UCI_Elo` levels, SPRT matches between two builds |
 
 ## Features
 
@@ -42,11 +44,13 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games, on request only from the moves of one player
 - Playing style of a player from PGN games (`playerstyle`): style numbers and the most similar personality profiles
-- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`), estimated performance of a player from 10 games on
+- PGN annotation (`annotate`): evaluation per move, mistakes with a better line, summary per side (average loss, `?` and `??`), the same per phase of the game, thinking times if the PGN has clock times, estimated performance of a player from 10 games on
+- Opening names with ECO code in console mode (`opening`), in saved games and in annotated games
 - Puzzle export (`puzzles`): training positions with a single good move from your own games, as EPD
 - Endgame training in console mode (`new endgame KBNK`): random won positions, SiCE defends
 - Position in words (`explain`): who is better and why, from king safety to the worst piece
 - Hints in stages (`hint 1`, `hint 2`, `hint 3`): first the theme, then the piece, then the move
+- Explanations and hints in English or German (`Language`)
 - Mate solver (`go mate <n>`): proof-number search that proves the mate against every defence, or that there is none in n moves
 - Multi-threaded search (Lazy SMP)
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
@@ -55,9 +59,9 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
-- Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games; `eval` shows the score per term (see `help.md`)
+- Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games and fitted to Stockfish scores; `eval` shows the score per term (see `help.md`)
 - Analysis switches as UCI options: `Tactical Mode`, `Tactical Threads`, `Use LMR`, `Null Move Pruning`, `Reduction`
-- Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`) with human-like thinking time, quick for easy moves and longer for difficult ones (`SimulateThinkingTime`), and optional human-like errors, more of them in time trouble (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
+- Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`, levels measured against Stockfish) with human-like thinking time, quick for easy moves and longer for difficult ones (`SimulateThinkingTime`), and optional human-like errors, more of them in time trouble (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive strength during the game (`Adaptive Strength`: weaker when clearly ahead, stronger when behind) and from game to game (`Adapt Between Games`: weaker after a win, stronger after a loss)
 - Variety at full strength (`Variety`: random choice among nearly equal moves)
 - Weakening by choosing among several lines (`Skill Level`)
@@ -244,7 +248,7 @@ Add the `sice` binary as a UCI engine in your chess GUI. Started without argumen
 SiCE waits silently for input: `uci` starts the UCI protocol, `xboard` the XBoard protocol
 (WinBoard, XBoard), any other command
 (e.g. `new`) starts the console mode for playing without a GUI, with moves in SAN or UCI,
-move hints (`hint`, or in stages `hint 1` to `hint 3`), the opponent's threat (`threat`), the book moves of the position (`book`), the position in words (`explain`), an endless analysis (`analyze`),
+move hints (`hint`, or in stages `hint 1` to `hint 3`), the opponent's threat (`threat`), the book moves of the position (`book`), the name of the opening (`opening`), the position in words (`explain`), an endless analysis (`analyze`),
 odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
 terms make the best move better than another one. Games can be saved to and loaded from PGN
 (`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
@@ -277,14 +281,14 @@ sice [options] [command [arguments]]
 | `speedtest [seconds]` | Nodes per second with 1 thread and with all threads (`Threads`), and the speedup; default 10 s per run. |
 | `perft <depth> [FEN]`, `divide <depth> [FEN]` | Move generator check. |
 | `eval [FEN]` | Static evaluation by term (default: start position). |
+| `explain [FEN]` | The position in words, from the static evaluation (default: start position). |
 | `epd <file> [ms]` | EPD test suite (`bm`/`am`), `ms` per position (default 1000), ends with `Solved: <n>/<total>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player name]` | Build a Polyglot book from PGN games, weighted by result; with `player` only from the moves of that player. |
-| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end, estimated performance (Elo) of players with at least 10 games. |
+| `annotate <pgn> <out> [time ms] [margin cp]` | Annotate PGN games: evaluation per move, mistakes marked `?`/`??` with a better line, summary per side at the end, also per phase and with thinking times, opening name, estimated performance (Elo) of players with at least 10 games. |
 | `puzzles <pgn> <out> [time ms] [margin cp]` | Training positions from PGN games as EPD with `bm`: turning points where one move is clearly better than all others. |
 | `datagen <out> <games> [depth n] [random n] [seed n] [threads n]` | Self-play training data for the tuner (EPD with result and search score). `threads` plays several games at the same time; endgames are scored by Syzygy or the built-in bitbases. |
 | `tune` | Tunable search constants in the OpenBench SPSA format. |
 | `checkprofile <file>` | Check a personality profile without loading it: unknown options (with the closest valid name), values out of range, duplicates, unreadable lines. |
-| `montecarlo [games n] [depth n] [seed n]` | Monte Carlo analysis: many fast self-play games from the current position, with win/draw/loss rates and the most frequent continuations. |
 | `fingerprint <profile> [games n] [depth n] [seed n]` | Style fingerprint: self-play numbers of a profile (game length, draws, exchanges, checks, pawn storms, sacrifices, castling) and aggressiveness values after the EAS tool (sacrifice wins, early sacrifices, short wins, bad draws, length of won games) next to the defaults. |
 | `playerstyle <pgn> <player> [positions n] [depth n]` | Playing style of a player from PGN games: style numbers next to those of the opponents, and the personality profiles that choose the same moves most often. |
 
@@ -292,6 +296,10 @@ Options are applied from left to right, then the command runs and SiCE exits. Wi
 command SiCE starts normally with these settings, so a GUI can pass them as engine arguments,
 e.g. `sice --hash 256 --threads 4 --profile aggressive.txt`. Exit codes: 0 success,
 1 command failed, 2 invalid arguments.
+
+`montecarlo [games n] [depth n] [seed n]` works only in the console and in UCI mode, not as a direct
+command: it plays many fast self-play games from the current position and shows the win/draw/loss
+rates and the most frequent continuations.
 
 ## Startup file (sice.ini)
 

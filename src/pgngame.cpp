@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "openings.h"
 #include "options.h"
 #include "output.h"
 #include "uci.h"
@@ -76,14 +77,13 @@ std::string pgnResult(const Position& pos) {
     return "*";
 }
 
-bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
+bool Engine::saveGame(const std::string& file, Color engineColor, bool force, const std::string& result) {
     // The start position is found by taking back every move of the game.
     Position start = pos_;
     const std::vector<Move> moves = pos_.history();
     for (auto it = moves.rbegin(); it != moves.rend(); ++it) start.unmakeMove(*it);
     const std::string startFen = start.fen();
     const bool c960 = options.getBool("UCI_Chess960");
-    const std::string result = pgnResult(pos_);
 
     const std::string sice = std::string("SiCE ") + SICE_VERSION;
     const std::string white = force ? "?" : (engineColor == Color::WHITE ? sice : "Player");
@@ -92,6 +92,8 @@ bool Engine::saveGame(const std::string& file, Color engineColor, bool force) {
     pgn += "[Event \"SiCE console game\"]\n[Site \"?\"]\n[Date \"" + today() + "\"]\n[Round \"-\"]\n";
     pgn += "[White \"" + escapeTag(white) + "\"]\n[Black \"" + escapeTag(black) + "\"]\n";
     pgn += "[Result \"" + result + "\"]\n";
+    if (const Opening* o = openingOfGame(pos_))
+        pgn += std::string("[ECO \"") + o->eco + "\"]\n[Opening \"" + escapeTag(o->name) + "\"]\n";
     // Only the file name: the folder is of no use to others who read the game (ME-216).
     const std::string profile = std::filesystem::path(activeProfile_).filename().string();
     if (!profile.empty()) pgn += "[SiCEProfile \"" + escapeTag(profile) + "\"]\n";

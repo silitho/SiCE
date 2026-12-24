@@ -10,7 +10,7 @@ echo 'setoption name Contempt value 50' > "$TMP/c.txt"
 eq "Contempt 50 in B9 (depth 4, before EXT-60)" "$(score "$(uci "$PF $TMP/c.txt" "position fen 8/8/8/4k3/8/8/8/4K2N w - - 0 1" "go depth 4")")" "cp -50"
 printf 'setoption name UCI_LimitStrength value true\nsetoption name UCI_Elo value 1500\n' > "$TMP/e.txt"
 n="$(info_val "$(uci "$PF $TMP/e.txt" "position startpos" "go movetime 3000")" nps)"
-ok "UCI_Elo 1500: nps $n < 200" test "${n:-9999}" -lt 200
+ok "UCI_Elo 1500: nps $n < 400" test "${n:-9999}" -lt 400
 a="$(info_val "$(uci "position startpos" "go depth 9")" nodes)"
 for o in "SearchSkill 3" "Selectivity 50"; do
     echo "setoption name ${o% *} value ${o#* }" > "$TMP/s.txt"

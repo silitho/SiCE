@@ -1,0 +1,23 @@
+<header class="band dark hero sub page">{{nav}}<h1>[[Gegen SiCE spielen||Play against SiCE]]</h1><p class="lead">[[Direkt hier im Browser. SiCE rechnet auf deinem Gerät, ohne Installation und ohne Konto.||Right here in your browser. SiCE runs on your device, with nothing to install and no account.]]</p></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{{symbols}}</svg>
+<section class="band"><div class="play"><div class="side1">
+<div id="squares" role="group" aria-label="[[Schachbrett||Chess board]]"></div>
+<div id="promo" hidden></div>
+<p id="status" role="status">[[SiCE wird geladen …||Loading SiCE …]]</p><p id="info"></p>
+<noscript><p>[[Zum Spielen braucht die Seite JavaScript.||This page needs JavaScript to play.]]</p></noscript>
+</div><div>
+<form id="setup">
+<label>[[Gegner||Opponent]]<select id="opponent"></select></label>
+<label>[[Spielstärke||Level]]<select id="level"><option value="">[[Volle Stärke||Full strength]]</option>{{levels}}</select></label>
+<label>[[Deine Farbe||Your colour]]<select id="colour"><option value="w">[[Weiß||White]]</option><option value="b">[[Schwarz||Black]]</option></select></label>
+<label>[[Bedenkzeit||Time per move]]<select id="time"><option value="300">[[0,3 Sekunden||0.3 seconds]]</option><option value="1000" selected>[[1 Sekunde||1 second]]</option><option value="3000">[[3 Sekunden||3 seconds]]</option><option value="10000">[[10 Sekunden||10 seconds]]</option></select></label>
+</form>
+<div class="acts"><button class="main" id="new" type="button" disabled>[[Neue Partie||New game]]</button><button id="undo" type="button" disabled>[[Zug zurück||Take back]]</button>
+<button id="hint" type="button" disabled>[[Tipp||Hint]]</button>
+<button id="explain" type="button" disabled>[[Stellung erklären||Explain position]]</button><button id="check" type="button" disabled>[[Meinen Zug prüfen||Check my move]]</button></div>
+<h2>[[Erklärung||Explanation]]</h2><div id="words" aria-live="polite"></div>
+<h2>[[Züge||Moves]]</h2><p id="moves"></p>
+<p class="tiny">[[Gegner, Stärke und Bedenkzeit gelten ab dem nächsten Zug, die Farbe ab der nächsten Partie. Die Stufen wurden mit dem installierten SiCE abgestimmt und sind hier ein Richtwert.||Opponent, level and time apply from the next move, the colour from the next game. The levels were tuned with the installed SiCE and are a guide here.]]</p>
+<p class="tiny">SiCE {{ver}}, <a href="https://github.com/silitho/SiCE/blob/main/LICENSE">GPL-3</a> · <a href="https://github.com/silitho/SiCE">[[Quellcode||Source code]]</a> · <a href="{{up}}engine/licenses.txt">[[Lizenzen der Bausteine||Third-party licences]]</a></p>
+</div></div></section>
+<section class="band soft"><div class="prose"><h2>[[Mehr aus SiCE herausholen||Get more out of SiCE]]</h2><p>[[Das installierte SiCE nutzt alle Kerne deines Rechners, kennt Endspieltabellen und hat Endspieltraining und die Auswertung eigener Partien.||The installed SiCE uses all cores of your computer, knows endgame tables and offers endgame training and a review of your own games.]]</p><p><a class="btn" href="{{u:download}}">[[Herunterladen||Download]]</a></p></div></section>

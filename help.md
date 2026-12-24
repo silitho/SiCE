@@ -4,6 +4,9 @@ SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess 
 (Arena, Cute Chess, BanksiaGUI, …). This file describes how to start SiCE, the UCI
 options, the extra commands and the command line tools.
 
+To try SiCE without installing it, [play in your browser](https://silitho.github.io/SiCE/play.html). The page also explains positions, checks your moves and gives hints in stages.
+There it uses one thread and no bitbases, and the Elo levels are only a guide.
+
 ## Starting SiCE
 
 ```
@@ -124,11 +127,12 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `hint` | Move suggestion for the side to move, e.g. `Hint: Nf3 (g1f3), score +0.35, depth 15` (from the book: `Hint: e4 (e2e4, book)`). Uses the current `level`; the move is not played. |
 | `hint 1`, `hint 2`, `hint 3` | The same hint in stages: the theme, the piece, the move, see [Hints in stages](#hints-in-stages). |
 | `book` | Book moves of the current position from both books with weight and share, see [Opening book](#opening-book). No search, no move is played. |
+| `opening` | ECO code and name of the opening of this game, e.g. `Opening: C65 Ruy Lopez: Berlin Defense`. SiCE also shows this line below the board whenever the opening changes. The position counts, so transpositions are recognised. No names in Chess960. |
 | `explain` | Describes the current position in short sentences: who is better and why, see [The `explain` command](#the-explain-command). |
 | `threat` | What the opponent would play if it were their turn, e.g. `Threat: Qxf7# (h5f7), score #1, line Qxf7#`. The score is from the opponent's view (`+` is good for them), the line has up to 8 half-moves. Uses the current `level` and full strength, even with `UCI_LimitStrength`; the game does not change. If you are in check, there is no search, because you must answer the check first. |
-| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` and, for odds games or games from a FEN, `SetUp` and `FEN`. A running game is saved with result `*`. |
+| `savegame <file>` | Appends the game to a PGN file, with the tags `Event`, `Site`, `Date`, `Round`, `White`, `Black`, `Result`, with a loaded profile `SiCEProfile` (its file name), with `UCI_LimitStrength` `SiCEElo` for odds games or games from a FEN `SetUp` and `FEN`, and `ECO` and `Opening` if the opening has a name. After a resignation or an agreed draw the PGN has that result; a running game is saved with result `*`. |
 | `loadgame <file> [n]` | Sets up game `n` (default 1) of a PGN file with all its moves, to continue playing or to step back with `undo`. SiCE is in `force` mode afterwards; `go` lets it play the side to move. |
-| `autosave <file>` / `autosave off` | Appends every finished game to the PGN file. `autosave` alone shows the setting. |
+| `autosave <file>` / `autosave off` | Appends every finished game to the PGN file, also after a resignation or an agreed draw. `autosave` alone shows the setting. |
 | `draw` | Offers a draw. SiCE accepts if its last score is not better than a draw for it (−`Contempt`), or if it has offered a draw itself just before. |
 | `analyze` | Endless search with one line per iteration, see [Analysis and annotation](#analysis-and-annotation). |
 | `annotate <pgn> <out> [time <ms>] [margin <cp>]` | Comments the games of a PGN file, see [Analysis and annotation](#analysis-and-annotation). |
@@ -218,8 +222,18 @@ PGN file and writes the games to `<out>`:
 - at the end of the game a summary for each side, e.g.
   `{White: avg loss 17 cp, 7 ?, 5 ?? | Black: avg loss 14 cp, 6 ?, 3 ??}`: the average loss
   per move against SiCE's choice in centipawns and the number of moves marked `?` and `??`;
-- the original headers, plus `[Annotator "SiCE <version>"]`. Original comments and variations
-  are not copied.
+- before it the same figures for each phase of the game, e.g.
+  `{Phase middlegame: White: avg loss 31 cp, 5 ?, 3 ?? | Black: avg loss 12 cp, 2 ?, 1 ??}`;
+- if the PGN has clock times (`%clk`, as in games from Lichess and Chess.com), the thinking times:
+  `{Time: White: good moves 8.2 s, marked moves 15.3 s, longest 62.0 s (17. Nf3) | Black: …}`
+  with the average for moves without and with a mark and the longest think;
+- the original headers, plus `[Annotator "SiCE <version>"]` and, where they are missing, `ECO` and
+  `Opening`. Original comments and variations are not copied.
+
+The endgame begins when both sides together have at most 6 queens, rooks, bishops and knights. The
+middlegame begins at 10, or earlier when a side has fewer than 4 of its own pieces left on its back
+rank. The increment for the thinking times comes from the tag `TimeControl`; the first move of each
+side has no time.
 
 `time` is the search time per move in milliseconds (default 1000). Numbers outside the allowed
 ranges (`time` 1–3600000, `margin` 1–10000), negative ones included, are set to the nearest
@@ -242,10 +256,12 @@ also estimates that player's performance from all these games together, e.g.
 - It is rough: about two out of three players are within the range in brackets (±270 for 10 to 19
   games, ±230 from 20 games on). `time` hardly matters from 50 ms on; much shorter times give
   figures that are too low. A single game says far too little, so there is no figure for it.
+- A line `info string annotate: phases Miller games 12 opening avg loss 21 cp, middlegame avg loss 58 cp, endgame avg loss 40 cp`
+  shows in which phase the player loses most.
 - Games from a set-up position, Chess960 games and games of fewer than 20 half-moves do not count,
   and there is no estimate while SiCE's playing strength is reduced.
 
-SiCE reports `info string annotate: game <n> plies <n> marked <n>` and the summary for every game and finally
+SiCE reports `info string annotate: game <n> plies <n> marked <n>` the opening and the summaries for every game and finally
 `info string annotate: wrote <out> games <n> marked <n> time <ms> ms`. An existing file is
 overwritten.
 
@@ -336,7 +352,7 @@ en passant square on the wrong rank) and illegal moves in
 
 ## UCI options
 
-Option names are case-insensitive. Spin values outside the range are clamped to the
+Option names are case-insensitive. Spin values outside the range, however large, are clamped to the
 nearest valid value (with an `info string warning`). `<empty>` means an empty string.
 
 | Option | Type | Default | Range | Effect |
@@ -407,6 +423,7 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `UCI_AnalyseMode` | check | false | – | Set by the GUI during analysis: no opening book (local or online) and no contempt (`Contempt`, `UCI_Opponent`, `UCI_RatingAdv` are ignored). |
 | `PrintPv` | check | true | – | Rodent option: false suppresses the `info depth … pv` and `currmove` lines (only `bestmove` is sent). |
 | `Taunting` | check | false | – | After each search a short comment on the game as `info string` (see *Playing strength and style*). |
+| `Language` | combo | `English` | English, German | Language of `explain`, `why` and `hint`, see [Explanations in German](#explanations-in-german). |
 | `CastleNotation` | combo | `move` | move, O-O, take | How castling is sent in standard chess: `e1g1` (move), `O-O`/`O-O-O`, or king takes rook (`e1h1`, take). Input accepts all three. Chess960 always uses king takes rook. |
 | `UCI_ShowWDL` | check | false | – | Adds `wdl <win> <draw> <loss>` (per mille) to the `info` lines (see *Search output*). |
 | `NormalizeEval` | check | false | – | Calibrated scores: the shown `score cp` is scaled so that +1.00 means a 50 % chance to win at this point of the game (see *Search output*). The search itself is unchanged. |
@@ -435,10 +452,9 @@ Changes to `Hash` and `Threads` during a search take effect with the next search
 Without a profile and with `UCI_LimitStrength` = false SiCE plays at full strength.
 
 - **`UCI_LimitStrength` + `UCI_Elo`:** the Elo sets `NpsLimit`, `EvalBlur` and the book depth
-  together, with the formulas of Rodent IV:
-  nodes = 128 · 1.0069555500567^((⌊Elo/1200⌋ − 1) + (Elo − 1200)),
-  NpsLimit = nodes / 7 + Elo / 60, EvalBlur = (1500 − Elo) / 3 below 1500 (else 0),
-  book depth = NpsLimit · 256 / 100000 plies (unlimited above 100000 nps).
+  together. The values come from the table *Calibration* below, which was fitted to games against
+  Stockfish with limited strength. Between two rows the speed grows geometrically and the noise
+  linearly. Book depth = NpsLimit · 256 / 100000 plies (unlimited above 100000 nps).
   Before the speed is computed, the Elo is scattered randomly by up to ±25 (reproducible with
   `RandomSeed`). While the limit is on, the `NpsLimit` and `EvalBlur` options are not used.
   Setting `UCI_Elo` or `UCI_LimitStrength` prints the effective values:
@@ -449,7 +465,7 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
   moves after at least 50–100 %. A difficult decision, where the best move keeps changing or several
   moves are almost equally good, takes up to 75 % of the planned time longer, but never in time
   trouble or beyond the hard limit. `stop` ends the wait at once.
-  No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`.
+  No effect with full strength, `movetime`, `depth`, `nodes` or `infinite`, also if a clock is given too.
 - **Human errors** (`HumanErrors`, default off; `MoveError`, `BlunderError`, `BlunderPercent`):
   weaker levels should miss positional ideas and blunder now and then instead of playing
   randomly. With `UCI_LimitStrength` and `HumanErrors`, below 2200 Elo (b = 2200 − Elo):
@@ -540,27 +556,37 @@ Calibration (without the random scatter):
 
 | Elo | NpsLimit | EvalBlur | Book depth (plies) |
 | --: | --: | --: | --: |
-| 800 | 14 | 233 | 0 |
-| 900 | 17 | 200 | 0 |
-| 1000 | 20 | 166 | 0 |
-| 1100 | 27 | 133 | 0 |
-| 1200 | 38 | 100 | 0 |
-| 1300 | 57 | 66 | 0 |
-| 1400 | 96 | 33 | 0 |
+| 800 | 14 | 940 | 0 |
+| 900 | 17 | 795 | 0 |
+| 1000 | 20 | 650 | 0 |
+| 1100 | 28 | 505 | 0 |
+| 1200 | 38 | 360 | 0 |
+| 1300 | 60 | 230 | 0 |
+| 1400 | 96 | 100 | 0 |
 | 1500 | 171 | 0 | 0 |
-| 1600 | 318 | 0 | 0 |
-| 1700 | 613 | 0 | 1 |
-| 1800 | 1 200 | 0 | 3 |
-| 1900 | 2 371 | 0 | 6 |
-| 2000 | 4 714 | 0 | 12 |
-| 2100 | 9 397 | 0 | 24 |
-| 2200 | 18 760 | 0 | 48 |
-| 2300 | 37 487 | 0 | 95 |
-| 2400 | 75 459 | 0 | 193 |
-| 2500 | 150 879 | 0 | unlimited |
-| 2600 | 301 719 | 0 | unlimited |
-| 2700 | 603 398 | 0 | unlimited |
-| 2800 | 1 206 753 | 0 | unlimited |
+| 1600 | 2 800 | 0 | 7 |
+| 1700 | 4 233 | 0 | 10 |
+| 1800 | 6 400 | 0 | 16 |
+| 1900 | 8 466 | 0 | 21 |
+| 2000 | 11 200 | 0 | 28 |
+| 2100 | 14 778 | 0 | 37 |
+| 2200 | 19 500 | 0 | 49 |
+| 2300 | 28 102 | 0 | 71 |
+| 2400 | 40 500 | 0 | 103 |
+| 2500 | 59 017 | 0 | 151 |
+| 2600 | 86 000 | 0 | 220 |
+| 2700 | 136 294 | 0 | unlimited |
+| 2800 | 216 000 | 0 | unlimited |
+
+Measured with version 0.3.68 and this table at 10 s + 0.1 s, 200 games per level against Stockfish 19
+with `UCI_Elo` (level 1200 against its lowest level, 1320); the 95 % error is about ±50 Elo:
+
+| Level | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 |
+| -- | --: | --: | --: | --: | --: | --: | --: | --: |
+| Measured | 1181 | 1416 | 1539 | 1776 | 2021 | 2193 | 2456 | 2653 |
+
+The levels below 1200 and above 2600 were not measured themselves. With more time per move the levels
+play stronger than their number, because the speed is limited, not the number of nodes per move.
 
 ### Calibrating the Elo levels
 
@@ -593,13 +619,13 @@ table of the `UCI_Elo` setting for a wanted strength. SiCE itself is not changed
 
 SiCE reads Polyglot books (`.bin`). With `OwnBook` = true it asks `GuideBookFile` first and
 then `MainBookFile` (alias `BookFile`) before every search; on a hit it answers `bestmove`
-at once, without a search. Not used for `go infinite`, `go ponder` and in Chess960 mode.
+at once, without a search. Not used for `go infinite`, `go ponder`, `go mate`, `go searchmoves` and in Chess960 mode.
 
 - **Choice:** random, weighted by the book weights. `BookFilter` drops moves whose weight is
   below that percentage of the total weight; `BookBestMove` = true always plays the heaviest
   move. The same `RandomSeed` gives the same choice.
-- **Book depth:** with a limited strength (or an `NpsLimit`) the book is only used up to the
-  book depth from the calibration table above. `BookDepth` (plies, 0 = no limit) limits it in
+- **Book depth:** with a limited strength (or an `NpsLimit` from 1 to 100000) the book is only used up to
+  the book depth, NpsLimit · 256 / 100000 plies (see the calibration table above). `BookDepth` (plies, 0 = no limit) limits it in
   any case; the smaller limit wins.
 - **Book learning:** with `BookLearning` = true SiCE remembers the book moves it played in a
   game. The average score of its first 6 searches after the book (at least 2, if the game ends
@@ -929,7 +955,9 @@ sice playerstyle games.pgn "Carlsen, Magnus"
   In a test with eight profiles that each played 24 games (800 positions), the right profile
   came first three times out of eight and was among the first two five times; Marshall ended up
   in the middle of the list. So read the result as a hint, and use as many games as you can.
-  How well it works for human players has not been measured.
+  For human players the list mostly shows which profiles play well: in 17,470 positions from games
+  of Tal, the profile `tal` chose Tal's move in 35.0 %, the default values in 38.0 %. Of the
+  profiles `tal`, `petrosian`, `karpov` and `kasparov`, `karpov` came first for all four players.
 - Games without a result, Chess960 games and games with another variant are skipped. The profile
   that was active before is restored afterwards; the hash table is cleared.
 
@@ -1031,6 +1059,28 @@ White's pieces are more mobile: 26 safe squares against 22 (+0.17).
   square and mobility. It is only named if that value is clearly negative.
 - In drawish endgames a line says how much of the advantage counts, as `Draw scale` in `eval`.
 - If the game is over, only the result is shown. To compare two moves, use `why <move>`.
+
+### Explanations in German
+
+With the option `Language` set to `German`, `explain`, `why` and `hint` (also `hint 1` to `hint 3`)
+answer in German:
+
+```
+setoption name Language value German
+fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1
+hint 1
+Thema: Matt in 1
+hint 2
+Figur: Turm auf a1
+hint 3
+Tipp: Ra8# (a1a8), Wert #1
+```
+
+- To keep the setting, write `Language = German` into `sice.ini`. For a single call use
+  `sice --option Language=German explain "<FEN>"`.
+- The statements, numbers and moves are the same in both languages. Moves keep the English piece
+  letters (`Nf3`), because SiCE also reads them that way.
+- All other output stays English, for example `eval`, `threat`, `train` and `annotate`.
 
 ## Benchmark
 
