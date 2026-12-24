@@ -340,6 +340,7 @@ void Worker::startSearch(const Position& root, const std::vector<Move>& moves) {
     fortressHint_ = VALUE_NONE;
     progressSide_ = -1;
     progressGivenUp_ = false;
+    tactical_ = mgr_.tacticalThread(id_);
     pos_ = root;
     rootColor_ = root.sideToMove();
     rootMoves.clear();
@@ -585,6 +586,31 @@ constexpr int FORTRESS_MIN_DEPTH = 20;
 constexpr int FORTRESS_MIN_SCORE = 100;  // cp: smaller advantages are not called won
 constexpr int FORTRESS_SPREAD = 10;      // cp between the lowest and the highest score
 constexpr int FORTRESS_WITHDRAW = 20;    // cp: a later change of this size takes the hint back
+// ME-315: the correction histories (FR-156) make the score of some fortresses creep on. A slow
+// score also counts if the main lines get nowhere: the stronger side has pawns but hardly moves
+// them or captures. Without pawns of its own, lines without progress say nothing.
+constexpr int FORTRESS_LINE_ITERATIONS = 10;
+constexpr int FORTRESS_LINE_SPREAD = 5;     // percent of the score
+constexpr int FORTRESS_LINE_PROGRESS = 1;   // captures and pawn moves of the stronger side per line
+constexpr int FORTRESS_LINE_WITHDRAW = 10;  // percent of the score, if that is more than FORTRESS_WITHDRAW
+
+// Number of iterations at the end of the list with scores in a narrow band, 0 if there are too few.
+static int fortressIterations(const std::vector<std::pair<int, int>>& scores) {
+    auto agree = [&](int n, bool lines) {
+        if (static_cast<int>(scores.size()) < n) return false;
+        const auto first = scores.end() - n;
+        const auto [low, high] = std::minmax_element(first, scores.end());
+        const int lo = low->first, hi = high->first;
+        const int least = std::min(std::abs(lo), std::abs(hi));
+        if (least < FORTRESS_MIN_SCORE || (lo < 0) != (hi < 0)) return false;
+        if (std::max(std::abs(lo), std::abs(hi)) >= VALUE_TB_WIN_IN_MAX_PLY) return false;
+        if (!lines) return hi - lo <= FORTRESS_SPREAD;
+        return hi - lo <= std::max(FORTRESS_SPREAD, least * FORTRESS_LINE_SPREAD / 100) &&
+               std::all_of(first, scores.end(), [](const auto& s) { return s.second <= FORTRESS_LINE_PROGRESS; });
+    };
+    if (agree(FORTRESS_ITERATIONS, false)) return FORTRESS_ITERATIONS;
+    return agree(FORTRESS_LINE_ITERATIONS, true) ? FORTRESS_LINE_ITERATIONS : 0;
+}
 
 bool Worker::fortressWanted() const {
     const SearchSettings& s = mgr_.settings;
@@ -601,21 +627,29 @@ void Worker::checkFortress(int depth) {
     const std::string prefix = mgr_.xboard() ? "" : "info string ";
 
     if (fortressHint_ != VALUE_NONE) {
-        if (std::abs(v - fortressHint_) <= FORTRESS_WITHDRAW) return;
+        const int limit = std::max(FORTRESS_WITHDRAW, std::abs(fortressHint_) * FORTRESS_LINE_WITHDRAW / 100);
+        if (std::abs(v - fortressHint_) <= limit) return;
         out::line(prefix + "possible fortress withdrawn: score changed at depth " + std::to_string(depth));
         fortressHint_ = VALUE_NONE;
         fortressScores_.clear();
     }
-    fortressScores_.push_back(v);
+    // Captures and pawn moves of the stronger side in the main line
+    int progress = 0;
+    Position p = pos_;
+    const Color stronger = v > 0 ? p.sideToMove() : ~p.sideToMove();
+    for (const Move m : rootMoves[0].pv) {
+        progress += p.sideToMove() == stronger && (p.isCapture(m) || p.pieceOn(m.from()).type() == PieceType::PAWN);
+        p.makeMove(m);
+    }
+    if (!pos_.board().pieces(PieceType::PAWN, stronger)) progress = FORTRESS_LINE_PROGRESS + 1;
+    fortressScores_.emplace_back(v, progress);
     if (fortressScores_.size() > FORTRESS_ITERATIONS) fortressScores_.erase(fortressScores_.begin());
-    if (depth < FORTRESS_MIN_DEPTH || fortressScores_.size() < FORTRESS_ITERATIONS) return;
-    const auto [lo, hi] = std::minmax_element(fortressScores_.begin(), fortressScores_.end());
-    if (*hi - *lo > FORTRESS_SPREAD) return;
-    if (std::min(std::abs(*lo), std::abs(*hi)) < FORTRESS_MIN_SCORE) return;
-    if (std::max(std::abs(*lo), std::abs(*hi)) >= VALUE_TB_WIN_IN_MAX_PLY) return;
+    if (depth < FORTRESS_MIN_DEPTH) return;
+    const int iterations = fortressIterations(fortressScores_);
+    if (!iterations) return;
     fortressHint_ = v;
     out::line(prefix + "possible fortress: score almost unchanged from depth " +
-              std::to_string(depth - FORTRESS_ITERATIONS + 1) + " to " + std::to_string(depth) +
+              std::to_string(depth - iterations + 1) + " to " + std::to_string(depth) +
               ", the advantage may not be winnable");
 }
 
@@ -892,7 +926,7 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
     // > 1 null move, > 2 LMR, > 3 razoring, > 4 futility and SEE pruning, > 5 late move pruning,
     // > 6 aspiration windows, > 7 reverse futility pruning (9 and 10 are equal in SiCE).
     const int skill = mgr_.settings.searchSkill;
-    const bool tacticalMode = mgr_.settings.tactical;  // Tactical Mode (FR-95): less pruning
+    const bool tacticalMode = tactical_;  // Tactical Mode (FR-95), Tactical Threads (FR-178): less pruning
     if (!PV && skill > 0 && ttHit && tte.depth >= depth && pos_.halfmoveClock() < 90 &&
         ((tte.bound == BOUND_LOWER && ttScore >= beta) || (tte.bound == BOUND_UPPER && ttScore <= alpha) ||
          tte.bound == BOUND_EXACT)) {

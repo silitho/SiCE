@@ -93,4 +93,17 @@ rm -f "$F"; none "force" "$(c force "$M" force a1a8)"
 section "EXT-90  the adapted strength is used"
 echo "1500 1350 4" > "$F"; c "level depth 1" new e2e4 "savegame $TMP/g.pgn" > /dev/null
 has "SiCEElo in the PGN is the adapted Elo" "$(cat "$TMP/g.pgn")" '^\[SiCEElo "1350"\]$'
+
+section "EXT-90  together with Adaptive Strength"
+echo "1500 1350 4" > "$F"
+out="$(run 1500 "setoption name Adaptive Strength value true
+$(g "$W" 6)
+ucinewgame
+$(g "$W" 2)")"
+adaptive() { printf '%s\n' "$out" | sed -nE 's/^info string adaptive strength: score -?[0-9]+ (elo [0-9]+ \(offset [+-]?[0-9]+\))$/\1/p'; }
+eq "the offset counts from the adapted Elo" "$(adaptive | sed -n 1,2p)" "elo 1300 (offset -50)
+elo 1250 (offset -100)"
+eq "the next game starts at its adapted Elo with offset 0" "$(adaptive | tail -1)" "elo 1250 (offset -50)"
+eq "the step between games ignores the offset" "$(msg "$out" | head -1)" "SiCE won, next game elo 1300 (UCI_Elo 1500, games 5)"
+rm -f "$F"
 finish

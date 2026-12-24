@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 292" width="800" height="292" role="img">
+<title>Anforderungen der SPEC</title>
+<style>.surface{fill:#fff;stroke:#e2e2e2}.grid{stroke:#e8e8e8}.axis{stroke:#b4b4b4}.target{stroke:#666;stroke-width:1.5;stroke-dasharray:6 4}
+.good{fill:#0aac23}.warning{fill:#fbb315}.serious{fill:#f18a59}.critical{fill:#dc3c3d}.blue{fill:#257de0}.muted{fill:#a0a0a0}
+.line-blue{stroke:#257de0;stroke-width:2}.line-muted{stroke:#a0a0a0;stroke-width:2}.ring{stroke:#fff;stroke-width:2}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#191919}
+.soft{fill:#666}.small{font-size:12px}.title{font-size:16px;font-weight:600}.hero{font-size:44px;font-weight:600}
+@media (prefers-color-scheme:dark){.surface{fill:#191919;stroke:#383838}.grid{stroke:#2e2e2e}.axis{stroke:#666}.target{stroke:#9c9c9c}
+.blue{fill:#338ced}.line-blue{stroke:#338ced}.muted{fill:#7d7d7d}.line-muted{stroke:#7d7d7d}.ring{stroke:#191919}text{fill:#efefef}.soft{fill:#9c9c9c}}</style>
+<rect x="0.5" y="0.5" width="799" height="291" rx="8" class="surface"/>
+<text x="24.0" y="34.0" class="title" text-anchor="start">Anforderungen der SPEC</text>
+<text x="24.0" y="54.0" class="soft" text-anchor="start">SiCE 0.3.68, belegt heißt: Ein Test prüft das Akzeptanzkriterium und ist bestanden</text>
+<text x="24.0" y="108.0" class="hero" text-anchor="start">235</text>
+<text x="118.0" y="108.0" class="" text-anchor="start">von 241 voll belegt</text>
+<rect x="24.0" y="126.0" width="731.3" height="28.0" rx="4" class="good"/>
+<rect x="757.3" y="126.0" width="4.2" height="28.0" rx="2.1203319502075146" class="warning"/>
+<rect x="763.5" y="126.0" width="7.4" height="28.0" rx="3.6804979253111583" class="serious"/>
+<rect x="772.9" y="126.0" width="3.1" height="28.0" rx="1.5601659751037573" class="muted"/>
+<rect x="24.0" y="172.0" width="11.0" height="11.0" rx="2" class="good"/>
+<text x="41.0" y="182.0" class="" text-anchor="start">voll belegt</text>
+<text x="220.0" y="182.0" class="" text-anchor="end">235</text>
+<rect x="24.0" y="194.0" width="11.0" height="11.0" rx="2" class="warning"/>
+<text x="41.0" y="204.0" class="" text-anchor="start">teilweise belegt</text>
+<text x="220.0" y="204.0" class="" text-anchor="end">2</text>
+<text x="236.0" y="204.0" class="soft" text-anchor="start">EXT-05, VER-02</text>
+<rect x="24.0" y="216.0" width="11.0" height="11.0" rx="2" class="serious"/>
+<text x="41.0" y="226.0" class="" text-anchor="start">Ziel nicht bestätigt</text>
+<text x="220.0" y="226.0" class="" text-anchor="end">3</text>
+<text x="236.0" y="226.0" class="soft" text-anchor="start">STR-07, NFR-07, NFR-09</text>
+<rect x="24.0" y="238.0" width="11.0" height="11.0" rx="2" class="critical"/>
+<text x="41.0" y="248.0" class="" text-anchor="start">Test schlägt fehl</text>
+<text x="220.0" y="248.0" class="" text-anchor="end">0</text>
+<text x="236.0" y="248.0" class="soft" text-anchor="start"></text>
+<rect x="24.0" y="260.0" width="11.0" height="11.0" rx="2" class="muted"/>
+<text x="41.0" y="270.0" class="" text-anchor="start">nicht prüfbar</text>
+<text x="220.0" y="270.0" class="" text-anchor="end">1</text>
+<text x="236.0" y="270.0" class="soft" text-anchor="start">EVL-05</text>
+</svg>

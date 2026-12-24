@@ -1,0 +1,64 @@
+name: Bluesky
+
+# Announces a release at https://bsky.app/profile/silitho-chess.bsky.social or posts a text there.
+# The release job of ci.yml starts it, because GitHub ignores releases made by another workflow.
+# By hand: Actions, Bluesky, Run workflow. A dry run shows the text and checks the login.
+#
+# Needs the repository secret BLUESKY_APP_PASSWORD, an app password from the Bluesky settings
+# (Privacy and security, App passwords), never the password of the account.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release, for example v0.3.65 (empty: the latest)'
+        required: false
+        type: string
+      text:
+        description: 'Post this text instead of a release (\n starts a new line)'
+        required: false
+        type: string
+      link:
+        description: 'Page for the card below the text'
+        required: false
+        default: 'https://silitho.github.io/SiCE/'
+        type: string
+      dry_run:
+        description: 'Dry run, publish nothing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:  # one after the other, so that no release is announced twice
+  group: bluesky
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post on Bluesky
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the release
+        if: inputs.text == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$TAG" ]; then release="tags/$TAG"; else release=latest; fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release" > "$RUNNER_TEMP/release.json"
+      - name: Post
+        env:
+          BLUESKY_HANDLE: silitho-chess.bsky.social
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          TEXT: ${{ inputs.text }}
+          LINK: ${{ inputs.link }}
+        run: |
+          if [ -n "$TEXT" ]; then set -- --text "$TEXT" "$LINK"; else set -- "$RUNNER_TEMP/release.json"; fi
+          python3 tools/release/bluesky.py "$@" $DRY_RUN

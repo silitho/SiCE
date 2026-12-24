@@ -419,7 +419,8 @@ nearest valid value (with an `info string warning`). `<empty>` means an empty st
 | `RandomSeed` | spin | 0 | 0–2147483647 | 0 = new random seed per game; otherwise fixed seed for all random decisions (reproducible tests). |
 | `Debug Log File` | string | `<empty>` | path | Logs all input (`>>`) and output (`<<`) with time stamps. |
 | `Minimal Reporting` | spin | 0 | 0–100 | No `info` lines for search depths below this value (0 = all lines); see *Search output*. |
-| `Tactical Mode` | check | false | – | Analysis mode that finds combinations faster: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
+| `Tactical Mode` | check | false | – | Analysis mode with less pruning, for combinations that the normal search misses: no razoring, reverse futility, futility or late move pruning, milder late move reductions, longer extensions. Plays weaker in games. |
+| `Tactical Threads` | spin | 0 | 0–255 | Only this many of the threads search as in `Tactical Mode`, the others search normally. Needs `Threads` above 1: the main thread always searches normally, so at most `Threads` − 1 have an effect. No effect with `Tactical Mode`, which already covers all threads. In tests the normal search solved more puzzles, see [EPD test suites](#epd-test-suites). |
 | `Use LMR` | check | true | – | Late move reductions on/off. |
 | `Null Move Pruning` | check | true | – | Null move pruning on/off (off helps in zugzwang-heavy endgame analysis). |
 | `Reduction` | spin | 100 | 0–200 | Strength of the late move reductions in percent (0 = none, 200 = double). |
@@ -938,17 +939,17 @@ the player's openings (`makebook … player …`).
 ## Evaluation parameters (Rodent IV names)
 
 Besides the options above, `uci` lists the evaluation parameters of Rodent IV under their
-original names. The defaults are Rodent's values after Texel tuning on SiCE self-play games (version 0.3.23). They can be set with `setoption` and by personality profiles. Names are case-insensitive.
+original names. The defaults are Rodent's values after Texel tuning on SiCE self-play games (version 0.3.23) and a fit to Stockfish scores (version 0.3.68). They can be set with `setoption` and by personality profiles. Names are case-insensitive.
 
 | Group | Options |
 | :-- | :-- |
-| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 65/110, 396/362, 421/377, 456/670, 1165/980) |
+| Piece values | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (defaults 71/120, 501/383, 503/410, 456/705, 1058/1130) |
 | Material adjustments | `BishopPairMg`, `BishopPairEg`, `KnightPair`, `RookPair`, `MinorVsQueen`, `ExchangeImbalance`, `KnightLikesClosed`, `RookLikesOpen`, `Material` (weight in %) |
 | Keeping pieces (own side only) | `KeepPawn`, `KeepKnight`, `KeepBishop`, `KeepRook`, `KeepQueen` |
 | Piece-square tables | `PrimaryPstStyle`, `SecondaryPstStyle` (0–4), `PrimaryPstWeight`, `SecondaryPstWeight` |
 | King safety and mobility | `OwnAttack`, `OppAttack`, `OwnMobility`, `OppMobility`, `FlatMobility`, `KingTropism`, `PawnShield`, `PawnStorm`, `PawnChains` |
 | Pawns | `DoubledPawnMg`, `DoubledPawnEg`, `IsolatedPawnMg`, `IsolatedPawnEg`, `IsolatedOnOpenMg`, `BackwardPawnMg`, `BackwardPawnEg`, `BackwardOnOpenMg`, `PawnMass`, `PassedPawns` |
-| Threats and space | `PiecePressure` (hanging and attacked pieces), `Space` (central squares, default 0) |
+| Threats and space | `PiecePressure` (hanging and attacked pieces, only the part taken from Rodent), `Space` (central squares, default 0) |
 | Pieces and patterns | `Lines` (rooks on open files and the 7th rank), `Outposts`, `FianchBase`, `FianchKing`, `ReturningB`, `blockedcpawn` |
 | Stored, no effect | `PawnStructure` (unused in Rodent IV as well) |
 
@@ -1106,6 +1107,13 @@ Solved: 266/300 (88.7 %)
 Nodes: 57621444
 Time: 27883
 ```
+
+`epd` also shows whether `Tactical Mode` or `Tactical Threads` help on your positions, for example
+`sice --threads 4 --option "Tactical Threads=1" epd <file> 1000`. In our test they did not: with
+4 threads and 0.25 seconds per position on 605 hard Lichess puzzles, the normal search solved
+76 %, one tactical thread 73 %, three 69 % and `Tactical Mode` 68 %; with 1 second on an Apple M4
+94, 94, 92 and 90 %. Some puzzles were solved only
+with less pruning, so they can still be worth a try when an analysis seems to miss something.
 
 ## Tuner
 
@@ -1373,8 +1381,10 @@ or the console command `analyze`) when an advantage of at least one pawn does no
     info string possible fortress: score almost unchanged from depth 9 to 20, the advantage may not be winnable
 
 In a won position the score normally rises with the depth; in a fortress it stands still. SiCE
-reports it from depth 20 on, when the last 12 depths differ by at most 10 centipawns. If the
-score moves by more than 20 centipawns later, SiCE takes the hint back
+reports it from depth 20 on, when the last 12 depths differ by at most 10 centipawns. It also
+reports it when the last 10 depths differ by at most 5 % of the score and the stronger side has
+pawns, but captures or moves a pawn at most once in each of these main lines. If the score moves by
+more than 20 centipawns and more than 10 % later, SiCE takes the hint back
 (`possible fortress withdrawn: score changed at depth …`). It is only a hint: a win that needs a
 very long plan can look like a fortress, and a fortress with a moving score is missed. If the
 position is already in the hash table from an earlier analysis, only depths beyond that one

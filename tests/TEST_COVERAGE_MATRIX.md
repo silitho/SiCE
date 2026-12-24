@@ -1,9 +1,9 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 23.12.2026, SiCE 0.3.64
+## Stand: 24.12.2026, SiCE 0.3.68
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
-Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
+Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 und 0.3.65 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux, mit 0.3.66 die Funktionstests in der CI, mit 0.3.68 die Funktionstests und die Compile-Schalter unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
 
 **Legende**
 
@@ -19,9 +19,11 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 
 ## Übersicht
 
+![Anteil der voll belegten Anforderungen je Bereich](charts/categories.svg)
+
 | Kategorie | SPEC | Gesamt | ✅ | ⚠️ | ❌ | ⏭️ | ⏳ | ⬜ | — | voll belegt |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Build | §2 | 5 | 3 | 2 |  |  |  |  |  | 60 % |
+| Build | §2 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Programmstart | §3 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | UCI-Protokoll | §4 | 16 | 16 |  |  |  |  |  |  | 100 % |
 | Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
@@ -29,7 +31,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
 | Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
-| Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
+| Stärke | §11 | 7 | 6 |  |  | 1 |  |  |  | 85 % |
 | Buch | §12 | 8 | 8 |  |  |  |  |  |  | 100 % |
 | Syzygy | §13 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Chess960 | §14 | 3 | 3 |  |  |  |  |  |  | 100 % |
@@ -37,9 +39,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 92 | 89 | 3 |  |  |  |  |  | 96 % |
+| EXT | §21 | 95 | 94 | 1 |  |  |  |  |  | 98 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **238** | **229** | **6** | **0** | **2** | **0** | **0** | **1** | **96 %** |
+| **Gesamt** | | **241** | **235** | **2** | **0** | **3** | **0** | **0** | **1** | **97 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -51,8 +53,8 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| BLD-01 | Build auf macOS, Linux, Windows | ⚠️ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh) | macOS mit Clang, Linux mit GCC und Clang; `sice.exe` mit MinGW-w64 unter Linux gebaut und unter Wine gestartet; MSVC und ein echtes Windows nicht geprüft |
-| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ⚠️ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh) | alle Werte auf passenden Rechnern; der Abbruch mit MSVC und `apple-silicon` nur nachgestellt |
+| BLD-01 | Build auf macOS, Linux, Windows | ✅ | [core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | macOS mit Clang, Linux mit GCC und Clang; Windows mit MSVC und MinGW-w64 in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
+| BLD-02 | Werte von `SICE_ARCH`, Fehler bei unbekanntem Wert | ✅ | [core/build/test_bld_02_arch.sh](core/build/test_bld_02_arch.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | alle Werte auf passenden Rechnern; den Abbruch mit MSVC und `apple-silicon` prüft die CI unter Windows, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | BLD-03 | Eigenes Build-Ziel `tuner` | ✅ | [core/build/test_bld_03_tuner_target.sh](core/build/test_bld_03_tuner_target.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh) |  |
 | BLD-04 | chess-library und Fathom auf Commit gepinnt | ✅ | [core/build/test_bld_04_pinned_commits.sh](core/build/test_bld_04_pinned_commits.sh) |  |
 | BLD-05 | Gleiche `bench`-Knotenzahl auf allen Builds | ✅ | [core/build/full/test_bld_05_compilers.sh](core/build/full/test_bld_05_compilers.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `native`, `generic`, `x86-64-avx2` mit GCC und Clang, `apple-silicon` auf dem Mac, Windows-Programm unter Wine |
@@ -165,7 +167,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish mit 0.3.50: 1200 → 1389 ± 47, 1600 → 1487 ± 49, 2000 → 1818 ± 54, alle innerhalb ± 200, 1200 und 2000 nur knapp; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| STR-07 | Elo-Treffsicherheit | ⏭️ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | Ziel ± 200 nicht bestätigt: je 200 Partien gegen Stockfish mit 0.3.65 ergeben 1200 → 1428 ± 49, 1600 → 1438 ± 53, 2000 → 1745 ± 60; mit 0.3.50 lagen alle drei knapp innerhalb (ME-330); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 
@@ -259,10 +261,10 @@ Pfade sind relativ zu `tests/`.
 | NFR-04 | Taktik mindestens 80 % | ✅ | [performance/test_nfr04_wac.sh](performance/test_nfr04_wac.sh) | 286 von 300 gelöst (95 %) mit 1 s je Stellung |
 | NFR-05 | Meilenstein 2000 Elo | ✅ | [performance/test_nfr05_elo_2000.sh](performance/test_nfr05_elo_2000.sh) | Meilenstein 1: 1000 Partien gegen Arasan mit `UCI_Elo` 2000 (0.3.50), alle gewonnen; Stockfish über den Lauf zu TIM-09 (1000 Partien gegen `UCI_Elo` 2900, 0.3.31: untere Grenze 2972); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 | NFR-06 | Speicher höchstens Hash + 64 MB | ✅ | [performance/test_nfr06_memory.sh](performance/test_nfr06_memory.sh) | gemessen Hash + 6 MB auf dem Mac |
-| NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | Ziel noch nicht erreicht: 2,26 Mio. |
+| NFR-07 | P2: 3 Mio. Knoten je Sekunde | ⏭️ | [performance/test_absolute_speed.sh](performance/test_absolute_speed.sh) | auf dem Referenzrechner (iMac, M1) noch nicht erreicht: 2,29 Mio.; der Mac mini (M4) schafft 3,33 Mio. |
 | NFR-08 | P2: 4 Threads mindestens 50 % schneller | ✅ | [performance/test_nfr08_smp_scaling.sh](performance/test_nfr08_smp_scaling.sh) | 3,9-fach mit 4 Threads |
-| NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel nicht bestätigt: Der Lauf zu TIM-09 (1000 Partien, 0.3.31) ergibt 2991 auf Stockfishs Skala, Bereich 2972 bis 3011 |
-| NFR-10 | Vergleich mit Stockfish und Arasan | ✅ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | je 1000 Partien mit 0.3.50: gegen Stockfish 19 −721 Elo, gegen Arasan 24.2.2 +123 Elo; Schwächen gemeldet (ME-291, ME-292); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| NFR-09 | P2: 3000 Elo | ⏭️ | [performance/test_nfr09_elo_3000.sh](performance/test_nfr09_elo_3000.sh) | Ziel knapp nicht bestätigt: 0.3.64 kommt in 1000 Partien auf 3003 (Stockfishs Skala), Bereich 2986 bis 3021, verlangt ist eine untere Grenze von 3000 |
+| NFR-10 | Vergleich mit Stockfish und Arasan | ✅ | [performance/test_nfr10_top5_engines.sh](performance/test_nfr10_top5_engines.sh) | je 1000 Partien mit 0.3.65: gegen Stockfish 19 −746 Elo, gegen Arasan 24.2.2 +148 Elo (0.3.50: −721 und +123); Schwächen gemeldet (ME-291, ME-292); siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### EXT (§21)
 
@@ -301,7 +303,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-31 | Internal Iterative Reduction | ✅ | [core/search/test_ext_31_iir.sh](core/search/test_ext_31_iir.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +20,9 Elo (−6,3 bis +48,3) |
 | EXT-32 | Delta Pruning nicht übernommen | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh)<br>[tools/spsa/test_spsa_01_basic.sh](tools/spsa/test_spsa_01_basic.sh) |  |
 | EXT-33 | Correction History | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,1 bis +36,4) |
-| EXT-34 | Drohungen und Raum | ✅ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +23,2 Elo (−3,5 bis +50,2) |
+| EXT-34 | Drohungen und Raum | ✅ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | mit und ohne die Terme aus EXT-96; Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +23,2 Elo (−3,5 bis +50,2) |
 | EXT-35 | Figurenterme und Muster | ✅ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +30,2 Elo (+5,8 bis +54,8) |
 | EXT-36 | Remis-Skalierung, Matthilfe | ✅ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, −6,9 Elo (−31,3 bis +17,4) |
 | EXT-37 | Kommende Wiederholungen | ✅ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +3,5 Elo (−24,2 bis +31,2) |
@@ -326,20 +328,21 @@ Pfade sind relativ zu `tests/`.
 | EXT-56 | Stellungslernen | ✅ | [features/position_learning/test_ext_56_basic.sh](features/position_learning/test_ext_56_basic.sh) |  |
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
 | EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit allen vier Schaltern 18 % weniger Knoten, mittlere Tiefe 19,15 statt 18,30 |
-| EXT-59 | Build und Qualitätssicherung | ⚠️ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur auf Linux, macOS und mit MinGW; der Vergleich der vier CI-Builds braucht einen Lauf auf GitHub |
+| EXT-59 | Build und Qualitätssicherung | ✅ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur 4271467 auf Linux, macOS und Windows in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
-| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4483101 |
-| EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960 |
-| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4483101 |
-| EXT-68 | PGO in der CI | ⚠️ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | Inhalt des Workflows und PGO-Build geprüft; die Signatur aller Plattformen braucht einen Lauf auf GitHub |
+| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4017203 |
+| EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | mit den Parametern von 0.3.67 sind 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960, und `bench` ist wieder 4271467 |
+| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4017203 |
+| EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
-| EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke mit `UCI_Elo` geprüft, nicht mit einem Profil mit Fehlern |
-| EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | geprüft sind die gemeldeten Werte, nicht ihre Wirkung auf die Züge |
-| EXT-74 | Festungserkennung | ✅ | [core/search/test_ext_74_fortress.sh](core/search/test_ext_74_fortress.sh) | der Teil mit Syzygy braucht Tabellen |
+| EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben mit den Parametern von 0.3.67 wie früher 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
+| EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke auch mit `UCI_Elo`, `HumanErrors` und einem Profil mit Fehlern |
+| EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | gemeldete Werte und Wirkung: Die gespielten Züge verlieren im Mittel mehr |
+| EXT-74 | Festungserkennung | ✅ | [core/search/test_ext_74_fortress.sh](core/search/test_ext_74_fortress.sh) | beide Regeln aus der SPEC nachgerechnet; der Teil mit Syzygy braucht Tabellen |
 | EXT-75 | Bedenkzeit bei begrenzter Knotenzahl | ✅ | [core/timing/test_ext_75_weak_levels.sh](core/timing/test_ext_75_weak_levels.sh) | braucht einen ruhigen Rechner |
 | EXT-76 | Aggressivitätswerte im `fingerprint` | ✅ | [features/fingerprint/test_ext_76_aggressiveness.sh](features/fingerprint/test_ext_76_aggressiveness.sh) | geprüft sind Format, Anteile und Grenzen, nicht die Zählung der Opfer selbst (`fingerprint` gibt die Partien nicht aus) |
 | EXT-77 | Option `Dynamism` | ✅ | [core/eval/test_ext_77_dynamism.sh](core/eval/test_ext_77_dynamism.sh) |  |
@@ -355,11 +358,13 @@ Pfade sind relativ zu `tests/`.
 | EXT-87 | Endspiel- und Schwindlerprofil | ✅ | [core/profile/test_ext_87_endgame_swindler.sh](core/profile/test_ext_87_endgame_swindler.sh) |  |
 | EXT-88 | Ein Programm für alle x86-64-Prozessoren | ✅ | [core/build/full/test_ext_88_universal.sh](core/build/full/test_ext_88_universal.sh) | nur unter Linux mit x86-64 möglich; andere Prozessoren mit qemu nachgestellt, Windows ungeprüft |
 | EXT-89 | Analyse ohne Zugwiederholungen (`Avoid Repetitions`) | ✅ | [core/search/test_ext_89_avoid_repetitions.sh](core/search/test_ext_89_avoid_repetitions.sh) | die Rücknahme unter 75 cp ist nicht einzeln geprüft |
-| EXT-90 | Spielstärke von Partie zu Partie (`Adapt Between Games`) | ✅ | [features/strength/test_ext_90_between_games.sh](features/strength/test_ext_90_between_games.sh) | das Zusammenspiel mit `Adaptive Strength` ist nicht geprüft |
+| EXT-90 | Spielstärke von Partie zu Partie (`Adapt Between Games`) | ✅ | [features/strength/test_ext_90_between_games.sh](features/strength/test_ext_90_between_games.sh) | auch zusammen mit `Adaptive Strength` |
 | EXT-91 | Geschlossenheit als Bewertungsterm (`ClosednessTerm`, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | eingeschaltet folgt `Pieces` in 302 Stellungen der Formel; die Elo-Messung der SPEC ist nicht wiederholt |
 | EXT-92 | Kleine Suchverfeinerungen (vier Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | jeder Schalter wirkt; die Elo-Messungen der SPEC sind nicht wiederholt |
 | EXT-93 | Lazy SMP nach Stockfish 11 (drei Schalter, aus) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | `bench` ist auch eingeschaltet unverändert; die Wirkung mit mehreren Threads und die Elo-Messungen der SPEC sind nicht geprüft |
-| EXT-94 | Turmendspiele (`RookEndgames`, an) | ✅ | [core/eval/test_ext_94_rook_endgames.sh](core/eval/test_ext_94_rook_endgames.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | `Passed pawns` folgt in 362 Turmendspielen der Formel, 304 andere Stellungen bleiben gleich; die Elo-Messung der SPEC ist nicht wiederholt |
+| EXT-94 | Turmendspiele (`RookEndgames`, an) | ✅ | [core/eval/test_ext_94_rook_endgames.sh](core/eval/test_ext_94_rook_endgames.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | `Passed pawns` folgt in 362 Turmendspielen der Formel, 304 andere Stellungen bleiben gleich; Selbstspiel aus Turmendspielen, 2158 Partien mit 4000 Knoten: +15,8 Elo (+9,0 bis +22,6) |
+| EXT-95 | Taktische Helferthreads (`Tactical Threads`) | ✅ | [core/search/test_ext_95_tactical_threads.sh](core/search/test_ext_95_tactical_threads.sh) | alle Kriterien der SPEC; dass die Helfer anders suchen, ist von außen nicht sichtbar, die Messung mit den Lichess-Aufgaben ist nicht wiederholt |
+| EXT-96 | Weitere Drohungen (`MoreThreats`, an) und Anpassung der Bewertung | ✅ | [core/eval/test_ext_96_threats.sh](core/eval/test_ext_96_threats.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | alle sechs Terme in 346 Stellungen aus der SPEC nachgerechnet; die Elo-Messungen der SPEC sind nicht wiederholt |
 
 ### Sonstige (§1, §5, §19)
 
@@ -372,13 +377,13 @@ Pfade sind relativ zu `tests/`.
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
-| VER-02 | Änderungen in CHANGELOG und Hilfe | ⚠️ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | Eintrag der Version im CHANGELOG; ob jede Änderung beschrieben ist, prüft kein Test |
+| VER-02 | Änderungen in CHANGELOG und Hilfe | ⚠️ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, prüft kein Test |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
 
 ## Offene Punkte
 
 - **Test schlägt fehl:** keiner
-- **Ziel nicht erreicht oder nicht bestätigt:** NFR-07, NFR-09
+- **Ziel nicht erreicht oder nicht bestätigt:** STR-07, NFR-07, NFR-09
 - **Langläufer ausstehend:** keiner
 - **Kein Test:** keine Anforderung
 
@@ -389,4 +394,5 @@ Pfade sind relativ zu `tests/`.
 ## Pflege
 
 - Ein neuer Test bekommt hier seine Zeile, sobald er gegen das Akzeptanzkriterium geschrieben und gelaufen ist.
+- Danach `python3 tests/tools/status_charts.py` starten, das zeichnet die Grafiken hier und in [TEST_STATUS.md](TEST_STATUS.md) neu.
 - ✅ nur nach einem echten Lauf eintragen. Übersprungene Teile gehören in die Notiz.

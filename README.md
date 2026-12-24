@@ -6,10 +6,12 @@ to a more human-like style with Rodent personality profiles.
 It combines proven open-source building blocks with its
 own search and evaluation.
 
-**Strength:** about 2990 on the `UCI_Elo` scale of Stockfish 19 (version 0.3.31, 1000 games at
+**Strength:** 3003 on the `UCI_Elo` scale of Stockfish 19 (range 2986 to 3021, version 0.3.64, 1000 games at
 10 s + 0.1 s). This is our own measurement, not a rating from a list such as CCRL.
 
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
+
+**Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** programs for macOS, Linux and Windows are on the
 [releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
@@ -54,7 +56,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
 - Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games; `eval` shows the score per term (see `help.md`)
-- Analysis switches as UCI options: `Tactical Mode`, `Use LMR`, `Null Move Pruning`, `Reduction`
+- Analysis switches as UCI options: `Tactical Mode`, `Tactical Threads`, `Use LMR`, `Null Move Pruning`, `Reduction`
 - Limited playing strength (`UCI_LimitStrength`, `UCI_Elo`) with human-like thinking time, quick for easy moves and longer for difficult ones (`SimulateThinkingTime`), and optional human-like errors, more of them in time trouble (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive strength during the game (`Adaptive Strength`: weaker when clearly ahead, stronger when behind) and from game to game (`Adapt Between Games`: weaker after a win, stronger after a loss)
 - Variety at full strength (`Variety`: random choice among nearly equal moves)
@@ -172,6 +174,15 @@ project root:
 cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DSICE_ARCH=generic -DSICE_SANITIZE=address,undefined
 cmake --build build-asan -j
 ```
+
+### Move ordering self-check
+
+`-DSICE_CHECK_MOVEPICKER=ON` makes every node of the search compare the moves it gets from the
+move ordering with the legal moves: none may be illegal, delivered twice or missing. An error is
+reported with the position and the move and ends the program with exit code 1. `bench` shows the
+same `Nodes` as the normal build and ends with a summary line. For testing only, about 30 % slower.
+
+### Static analysis
 
 For static analysis with clang-tidy, `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` writes
 `compile_commands.json`. On macOS clang-tidy comes with `brew install llvm`. Homebrew does
@@ -349,6 +360,9 @@ job, `.github/workflows/rerun.yml` starts it again. Its stages:
 5. **Additional tests**, every night or on request: EXT features, fuzzing, Valgrind, performance
    (NPS, determinism, memory) and long-running tests.
 6. **Release:** only for a `v*` tag, the packages are published as zip files.
+   `.github/workflows/bluesky.yml` then announces the release on
+   [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social), and `.github/workflows/discord.yml`
+   copies every Bluesky post to the Discord server of SiCE.
 
 Locally, `make -f Makefile.qa help` lists shortcuts for building and for the test suites
 (for example `make -f Makefile.qa test`).

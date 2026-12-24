@@ -89,6 +89,7 @@ struct SearchSettings {
     bool useBitbases = false;  // FR-105: built-in bitbases (up to 4 pieces) where Syzygy does not answer
     // Analysis switches (FR-95, SPEC EXT-06)
     bool tactical = false;     // Tactical Mode
+    int tacticalThreads = 0;   // Tactical Threads (FR-178, SPEC EXT-95): helper threads in Tactical Mode
     bool useLmr = true;        // Use LMR
     bool useNullMove = true;   // Null Move Pruning
     int reduction = 100;       // Reduction: LMR strength in percent
@@ -187,6 +188,7 @@ class Worker {
     SearchManager& mgr_;
     TranspositionTable& tt_;
     int id_;
+    bool tactical_ = false;  // this thread searches with less pruning (FR-95, FR-178), fixed for a search
     Position pos_;
     Color rootColor_ = Color::WHITE;
     int nmpMinPly_ = 0;              // null move verification (FR-90): no null move for
@@ -241,9 +243,10 @@ class Worker {
     EvalCache evalCache_;  // pawn hash and eval cache (FR-21)
     std::vector<MctsNode> mctsTree_;
     std::string lastMateLine_;  // console analysis: a known mate line is printed once
-    // Detect Fortress (FR-172): scores of the last iterations, first depth that counts, and the
+    // Detect Fortress (FR-172): scores of the last iterations with the number of captures and pawn
+    // moves of the stronger side in the main line, first depth that counts, and the
     // score at the time of the hint (VALUE_NONE = no hint is active)
-    std::vector<int> fortressScores_;
+    std::vector<std::pair<int, int>> fortressScores_;
     int fortressFrom_ = 1;
     int fortressHint_ = VALUE_NONE;
     // Avoid Repetitions (FR-180): the winning side (0 White, 1 Black, -1 = option not active), whether
@@ -315,6 +318,11 @@ class SearchManager {
         if (settings.nodestime > 0 && timeLimits.fromClock)
             return static_cast<TimePoint>(totalNodes() / static_cast<std::uint64_t>(settings.nodestime));
         return elapsed();
+    }
+    // Whether this thread searches with less pruning: all threads with Tactical Mode (FR-95), otherwise
+    // the last Tactical Threads (FR-178). The main thread (0) is never one of those.
+    bool tacticalThread(int id) const {
+        return settings.tactical || (id > 0 && id >= static_cast<int>(workers_.size()) - settings.tacticalThreads);
     }
     // Entry for a node, or nullptr far from the root and with a single thread (FR-148).
     Breadcrumb* breadcrumb(Key key, int ply) {

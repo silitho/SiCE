@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img">
+<title>Was bringt ein Merkmal?</title>
+<style>.surface{fill:#fff;stroke:#e2e2e2}.grid{stroke:#e8e8e8}.axis{stroke:#b4b4b4}.target{stroke:#666;stroke-width:1.5;stroke-dasharray:6 4}
+.good{fill:#0aac23}.warning{fill:#fbb315}.serious{fill:#f18a59}.critical{fill:#dc3c3d}.blue{fill:#257de0}.muted{fill:#a0a0a0}
+.line-blue{stroke:#257de0;stroke-width:2}.line-muted{stroke:#a0a0a0;stroke-width:2}.ring{stroke:#fff;stroke-width:2}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#191919}
+.soft{fill:#666}.small{font-size:12px}.title{font-size:16px;font-weight:600}.hero{font-size:44px;font-weight:600}
+@media (prefers-color-scheme:dark){.surface{fill:#191919;stroke:#383838}.grid{stroke:#2e2e2e}.axis{stroke:#666}.target{stroke:#9c9c9c}
+.blue{fill:#338ced}.line-blue{stroke:#338ced}.muted{fill:#7d7d7d}.line-muted{stroke:#7d7d7d}.ring{stroke:#191919}text{fill:#efefef}.soft{fill:#9c9c9c}}</style>
+<rect x="0.5" y="0.5" width="799" height="479" rx="8" class="surface"/>
+<text x="24.0" y="34.0" class="title" text-anchor="start">Was bringt ein Merkmal?</text>
+<text x="24.0" y="54.0" class="soft" text-anchor="start">Elo-Gewinn im Selbstspiel mit gegen ohne das Merkmal, Linie: Bereich mit 95 % Sicherheit</text>
+<line x1="284.0" y1="78.0" x2="284.0" y2="414.0" class="grid"/>
+<text x="284.0" y="432.0" class="soft small" text-anchor="middle">−40</text>
+<line x1="356.7" y1="78.0" x2="356.7" y2="414.0" class="grid"/>
+<text x="356.7" y="432.0" class="soft small" text-anchor="middle">−20</text>
+<line x1="429.3" y1="78.0" x2="429.3" y2="414.0" class="axis"/>
+<text x="429.3" y="432.0" class="soft small" text-anchor="middle">0</text>
+<line x1="502.0" y1="78.0" x2="502.0" y2="414.0" class="grid"/>
+<text x="502.0" y="432.0" class="soft small" text-anchor="middle">+20</text>
+<line x1="574.7" y1="78.0" x2="574.7" y2="414.0" class="grid"/>
+<text x="574.7" y="432.0" class="soft small" text-anchor="middle">+40</text>
+<line x1="647.3" y1="78.0" x2="647.3" y2="414.0" class="grid"/>
+<text x="647.3" y="432.0" class="soft small" text-anchor="middle">+60</text>
+<line x1="720.0" y1="78.0" x2="720.0" y2="414.0" class="grid"/>
+<text x="720.0" y="432.0" class="soft small" text-anchor="middle">+80</text>
+<text x="24.0" y="94.0" class="" text-anchor="start">CounterMoves + 2 weitere</text>
+<text x="268.0" y="94.0" class="soft small" text-anchor="end">EXT-26</text>
+<line x1="487.1" y1="90.0" x2="695.3" y2="90.0" class="line-blue"/>
+<circle cx="589.9" cy="90.0" r="5" class="blue ring"/>
+<text x="734.0" y="94.0" class="" text-anchor="start">+44,2</text>
+<text x="24.0" y="118.0" class="" text-anchor="start">PieceTerms</text>
+<text x="268.0" y="118.0" class="soft small" text-anchor="end">EXT-35</text>
+<line x1="450.4" y1="114.0" x2="628.4" y2="114.0" class="line-blue"/>
+<circle cx="539.1" cy="114.0" r="5" class="blue ring"/>
+<text x="734.0" y="118.0" class="" text-anchor="start">+30,2</text>
+<text x="24.0" y="142.0" class="" text-anchor="start">Threats</text>
+<text x="268.0" y="142.0" class="soft small" text-anchor="end">EXT-34</text>
+<line x1="416.6" y1="138.0" x2="611.7" y2="138.0" class="line-muted"/>
+<circle cx="513.6" cy="138.0" r="5" class="muted ring"/>
+<text x="734.0" y="142.0" class="" text-anchor="start">+23,2</text>
+<text x="24.0" y="166.0" class="" text-anchor="start">InternalIterativeReduction</text>
+<text x="268.0" y="166.0" class="soft small" text-anchor="end">EXT-31</text>
+<line x1="406.4" y1="162.0" x2="604.8" y2="162.0" class="line-muted"/>
+<circle cx="505.3" cy="162.0" r="5" class="muted ring"/>
+<text x="734.0" y="166.0" class="" text-anchor="start">+20,9</text>
+<text x="24.0" y="190.0" class="" text-anchor="start">BulletCorrection</text>
+<text x="268.0" y="190.0" class="soft small" text-anchor="end">EXT-39</text>
+<line x1="397.7" y1="186.0" x2="605.2" y2="186.0" class="line-muted"/>
+<circle cx="500.9" cy="186.0" r="5" class="muted ring"/>
+<text x="734.0" y="190.0" class="" text-anchor="start">+19,7</text>
+<text x="24.0" y="214.0" class="" text-anchor="start">Complexity</text>
+<text x="268.0" y="214.0" class="soft small" text-anchor="end">EXT-38</text>
+<line x1="403.5" y1="210.0" x2="590.7" y2="210.0" class="line-muted"/>
+<circle cx="496.6" cy="210.0" r="5" class="muted ring"/>
+<text x="734.0" y="214.0" class="" text-anchor="start">+18,5</text>
+<text x="24.0" y="238.0" class="" text-anchor="start">SafeChecks</text>
+<text x="268.0" y="238.0" class="soft small" text-anchor="end">EXT-47</text>
+<line x1="402.1" y1="234.0" x2="583.8" y2="234.0" class="line-muted"/>
+<circle cx="492.6" cy="234.0" r="5" class="muted ring"/>
+<text x="734.0" y="238.0" class="" text-anchor="start">+17,4</text>
+<text x="24.0" y="262.0" class="" text-anchor="start">RookEndgames</text>
+<text x="268.0" y="262.0" class="soft small" text-anchor="end">EXT-94</text>
+<line x1="462.0" y1="258.0" x2="511.4" y2="258.0" class="line-blue"/>
+<circle cx="486.7" cy="258.0" r="5" class="blue ring"/>
+<text x="734.0" y="262.0" class="" text-anchor="start">+15,8</text>
+<text x="24.0" y="286.0" class="" text-anchor="start">SingularExtension</text>
+<text x="268.0" y="286.0" class="soft small" text-anchor="end">EXT-29</text>
+<line x1="365.8" y1="282.0" x2="586.3" y2="282.0" class="line-muted"/>
+<circle cx="475.5" cy="282.0" r="5" class="muted ring"/>
+<text x="734.0" y="286.0" class="" text-anchor="start">+12,7</text>
+<text x="24.0" y="310.0" class="" text-anchor="start">DoubleExtension + 2 weitere</text>
+<text x="268.0" y="310.0" class="soft small" text-anchor="end">EXT-60</text>
+<line x1="383.9" y1="306.0" x2="559.0" y2="306.0" class="line-muted"/>
+<circle cx="471.5" cy="306.0" r="5" class="muted ring"/>
+<text x="734.0" y="310.0" class="" text-anchor="start">+11,6</text>
+<text x="24.0" y="334.0" class="" text-anchor="start">CorrectionHistory</text>
+<text x="268.0" y="334.0" class="soft small" text-anchor="end">EXT-33</text>
+<line x1="356.3" y1="330.0" x2="561.6" y2="330.0" class="line-muted"/>
+<circle cx="458.8" cy="330.0" r="5" class="muted ring"/>
+<text x="734.0" y="334.0" class="" text-anchor="start">+8,1</text>
+<text x="24.0" y="358.0" class="" text-anchor="start">ProbCut</text>
+<text x="268.0" y="358.0" class="soft small" text-anchor="end">EXT-30</text>
+<line x1="355.9" y1="354.0" x2="562.3" y2="354.0" class="line-muted"/>
+<circle cx="458.8" cy="354.0" r="5" class="muted ring"/>
+<text x="734.0" y="358.0" class="" text-anchor="start">+8,1</text>
+<text x="24.0" y="382.0" class="" text-anchor="start">UpcomingRepetition</text>
+<text x="268.0" y="382.0" class="soft small" text-anchor="end">EXT-37</text>
+<line x1="341.4" y1="378.0" x2="542.7" y2="378.0" class="line-muted"/>
+<circle cx="442.1" cy="378.0" r="5" class="muted ring"/>
+<text x="734.0" y="382.0" class="" text-anchor="start">+3,5</text>
+<text x="24.0" y="406.0" class="" text-anchor="start">DrawScaling</text>
+<text x="268.0" y="406.0" class="soft small" text-anchor="end">EXT-36</text>
+<line x1="315.6" y1="402.0" x2="492.6" y2="402.0" class="line-muted"/>
+<circle cx="404.3" cy="402.0" r="5" class="muted ring"/>
+<text x="734.0" y="406.0" class="" text-anchor="start">−6,9</text>
+<rect x="24.0" y="452.0" width="11.0" height="11.0" rx="2" class="blue"/>
+<text x="41.0" y="462.0" class="" text-anchor="start">Gewinn nachgewiesen</text>
+<rect x="204.0" y="452.0" width="11.0" height="11.0" rx="2" class="muted"/>
+<text x="221.0" y="462.0" class="" text-anchor="start">nicht nachgewiesen, der Bereich schließt 0 ein</text>
+</svg>

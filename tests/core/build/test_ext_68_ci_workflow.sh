@@ -70,7 +70,7 @@ def compare(event, files):
     return True
 for e in EVENTS if sig else ():
     names = [x["name"] for x in matrix("build", e)]; names += [n + "-generic" for n in names if "x86-64" in n]
-    full = dict.fromkeys(names, "4271467")
+    full = dict.fromkeys(names, "4017203")
     check(f"{e}: {len(names)} equal signatures are accepted", compare(e, full))
     check(f"{e}: a different or a missing signature is refused", not any(compare(e, {**full, n: "1"}) or compare(e, {k: v for k, v in full.items() if k != n}) for n in names))
 bench = " ".join(s.get("run", "") for s in steps if "signature" in s.get("run", ""))

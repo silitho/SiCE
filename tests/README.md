@@ -42,7 +42,7 @@ Selbstspiel mit und ohne ein Merkmal (EXT-26, 29 bis 31, 33 bis 39, 47, 60): `py
 | `SICE_ENGINE` | anderes Programm statt `build/sice` |
 | `SICE_SYZYGY_PATH` | Ordner mit Syzygy-Tabellen; ohne ihn werden Tablebase-Tests übersprungen |
 | `SICE_TUNER`, `SICE_TUNE_ENGINE` | anderer Tuner; Programm mit `-DSICE_TUNE=ON` (EXT-22) |
-| `SICE_NETWORK=1` | EXT-08 fragt auch die echten Online-Dienste (chessdb.cn, Lichess) |
+| `SICE_NETWORK=1` | EXT-08 fragt auch die echten Online-Dienste (chessdb.cn, Lichess), EXT-68 den letzten erfolgreichen Lauf der CI auf GitHub |
 | `SICE_TEST_LOGS` | Ordner für die Protokolle |
 | `SICE_QUICK=1` | EXT-46 und EXT-69 lassen ihre kurzen Partien aus, `run_tests.sh` ohne `--all` setzt es selbst |
 | `SICE_LONG=1` | die Startskripte spielen auch die Partien |
@@ -60,7 +60,7 @@ Die ersten beiden können dauerhaft in `tests/local.env` stehen (`SICE_SYZYGY_PA
 ```
 core/        build (schnell) und build/full (baut SiCE mehrfach nach build/checks), cli draw eval perft profile search timing uci
 features/    annotate bitbases book chess960 epd fingerprint montecarlo playerstyle position_learning puzzles strength swindle syzygy xboard
-tools/       bench, perft, eval, fuzz, spsa, tuner
+tools/       bench, perft, eval, fuzz, spsa, tuner, status_charts.py (Grafiken für TEST_STATUS.md und die Matrix, nach charts/)
 performance/ Geschwindigkeit, Speicher, Threads, Taktik, Partien
 validation/  hash security selfplay tournaments
 data/        Teststellungen, Perft-Werte, Testbücher, WAC (Quellen: data/BOOKS.md)

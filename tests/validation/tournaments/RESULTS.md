@@ -17,6 +17,39 @@ Daraus etwa 3000 bis 3030 auf Stockfishs `UCI_Elo`-Skala. Arasans begrenzte Stä
 
 Die Läufe mit 1000 Partien stehen in den nächsten Abschnitten.
 
+## NFR-09: 1000 Partien gegen Stockfish 19 mit `UCI_Elo` 3000, 23.12.2026 (ME-312)
+
+SiCE 0.3.64, Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 1 Thread, 64 MB Hash, 3 Partien gleichzeitig, `tests/performance/test_nfr09_elo_3000.sh`:
+
+| Ergebnis | Punkte | Elo-Differenz (95 %) | Stärke auf Stockfishs Skala |
+| :-- | --: | --: | --: |
+| +350 =310 −340 | 50,5 % | +3 (−14 bis +21) | 3003 (2986 bis 3021) |
+
+Der Test verlangt, dass auch die untere Grenze mindestens 3000 erreicht. Das Ziel ist damit weder belegt noch widerlegt. Keine Partie endete durch Zeitverlust oder Abbruch. Ab etwa der 31. Partie lief auf demselben Rechner der Lichess-Bot mit einem Thread; die mittlere Suchtiefe von SiCE blieb gleich (16,9 bis 17,0). Die Skala ist die von `UCI_Elo`, nicht die der CCRL.
+
+## STR-07: Elo-Stufen mit 0.3.65, 23.12.2026 (ME-312)
+
+Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 200 Partien gegen Stockfish 19 auf etwa gleicher Stufe, keine Zeitverluste:
+
+| Stufe | Ergebnis | Punkte | Gemessen (95 %) | Abweichung |
+| --: | :-- | --: | --: | --: |
+| 1200 | +124 =12 −64 | 65,0 % | 1428 ± 49 | +228 |
+| 1600 | +55 =3 −142 | 28,2 % | 1438 ± 53 | −162 |
+| 2000 | +34 =7 −159 | 18,8 % | 1745 ± 60 | −255 |
+
+1200 und 2000 liegen außerhalb der erlaubten ± 200, der Fehlerbereich schließt die Grenze aber noch ein. Zwischen 1200 und 1600 ist kein Unterschied messbar. Gegenüber 0.3.50 (nächster Abschnitt) ist keine Verschlechterung belegt. Gemeldet als ME-330.
+
+## NFR-10 mit 0.3.65, Nacht zum 24.12.2026 (ME-312)
+
+Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 3 Partien gleichzeitig, je 1000 Partien, keine Zeitverluste:
+
+| Gegner (volle Stärke) | Ergebnis | Punkte | Elo-Differenz (95 %) | mit 0.3.50 |
+| :-- | :-- | --: | --: | --: |
+| Stockfish 19 | +0 =27 −973 | 1,4 % | −746 (−827 bis −690) | −721 |
+| Arasan 24.2.2 ohne NNUE | +520 =361 −119 | 70,0 % | +148 (+130 bis +166) | +123 |
+
+Gegen Arasan deutet der Wert auf eine Verbesserung hin, belegt sie aber nicht sicher: Der Unterschied von 25 Elo entspricht etwa dem Messfehler, und die Messung mit 0.3.50 lief auf einem anderen Rechner (M1, 4 Partien gleichzeitig).
+
 ## STR-07, NFR-05 und NFR-10: lange Matches in der Nacht zum 23.12.2026 (ME-251)
 
 SiCE 0.3.50, Mac mit Apple M1, fastchess, 10 s + 0,1 s, 4 Partien gleichzeitig, gestartet mit `run_long_matches.sh`. SiCE verlor keine der 3600 Partien auf Zeit.
@@ -44,7 +77,7 @@ Schwächen aus NFR-10, nach den Bewertungen in den PGN-Kommentaren:
 - Züge in eine Stellung, die in der Partie erst einmal vorkam, bewertet SiCE mit 0,00, auch wenn es verloren steht (107-mal bei mindestens 8 Bauern Rückstand aus Sicht des Gegners, ME-291).
 - Gegen Arasan fallen 87 von 146 Niederlagen erst im Endspiel. In 63 von 368 Remis sah SiCE vorher mindestens +1,50, davon 24 mit reinem Turmendspiel (ME-292).
 
-Bei 100 % gibt es keinen Messwert für die Stärke. NFR-09 (3000 Elo) ist mit diesen Läufen nicht bestätigt.
+Bei 100 % gibt es keinen Messwert für die Stärke. Zu NFR-09 (3000 Elo) siehe oben.
 
 ## TIM-09 und NFR-03: 1000 Partien ohne Zeitüberschreitung
 

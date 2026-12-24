@@ -202,7 +202,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write  # starts the website workflow
+      actions: write  # starts the website and Bluesky workflows
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -233,6 +233,9 @@ jobs:
       - name: Update the website
         continue-on-error: true
         run: gh workflow run pages.yml --ref main
+      - name: Announce the release on Bluesky
+        continue-on-error: true
+        run: gh workflow run bluesky.yml --ref main -f tag="$TAG" -f dry_run=false
 
   test-functional:
     name: Functional Tests

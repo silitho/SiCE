@@ -1,17 +1,44 @@
 <header class="band dark hero">{{nav}}
 <div class="top"><div>
-<h1><span lang="de">Die klassische Schach-Engine mit Charakter</span><span lang="en">The classical chess engine with character</span></h1>
-<p><span lang="de">Rund 40 Spielstile, menschliche Spielstufen und eine Bewertung, die ihre Gründe nennt. Kostenlos und quelloffen, für macOS, Linux und Windows.</span><span lang="en">Around 40 playing styles, human-like levels and an evaluation that gives its reasons. Free and open source, for macOS, Linux and Windows.</span></p>
-<a class="btn" href="{{u:download}}"><span lang="de">Herunterladen</span><span lang="en">Download</span></a><a class="btn alt" href="https://github.com/silitho/SiCE"><span lang="de">Auf GitHub ansehen</span><span lang="en">View on GitHub</span></a>
-</div><div>
+<h1>[[Ein Schachgegner mit eigenem Stil, der dir erklärt, warum||A chess opponent with a style of its own that tells you why]]</h1>
+<p>[[Spiel gegen Tal, Petrosian oder rund 40 andere Charaktere, auf deiner Stufe. SiCE sagt dir in Worten, wer besser steht und woran es liegt. Kostenlos und quelloffen, für macOS, Linux und Windows.||Play Tal, Petrosian or around 40 other characters, at your level. SiCE tells you in words who is better and what makes the difference. Free and open source, for macOS, Linux and Windows.]]</p>
+<a class="btn" href="{{u:download}}">[[Herunterladen||Download]]</a><a class="btn alt" href="https://lichess.org/@/Silitho">[[Online spielen||Play online]]</a>
+<p class="free">[[Kein Konto, keine Werbung, kein Abo, läuft offline||No account, no ads, no subscription, works offline]]</p>
+<p class="tiny" style="margin:4px 0 0;font-size:15px">[[Online spielst du auf Lichess gegen den Bot von SiCE, immer eine Partie zur Zeit.||Online you play the SiCE bot on Lichess, one game at a time.]]</p>
+</div><div id="game">
 <svg id="board" viewBox="0 0 800 800" role="img"></svg>
+<div class="step"><button type="button" id="back" aria-label="[[Zug zurück||Previous move]]">‹</button><b id="move"></b><button type="button" id="fwd" aria-label="[[Zug vor||Next move]]">›</button><button type="button" id="jump">[[Nächster Höhepunkt||Next highlight]]</button></div>
 <div class="who" id="who"></div>
 <p id="say" aria-live="polite"></p>
-<p class="tiny" style="margin:0;font-size:14px;max-width:none"><span lang="de">Weiß am Zug. Echte Züge von SiCE 0.3.60, je eine Million Stellungen gerechnet.</span><span lang="en">White to move. Real moves by SiCE 0.3.60, one million positions searched each.</span></p>
+<p class="tiny" style="margin:0;font-size:14px;max-width:none">[[Drei von 96 Partien, ausgesucht nach Stil. Weiß spielt SiCE 0.3.65 mit dem gewählten Profil, Schwarz dieselbe Engine ohne Profil und mit weniger Rechenzeit.||Three of 96 games, picked for style. White is SiCE 0.3.65 with the chosen profile, Black is the same engine without a profile and with less thinking time.]]</p>
 </div></div></header>
-<section class="band"><h2><span lang="de">Neuigkeiten</span><span lang="en">News</span></h2><ul class="news">{{news3}}</ul></section>
 
-<section class="band soft"><h2><span lang="de">Wähle deinen Gegner</span><span lang="en">Choose your opponent</span></h2>
+<section class="band"><h2>[[Was möchtest du tun?||What would you like to do?]]</h2>
+<div class="goals">
+<div><h3>[[Spielen||Play]]</h3><p>[[Wähle einen Charakter und eine Stufe von 800 bis 2800 Elo. Auf Wunsch denkt SiCE so lange wie ein Mensch und macht auch Fehler.||Pick a character and a level from 800 to 2800 Elo. If you like, SiCE takes as long as a person would and makes mistakes too.]]</p><p><a href="{{u:download}}#setup">[[In vier Schritten zur ersten Partie||Four steps to your first game]]</a></p></div>
+<div><h3>[[Üben||Practise]]</h3><p>[[Lass dir Tipps in Stufen geben, übe Endspiele oder löse Aufgaben aus deinen eigenen Partien.||Get hints in stages, practise endgames or solve puzzles made from your own games.]]</p><p><a href="{{u:features}}#training">[[Alles zum Training||All about training]]</a></p></div>
+<div><h3>[[Eigene Partien verstehen||Understand your games]]</h3><p>[[SiCE geht deine Partien Zug für Zug durch, markiert Fehler und zeigt die bessere Fortsetzung.||SiCE goes through your games move by move, marks mistakes and shows the better line.]]</p><p><a href="{{u:docs}}#analysis-and-annotation">[[So geht es||Here is how]]</a></p></div>
+</div>{{soon}}</section>
+
+<section class="band soft"><h2>[[Nicht nur eine Zahl, sondern Gründe||Reasons, not just a number]]</h2>
+<p class="lead">[[Viele Engines melden +1,19 und lassen dich damit allein. SiCE sagt dazu, woher der Vorteil kommt.||Many engines report +1.19 and leave you to it. SiCE also says where the advantage comes from.]]</p>
+<div class="two why"><svg id="why" viewBox="0 0 800 800" role="img" aria-label="[[Stellung aus dem Mittelspiel, Weiß am Zug||Middlegame position, White to move]]"></svg>
+<div><pre tabindex="0">&gt; explain
+White is better (+1.19 without a search).
+White's pieces and pawns stand on better squares (+0.39).
+Black's king on g8 is less safe: two white pieces attack the squares around it (+0.30).
+White's pieces are more mobile: 26 safe squares against 22 (+0.17).</pre>
+<p>[[Weiß steht besser. Seine Figuren haben die besseren Felder, der König auf g8 ist weniger sicher, und Weiß hat mehr Bewegungsfreiheit. Das ist die echte Ausgabe von SiCE 0.3.65 zu dieser Stellung, sie erscheint auf Englisch.||This is the real output of SiCE 0.3.65 for the position shown.]]</p>
+<p><a href="{{u:features}}#explain">[[Mehr zu den Erklärungen||More about the explanations]]</a></p></div></div></section>
+
+<section class="band"><div class="two"><div><h2>[[Wie stark ist SiCE?||How strong is SiCE?]]</h2>
+<p class="big">3003 Elo</p><p class="lead">[[Gemessen auf der Skala, mit der Stockfish 19 seine Stärke begrenzt. Das ist eine eigene Messung und keine offizielle CCRL-Wertung.||Measured on the scale Stockfish 19 uses to limit its strength. This is our own measurement, not an official CCRL rating.]]</p></div>
+<dl class="facts">
+<div><dt>[[Gegen Menschen||Against people]]</dt><dd>[[Viel stärker als jeder Hobbyspieler. Deshalb lässt sich die Stufe von 800 bis 2800 Elo einstellen.||Far stronger than any club player. That is why you can set the level from 800 to 2800 Elo.]]</dd></div>
+<div><dt>[[Gegen Engines||Against engines]]</dt><dd>[[Stockfish mit voller Stärke ist deutlich stärker. SiCE setzt auf Stil und Erklärungen, nicht auf den Rekord.||Full Stockfish is much stronger. SiCE is about style and explanations, not about the record.]]</dd></div>
+<div><dt>[[So wurde gemessen||How it was measured]]</dt><dd>[[1000 Partien von SiCE 0.3.64 mit 10 s + 0,1 s gegen Stockfish 19, begrenzt auf 3000 Elo. Der wahre Wert liegt mit 95 % Sicherheit zwischen 2986 und 3021.||1000 games by SiCE 0.3.64 at 10 s + 0.1 s against Stockfish 19 limited to 3000 Elo. The true value lies between 2986 and 3021 with 95% confidence.]]</dd></div></dl></div></section>
+
+<section class="band soft" id="styles"><h2><span lang="de">Wähle deinen Gegner</span><span lang="en">Choose your opponent</span></h2>
 <p class="lead"><span lang="de">Die meisten Profile stammen aus Rodent IV und funktionieren unverändert. Drei hat SiCE selbst beigesteuert: Antihuman, Endgame und Swindler. Dazu lässt sich die Stärke von 800 bis 2800 Elo einstellen.</span><span lang="en">Most profiles come from Rodent IV and work unchanged. SiCE adds three of its own: Antihuman, Endgame and Swindler. Strength can be set from 800 to 2800 Elo.</span></p>
 <dl class="styles">
 <div><dt>Swindler</dt><dd><span lang="de">Opfert öfter, behält die Figuren und meidet Remis.</span><span lang="en">Sacrifices more often, keeps pieces on and avoids draws.</span></dd></div>
@@ -32,14 +59,11 @@ bestmove e2e4</pre></div></div></section>
 {{gallery}}
 <p class="more">[[Einrichten kannst du SiCE genauso in <b>Arena</b>, <b>Cute Chess</b>, <b>Scid</b> und <b>WinBoard</b>.||You can set up SiCE just as well in <b>Arena</b>, <b>Cute Chess</b>, <b>Scid</b> and <b>WinBoard</b>.]] <a href="{{u:download}}">[[So geht es||Here is how]]</a></p></section>
 
-<section class="band dark"><h2><span lang="de">Warum SiCE?</span><span lang="en">Why SiCE?</span></h2><div class="cards">{{cards}}</div></section>
+<section class="band dark"><h2><span lang="de">Warum SiCE?</span><span lang="en">Why SiCE?</span></h2><div class="cards">{{cards}}</div>
+<p style="margin-top:36px"><a href="{{u:features}}">[[Alle Funktionen||All features]]</a></p></section>
 
-<section class="band"><div class="two"><div><h2><span lang="de">Wie stark ist SiCE?</span><span lang="en">How strong is SiCE?</span></h2>
-<p class="big">3000–3030</p><p class="lead"><span lang="de">Elo auf der Skala, mit der Stockfish 19 seine Stärke begrenzt. Eine Schätzung aus drei Matches und keine offizielle CCRL-Wertung. Stockfish mit voller Stärke ist deutlich stärker.</span><span lang="en">Elo on the scale Stockfish 19 uses to limit its strength. An estimate from three matches, not an official CCRL rating. Full Stockfish is much stronger.</span></p></div>
-<div><h3><span lang="de">Punkte gegen Stockfish mit begrenzter Elo</span><span lang="en">Score against Stockfish at limited Elo</span></h3>{{bars}}
-<p class="tiny"><span lang="de">Je 100 Partien mit 10 s + 0,1 s, SiCE 0.3.28, gemessen am 21.12.2026. Fehlerbereich je Match ±54 bis ±84 Elo.</span><span lang="en">100 games each at 10 s + 0.1 s, SiCE 0.3.28, measured on 21 December 2026. Error margin per match ±54 to ±84 Elo.</span></p></div></div></section>
+<section class="band"><h2><span lang="de">Neuigkeiten</span><span lang="en">News</span></h2><ul class="news">{{news3}}</ul></section>
 
 <section class="band soft"><h2><span lang="de">SiCE herunterladen</span><span lang="en">Download SiCE</span></h2>
-<p class="lead"><span lang="de">Zum Spielen am Brett brauchst du zusätzlich ein Schachprogramm wie Cute Chess oder Arena.</span><span lang="en">To play on a board you also need a chess app such as Cute Chess or Arena.</span></p><div class="dl">{{dl}}</div>
-<p><a href="{{u:download}}"><span lang="de">Einrichten in drei Schritten</span><span lang="en">Set up in three steps</span></a></p></section>
-
+<p class="lead"><span lang="de">Zum Spielen am Brett brauchst du zusätzlich ein Schachprogramm wie En Croissant.</span><span lang="en">To play on a board you also need a chess app such as En Croissant.</span></p><div class="dl">{{dl}}</div>
+<p><a href="{{u:download}}#setup"><span lang="de">Einrichten in vier Schritten</span><span lang="en">Set up in four steps</span></a></p></section>

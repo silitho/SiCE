@@ -13,9 +13,11 @@ python3 website/check_links.py
 The result is in `website/site/`, English at the root and German in `de/`.
 
 - **Text:** `src/*.html`. `[[Deutsch||English]]` holds both languages, `{{name}}` is filled in by `build.py`.
-- **News:** add `src/news/YYYY-MM-DD.md`, German first, then `---`, then English.
+- **News:** add `src/news/YYYY-MM-DD.md` (a second post on a day: `YYYY-MM-DD-topic.md`), German first, then `---`, then English.
 - **Documentation page:** comes from `help.md`. `GROUPS` in `helpdoc.py` sets the order; new sections go to the end until they are listed there.
 - **Screenshots:** `src/img/`, listed in `build.py` under `shots`. They are our own captures of SiCE running in each app.
+- **Feed:** `build.py` writes the news to `feed.xml` and `de/feed.xml`.
+- **Share image:** `src/img/share-en.png` and `share-de.png` appear when someone shares a link. `node website/share.js` makes them from the built home page (needs Playwright).
 - **Release:** the download buttons use the latest GitHub release.
 
 ## Wiki
