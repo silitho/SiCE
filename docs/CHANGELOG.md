@@ -13,13 +13,13 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neue UCI-Option `Tactical Threads` (EXT-95), Standard 0:** So viele der Threads suchen mit wenig Pruning wie im `Tactical Mode`, die übrigen normal. Der Hauptthread sucht immer normal, die Option braucht also mindestens 2 Threads.
 - **Gemessen mit `epd`, 4 Threads, schwere Lichess-Aufgaben ab 2700:** kein Gewinn, die normale Suche löst am meisten.
 
-| Suche | 400 Aufgaben, je 0,1 s, 3 Läufe | 605 Aufgaben, an denen eine kurze Suche scheiterte, je 0,25 s |
-| :-- | :-- | :-- |
-| normal | 91,6 % | 76,2 % |
-| `Tactical Threads` 1 | 90,4 % | 73,2 % |
-| `Tactical Threads` 2 | 90,3 % | 70,6 % |
-| `Tactical Threads` 3 | 89,1 % | 68,8 % |
-| `Tactical Mode` | 88,2 % | 67,9 % |
+| Suche | 400 Aufgaben, je 0,1 s, 3 Läufe | 605 Aufgaben, an denen eine kurze Suche scheiterte, je 0,25 s | dieselben 605 Aufgaben, je 1 s, Apple M4 |
+| :-- | :-- | :-- | :-- |
+| normal | 91,6 % | 76,2 % | 94,2 % |
+| `Tactical Threads` 1 | 90,4 % | 73,2 % | 93,7 % |
+| `Tactical Threads` 2 | 90,3 % | 70,6 % | – |
+| `Tactical Threads` 3 | 89,1 % | 68,8 % | 92,1 % |
+| `Tactical Mode` | 88,2 % | 67,9 % | 89,8 % |
 
 - Die Option bleibt für die Analyse einzelner Stellungen, denn manche Aufgaben löst nur die Suche mit weniger Pruning.
 - Suche und Spielstärke mit Standardwerten unverändert, `bench` bleibt 4271467. SPEC, README, README_de, help.md und sice.example.ini.
