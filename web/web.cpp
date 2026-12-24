@@ -1,4 +1,4 @@
-// SiCE – entry point of the browser build (WebAssembly, ME-385). Replaces src/main.cpp.
+// SiCE – entry point of the browser build (WebAssembly, ME-386). Replaces src/main.cpp.
 // JavaScript calls these functions from a Web Worker; the engine prints through std::cout, which
 // Emscripten hands to Module.print line by line. There is one thread: a search runs inside the
 // call to sice_command and returns when its bestmove is printed, so "go infinite" must not be used.

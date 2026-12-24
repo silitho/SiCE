@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build the SiCE website.
 
-usage: python3 website/build.py [--release 0.3.65 --date 2026-12-23]
+usage: python3 website/build.py [--release 0.3.65 --date 2026-12-23] [--engine build-web]
 
 Writes the site for GitHub Pages to website/site/ (English at the root, German in de/). The
 documentation page comes from help.md. --release and --date name the release that the download
 buttons point to; .github/workflows/pages.yml passes the latest one. Needs the Python package
-"markdown".
+"markdown". --engine is the folder that web/build.sh made. Without it nobody can play on play.html.
 """
-import argparse, html, re, shutil
+import argparse, hashlib, html, re, shutil
 from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
@@ -21,6 +21,7 @@ VERSION = re.search(r'project\(SiCE VERSION ([\d.]+)', (SICE / 'CMakeLists.txt')
 cli = argparse.ArgumentParser()
 cli.add_argument('--release', default='0.3.65')
 cli.add_argument('--date', default='2026-12-23')
+cli.add_argument('--engine', type=Path)
 args = cli.parse_args()
 RELEASE = args.release.removeprefix('v')
 REPO = 'https://github.com/silitho/SiCE'
@@ -30,7 +31,7 @@ DISCORD = 'https://discord.gg/cTgZWJwtKd'
 REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())
-PAGES = {'home': ('SiCE', 'SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
+PAGES = {'home': ('SiCE', 'SiCE'), 'play': ('Gegen SiCE spielen', 'Play against SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
          'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'features': ('SiCE: Funktionen', 'SiCE features'),
          'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
          'contribute': ('Bei SiCE mitmachen', 'Contribute to SiCE'),
@@ -112,6 +113,8 @@ def fragments():
                    + '</div><div class="reel" id="reel" tabindex="0" role="region" aria-label="Screenshots">'
                    + ''.join(f'<figure><div><img src="{{{{img}}}}{f}.webp" width="{w}" height="{h}" alt="SiCE: {e}"{" loading=lazy" if i else ""}></div><figcaption>{two(c, d)}</figcaption></figure>' for i, (f, _, e, w, h, c, d) in enumerate(shots))
                    + '</div><button class="arr" id="prev" type="button" aria-label="←">‹</button><button class="arr" id="next" type="button" aria-label="→">›</button></div>',
+        'symbols': ''.join(f'<symbol id="{k}" viewBox="0 0 100 100">{v}</symbol>' for k, v in pieces['pc'].items()),
+        'levels': ''.join(f'<option value="{e}"{" selected" if e == 1600 else ""}>Elo {e}</option>' for e in range(2600, 799, -200)),
         'toc': toc, 'docs': doc, 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
         'bluesky': BLUESKY, 'discord': DISCORD, 'feed': '{{feed}}',
@@ -124,7 +127,7 @@ def fragments():
 def nav(page, switch):
     logo = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="5" fill="#f4a825"/><path d="M0 24h24v24H5a5 5 0 0 1-5-5zM24 0h19a5 5 0 0 1 5 5v19H24z" fill="#ffc65c"/>'
             '<text x="24" y="35" text-anchor="middle" font-size="30" font-weight="800" font-family="system-ui,sans-serif" fill="#20282d">Si</text></svg>')
-    items = [('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
+    items = [('play', 'Spielen', 'Play'), ('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
     links = ''.join(f'<a href="{{{{u:{k}}}}}"{" aria-current=page" if k == page else ""}>{two(a, b)}</a>' for k, a, b in items)
     return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}{switch}</nav>'
 
@@ -161,8 +164,19 @@ def site(frag):
     out = HERE / 'site'
     shutil.rmtree(out, ignore_errors=True)
     (out / 'de').mkdir(parents=True, exist_ok=True)
-    for f in ('style.css', 'board.js', 'gallery.js', 'favicon.svg'):
+    for f in ('style.css', 'board.js', 'gallery.js', 'favicon.svg', 'play.js', 'play.css'):
         shutil.copy(SRC / f, out / f)
+    # SiCE as WebAssembly for the page "play", with the licences of everything inside
+    engine, stamp = out / 'engine', hashlib.sha256((SRC / 'play.js').read_bytes() + (SRC / 'play.css').read_bytes())
+    engine.mkdir()
+    for f in ('worker.js', 'sice.js', 'sice.wasm') if args.engine else ():
+        shutil.copy(args.engine / f, engine / f)
+        stamp.update((engine / f).read_bytes())
+    stamp = stamp.hexdigest()[:10]
+    (engine / 'licenses.txt').write_text('\n\n'.join(f'==== {name} ====\n\n{(SICE / f).read_text()}' for name, f in [
+        ('chess-library', 'include/chess-library/LICENSE'), ('Fathom', 'external/fathom/LICENSE'), ('Emscripten', 'external/emscripten/emscripten.txt'),
+        ('musl', 'external/emscripten/musl.txt'), ('LLVM: libc++, libc++abi, libunwind, compiler-rt', 'external/emscripten/llvm.txt'),
+        ('SiCE and Rodent IV', 'LICENSE')]))
     (out / '.nojekyll').touch()
     fname = lambda p: 'index.html' if p == 'home' else p + '.html'
     shutil.copytree(SRC / 'img', out / 'img', dirs_exist_ok=True)
@@ -177,21 +191,25 @@ def site(frag):
             body = pick(fill(page, frag, switch) + (SRC / 'footer.html').read_text().replace('{{social}}', SOCIAL), lang)
             body = re.sub(r'\{\{u:(\w+)\}\}', lambda m: (up if m[1] == 'docs' else '') + fname(m[1]), body)
             body = re.sub(r'\{\{at:(.*?)\}\}', r'#n\1', body)
-            body = body.replace('{{img}}', up + 'img/').replace('{{feed}}', 'feed.xml')
+            body = body.replace('{{img}}', up + 'img/').replace('{{feed}}', 'feed.xml').replace('{{up}}', up)
             url = SITE + ('de/' if lang == 'de' else '') + ('' if page == 'home' else fname(page))
             share = ''.join(f'<meta property="og:{k}" content="{html.escape(v)}">' for k, v in {
                 'type': 'website', 'site_name': 'SiCE', 'title': titles[i], 'description': DESC[i], 'url': url, 'locale': ('de_DE', 'en_GB')[i],
                 'image': f'{SITE}img/share-{lang}.png', 'image:width': '1200', 'image:height': '630',
                 'image:alt': ('SiCE, ein Schachgegner mit eigenem Stil, der dir erklärt, warum', 'SiCE, a chess opponent with a style of its own that tells you why')[i]}.items())
             script = f'<script src="{up}board.js"></script><script src="{up}gallery.js"></script>' if page == 'home' else ''
+            extra = ''
+            if page == 'play':
+                script = f'<script src="{up}play.js?v={stamp}" data-engine="{up}engine/worker.js?v={stamp}"></script>'
+                extra = f'<link rel="stylesheet" href="{up}play.css?v={stamp}">'
             alt = '' if page == 'docs' else f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{html.escape(DESC[i])}">{alt}\n'
                 f'{share}<meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="{PAGES["news"][i]}" href="feed.xml">\n'
-                f'<link rel="icon" type="image/svg+xml" href="{up}favicon.svg"><link rel="stylesheet" href="{up}style.css"></head><body>\n{body}{script}</body></html>\n')
+                f'<link rel="icon" type="image/svg+xml" href="{up}favicon.svg"><link rel="stylesheet" href="{up}style.css">{extra}</head><body>\n{body}{script}</body></html>\n')
 
 
 frag = fragments()
 site(frag)
-print('built', VERSION)
+print('built', VERSION, '' if args.engine else 'without the engine for play.html')
