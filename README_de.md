@@ -175,6 +175,15 @@ cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DSICE_ARCH=generic -DSICE_SANITIZE
 cmake --build build-asan -j
 ```
 
+### Selbstprüfung der Zugsortierung
+
+Mit `-DSICE_CHECK_MOVEPICKER=ON` vergleicht jeder Knoten der Suche die Züge aus der Zugsortierung
+mit den legalen Zügen: Keiner darf illegal sein, doppelt kommen oder fehlen. Ein Fehler wird mit
+Stellung und Zug gemeldet und beendet das Programm mit Exit-Code 1. `bench` zeigt dieselben
+`Nodes` wie der normale Build und endet mit einer Zusammenfassung. Nur zum Testen, etwa 30 % langsamer.
+
+### Statische Analyse
+
 Für die statische Analyse mit clang-tidy schreibt `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` die
 Datei `compile_commands.json`. Auf macOS kommt clang-tidy mit `brew install llvm`. Homebrew
 verlinkt es nicht nach `/opt/homebrew/bin` (llvm ist „keg-only“), daher

@@ -3,6 +3,13 @@
 
 #include <algorithm>
 
+#ifdef SICE_CHECK_MOVEPICKER
+#include <atomic>
+#include <cstdlib>
+
+#include "output.h"
+#endif
+
 namespace sice {
 
 int mvvLva(const Position& pos, Move m) {
@@ -53,6 +60,9 @@ MovePicker::MovePicker(const Position& pos, Move ttMove, int ply, const Ordering
 
 MovePicker::MovePicker(const Position& pos, Move ttMove, bool withChecks)
     : pos_(pos), ttMove_(ttMove), withChecks_(withChecks), stage_(Stage::QTT) {
+#ifdef SICE_CHECK_MOVEPICKER
+    quiescence_ = true;
+#endif
     if (pos_.inCheck()) stage_ = Stage::Evasions;
     if (ttMove_ != Move::NO_MOVE && !pos_.isLegal(ttMove_)) ttMove_ = Move(Move::NO_MOVE);
     // In quiescence the TT move is only used if it belongs to the quiescence move set.
@@ -88,7 +98,7 @@ void MovePicker::generateCaptures() {
     }
 }
 
-Move MovePicker::next() {
+Move MovePicker::pick() {
     lastBad_ = false;
     while (true) {
         switch (stage_) {
@@ -232,5 +242,52 @@ Move MovePicker::next() {
         }
     }
 }
+
+#ifdef SICE_CHECK_MOVEPICKER
+namespace {
+std::atomic<std::uint64_t> checkedNodes{0}, completeNodes{0}, checkedMoves{0};
+
+bool contains(const Movelist& list, Move m) { return std::find(list.begin(), list.end(), m) != list.end(); }
+}  // namespace
+
+// Every delivered move must be legal and new. When the picker is exhausted, no move may be
+// missing: all legal moves in the main search and in check; captures, queen promotions and
+// (withChecks) quiet checks in quiescence. Nodes left early get only the first two checks.
+void MovePicker::check(Move m) {
+    if (!checkStarted_) {
+        checkStarted_ = true;
+        pos_.legalMoves(legal_);
+        ++checkedNodes;
+    }
+    if (m != Move::NO_MOVE) {
+        if (!contains(legal_, m)) checkFailed("illegal move", m);
+        if (contains(delivered_, m)) checkFailed("move delivered twice", m);
+        delivered_.add(m);
+        ++checkedMoves;
+        return;
+    }
+    if (checkDone_) return;
+    checkDone_ = true;
+    ++completeNodes;
+    const bool allMoves = !quiescence_ || pos_.inCheck();
+    for (const auto& l : legal_) {
+        const bool expected = allMoves || tactical(l) || (withChecks_ && pos_.givesCheck(l));
+        const bool found = contains(delivered_, l);
+        if (expected && !found) checkFailed("move missing", l);
+        if (!expected && found) checkFailed("move does not belong to quiescence", l);
+    }
+}
+
+void MovePicker::checkFailed(const char* what, Move m) const {
+    out::line(std::string("info string error: MovePicker check: ") + what + ": " + pos_.toUci(m) + " (" +
+              (quiescence_ ? "quiescence" : "main search") + ") fen " + pos_.fen());
+    std::_Exit(1);  // other search threads may still run: no destructors
+}
+
+std::string movePickerCheckSummary() {
+    return "MovePicker check: " + std::to_string(checkedNodes) + " nodes, " + std::to_string(completeNodes) +
+           " complete, " + std::to_string(checkedMoves) + " moves, no errors";
+}
+#endif
 
 }  // namespace sice

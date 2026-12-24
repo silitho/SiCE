@@ -8,6 +8,7 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
+#include <string>
 
 #include "position.h"
 
@@ -127,7 +128,15 @@ class MovePicker {
     MovePicker(const Position& pos, Move ttMove, bool withChecks);
 
     // Returns the next move or Move::NO_MOVE when exhausted.
-    Move next();
+#ifdef SICE_CHECK_MOVEPICKER
+    Move next() {
+        const Move m = pick();
+        check(m);
+        return m;
+    }
+#else
+    Move next() { return pick(); }
+#endif
     // True if the last move returned by next() was ordered as a bad capture (SEE < 0).
     bool lastWasBadCapture() const { return lastBad_; }
 
@@ -148,6 +157,7 @@ class MovePicker {
         Move pickBest();  // selection of the highest score, NO_MOVE when empty
     };
 
+    Move pick();
     void generateCaptures();
     bool isQueenPromotion(Move m) const { return pos_.isPromotion(m) && m.promotionType() == PieceType::QUEEN; }
     bool tactical(Move m) const { return pos_.isCapture(m) || isQueenPromotion(m); }
@@ -165,6 +175,22 @@ class MovePicker {
     Move counter_{Move::NO_MOVE};  // counter move, if it was returned
     ScoredList good_, bad_, quiets_, late_;
     bool lastBad_ = false;
+
+#ifdef SICE_CHECK_MOVEPICKER
+    // Self-check (ME-313, SPEC EXT-05): compares the delivered moves with the legal moves.
+    void check(Move m);
+    [[noreturn]] void checkFailed(const char* what, Move m) const;
+    bool quiescence_ = false;
+    bool checkStarted_ = false;
+    bool checkDone_ = false;
+    Movelist legal_;      // all legal moves of the position
+    Movelist delivered_;  // moves returned so far
+#endif
 };
+
+#ifdef SICE_CHECK_MOVEPICKER
+// Totals of the self-check since the program start, as one line for `bench`.
+std::string movePickerCheckSummary();
+#endif
 
 }  // namespace sice
