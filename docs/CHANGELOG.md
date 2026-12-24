@@ -13,6 +13,11 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.
 - Beiträge aus der Bluesky-App holt weiter ein geplanter Lauf ab, jetzt dreimal statt einmal pro Stunde vorgesehen. GitHub lässt solche Läufe oft aus, es kann also einige Stunden dauern.
 
+## 0.3.73 – 2026-12-24 – Keine simulierte Bedenkzeit bei fester Suchtiefe (ME-381)
+
+- **Behoben (EXT-11):** Mit `UCI_LimitStrength` und Uhr wartete SiCE auch dann mit dem Zug, wenn zusätzlich eine feste Tiefe vorgegeben war (`go wtime … depth …`, in XBoard `sd`). Jetzt kommt der Zug sofort nach der Suche, wie schon bei `nodes`. Das gilt auch für Buchzüge.
+- Ohne feste Tiefe oder Knotenzahl ändert sich nichts, `bench` bleibt 4017203. SPEC und help.md.
+
 ## 0.3.72 – 2026-12-24 – Aufgegebene und remis vereinbarte Partien werden gespeichert (ME-377, ME-378, ME-379)
 
 - **Behoben (EXT-63):** `autosave` speicherte Partien nicht, die durch Aufgabe von SiCE oder ein vereinbartes Remis endeten. `savegame` schrieb danach das Ergebnis `*`. Beide schreiben jetzt das richtige Ergebnis. `autosave` speichert außerdem auch Partien, die nach einer schon gespeicherten Partie mit `endgame` beginnen.
