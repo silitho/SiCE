@@ -632,8 +632,8 @@ void Engine::reportOpponent() {
 namespace {
 // ME-330: speed and noise of the UCI_Elo levels, measured at 10 s + 0.1 s against Stockfish 19 with
 // limited strength (SPEC STR-02). Up to about 1000 nodes per second the speed makes no measurable
-// difference in blitz, because depth 1 is never throttled, so only the blur separates the levels there. Between two rows the speed grows geometrically and the
-// blur linearly.
+// difference in blitz, because depth 1 is never throttled, so only the blur separates the levels
+// there. Between two rows the speed grows geometrically and the blur linearly.
 struct Level {
     int elo, nps, blur;
 };
