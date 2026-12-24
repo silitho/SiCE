@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-24 – Release-Meldungen kommen auch in Discord an (ME-363)
+
+- **Behoben:** Die Meldung zu 0.3.69 erschien auf Bluesky, aber nicht in Discord. GitHub startet nach einem Workflow, den ein Release ausgelöst hat, keinen weiteren von selbst. Der Workflow *Bluesky* überträgt den Beitrag jetzt selbst nach Discord und wird rot, wenn das nicht klappt.
+- Beiträge aus der Bluesky-App holt weiter ein geplanter Lauf ab, jetzt dreimal statt einmal pro Stunde vorgesehen. GitHub lässt solche Läufe oft aus, es kann also einige Stunden dauern.
+
 ## 0.3.70 – 2026-12-24 – Elo-Stufen neu abgestimmt (ME-330)
 
 - **Die `UCI_Elo`-Stufen treffen ihre Zahl jetzt deutlich genauer (STR-02):** Bisher kamen Tempo und Bewertungsrauschen aus der Formel von Rodent IV. Damit spielten schwache Stufen zu stark und starke zu schwach, zwischen 1200 und 1600 war kein Unterschied messbar. Jetzt stehen gemessene Werte in einer Tabelle.

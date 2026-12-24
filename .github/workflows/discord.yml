@@ -1,8 +1,9 @@
 name: Discord
 
 # Copies every post of https://bsky.app/profile/silitho-chess.bsky.social to #announcements on the
-# Discord server of SiCE: right after the Bluesky workflow, and every hour for posts written in the
-# Bluesky app. Deleting a post on Bluesky does not delete the message on Discord.
+# Discord server of SiCE: as the second job of the Bluesky workflow, and on a schedule for posts
+# written in the Bluesky app. GitHub skips many scheduled runs, so those can take some hours.
+# Deleting a post on Bluesky does not delete the message on Discord.
 #
 # Needs the repository secret DISCORD_WEBHOOK_URL (Discord: channel settings, Integrations,
 # Webhooks). Who knows this address can write to the channel.
@@ -10,11 +11,21 @@ name: Discord
 # The artifact discord-state remembers the copied posts. If it is lost, the workflow fails instead of
 # sending everything again; then start it by hand with today's date in "since".
 on:
-  workflow_run:
-    workflows: [Bluesky]
-    types: [completed]
+  workflow_call:
+    inputs:
+      expect:
+        description: 'Address (at://) of a new post that must be among the posts'
+        required: false
+        type: string
+      dry_run:
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      DISCORD_WEBHOOK_URL:
+        required: false
   schedule:
-    - cron: '41 * * * *'
+    - cron: '11,31,51 * * * *'
   workflow_dispatch:
     inputs:
       since:
@@ -65,8 +76,9 @@ jobs:
           BLUESKY_HANDLE: silitho-chess.bsky.social
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SINCE: ${{ inputs.since }}
+          EXPECT: ${{ inputs.expect }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
-        run: python3 tools/release/discord.py state/discord-state.json --since "$SINCE" $DRY_RUN
+        run: python3 tools/release/discord.py state/discord-state.json --since "$SINCE" --expect "$EXPECT" $DRY_RUN
       - name: Look for changes
         id: changes
         if: always()

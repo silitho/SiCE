@@ -2,6 +2,7 @@ name: Bluesky
 
 # Announces a release at https://bsky.app/profile/silitho-chess.bsky.social or posts a text there.
 # The release job of ci.yml starts it, because GitHub ignores releases made by another workflow.
+# The second job copies the post to Discord (discord.yml).
 # By hand: Actions, Bluesky, Run workflow. A dry run shows the text and checks the login.
 #
 # Needs the repository secret BLUESKY_APP_PASSWORD, an app password from the Bluesky settings
@@ -40,6 +41,8 @@ jobs:
     name: Post on Bluesky
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      uri: ${{ steps.post.outputs.uri }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -53,6 +56,7 @@ jobs:
           if [ -n "$TAG" ]; then release="tags/$TAG"; else release=latest; fi
           gh api "repos/$GITHUB_REPOSITORY/releases/$release" > "$RUNNER_TEMP/release.json"
       - name: Post
+        id: post
         env:
           BLUESKY_HANDLE: silitho-chess.bsky.social
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
@@ -62,3 +66,17 @@ jobs:
         run: |
           if [ -n "$TEXT" ]; then set -- --text "$TEXT" "$LINK"; else set -- "$RUNNER_TEMP/release.json"; fi
           python3 tools/release/bluesky.py "$@" $DRY_RUN
+
+  # Called directly: GitHub starts no workflow after this one when a release has started it.
+  discord:
+    name: Discord
+    needs: post
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/discord.yml
+    with:
+      expect: ${{ needs.post.outputs.uri }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Copies the Bluesky posts of SiCE to a Discord channel. Used by .github/workflows/discord.yml.
 
-Usage: discord.py state.json [--since YYYY-MM-DD] [--dry-run]
+Usage: discord.py state.json [--since YYYY-MM-DD] [--expect URI] [--dry-run]
 
 state.json remembers which posts are already in the channel; it is read and, after every message,
 written. The first run has no such file and needs --since: older posts are left out for good. The
 environment variable BLUESKY_HANDLE names the account, DISCORD_WEBHOOK_URL is the secret address of
-the channel; needs only the Python standard library. Replies and reposts are not copied. --dry-run
-checks the access to Discord, shows the messages and sends nothing.
+the channel; needs only the Python standard library. Replies and reposts are not copied. --expect
+names a post made just now: Bluesky lists it after some seconds, and without it the program fails.
+--dry-run checks the access to Discord, shows the messages and sends nothing.
 """
 import argparse
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +24,7 @@ FEED = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?"
 WEBHOOK = r"https://(\w+\.)?discord(app)?\.com/api/(v\d+/)?webhooks/\d+/[\w-]+"
 AGENT = "DiscordBot (https://github.com/silitho/SiCE, 1.0)"  # Discord wants this form
 MAX_LENGTH = 2000  # characters in a Discord message
+WAIT = 5  # seconds between two looks for an expected post
 
 
 def fetch(name, url, body=None):
@@ -67,6 +70,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("state")
     parser.add_argument("--since", default="")
+    parser.add_argument("--expect", default="")
     parser.add_argument("--dry-run", action="store_true")
     options = parser.parse_args()
 
@@ -84,7 +88,16 @@ def main():
     else:
         sys.exit("::error::No record of the copied posts. Start the workflow by hand with a date in 'since'.")
 
-    new = [post for post in own_posts(handle)
+    posts = own_posts(handle)
+    for _ in range(24):
+        if not options.expect or options.expect in [post["uri"] for post in posts]:
+            break
+        time.sleep(WAIT)
+        posts = own_posts(handle)
+    else:
+        sys.exit(f"::error::Bluesky does not list the new post {options.expect}. Start this workflow again later.")
+
+    new = [post for post in posts
            if post["record"]["createdAt"] >= state["since"] and post["uri"] not in state["copied"]]
     if options.dry_run:
         print(f"::notice::Dry run: Discord accepts the webhook \"{fetch('Discord', webhook)['name']}\"")
