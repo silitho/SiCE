@@ -37,6 +37,14 @@ async function check(name, base) {
   assert.match(await text(page, 'words'), /better|equal|winning/);
   await act(page, '#check');
   assert.match(await text(page, 'words'), /e4/);
+  // Hints in three stages, all from one search
+  const hint = async page => { await act(page, '#hint'); return page.locator('#words p').allTextContents(); };
+  assert.match((await hint(page)).join('|'), /^Theme: [^|]+$/);
+  assert.match((await hint(page)).join('|'), /^Theme: [^|]+\|Piece: \w+ on \w\d$/);
+  const hints = await hint(page);
+  assert.match(hints.join('|'), /\|Piece: \w+ on (\w\d)\|Hint: \S+ \(\1\w+/);
+  await act(page, '#explain');
+  assert.deepEqual(await hint(page), hints, 'the same hints again');
   await page.dragAndDrop('[data-sq=g1]', '[data-sq=f3]');
   await idle(page);
   assert.match(await text(page, 'moves'), /2\. Nf3 \S+$/);
@@ -46,6 +54,7 @@ async function check(name, base) {
   assert.equal(await page.inputValue('#opponent'), 'Tal');
   await act(page, '#undo');
   assert.match(await text(page, 'moves'), /^1\. e4 \S+$/);
+  assert.match((await hint(page)).join('|'), /^Theme: [^|]+$/, 'first stage in a new position');
   await page.selectOption('#colour', 'b');
   await act(page, '#new');
   assert.match(await text(page, 'moves'), /^1\. \S+$/, 'SiCE begins');
@@ -59,12 +68,20 @@ async function check(name, base) {
   await idle(page);
   await move(page, 'g2', 'g4');
   assert.equal(await text(page, 'status'), 'Matt. SiCE hat gewonnen.');
+  assert(await page.isDisabled('#hint'), 'no hint after the end');
   // Promotion with a choice of pieces
   const line = 'a2a4 b7b5 a4b5 a7a6 b5a6 h7h6 a6a7 h6h5'.split(' ');
   await page.evaluate(moves => localStorage.setItem('sice-play-1', JSON.stringify(
     { moves, sans: moves, me: 'w', opponent: '', level: '800', time: '300' })), line);
   await page.reload();
   await idle(page);
+  // Full strength and in German although the opponent plays at level 800
+  await hint(page);
+  await hint(page);
+  const german = (await hint(page)).join('|'), depth = /^Thema: .+\|Figur: Bauer auf a7\|Tipp: axb8=Q\S* .*Tiefe (\d+)/.exec(german);
+  assert(depth && depth[1] >= 10, german);
+  await act(page, '#explain');
+  assert.match(await text(page, 'words'), /Weiß/);
   await page.click('[data-sq=a7]');
   await page.click('[data-sq=b8]');
   await act(page, '#promo button:last-child');

@@ -8,7 +8,7 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const NAMES = { p: t('Bauer', 'pawn'), n: t('Springer', 'knight'), b: t('Läufer', 'bishop'), r: t('Turm', 'rook'), q: t('Dame', 'queen'), k: t('König', 'king') };
 const KEY = 'sice-play-1';
 let moves = [], sans = [], me = 'w', state = null, sel = '', busy = true, drag = '';
-let lines = [], calls = new Map(), nextId = 1, lastInfo = '', applied = '';
+let lines = [], calls = new Map(), nextId = 1, lastInfo = '', applied = '', hints = [];
 
 // --- engine -----------------------------------------------------------------------------------
 const worker = new Worker(engineUrl);
@@ -41,6 +41,7 @@ function showInfo() {
 async function sync() {
   await call('cmd', 'position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''));
   state = await call('state');
+  if (moves.join() !== hints.at) hints = Object.assign([], { at: moves.join() });
   try { localStorage.setItem(KEY, JSON.stringify({ moves, sans, me, opponent: $('opponent').value, level: $('level').value, time: $('time').value })); } catch {}
 }
 async function applyLevel() {
@@ -80,6 +81,7 @@ async function start() {
   for (const n of names) $('opponent').add(new Option(n, n));
   await call('cmd', 'setoption name Hash value 32');
   await call('cmd', 'setoption name SimulateThinkingTime value false');
+  await call('cmd', 'setoption name Language value ' + t('German', 'English'));
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s) { moves = s.moves; sans = s.sans; me = s.me; $('colour').value = me; $('opponent').value = s.opponent; $('level').value = s.level; $('time').value = s.time; }
@@ -87,7 +89,7 @@ async function start() {
   await turn();
 }
 async function newGame() {
-  busy = true; moves = []; sans = []; sel = ''; me = $('colour').value; lastInfo = '';
+  busy = true; moves = []; sans = []; hints = []; sel = ''; me = $('colour').value; lastInfo = '';
   $('info').textContent = ''; $('words').textContent = ''; $('promo').hidden = true;
   draw();
   await call('cmd', 'ucinewgame');
@@ -107,14 +109,17 @@ async function say(op, arg, after) {
   const out = await ask(op, arg);
   // "Check my move" runs two separate searches. If the second one rates the own move at least as
   // high as SiCE's choice, the comparison says nothing.
-  const cmp = op === 'why' && /^Best: \S+ ([+-][\d.]+), (\S+): ([+-][\d.]+)/.exec(out[0]);
+  const cmp = op === 'why' && /^(?:Best|Bester Zug): \S+ ([+-][\d.]+), (\S+): ([+-][\d.]+)/.exec(out[0]);
   const fine = cmp && +cmp[3] >= +cmp[1];
-  $('words').lang = fine ? lang : 'en';
   if (fine) out.splice(0, out.length, t(`SiCE findet nichts Besseres als ${cmp[2]}.`, `SiCE finds nothing better than ${cmp[2]}.`));
-  $('words').replaceChildren(...out.map(l => Object.assign(document.createElement('p'), { textContent: l })));
+  if (op === 'hint') { hints.push(...out); out.splice(0, out.length, ...hints); }
+  show(out);
   if (after) await after();
   busy = false; status(); draw();
 }
+const show = out => $('words').replaceChildren(...out.map(l => Object.assign(document.createElement('p'), { textContent: l })));
+// Theme, piece, move: each press tells a little more about the same position.
+const hint = () => hints.length < 3 ? say('hint', String(hints.length + 1)) : show(hints);
 const ownPly = () => { const i = moves.length - 1; return i < 0 ? -1 : (i % 2 === 0) === (me === 'w') ? i : i - 1; };
 async function why() {
   busy = true; draw();
@@ -149,6 +154,8 @@ function draw() {
   $('moves').textContent = sans.map((s, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + s).join(' ') || t('Noch kein Zug.', 'No moves yet.');
   $('moves').scrollTop = 1e6;
   $('new').disabled = busy; $('explain').disabled = busy;
+  $('hint').disabled = busy || !mine();
+  $('hint').textContent = [t('Tipp', 'Hint'), t('Tipp: Welche Figur?', 'Hint: Which piece?'), t('Tipp: Welcher Zug?', 'Hint: Which move?')][hints.length] || t('Tipp', 'Hint');
   $('undo').disabled = $('check').disabled = busy || ownPly() < 0;
 }
 function choose(sq) {
@@ -180,7 +187,7 @@ addEventListener('pointerup', e => {
   if (sq && sq !== drag) choose(sq);
   setTimeout(() => drag = '');
 });
-$('new').onclick = newGame; $('undo').onclick = undo; $('check').onclick = why;
+$('new').onclick = newGame; $('undo').onclick = undo; $('check').onclick = why; $('hint').onclick = hint;
 $('explain').onclick = () => say('cmd', 'explain');
 $('setup').onsubmit = e => e.preventDefault();
 draw();

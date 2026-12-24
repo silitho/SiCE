@@ -15,6 +15,12 @@ the [README](../README.md) and the [help](../help.md).*
 - Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge bleiben in englischer Kurzschrift (`Nf3`), denn so liest SiCE sie auch ein. Alle anderen Ausgaben bleiben englisch.
 - Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, README, help.md und Tests.
 
+## Ohne neue Version – 2026-12-24 – Tipps beim Spielen im Browser (ME-388)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) hilft der Knopf „Tipp“ schrittweise: erst das Thema, dann die Figur, dann der Zug. SiCE rechnet dafür immer mit voller Stärke, auch wenn der Gegner schwächer eingestellt ist.
+- Erklärungen, Zugprüfung und Tipps erscheinen auf der deutschen Seite jetzt auf Deutsch (Option `Language` aus 0.3.74).
+- Der Code von SiCE ist unverändert.
+
 ## Ohne neue Version – 2026-12-24 – Im Browser gegen SiCE spielen (ME-385, ME-386)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) läuft SiCE direkt im Browser, ohne Installation und ohne Konto. Gegner, Stufe, Farbe und Bedenkzeit sind wählbar, dazu erklärt SiCE die Stellung und prüft den letzten eigenen Zug.

@@ -30,6 +30,10 @@ EMSCRIPTEN_KEEPALIVE void sice_command(const char* line) { engine->uciCommand(li
 // Explains one move of the current position (console command "why").
 EMSCRIPTEN_KEEPALIVE void sice_why(const char* move) { engine->cmdWhy({"why", move}); }
 
+// One stage of a hint for the current position (console command "hint"): "1" theme, "2" piece, "3" move.
+// The first stage searches, the next ones for the same position use its result.
+EMSCRIPTEN_KEEPALIVE void sice_hint(const char* stage) { engine->cmdHint({"hint", stage}); }
+
 // The current position as JSON: FEN, side to move, check, result ("*" while the game goes on),
 // and the legal moves as {"e2e4":"e4", ...}. The page needs no chess rules of its own.
 EMSCRIPTEN_KEEPALIVE const char* sice_state() {
