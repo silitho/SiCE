@@ -18,6 +18,10 @@ eq "start position" "$(sice --option Language=German explain 2>&1 | head -2)" "D
 Kein Teil der Bewertung sticht hervor."
 out="$(sice --option Language=German explain "$M1" 2>&1)"
 has "a rook up: verdict" "$out" '^Weiß hat entscheidenden Vorteil \(\+[0-9]+\.[0-9]{2} ohne Suche\)\.$'; has "a rook up: material" "$out" '^Weiß hat einen Turm mehr \('
+has "short search: mate" "$out" '^Eine kurze Suche findet ein Matt: Weiß setzt in 1 Zug matt\.$'
+out="$(sice --option Language=German explain "r2qk2r/pb3pp1/1p1bp3/3pN2p/8/4P2P/PP2BPP1/R1BQ1RK1 b kq - 0 15" 2>&1)"
+has "short search: other verdict" "$out" '^Eine kurze Suche sieht es anders: (Die Stellung ist ungefähr ausgeglichen|Schwarz steht etwas besser) \([+-][0-9.]+\)\.$'
+has "a sentence after the colon starts with a capital" "$out" '^Schwarz hat die stärkeren Drohungen: Der weiße Springer auf e5 ist angegriffen und ungedeckt \('
 eq "hint 1 to 3" "$(con "$DE" "fen $M1" "hint 1" "hint 2" "hint 3" | grep -E '^(Thema|Figur|Tipp): ')" "Thema: Matt in 1
 Figur: Turm auf a1
 Tipp: Ra8# (a1a8), Wert #1"
@@ -41,6 +45,9 @@ has "the best move itself" "$(con "$DE" "fen $M1" "why Ra8")" '^Ra8#? ist der be
 two=""; for m in Ra8 Rb8; do two="$two$(con "$DE" "fen 6k1/5ppp/8/8/8/8/5PPP/RR4K1 w - - 0 1" "why $m")
 "; done
 has "nothing better" "$two" '^SiCE findet nichts Besseres als R[ab]8#?\.$'
+KE8="3q4/3bkrQB/p1r1pP2/1p1p4/5P2/P1P1B3/1P4P1/R3K2R b KQ - 0 25"
+has "mated" "$(con "$DE" "level depth 10" "fen $KE8" "why Ke8")" '^Nach Ke8 folgt Matt in 2: Q[A-Za-z0-9+]+ Rf8 Bg6#$'
+has "mate at once" "$(con "$DE" "fen $M1" "why h3")" '^Ra8# setzt sofort matt\.$'
 has "illegal move" "$(con "$DE" new "why Ke3")" '^Unzulässiger Zug: Ke3$'
 
 section "EXT-99  both languages say the same"

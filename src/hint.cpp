@@ -62,11 +62,22 @@ bool canWinMaterial(const Position& pos) {
     return false;
 }
 
-bool canCaptureOn(const Position& pos, Square sq) {
+// The opponent can take the moved piece on `sq`, and no capture wins the material back at once.
+// `gained` is the value of what the move itself took.
+bool givesMaterial(Position after, Square sq, int gained) {
+    const int loss = valueOf(after.pieceTypeOn(sq)) - gained;
     Movelist moves;
-    pos.legalCaptures(moves);
-    for (const Move& m : moves)
-        if (m.to() == sq) return true;
+    after.legalCaptures(moves);
+    for (const Move& m : moves) {
+        if (m.to() != sq) continue;
+        after.makeMove(m);
+        Movelist answers;
+        after.legalCaptures(answers);
+        bool regained = false;
+        for (const Move& a : answers) regained = regained || after.seeGe(a, loss - valueOf(PieceType::PAWN));
+        after.unmakeMove(m);
+        if (!regained) return true;
+    }
     return false;
 }
 
@@ -210,7 +221,8 @@ std::string findTheme(const Position& pos, Move best, const std::vector<Move>& p
     }
     const PieceType pt = pos.movedPiece(best);
     const Square from = best.from(), to = best.to();
-    if (!pos.seeGe(best, -valueOf(PieceType::PAWN)) && canCaptureOn(after, to)) return "a sacrifice";
+    const int gained = capture && best.typeOf() != Move::ENPASSANT ? valueOf(pos.pieceTypeOn(to)) : 0;
+    if (!pos.seeGe(best, -valueOf(PieceType::PAWN)) && givesMaterial(after, to, gained)) return "a sacrifice";
     if (discoversAttack(pos, after, best, us)) return "a discovered attack";
     // A piece that is about to be exchanged attacks or pins nothing for long.
     const bool attacked = after.board().isAttacked(to, ~us);

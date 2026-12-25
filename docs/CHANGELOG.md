@@ -21,8 +21,12 @@ the [README](../README.md) and the [help](../help.md).*
 
 - Die Meldung zu einem neuen Release auf Bluesky und Discord trägt jetzt auch den Hashtag `#ChessSky`.
 
-## 0.3.77 – 2026-12-25 – `why` ohne Widerspruch, Spielseite merkt sich Einstellungen (ME-387, ME-401)
+## 0.3.77 – 2026-12-25 – Erklärungen berichtigt (ME-428), `why` ohne Widerspruch, Spielseite merkt sich Einstellungen (ME-387, ME-401)
 
+- **Behoben (EXT-84, ME-428):** `explain` prüft sein Urteil jetzt mit einer kurzen Suche. Hängt eine Figur oder läuft ein Abtausch, folgt eine zweite Zeile wie `A short search sees it differently: Black is slightly better (-0.66).`, bei einem Matt `A short search finds a mate: White mates in 2.` In 300 Stellungen aus Amateurpartien nannte das Urteil vorher 16-mal die falsche Seite, mit der zweiten Zeile in keinem Fall mehr (verglichen mit Stockfish 16).
+- **Behoben (EXT-84, ME-428):** Ein Bauer, der frei vorrücken kann, heißt nicht mehr rückständig. Gefesselte Angreifer zählen nicht mehr als Drohung. „Die Freibauern sprechen für Weiß“ erscheint nicht mehr, wenn Weiß gar keinen hat. Auf Deutsch beginnen Sätze nach dem Doppelpunkt groß.
+- **Behoben (EXT-52, ME-428):** `why` vergleicht nicht mehr mitten in einem Abtausch. Führt ein Zug ins Matt, nennt SiCE die Mattvariante, zum Beispiel `After Ke8 comes mate in 2: Qg8+ Rf8 Bg6#`.
+- **Behoben (EXT-85, ME-428):** `hint 1` sagt nicht mehr „ein Opfer“, wenn SiCE das Material sofort zurückgewinnt.
 - **Behoben (EXT-52, ME-387):** `why` nannte manchmal einen „besten“ Zug, der nicht höher bewertet war als der gespielte. Jetzt steht dort `SiCE finds nothing better than Nf3.`, auf Deutsch `SiCE findet nichts Besseres als Nf3.`
 - **Behoben auf der Webseite (ME-401):** [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) behält Gegner, Stufe, Farbe und Bedenkzeit auch dann, wenn du die Seite ohne Zug neu lädst. Ein Patt heißt dort jetzt „Patt. Remis.“ statt nur „Remis.“
 - **Neu (EXT-100, ME-410):** Das macOS-Paket ist ein Universal-Programm für Apple Silicon und Intel (`sice-macos-universal.zip`, bisher `sice-macos-apple-silicon.zip`). Selbst bauen: `tools/macos-universal-build.sh`.

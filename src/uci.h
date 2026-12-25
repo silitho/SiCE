@@ -53,6 +53,7 @@ class Engine {
     void cmdPrint(bool flipped, bool unicode);
     EvalTrace traceEval();  // full evaluation of pos_ by term, SiCE playing the side to move
     void cmdEval();
+    int shortSearchScore() const;  // for cmdExplain
     void cmdExplain(const std::vector<std::string>& tok);  // FR-174: the position in words
     void cmdBench(int depth);
     int cmdSpeedtest(const std::vector<std::string>& tok);  // FR-161: 0 ok, 2 bad arguments

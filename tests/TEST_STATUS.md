@@ -26,6 +26,7 @@
 | 0.3.77 unter Linux | EXT-52 (`why`) und EXT-99 mit den neuen Prüfungen bestanden (ME-408), dazu Spielseite in Chromium mit Patt und behaltenen Einstellungen, `bench` unverändert |
 | 0.3.77 unter Linux, Cloud | Test zu EXT-71 mit eingeschaltetem Schalter `NodeShareTime` samt TIM-02 bis TIM-08 bestanden, dazu alle Compile-Schalter (74 Prüfungen) |
 | 0.3.77 unter Linux, Cloud | Test zu den Zwischenspeichern der Bewertung bestanden (EVL-05) |
+| 0.3.77 unter Linux, Cloud | EXT-52, EXT-84, EXT-85 und EXT-99 mit den neuen Prüfungen zu den berichtigten Erklärungen bestanden (ME-429), `bench` unverändert |
 | Webseite, 25.12.2026 | Browsertest `web/test.js` zur Analyse (WEB-01 bis WEB-04) in Chromium, Firefox und WebKit bestanden (GitHub, Workflow *Website*) |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
