@@ -14,7 +14,7 @@ from email.utils import format_datetime
 from pathlib import Path
 import markdown
 import profiles
-from helpdoc import load, slug
+from helpdoc import GROUPS_DE, german, load, slug, subheadings
 
 HERE = Path(__file__).resolve().parent
 SRC, SICE = HERE / 'src', HERE.parent
@@ -74,19 +74,31 @@ def news():
 
 
 def docs(lang):
+    """Contents and text of the documentation page. The German page comes from help_de.md and uses the
+    anchors of help.md, so that a link works in both languages."""
     sections, groups = load()
+    titles_de, anchors = german()
+    de = lang == 'de'
     toc, out = '', ''
     for group, titles in groups.items():
-        toc += f'<b>{group}</b>'
+        name = GROUPS_DE[group] if de else group
+        toc += f'<b>{name}</b>'
         for i, title in enumerate(titles):
-            toc += f'<a href="#{slug(title)}">{html.escape(title)}</a>'
-            out += (f'<p class="grp">{group}</p>' if i == 0 else '') + f'<h2 id="{slug(title)}">{html.escape(title)}</h2>'
-            body = re.sub(r'^### (.+)$', lambda m: f'<h3 id="{slug(m[1])}">{markdown.markdown(m[1])[3:-4]}</h3>\n', sections[title], flags=re.M)
+            head, text = titles_de[title] if de else (title, sections[title])
+            toc += f'<a href="#{slug(title)}">{html.escape(head)}</a>'
+            out += (f'<p class="grp">{name}</p>' if i == 0 else '') + f'<h2 id="{slug(title)}">{html.escape(head)}</h2>'
+            ids = iter(slug(t) for t in subheadings(sections[title]))
+            code = re.split(r'(?ms)(^ *```.*?^ *```[^\n]*$)', text)
+            code[::2] = [re.sub(r'^### (.+)$', lambda m: f'<h3 id="{next(ids)}">{markdown.markdown(m[1])[3:-4]}</h3>\n', part, flags=re.M)
+                         for part in code[::2]]
+            body = ''.join(code)
+            if de:
+                body = re.sub(r'\]\(#([^)]+)\)', lambda m: f'](#{anchors[m[1]]})', body)
             out += md(body)
             if title == 'Personality profiles':
-                head = 'Die Gegner im Steckbrief' if lang == 'de' else 'Opponent profiles'
+                head = 'Die Gegner im Steckbrief' if de else 'Opponent profiles'
                 toc += f'<a href="#opponent-profiles">{head}</a>'
-                out += f'<div lang="{lang}"><h2 id="opponent-profiles">{head}</h2>{md(profiles.text(lang))}</div>'
+                out += f'<h2 id="opponent-profiles">{head}</h2>{md(profiles.text(lang))}'
     out = out.replace('<table>', '<div class="scroll"><table>').replace('</table>', '</table></div>').replace('<pre>', '<pre tabindex="0">')
     return toc, out
 

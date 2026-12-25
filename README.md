@@ -20,7 +20,8 @@ with hints and an analysis of your game
 [releases page](https://github.com/silitho/SiCE/releases). They can be older than the source code;
 to get the current version, [compile SiCE](#compiling-sice) yourself.
 
-**More:** [help with all commands and options](help.md), also as a
+**More:** [help with all commands and options](help.md)
+([in German](help_de.md)), also as a
 [wiki](https://github.com/silitho/SiCE/wiki) ·
 [changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
 [report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)

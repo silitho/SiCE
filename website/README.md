@@ -14,7 +14,8 @@ The result is in `website/site/`, English at the root and German in `de/`.
 
 - **Text:** `src/*.html`. `[[Deutsch||English]]` holds both languages, `{{name}}` is filled in by `build.py`.
 - **News:** add `src/news/YYYY-MM-DD.md` (a second post on a day: `YYYY-MM-DD-topic.md`), German first, then `---`, then English.
-- **Documentation page:** comes from `help.md`. `GROUPS` in `helpdoc.py` sets the order; new sections go to the end until they are listed there.
+- **Documentation page:** comes from `help.md`, the German one from `help_de.md`. Change both together: the
+  build stops when their headings no longer match, and nobody else checks that they say the same. `GROUPS` in `helpdoc.py` sets the order; new sections go to the end until they are listed there.
 - **Opponent profiles:** `profiles.py` holds the texts and numbers in both languages. `build.py` puts them into
   the documentation page after "Personality profiles" (which is why there is a German docs page), `wiki.py` makes
   one wiki page per language from them.
@@ -26,7 +27,8 @@ The result is in `website/site/`, English at the root and German in `de/`.
 
 ## Wiki
 
-The [wiki](https://github.com/silitho/SiCE/wiki) shows `help.md` as well, one page per section, in the
-same order. `wiki.py` builds the pages and `.github/workflows/wiki.yml` publishes them when `help.md`
-changes on `main`. Do not edit or rename these pages in the wiki: every change there starts the
-workflow, which restores them. The text of the home page is `HOME` in `wiki.py`. Pages you add yourself stay.
+The [wiki](https://github.com/silitho/SiCE/wiki) shows `help.md` and `help_de.md` as well, one page per section
+and language, in the same order. `wiki.py` builds the pages and `.github/workflows/wiki.yml` publishes them when
+one of the two files changes on `main`. Do not edit or rename these pages in the wiki: every change there starts the
+workflow, which restores them. The texts of the two home pages are `HOME` and
+`STARTSEITE` in `wiki.py`. Pages you add yourself stay.

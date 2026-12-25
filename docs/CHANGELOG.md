@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Hilfe, Doku und Wiki auf Deutsch (ME-430)
+
+- **Neu:** [help_de.md](../help_de.md) ist die ganze Hilfe auf Deutsch. Die deutsche [Doku-Seite](https://silitho.github.io/SiCE/de/docs.html) ist damit ganz deutsch, und das [Wiki](https://github.com/silitho/SiCE/wiki/Startseite) hat deutsche Seiten neben den englischen.
+
 ## Ohne neue Version – 2026-12-25 – Serie zu den Gegnern (ME-431)
 
 - **Neu:** Die Serie „Meet your opponent“ stellt auf Bluesky und in `#general` auf Discord sechs Mal ein Profil vor, dienstags und freitags, je mit Bild (Workflow *Opponent series*, `tools/series/series.json`).
