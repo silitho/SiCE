@@ -30,7 +30,7 @@ A free classical chess engine with personalities and adjustable strength, for ma
 
 Download and release notes below.
 
-#ChessEngine #Chess #OpenSource"""
+#ChessEngine #Chess #OpenSource #ChessSky"""
 
 
 def call(method, token=None, body=None, mime="application/json", **query):
