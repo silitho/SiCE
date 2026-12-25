@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.77 – 2026-12-25 – `why` ohne Widerspruch, Spielseite merkt sich Einstellungen (ME-387, ME-401)
+
+- **Behoben (EXT-52, ME-387):** `why` nannte manchmal einen „besten“ Zug, der nicht höher bewertet war als der gespielte. Jetzt steht dort `SiCE finds nothing better than Nf3.`, auf Deutsch `SiCE findet nichts Besseres als Nf3.`
+- **Behoben auf der Webseite (ME-401):** [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) behält Gegner, Stufe, Farbe und Bedenkzeit auch dann, wenn du die Seite ohne Zug neu lädst. Ein Patt heißt dort jetzt „Patt. Remis.“ statt nur „Remis.“
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408).
+
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
 
 - **Behoben (EXT-23, ME-402):** Auf `go` in einer beendeten Partie und auf einen Zug des Gegners, der die Partie beendet, antwortet SiCE im XBoard-Protokoll jetzt mit der Ergebniszeile, zum Beispiel `1-0 {White mates}`. Bisher kam keine Ausgabe.

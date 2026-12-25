@@ -55,7 +55,13 @@ async function check(name, base) {
   await act(page, '#undo');
   assert.match(await text(page, 'moves'), /^1\. e4 \S+$/);
   assert.match((await hint(page)).join('|'), /^Theme: [^|]+$/, 'first stage in a new position');
-  await page.selectOption('#colour', 'b');
+  // Changed settings are kept without a move
+  const settings = { opponent: 'Karpov', level: '2000', colour: 'b', time: '300' };
+  for (const [id, value] of Object.entries(settings)) await page.selectOption('#' + id, value);
+  await page.reload();
+  await idle(page);
+  for (const [id, value] of Object.entries(settings)) assert.equal(await page.inputValue('#' + id), value, id + ' kept after a reload');
+  assert.match(await text(page, 'moves'), /^1\. e4 \S+$/, 'the game goes on');
   await act(page, '#new');
   assert.match(await text(page, 'moves'), /^1\. \S+$/, 'SiCE begins');
 
@@ -69,6 +75,17 @@ async function check(name, base) {
   await move(page, 'g2', 'g4');
   assert.equal(await text(page, 'status'), 'Matt. SiCE hat gewonnen.');
   assert(await page.isDisabled('#hint'), 'no hint after the end');
+  // Stalemate is named, a draw with moves left is only a draw
+  const load = async moves => {
+    await page.evaluate(moves => localStorage.setItem('sice-play-1', JSON.stringify(
+      { moves, sans: moves, me: 'w', opponent: '', level: '', time: '300' })), moves.split(' '));
+    await page.reload();
+    await idle(page);
+  };
+  await load('e2e3 a7a5 d1h5 a8a6 h5a5 h7h5 h2h4 a6h6 a5c7 f7f6 c7d7 e8f7 d7b7 d8d3 b7b8 d3h7 b8c8 f7g6 c8e6');
+  assert.equal(await text(page, 'status'), 'Patt. Remis.');
+  await load('g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8');
+  assert.equal(await text(page, 'status'), 'Remis.');
   // Promotion with a choice of pieces
   const line = 'a2a4 b7b5 a4b5 a7a6 b5a6 h7h6 a6a7 h6h5'.split(' ');
   await page.evaluate(moves => localStorage.setItem('sice-play-1', JSON.stringify(

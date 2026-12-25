@@ -38,6 +38,9 @@ has "terms" "$out" "^Unterschied am Ende beider Varianten: $NAME [+-][0-9.]+(, $
 nums() { grep -E "$1" | grep -oE '[+-][0-9]+\.[0-9]{2}'; }
 eq "same values as in English" "$(echo $(printf '%s\n' "$out" | nums '^(Bester Zug|Unterschied)'))" "$(echo $(printf '%s\n' "$en" | nums '^(Best|Difference)'))"
 has "the best move itself" "$(con "$DE" "fen $M1" "why Ra8")" '^Ra8#? ist der beste Zug, den SiCE findet\.$'
+two=""; for m in Ra8 Rb8; do two="$two$(con "$DE" "fen 6k1/5ppp/8/8/8/8/5PPP/RR4K1 w - - 0 1" "why $m")
+"; done
+has "nothing better" "$two" '^SiCE findet nichts Besseres als R[ab]8#?\.$'
 has "illegal move" "$(con "$DE" new "why Ke3")" '^Unzulässiger Zug: Ke3$'
 
 section "EXT-99  both languages say the same"
