@@ -288,7 +288,7 @@ sice [Optionen] [Befehl [Argumente]]
 | `speedtest [Sekunden]` | Knoten pro Sekunde mit 1 Thread und mit allen Threads (`Threads`) samt Beschleunigung; Standard 10 s je Durchlauf. |
 | `perft <Tiefe> [FEN]`, `divide <Tiefe> [FEN]` | Prüfung des Zuggenerators. |
 | `eval [FEN]` | Statische Bewertung je Term (ohne FEN: Startstellung). |
-| `explain [FEN]` | Stellung in Worten nach der statischen Bewertung (ohne FEN: Startstellung). |
+| `explain [FEN]` | Stellung in Worten nach der Bewertung, geprüft durch eine kurze Suche (ohne FEN: Startstellung). |
 | `epd <Datei> [ms]` | EPD-Testsuite (`bm`/`am`), `ms` je Stellung (Standard 1000), endet mit `Solved: <n>/<Anzahl>`. |
 | `makebook <pgn> <bin> [plies n] [min n] [side white\|black\|both] [player Name]` | Polyglot-Buch aus PGN-Partien erzeugen, gewichtet nach Ergebnis; mit `player` nur aus den Zügen dieses Spielers. |
 | `annotate <pgn> <out> [time ms] [margin cp]` | PGN-Partien kommentieren: Bewertung je Zug, Fehler mit `?`/`??` und besserer Fortsetzung, Zusammenfassung je Seite am Ende, auch je Phase und mit Bedenkzeiten, Eröffnungsname, geschätzte Leistung (Elo) für Spieler mit mindestens 10 Partien. |

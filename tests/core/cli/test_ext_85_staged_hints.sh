@@ -92,4 +92,7 @@ c.send("fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"); c.send("analyze"); c.wait(r"
 _, l, _ = c.wait("^Analysis stopped", 10); check("analyze: hint 1 ends the analysis", l); check("analyze: then the theme", (c.wait("^Theme: ", 20)[1] or "") == "Theme: mate in 1")
 c.quit(); u.quit()
 P
+
+# ME-428: a piece that is won back at once is no sacrifice
+has "not a sacrifice: Nxd5 opens the bishop" "$(con "level depth 12" "fen r2qk2r/ppp1bppp/3p1n2/3Pp1B1/3nP3/2N2B2/PPP2PPP/R2Q1RK1 b kq - 4 9" "hint 1" "hint 3")" '^Theme: a discovered attack$'
 finish

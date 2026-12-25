@@ -114,7 +114,7 @@ After every move the board is shown; SiCE answers automatically (it plays Black 
 | `new odds queen\|rook\|knight\|pawn` | Odds game: SiCE plays Black without its queen, the rook on a8, the knight on b8 or the pawn on f7 (short forms `q`, `r`, `n`, `p`). It plays for a win with extra contempt (+150, +100, +60, +20 cp) for this game; a plain `new` ends it. |
 | `new endgame <pieces>` | Endgame training from a random position, e.g. `new endgame KRK`. You play White, SiCE defends; see [Endgame training](#endgame-training). |
 | `train on\|off [ms <n>] [margin <cp>]` | Training mode: after each of your moves SiCE checks it at full strength (`ms` search time, default 1000) and, if it is at least `margin` cp (default 100) worse than the best move, reports `Training: this move loses about 1.25 pawns …` without telling the better move. Then `undo` takes the move back and `continue` lets SiCE answer. `train` alone shows the settings. |
-| `why [<move>]` | Explains a move: SiCE searches the position before the move (the last played move if none is given, otherwise `<move>` in the current position), compares it with its best move and lists the evaluation terms that differ most at the end of both lines, e.g. `Best: Nc6 +0.71, Nf6: +0.10 (side to move's view)` and `Difference at the end of both lines: Material +1.02, Piece-square tables -0.64, …` (positive values favour the best move). Search depth or time as set with `level` (half the time). If no term differs by 0.05 or more, the difference comes from tactics. If SiCE rates your move at least as high as its own choice, it says `SiCE finds nothing better than <move>.` |
+| `why [<move>]` | Explains a move: SiCE searches the position before the move (the last played move if none is given, otherwise `<move>` in the current position), compares it with its best move and lists the evaluation terms that differ most at the end of both lines, e.g. `Best: Nc6 +0.71, Nf6: +0.10 (side to move's view)` and `Difference at the end of both lines: Material +1.02, Piece-square tables -0.64, …` (positive values favour the best move). Search depth or time as set with `level` (half the time). If no term differs by 0.05 or more, the difference comes from tactics. If one of the moves leads to mate, SiCE shows that line instead, e.g. `After Ke8 comes mate in 2: Qg8+ Rf8 Bg6#`. If SiCE rates your move at least as high as its own choice, it says `SiCE finds nothing better than <move>.` |
 | `<move>` | Your move in SAN (`Nf3`, `exd5`, `O-O`, `e8=Q`) or UCI (`g1f3`). An illegal move is rejected with `Illegal move: <input>`. |
 | `undo` | Takes back the last half move (twice to take back your move and SiCE's answer). |
 | `fen [<FEN>]` | Shows the current FEN or sets a new position. |
@@ -1052,14 +1052,24 @@ difference, the heaviest first, and finally the worst piece of each side:
 fen r2qr1k1/pp1n1pp1/2p2n1p/3pN3/1b1P4/2NBP3/PPQ2PPP/R4RK1 w - - 0 13
 explain
 White is clearly better (+1.72 without a search).
+A short search sees it differently: White is slightly better (+0.37).
 Black's king on g8 is less safe: two white pieces attack the squares around it (+0.91).
 White's pieces and pawns stand on better squares (+0.39).
 White's pieces are more mobile: 26 safe squares against 22 (+0.19).
 ```
 
 - Values are in pawns from White's point of view: `+` is good for White, `-` for Black.
-- There is no search, so `explain` does not see tactics. A position with a mate in one can be
-  "about equal". Use `hint` for the best move and `threat` for what the opponent wants to do.
+- The first line and the reasons come from the evaluation alone. It is wrong when a piece hangs or an
+  exchange is half finished. So a short search checks the verdict, and a second line follows if it
+  finds a mate or comes to a clearly different result:
+
+  ```
+  explain
+  White has a decisive advantage (+4.27 without a search).
+  A short search sees it differently: Black is slightly better (-0.66).
+  ```
+
+- Use `hint` for the best move and `threat` for what the opponent wants to do.
 - Terms worth less than 0.15 pawns are left out. The details after the colon (weak pawns, passed
   pawns, attacked pieces, open files) come from the board; there are at most three per sentence.
 - A safe square is one the piece attacks that no piece of its own side occupies and no enemy pawn

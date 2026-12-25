@@ -208,17 +208,20 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         before.unmakeMove(m);
     }
     const SearchSettings set = fullStrength(currentSettings());
+    auto searchLine = [&](const Position& pos, const SearchLimits& lim) -> RootMove {
+        search_.setSilent(true);
+        search_.start(pos, lim, set, nullptr);
+        search_.wait();
+        search_.setSilent(false);
+        const auto& rms = search_.lastRootMoves();
+        return rms.empty() ? RootMove(Move(Move::NO_MOVE)) : rms[0];
+    };
     auto run = [&](const std::vector<Move>& only) -> RootMove {
         SearchLimits lim;
         if (console::levelDepth > 0) lim.depth = console::levelDepth;
         else lim.movetime = std::max<TimePoint>(100, console::levelMs / 2);
         lim.searchmoves = only;
-        search_.setSilent(true);
-        search_.start(before, lim, set, nullptr);
-        search_.wait();
-        search_.setSilent(false);
-        const auto& rms = search_.lastRootMoves();
-        return rms.empty() ? RootMove(Move(Move::NO_MOVE)) : rms[0];
+        return searchLine(before, lim);
     };
     const RootMove best = run({});
     if (best.move == Move::NO_MOVE) return;
@@ -235,25 +238,66 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         out::line(de ? "SiCE findet nichts Besseres als " + mSan + "." : "SiCE finds nothing better than " + mSan + ".");
         return;
     }
-    const Color mover = before.sideToMove();
-    auto traceAtEnd = [&](const RootMove& rm, EvalTrace& tr) {
+    out::line((de ? "Bester Zug: " : "Best: ") + before.toSan(best.move) + " " + formatScore(bs) + ", " + mSan + ": " +
+              formatScore(ps) + (de ? " (aus Sicht der Seite am Zug)" : " (side to move's view)"));
+    // A mate is the whole difference: show it instead of evaluation terms.
+    const bool mated = ps <= -VALUE_MATE_IN_MAX_PLY;
+    if (mated || bs >= VALUE_MATE_IN_MAX_PLY) {
+        const RootMove& rm = mated ? played : best;
+        const int n = (VALUE_MATE - std::abs(mated ? ps : bs) + 1) / 2;
         Position p = before;
-        for (const Move& x : rm.pv) {
-            if (!p.isLegal(x)) break;
-            p.makeMove(x);
+        std::string line;
+        for (std::size_t i = 0; i < rm.pv.size() && p.isLegal(rm.pv[i]); ++i) {
+            if (i > 0 || !mated) line += " " + p.toSan(rm.pv[i]);
+            p.makeMove(rm.pv[i]);
         }
+        const std::string san = before.toSan(rm.move), in = std::to_string(n);
+        if (!mated && n == 1) out::line(san + (de ? " setzt sofort matt." : " mates at once."));
+        else if (mated) out::line((de ? "Nach " + san + " folgt Matt in " : "After " + san + " comes mate in ") + in + (line.empty() ? "." : ":" + line));
+        else out::line(san + (de ? " erzwingt Matt in " : " forces mate in ") + in + ":" + line);
+        return;
+    }
+    const Color mover = before.sideToMove();
+    // The line of a search can end in the middle of an exchange. So the terms are taken from the
+    // position of the line whose evaluation is closest to the score of the search (the later one if
+    // two are about equal). If none is close, a short search continues the line.
+    auto traceOfLine = [&](const RootMove& rm, int score, EvalTrace& tr) {
+        constexpr int CLOSE = 50, ABOUT_EQUAL = 10, MORE_DEPTH = 6;
+        const int want = mover == Color::WHITE ? score : -score;
+        Position p = before;
+        int smallest = VALUE_INF;
         const Color saved = programSide();
-        setProgramSide(mover);
-        evaluate(p, tr);
-        setProgramSide(saved);
+        auto follow = [&](const std::vector<Move>& line) {
+            setProgramSide(mover);
+            for (const Move& x : line) {
+                if (!p.isLegal(x)) break;
+                p.makeMove(x);
+                EvalTrace here;
+                evaluate(p, here);
+                const int distance = std::abs(here.total - want);
+                if (p.inCheck() || distance > smallest + ABOUT_EQUAL) continue;
+                smallest = std::min(smallest, distance);
+                tr = here;
+            }
+            setProgramSide(saved);
+        };
+        follow(rm.pv);
+        if (smallest > CLOSE && p.hasLegalMove()) {
+            SearchLimits lim;
+            lim.depth = MORE_DEPTH;
+            follow(searchLine(p, lim).pv);
+        }
+        if (smallest == VALUE_INF) evaluate(p, tr);  // in check after every move
     };
     EvalTrace tb, tp;
-    traceAtEnd(best, tb);
-    traceAtEnd(played, tp);
+    traceOfLine(best, bs, tb);
+    traceOfLine(played, ps, tp);
     const int sign = mover == Color::WHITE ? 1 : -1;
     std::vector<std::pair<int, int>> diff;  // (difference in cp for the mover, term)
+    int sum = 0;
     for (int t = 0; t < T_NUM; ++t) {
         const int d = sign * (tb.blended[t] - tp.blended[t]);
+        sum += d;
         if (std::abs(d) >= 5) diff.emplace_back(d, t);
     }
     std::sort(diff.begin(), diff.end(), [](const auto& a, const auto& b) { return std::abs(a.first) > std::abs(b.first); });
@@ -262,12 +306,15 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         std::snprintf(buf, sizeof(buf), "%+.2f", v / 100.0);
         return std::string(buf);
     };
-    out::line((de ? "Bester Zug: " : "Best: ") + before.toSan(best.move) + " " + formatScore(bs) + ", " + mSan + ": " +
-              formatScore(ps) + (de ? " (aus Sicht der Seite am Zug)" : " (side to move's view)"));
     if (diff.empty()) {
         out::line(de ? "Kein einzelner Teil der Bewertung unterscheidet sich um 0.05 oder mehr; der Unterschied kommt aus "
                        "der Suche (Taktik)."
                      : "No single evaluation term differs by 0.05 or more; the difference comes from the search (tactics).");
+        return;
+    }
+    if (sum <= 0) {  // the terms would speak for the worse move
+        out::line(de ? "Die Teile der Bewertung zeigen den Unterschied nicht; er kommt aus der Suche (Taktik)."
+                     : "The evaluation terms do not show the difference; it comes from the search (tactics).");
         return;
     }
     // The terms of evalTermNames in German
@@ -441,8 +488,27 @@ void Engine::cmdBook() const {
     if (!off.empty()) out::line("SiCE does not use the book here: " + off);
 }
 
-// FR-174: "explain" describes the position in short sentences made from the evaluation terms. It does
-// not search, so tactics are not seen.
+// Score of a short search from White's point of view. It has a table and a thread of its own, so the
+// result does not depend on earlier searches and the hash table stays as it is.
+int Engine::shortSearchScore() const {
+    constexpr std::uint64_t NODES = 100000;  // well under a second
+    TranspositionTable table;
+    table.resize(8);
+    SearchManager search(table);
+    search.setSilent(true);
+    SearchLimits lim;
+    lim.nodes = NODES;
+    SearchSettings set = fullStrength(currentSettings());
+    set.threads = 1;
+    search.start(pos_, lim, set, nullptr);
+    search.wait();
+    const auto& rms = search.lastRootMoves();
+    if (rms.empty()) return VALUE_NONE;
+    return pos_.sideToMove() == Color::WHITE ? rms[0].score : -rms[0].score;
+}
+
+// FR-174: "explain" describes the position in short sentences made from the evaluation terms. A short
+// search checks the verdict, unless another search is running (UCI).
 void Engine::cmdExplain(const std::vector<std::string>& tok) {
     const Language lang = answerLanguage();
     if (tok.size() > 1) {
@@ -456,7 +522,9 @@ void Engine::cmdExplain(const std::vector<std::string>& tok) {
         out::line(over);
         return;
     }
-    for (const std::string& l : explainPosition(pos_, traceEval(), lang)) out::line(l);
+    const EvalTrace trace = traceEval();
+    const int score = search_.searching() ? VALUE_NONE : shortSearchScore();
+    for (const std::string& l : explainPosition(pos_, trace, score, lang)) out::line(l);
 }
 
 // FR-163: "new endgame <pieces>" starts a new game from a random endgame position. The player has

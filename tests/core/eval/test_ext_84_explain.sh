@@ -24,6 +24,22 @@ eq "console: same text" "$(con "fen $F" explain | grep -A20 'without a search')"
 eq "UCI: same text" "$(uci "position fen $F" explain | grep -A20 'without a search')" "$want"
 eq "EvalBlur changes nothing" "$(uci "setoption name EvalBlur value 100" "position fen $F" explain | grep -A20 'without a search')" "$want"
 
+section "EXT-84  short search (ME-428)"
+HANG="r2qk2r/pb3pp1/1p1bp3/3pN2p/8/4P2P/PP2BPP1/R1BQ1RK1 b kq - 0 15"
+out="$(sice explain "$HANG" 2>&1)"
+has "a hanging knight: evaluation" "$out" '^White has a decisive advantage \('
+has "a hanging knight: the search corrects it" "$(printf '%s\n' "$out" | sed -n 2p)" '^A short search sees it differently: (The position is about equal|Black is slightly better) \([+-][0-9]+\.[0-9]{2}\)\.$'
+has "in the middle of an exchange" "$(sice explain "4r1k1/pp1n1pp1/2p4p/3p4/3P4/2P1r1P1/PP3P1P/1B2R1K1 w - - 0 25" 2>&1)" '^A short search sees it differently: The position is about equal \('
+has "mate" "$(sice explain "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1" 2>&1)" '^A short search finds a mate: White mates in 1\.$'
+has "mate for Black" "$(sice explain "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1" 2>&1)" '^A short search finds a mate: Black mates in 1\.$'
+hasnt "start position: nothing to correct" "$(sice explain 2>&1)" 'short search'
+
+section "EXT-84  facts from amateur games (ME-428)"
+hasnt "a pinned pawn attacks nothing" "$(sice explain "r3k2r/pp1q1p2/2pBpp2/2P2N2/3P3p/5Q2/PP3PB1/RN2R1K1 w - - 8 30" 2>&1)" 'attacked by a pawn'
+hasnt "a pawn that can advance freely is not backward" "$(sice explain "rnbq1rk1/ppp2pbp/6p1/4p3/3P1B2/2N2N2/PPP3PP/R2QKB1R w KQ - 0 10" 2>&1)" 'backward'
+out="$(sice explain "8/4R2p/6p1/2k2pK1/7P/8/6P1/1r6 b - - 1 48" 2>&1)"
+hasnt "no passed pawn, no sentence about passed pawns" "$out" 'passed pawn'; has "king attacks pawns" "$out" "^White's king attacks the black pawns \("
+
 section "EXT-84  many positions"
 py "$DATA/wac.epd" "$DATA/test_positions.epd" <<'P'
 import sys
@@ -45,11 +61,12 @@ def sq(s): return "abcdefgh".index(s[0]), int(s[1]) - 1
 def explain(fen):
     e.send("position fen " + fen); e.ready(); e.send("explain"); e.send("isready"); return e.wait("^readyok", 20)[2]
 def value_of(l):
-    m = re.search(r" \(([+-]\d+\.\d\d)\)\.$", l); return round(float(m[1]) * 100) if m else None
+    m = None if l.startswith("A short search ") else re.search(r" \(([+-]\d+\.\d\d)\)\.$", l); return round(float(m[1]) * 100) if m else None
 def verdict(cp):
     a = abs(cp); s = "White" if cp > 0 else "Black"
     if a < 25: return "The position is about equal"
     return s + (" is slightly better" if a < 70 else " is better" if a < 150 else " is clearly better" if a < 300 else " has a decisive advantage")
+def grade(cp): return sum(abs(cp) >= x for x in (25, 70, 150, 300)) * (1 if cp > 0 else -1)
 def swapped(l):
     """the same sentence for the mirrored position"""
     l = re.sub(r"\b(White|Black|white|black)\b", lambda m: {"White": "Black", "Black": "White", "white": "black", "black": "white"}[m[1]], l)
@@ -82,7 +99,7 @@ def isolated(s, b): return b.get(s) in ("P", "p") and not any(b.get((x, y)) == b
 
 fens = [" ".join(l.split()[:4]) + " 0 1" for p in sys.argv[1:] for l in open(p) if re.match(r"^\S+/\S+ [wb] ", l)]
 fens += ["k7/8/8/3b4/8/8/8/K2BB3 w - - 0 1", "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1"]
-bad = {k: [] for k in ("verdict", "terms", "order", "mirror", "worst", "king", "passed", "isolated", "shape")}; seen = dict.fromkeys(bad, 0)
+bad = {k: [] for k in ("verdict", "search", "terms", "order", "mirror", "worst", "king", "passed", "isolated", "shape")}; seen = dict.fromkeys(bad, 0)
 for fen in fens:
     ls = explain(fen); t = evaluate(e, fen); b = board(fen)
     if ls and ls[0].startswith("Result:"): continue
@@ -96,8 +113,14 @@ for fen in fens:
     note("terms", sorted(want) == sorted(got) and (bool(want) != ("No part of the evaluation stands out." in ls)), (got, want))
     note("order", [abs(v) for v in got] == [abs(v) for v in want], (got, want))
     # everything else is the draw scaling, the check and the worst pieces, in this order around the terms
-    kind = ["d" if l.startswith("The ending is drawish: ") else "c" if l.endswith(" is in check.") else "w" if "worst piece is" in l else "t" for l in ls[1:]]
-    note("shape", re.match("^d?c?t+w{0,2}$", "".join(kind)), kind)
+    kind = ["s" if l.startswith("A short search ") else "d" if l.startswith("The ending is drawish: ") else "c" if l.endswith(" is in check.") else "w" if "worst piece is" in l else "t" for l in ls[1:]]
+    note("shape", re.match("^s?d?c?t+w{0,2}$", "".join(kind)), kind)
+    s = [l for l in ls if l.startswith("A short search sees it differently: ")]
+    if s:
+        # the named verdict fits its value (tablebase results have none) and is two grades or more away
+        m = re.match(r"^A short search sees it differently: (.*?)(?: \(([+-]\d+\.\d\d)\))?\.$", s[0])
+        cp = round(float(m[2]) * 100) if m[2] else 10000 if m[1].startswith("White") else -10000
+        note("search", m[1] == verdict(cp) and abs(grade(cp) - grade(t["white"])) >= 2, (s[0], t["white"]))
     for l in ls:
         if "worst piece" in l: note("worst", worst(l, b), l)
         for side, s in re.findall(r"(White|Black)'s king on (\w\d)", l): note("king", b.get(sq(s)) == ("K" if side == "White" else "k"), l)
@@ -105,9 +128,11 @@ for fen in fens:
             for s in re.findall(r"[a-h][1-8]", part): note("passed", passed(sq(s), b) and b[sq(s)] == ("P" if side == "White" else "p"), l)
         for part in re.findall(r"isolated pawns? on ([a-h][1-8](?:(?:, | and )[a-h][1-8])*)", l):
             for s in re.findall(r"[a-h][1-8]", part): note("isolated", isolated(sq(s), b), l)
-    x = explain(mirror(fen)); a = sorted(norm(swapped(l)) for l in ls)
+    # the search is not symmetric, its line may differ
+    ls = [l for l in ls if not l.startswith("A short search ")]
+    x = [l for l in explain(mirror(fen)) if not l.startswith("A short search ")]; a = sorted(norm(swapped(l)) for l in ls)
     note("mirror", a == sorted(norm(l) for l in x), next(((l, x) for l in ls if norm(swapped(l)) not in [norm(y) for y in x]), ""))
-names = {"verdict": "total and verdict as in eval", "terms": "one sentence for each term of at least 15 cp, with its value", "order": "largest value first",
+names = {"verdict": "total and verdict as in eval", "search": "short search: verdict fits its value and is at least two grades away", "terms": "one sentence for each term of at least 15 cp, with its value", "order": "largest value first",
          "shape": "order of the parts", "mirror": "mirrored position: same statements with swapped sides", "worst": "worst piece: right square and number of safe squares",
          "king": "king squares", "passed": "passed pawns are passed", "isolated": "isolated pawns are isolated"}
 for k, n in names.items(): check(f"{n} ({seen[k]} checked)", seen[k] >= 10 and not bad[k], f"{len(bad[k])} wrong, e.g. {bad[k][:2]}" if bad[k] else "")

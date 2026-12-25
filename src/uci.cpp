@@ -1541,7 +1541,7 @@ const char* const kUsage =
     "  perft <depth> [FEN]     leaf node count of the legal move tree\n"
     "  divide <depth> [FEN]    perft with one line per root move\n"
     "  eval [FEN]              static evaluation by term (default: start position)\n"
-    "  explain [FEN]           the position in words, from the static evaluation\n"
+    "  explain [FEN]           the position in words\n"
     "\n"
     "Exit codes: 0 success, 1 command failed, 2 invalid arguments.";
 
