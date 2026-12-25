@@ -57,7 +57,7 @@ a sacrifice|ein Opfer
 a discovered attack|ein Abzugsangriff
 a double attack|ein Doppelangriff
 pin a piece|eine Figur fesseln
-win material by force|erzwungen Material gewinnen
+win material by force|zwangsläufig Material gewinnen
 an exchange|ein Abtausch
 a capture|ein Schlagzug
 give check|Schach geben

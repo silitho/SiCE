@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
+
+- **Behoben (EXT-23, ME-402):** Auf `go` in einer beendeten Partie und auf einen Zug des Gegners, der die Partie beendet, antwortet SiCE im XBoard-Protokoll jetzt mit der Ergebniszeile, zum Beispiel `1-0 {White mates}`. Bisher kam keine Ausgabe.
+- **help.md ergänzt (ME-403):** `hint` gibt in XBoard nichts aus, wenn es weder einen erwarteten Antwortzug noch einen Buchzug gibt.
+- **Behoben (EXT-99, ME-404):** Das deutsche Thema heißt jetzt `zwangsläufig Material gewinnen`.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203.
+
 ## 0.3.75 – 2026-12-24 – Meldung bei leerem oder beschädigtem Eröffnungsbuch (ME-392 bis ME-395)
 
 - **Neu (BOK-09, ME-395):** Ist ein Eröffnungsbuch leer oder beschädigt, meldet SiCE das jetzt (`book is empty` bzw. `book is damaged`) und spielt ohne dieses Buch. Bisher nahm SiCE solche Dateien ohne Hinweis an. Als beschädigt gilt auch ein unvollständig heruntergeladenes Buch, wenn der letzte Eintrag abgeschnitten ist.
