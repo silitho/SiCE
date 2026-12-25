@@ -57,7 +57,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 - Syzygy endgame tablebases up to 7 pieces (via `SyzygyPath`), probes controlled by
   `SyzygyProbeDepth` (fewer accesses on slow drives), `SyzygyProbeLimit` and `Syzygy50MoveRule`
 - Built-in bitbases for all endgames with up to 4 pieces, computed in memory without files (`Bitbases`)
-- Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged
+- Rodent personality profiles (`PersonalityFile`, `Personality` drop-down list with Rodent's personality sets from `basic.ini`); existing Rodent IV profiles work unchanged; [a portrait of each of the 40 profiles](https://silitho.github.io/SiCE/docs.html#opponent-profiles)
 - Style control `Dynamism`: one weight for the dynamic part of the evaluation (mobility, king safety, threats, space), from calm to active play
 - Further Rodent options: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, plus `BookDepth`
 - Rodent IV compatible evaluation: all evaluation parameters are UCI options with their Rodent names, the defaults are Rodent's values Texel-tuned on SiCE self-play games and fitted to Stockfish scores; `eval` shows the score per term (see `help.md`)

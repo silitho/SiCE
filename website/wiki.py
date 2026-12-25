@@ -9,6 +9,7 @@ somebody else wrote stay. .github/workflows/wiki.yml publishes the result. Fails
 """
 import re, sys
 from pathlib import Path
+import profiles
 from helpdoc import load, slug
 
 REPO = 'https://github.com/silitho/SiCE'
@@ -27,6 +28,9 @@ FOOTER = f'''This wiki is built from [help.md]({REPO}/blob/main/help.md) and des
 a [download]({REPO}/releases) can be older. Found a mistake? \
 [Report it]({REPO}/issues/new/choose) · [Website](https://silitho.github.io/SiCE/)
 '''
+
+
+PROFILES = [('Opponent profiles', 'Opponent-profiles'), ('Gegner-Steckbriefe (Deutsch)', 'Gegner-Steckbriefe')]
 
 
 def page_name(title):
@@ -68,13 +72,21 @@ def convert(title, text):
 
 
 def contents(heading):
-    return '\n'.join(f'{heading.format(g)}\n\n' + ''.join(f'- [{t}]({WIKI}/{page_name(t)})\n' for t in titles)
-                     for g, titles in groups.items())
+    out = []
+    for g, titles in groups.items():
+        links = [(t, page_name(t)) for t in titles]
+        if 'Personality profiles' in titles:
+            links[titles.index('Personality profiles') + 1:0] = PROFILES
+        out.append(f'{heading.format(g)}\n\n' + ''.join(f'- [{t}]({WIKI}/{p})\n' for t, p in links))
+    return '\n'.join(out)
 
 
 pages = {page_name(t): convert(t, text) for t, text in sections.items()}
 if len(pages) != len(sections):
     broken.append('two sections have the same page name')
+# The opponent profiles are not part of help.md, they come in both languages from profiles.py.
+for (_, page), lang in zip(PROFILES, ('en', 'de')):
+    pages[page] = re.sub(r'^##(#+ )', r'#\1', profiles.text(lang), flags=re.M)
 pages['Home'] = HOME + '\n' + contents('## {}')
 pages['_Sidebar'] = f'**[Home]({WIKI})**\n\n' + contents('**{}**')
 pages['_Footer'] = FOOTER

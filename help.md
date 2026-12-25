@@ -858,6 +858,9 @@ and lines starting with `;` or `#` are ignored. In console mode use `profile <fi
 
 - **Search path:** an absolute path; otherwise relative to the working directory; otherwise in
   the folder `profiles/` next to the SiCE program.
+- **Opponent profiles:** a short portrait of each of the 40 profiles, with its style in numbers, is in the
+  [documentation](https://silitho.github.io/SiCE/docs.html#opponent-profiles) and the
+  [wiki](https://github.com/silitho/SiCE/wiki/Opponent-profiles).
 - **Reset first:** before a profile is loaded, all profile options go back to their defaults:
   the evaluation parameters and `UCI_LimitStrength`, `UCI_Elo`, `NpsLimit`, `EvalBlur`,
   `SearchSkill`, `Selectivity`, `SlowMover`, `Contempt`, `BookFilter`, `MainBookFile`,

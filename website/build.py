@@ -13,6 +13,7 @@ from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 import markdown
+import profiles
 from helpdoc import load, slug
 
 HERE = Path(__file__).resolve().parent
@@ -72,7 +73,7 @@ def news():
     return posts
 
 
-def docs():
+def docs(lang):
     sections, groups = load()
     toc, out = '', ''
     for group, titles in groups.items():
@@ -82,6 +83,10 @@ def docs():
             out += (f'<p class="grp">{group}</p>' if i == 0 else '') + f'<h2 id="{slug(title)}">{html.escape(title)}</h2>'
             body = re.sub(r'^### (.+)$', lambda m: f'<h3 id="{slug(m[1])}">{markdown.markdown(m[1])[3:-4]}</h3>\n', sections[title], flags=re.M)
             out += md(body)
+            if title == 'Personality profiles':
+                head = 'Die Gegner im Steckbrief' if lang == 'de' else 'Opponent profiles'
+                toc += f'<a href="#opponent-profiles">{head}</a>'
+                out += f'<div lang="{lang}"><h2 id="opponent-profiles">{head}</h2>{md(profiles.text(lang))}</div>'
     out = out.replace('<table>', '<div class="scroll"><table>').replace('</table>', '</table></div>').replace('<pre>', '<pre tabindex="0">')
     return toc, out
 
@@ -101,7 +106,7 @@ def fragments():
              ('chessx', 'ChessX', 'ChessX', 1280, 790, 'Partien sammeln und mit SiCE auswerten.', 'Collect games and analyse them with SiCE.'),
              ('xboard', 'XBoard', 'XBoard', 1268, 742, 'SiCE analysiert eine Partie und zeigt Tiefe, Bewertung und Varianten.', 'SiCE analyses a game and shows depth, score and lines.'),
              ('console', 'Konsole', 'Console', 1062, 797, 'Ganz ohne Oberfläche: Tipps in Stufen und eine Erklärung in Worten.', 'No app needed: hints in stages and an explanation in words.')]
-    toc, doc = docs()
+    (toc_de, doc_de), (toc, doc) = docs('de'), docs('en')
     number = lambda v: tuple(map(int, v.split('.')))
     return {
         'cards': ''.join(f'<div><svg viewBox="12 6 76 84" fill="#f4a825" aria-hidden="true">{icon(k)}</svg><h3>{two(a, b)}</h3><p>{two(c, d)}</p></div>' for k, a, b, c, d in cards),
@@ -115,7 +120,8 @@ def fragments():
                    + '</div><button class="arr" id="prev" type="button" aria-label="←">‹</button><button class="arr" id="next" type="button" aria-label="→">›</button></div>',
         'symbols': ''.join(f'<symbol id="{k}" viewBox="0 0 100 100">{v}</symbol>' for k, v in pieces['pc'].items()),
         'levels': ''.join(f'<option value="{e}"{" selected" if e == 1600 else ""}>Elo {e}</option>' for e in range(2600, 799, -200)),
-        'toc': toc, 'docs': doc, 'ver': VERSION, 'rel': REL, 'release': RELEASE,
+        'toc': f'{{{{de}}}}{toc_de}{{{{/de}}}}{{{{en}}}}{toc}{{{{/en}}}}',
+        'docs': f'{{{{de}}}}{doc_de}{{{{/de}}}}{{{{en}}}}{doc}{{{{/en}}}}', 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
         'bluesky': BLUESKY, 'discord': DISCORD, 'feed': '{{feed}}',
         # The home page shows features up to 0.3.65. The note goes away once the release has them.
@@ -184,12 +190,10 @@ def site(frag):
         (out / ('de' if lang == 'de' else '') / 'feed.xml').write_text(feed(lang))
         up = '../' if lang == 'de' else ''
         for page, titles in PAGES.items():
-            if page == 'docs' and lang == 'de':
-                continue  # help.md is English only
-            target = fname('home' if page == 'docs' else page)
+            target = fname(page)
             switch = f'<a id="sw" lang="en" href="../{target}">English</a>' if lang == 'de' else f'<a id="sw" lang="de" href="de/{target}">Deutsch</a>'
             body = pick(fill(page, frag, switch) + (SRC / 'footer.html').read_text().replace('{{social}}', SOCIAL), lang)
-            body = re.sub(r'\{\{u:(\w+)\}\}', lambda m: (up if m[1] == 'docs' else '') + fname(m[1]), body)
+            body = re.sub(r'\{\{u:(\w+)\}\}', lambda m: fname(m[1]), body)
             body = re.sub(r'\{\{at:(.*?)\}\}', r'#n\1', body)
             body = body.replace('{{img}}', up + 'img/').replace('{{feed}}', 'feed.xml').replace('{{up}}', up)
             url = SITE + ('de/' if lang == 'de' else '') + ('' if page == 'home' else fname(page))
@@ -202,7 +206,7 @@ def site(frag):
             if page == 'play':
                 script = f'<script src="{up}play.js?v={stamp}" data-engine="{up}engine/worker.js?v={stamp}"></script>'
                 extra = f'<link rel="stylesheet" href="{up}play.css?v={stamp}">'
-            alt = '' if page == 'docs' else f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
+            alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{html.escape(DESC[i])}">{alt}\n'

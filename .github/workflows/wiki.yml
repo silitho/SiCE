@@ -6,9 +6,9 @@ name: Wiki
 on:
   push:
     branches: [main]
-    paths: [help.md, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
+    paths: [help.md, website/profiles.py, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
   pull_request:
-    paths: [help.md, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
+    paths: [help.md, website/profiles.py, website/helpdoc.py, website/wiki.py, .github/workflows/wiki.yml]
   gollum:  # a page was edited, renamed or deleted in the browser: restore the generated pages
   workflow_dispatch:
 
