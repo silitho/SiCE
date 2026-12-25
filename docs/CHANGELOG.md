@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Analyse beim Spielen im Browser (ME-412)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) zeigt der Knopf „Analyse“ die Bewertung und die 3 besten Varianten, immer mit voller Stärke. Mit Vor und Zurück gehst du durch die laufende Partie, ohne sie zu verändern, und eine eigene Stellung lässt sich als FEN einfügen (SPEC WEB-01 bis WEB-04).
+- Der Code von SiCE ist unverändert. Für den Browser ist nur die Ausgabe der Varianten in Kurzschrift dazugekommen (`web/`).
+
 ## Ohne neue Version – 2026-12-25 – Beiträge in die Discord-Kanäle (ME-409)
 
 - **Neu:** Der Workflow *Discord post* schickt vorbereitete Beiträge mit Bild (`tools/discord/posts.json`) in `#welcome`, `#general`, `#help`, `#bugs-and-ideas` und `#games`, je Kanal mit eigenem Webhook.

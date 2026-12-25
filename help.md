@@ -5,6 +5,7 @@ SiCE is a UCI chess engine. Add the `sice` binary as a UCI engine in your chess 
 options, the extra commands and the command line tools.
 
 To try SiCE without installing it, [play in your browser](https://silitho.github.io/SiCE/play.html). The page also explains positions, checks your moves and gives hints in stages.
+Its button "Analyse" shows the evaluation and the three best lines, steps through the game and takes a position as FEN.
 There it uses one thread and no bitbases, and the Elo levels are only a guide.
 
 ## Starting SiCE
