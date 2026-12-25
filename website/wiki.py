@@ -18,7 +18,7 @@ WIKI = f'{REPO}/wiki'
 MARK = '<!-- Generated from help.md by website/wiki.py. Changes made here are overwritten. -->\n\n'
 HOME = f'''# SiCE Help
 
-[Deutsch]({WIKI}/Startseite)
+[Deutsche Übersetzung]({WIKI}/Startseite)
 
 SiCE is a classical UCI chess engine with around 40 playing styles, human-like levels and an
 explainable evaluation. This wiki describes how to start it, all options and commands, and the
@@ -29,7 +29,7 @@ as a UCI engine, or read [Starting SiCE]({WIKI}/Starting-SiCE).
 '''
 STARTSEITE = f'''# SiCE-Hilfe
 
-[English]({WIKI})
+[English original]({WIKI})
 
 SiCE ist eine klassische UCI-Schachengine mit rund 40 Spielstilen, menschlichen Stufen und einer
 erklärbaren Bewertung. Dieses Wiki beschreibt den Start, alle Optionen und Befehle und die
@@ -112,11 +112,16 @@ if len(pages) != 2 * len(sections):
 # The opponent profiles are not part of the help files, they come from profiles.py.
 for lang, (_, page) in PROFILES.items():
     pages[page] = re.sub(r'^##(#+ )', r'#\1', profiles.text(lang), flags=re.M)
+# Every page links to its translation; German pages also link back to the German contents, because
+# the sidebar is English.
+for en, de in [*((page_name(t), name_de(t)) for t in sections), (PROFILES['en'][1], PROFILES['de'][1])]:
+    pages[en] = f'[Deutsch]({WIKI}/{de})\n\n' + pages[en]
+    pages[de] = f'[Startseite]({WIKI}/Startseite) · [English]({WIKI}/{en})\n\n' + pages[de]
 pages['Home'] = HOME + '\n' + contents('## {}', 'en')
 pages['Startseite'] = STARTSEITE + '\n' + contents('## {}', 'de')
-pages['_Sidebar'] = ''.join(f'<details{" open" if lang == "en" else ""}>\n<summary><b>{label}</b></summary>\n\n'
-                            f'**[{home}]({url})**\n\n{contents("**{}**", lang)}\n</details>\n\n'
-                            for lang, label, home, url in [('en', 'English', 'Home', WIKI), ('de', 'Deutsch', 'Startseite', f'{WIKI}/Startseite')])
+# GitHub has one sidebar for the whole wiki: English, with a link to the German translation.
+pages['_Sidebar'] = (f'**[Home]({WIKI})** · **[Deutsche Übersetzung]({WIKI}/Startseite)**\n\n'
+                     + contents('**{}**', 'en'))
 pages['_Footer'] = FOOTER
 if broken:
     sys.exit('broken links:\n' + '\n'.join(broken))
