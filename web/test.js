@@ -55,6 +55,52 @@ async function check(name, base) {
   await act(page, '#undo');
   assert.match(await text(page, 'moves'), /^1\. e4 \S+$/);
   assert.match((await hint(page)).join('|'), /^Theme: [^|]+$/, 'first stage in a new position');
+  // Analysis (WEB-01 to WEB-04): the game moves on to 2 moves each, the analysis looks at it
+  await move(page, 'd2', 'd4');
+  const game = await text(page, 'moves'), lines = () => page.locator('#lines li').allTextContents();
+  const searched = () => page.waitForFunction(() => /depth \d+$/.test(document.getElementById('info').textContent), null, { timeout: 60000 });
+  const look = async selector => { await page.click(selector); await searched(); };
+  await look('#analyse');
+  assert.match(await text(page, 'status'), /^Evaluation [+-]?\d/);
+  assert.match(await text(page, 'info'), /^After move 4 of 4 · White to move · depth \d+$/);
+  let found = await lines();
+  assert.equal(found.length, 3);
+  for (const l of found) assert.match(l, /^[+-]?\d+\.\d\d3\. \S+/);
+  assert(await page.isDisabled('#next'), 'nothing after the last move');
+  for (const id of ['#hint', '#explain', '#undo', '#check']) assert(await page.isDisabled(id), id + ' rests in the analysis');
+  await look('#prev');
+  assert.match(await text(page, 'info'), /^After move 3 of 4 · Black to move/);
+  for (const l of await lines()) assert.match(l, /2\.\.\. \S+/);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => /^After move 2 of 4 .*depth \d+$/.test(document.getElementById('info').textContent), null, { timeout: 60000 });
+  await page.click('#first');
+  await page.click('#next');
+  await page.waitForFunction(() => /^After move 1 of 4 .*depth \d+$/.test(document.getElementById('info').textContent), null, { timeout: 60000 });
+  // Positions of one's own
+  const own = async fen => { await page.fill('#fen', fen); await page.click('#load button'); };
+  await own('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1');
+  await searched();
+  assert.match(await text(page, 'info'), /^Your position · White to move/);
+  assert.equal(await text(page, 'status'), 'Evaluation +mate 1');
+  assert.equal((await lines())[0], '+mate 11. Ra8#');
+  await own('q5k1/8/8/8/8/8/8/6K1 b - - 0 1');
+  await searched();
+  assert.match(await text(page, 'status'), /^Evaluation -/, 'scores are from White\'s side');
+  await own('not a position');
+  await page.waitForFunction(() => document.getElementById('fenerror').textContent !== '');
+  assert.equal(await text(page, 'fenerror'), 'That is not a valid position.');
+  assert.match(await text(page, 'info'), /^Your position · Black to move/, 'the position before stays');
+  for (const [fen, status] of [['7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', 'Stalemate. Draw.'], ['R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', 'Checkmate. White wins.']]) {
+    await own(fen);
+    await page.waitForFunction(status => document.getElementById('status').textContent === status, status);
+    assert.equal((await lines()).length, 0);
+  }
+  await act(page, '#analyse');
+  await page.waitForFunction(() => !document.getElementById('hint').disabled, null, { timeout: 60000 });
+  assert.equal(await text(page, 'moves'), game, 'the game is as before');
+  assert.equal(await text(page, 'status'), 'Your move.');
+  assert(await page.isHidden('#analysis'));
+  await act(page, '#undo');
   // Changed settings are kept without a move
   const settings = { opponent: 'Karpov', level: '2000', colour: 'b', time: '300' };
   for (const [id, value] of Object.entries(settings)) await page.selectOption('#' + id, value);
@@ -74,6 +120,19 @@ async function check(name, base) {
   await idle(page);
   await move(page, 'g2', 'g4');
   assert.equal(await text(page, 'status'), 'Matt. SiCE hat gewonnen.');
+  // The finished game can be analysed, and a new game ends the analysis
+  await page.click('#analyse');
+  await page.waitForFunction(() => document.getElementById('status').textContent === 'Matt. Schwarz hat gewonnen.');
+  await page.click('#prev');
+  await page.waitForFunction(() => /Tiefe \d+$/.test(document.getElementById('info').textContent), null, { timeout: 60000 });
+  assert.match((await page.locator('#lines li').first().textContent()), /^-Matt 12\.\.\. Qh4#$/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360, 'analysis too wide');
+  await act(page, '#new');
+  assert(await page.isHidden('#analysis'));
+  await page.evaluate(() => localStorage.setItem('sice-play-1', JSON.stringify(
+    { moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'], sans: ['f3', 'e5', 'g4', 'Qh4#'], me: 'w', opponent: '', level: '', time: '1000' })));
+  await page.reload();
+  await idle(page);
   assert(await page.isDisabled('#hint'), 'no hint after the end');
   // Stalemate is named, a draw with moves left is only a draw
   const load = async moves => {

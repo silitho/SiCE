@@ -15,9 +15,17 @@
 #info{color:var(--dim);font-size:15px;min-height:1.55em;font-variant-numeric:tabular-nums}
 #promo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#promo[hidden]{display:none}#promo button{width:auto}
 #setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#setup label{display:grid;gap:4px;font-weight:600}
-#setup select,.acts button,#promo button{font:inherit;min-height:48px;border-radius:6px;padding:0 12px;border:1px solid var(--dim);background:var(--bg);color:var(--ink);width:100%}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.acts button,#promo button{font-weight:700;line-height:1.25}
-#hint{grid-column:1/-1}.acts .main{background:var(--amber);border-color:var(--amber);color:#20282d}.acts button:disabled{opacity:.5;cursor:default}
+#setup select,.acts button,#promo button,.nav button,#load button,#load input{font:inherit;min-height:48px;border-radius:6px;padding:0 12px;border:1px solid var(--dim);background:var(--bg);color:var(--ink);width:100%}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.acts button,#promo button,.nav button,#load button{font-weight:700;line-height:1.25}
+#hint,#analyse{grid-column:1/-1}.acts .main{background:var(--amber);border-color:var(--amber);color:#20282d}.acts button:disabled{opacity:.5;cursor:default}
+.nav button:disabled{opacity:.5;cursor:default}
+#analysis[hidden]{display:none}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#lines{list-style:none;padding:0;margin:12px 0;font-variant-numeric:tabular-nums}
+#lines li{display:flex;gap:10px;background:var(--soft);border-radius:6px;padding:8px 12px;margin-top:6px;overflow-wrap:anywhere}
+#lines b{flex:none;min-width:4.2em}
+#load{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}#load label{grid-column:1/-1;font-weight:600}#load button{width:auto}
+#fenerror{color:#d5402b;min-height:1.55em;margin-bottom:6px}
 .play h2{font-size:20px;margin:26px 0 6px;letter-spacing:0}
 #words{min-height:3em}#words p+p{margin-top:6px}
 #moves{background:var(--soft);border-radius:6px;padding:12px 14px;max-height:170px;overflow-y:auto}.play .tiny{margin-top:12px}

@@ -5,6 +5,7 @@
 #include <emscripten/emscripten.h>
 
 #include <memory>
+#include <sstream>
 #include <string>
 
 #include "bitbase.h"
@@ -33,6 +34,25 @@ EMSCRIPTEN_KEEPALIVE void sice_why(const char* move) { engine->cmdWhy({"why", mo
 // One stage of a hint for the current position (console command "hint"): "1" theme, "2" piece, "3" move.
 // The first stage searches, the next ones for the same position use its result.
 EMSCRIPTEN_KEEPALIVE void sice_hint(const char* stage) { engine->cmdHint({"hint", stage}); }
+
+// A variation from the current position ("e2e4 e7e5 g1f3") in notation with move numbers
+// ("1. e4 e5 2. Nf3"), for the analysis of the page. Stops at the first move that is not legal.
+EMSCRIPTEN_KEEPALIVE const char* sice_line(const char* variation) {
+    static std::string text;
+    text.clear();
+    sice::Position p = engine->position();
+    std::istringstream in(variation);
+    for (std::string uci; in >> uci;) {
+        const sice::Move m = p.parseUci(uci);
+        if (m == sice::Move(sice::Move::NO_MOVE)) break;
+        const bool white = p.sideToMove() == sice::Color::WHITE;
+        if (white || text.empty()) text += std::to_string(p.fullmoveNumber()) + (white ? ". " : "... ");
+        text += p.toSan(m) + ' ';
+        p.makeMove(m);
+    }
+    if (!text.empty()) text.pop_back();
+    return text.c_str();
+}
 
 // The current position as JSON: FEN, side to move, check, result ("*" while the game goes on),
 // and the legal moves as {"e2e4":"e4", ...}. The page needs no chess rules of its own.
