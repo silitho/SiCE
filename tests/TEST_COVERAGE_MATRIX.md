@@ -40,8 +40,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 99 | 99 |  |  |  |  |  |  | 100 % |
+| Webseite | §22 | 4 | 4 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **246** | **243** | **1** | **0** | **2** | **0** | **0** | **0** | **98 %** |
+| **Gesamt** | | **250** | **247** | **1** | **0** | **2** | **0** | **0** | **0** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -370,6 +371,15 @@ Pfade sind relativ zu `tests/`.
 | EXT-97 | Eröffnungsnamen | ✅ | [core/cli/test_ext_97_openings.sh](core/cli/test_ext_97_openings.sh) | Konsole, `savegame`, `autosave` und `annotate`; die 3865 Namen der Liste sind nicht einzeln geprüft |
 | EXT-98 | Partieauswertung nach Phasen und Bedenkzeit | ✅ | [features/annotate/test_ext_98_phases_time.sh](features/annotate/test_ext_98_phases_time.sh) | Phasen, Werte und Bedenkzeiten in 38 Partien aus der SPEC nachgerechnet |
 | EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
+
+### Webseite (§22)
+
+| ID | Anforderung | Status | Test | Notiz |
+| :-- | :-- | :-: | :-- | :-- |
+| WEB-01 | Analyse: die 3 besten Varianten | ✅ | [../web/test.js](../web/test.js) | Rechenzeit in Schritten und volle Stärke sind nicht einzeln geprüft |
+| WEB-02 | Blättern durch die Partie | ✅ | [../web/test.js](../web/test.js) |  |
+| WEB-03 | Eigene Stellung als FEN | ✅ | [../web/test.js](../web/test.js) |  |
+| WEB-04 | Partie bleibt von der Analyse unberührt | ✅ | [../web/test.js](../web/test.js) | Züge auf dem Brett während der Analyse sind nicht geprüft |
 
 ### Sonstige (§1, §5, §19)
 

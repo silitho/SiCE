@@ -10,14 +10,14 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Aria
 <rect x="0.5" y="0.5" width="799" height="269" rx="8" class="surface"/>
 <text x="24.0" y="34.0" class="title" text-anchor="start">Anforderungen der SPEC</text>
 <text x="24.0" y="54.0" class="soft" text-anchor="start">SiCE 0.3.77, belegt heißt: Ein Test prüft das Akzeptanzkriterium und ist bestanden</text>
-<text x="24.0" y="108.0" class="hero" text-anchor="start">243</text>
-<text x="118.0" y="108.0" class="" text-anchor="start">von 246 voll belegt</text>
-<rect x="24.0" y="126.0" width="740.8" height="28.0" rx="4" class="good"/>
-<rect x="766.8" y="126.0" width="1.1" height="28.0" rx="0.5284552845528196" class="warning"/>
-<rect x="769.9" y="126.0" width="6.1" height="28.0" rx="3.056910569105696" class="serious"/>
+<text x="24.0" y="108.0" class="hero" text-anchor="start">247</text>
+<text x="118.0" y="108.0" class="" text-anchor="start">von 250 voll belegt</text>
+<rect x="24.0" y="126.0" width="741.0" height="28.0" rx="4" class="good"/>
+<rect x="767.0" y="126.0" width="1.0" height="28.0" rx="0.5040000000000191" class="warning"/>
+<rect x="770.0" y="126.0" width="6.0" height="28.0" rx="3.0079999999999814" class="serious"/>
 <rect x="24.0" y="172.0" width="11.0" height="11.0" rx="2" class="good"/>
 <text x="41.0" y="182.0" class="" text-anchor="start">voll belegt</text>
-<text x="220.0" y="182.0" class="" text-anchor="end">243</text>
+<text x="220.0" y="182.0" class="" text-anchor="end">247</text>
 <rect x="24.0" y="194.0" width="11.0" height="11.0" rx="2" class="warning"/>
 <text x="41.0" y="204.0" class="" text-anchor="start">teilweise belegt</text>
 <text x="220.0" y="204.0" class="" text-anchor="end">1</text>
