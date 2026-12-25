@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-**Stand: 24.12.2026, SiCE 0.3.75.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 24.12.2026, SiCE 0.3.76.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
@@ -22,6 +22,7 @@
 | 0.3.73 unter Linux | Test zur simulierten Bedenkzeit mit den neuen Prüfungen bestanden (EXT-11, ME-384) |
 | 0.3.74 unter Linux | EXT-99 (Erklärungen auf Deutsch) und zehn Skripte rund um Konsole, Optionen, `explain`, `why` und `hint` bestanden (ME-345), `bench` unverändert |
 | 0.3.75 unter Linux | Test zum Eröffnungsbuch mit den neuen Prüfungen zu BOK-09 und 14 weitere Skripte rund um Buch, Profile, Optionen und Kommandozeile bestanden (ME-396), `bench` unverändert |
+| 0.3.76 unter Linux | vier Skripte zu XBoard, gestuften Tipps und Deutsch bestanden, mit den neuen Prüfungen zu EXT-23, EXT-62 und EXT-99 (ME-405), `bench` unverändert |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 

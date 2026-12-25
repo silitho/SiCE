@@ -17,6 +17,21 @@ has "bk: a2a3 10%" "$out" '^ a2a3 +10%$'
 eq "bk: empty line at the end" "$(printf '%s\n' "$out" | tail -2 | head -1)" ""
 has "hint with a book move" "$(xb book_e4.bin new force hint "ping 1")" '^Hint: (e2e4|e4)$'
 
+has "no source for a hint: no output" "$(xb - new hint "ping 1" | grep -c '^Hint')" '^0$'
+
+section "EXT-23  result line without an own move (ME-402)"
+# one <FEN> <result>: go in a finished position
+one() { out="$(xb - new force "setboard $1" go "ping 1")"
+        has "go: $2" "$out" "^$2\$"; hasnt "go: no move ($2)" "$out" '^move '; }
+one "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1" "1-0 {White mates}"
+one "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1" "1/2-1/2 {Stalemate}"
+one "8/8/8/8/8/8/k7/4K3 w - - 0 1" "1/2-1/2 {Insufficient material}"
+one "4k3/8/8/8/8/8/8/R3K3 w - - 100 80" "1/2-1/2 {50 move rule}"
+M="setboard 7k/8/5K2/8/8/8/8/6Q1 w - - 0 1"
+out="$(xb - new force "$M" playother "usermove g1g7" "ping 1")"
+has "mating move of the opponent: result" "$out" '^1-0 \{White mates\}$'
+hasnt "mating move in force mode: no result" "$(xb - new force "$M" "usermove g1g7" "ping 1")" '^1-0'
+
 section "EXT-62 pondering"
 py <<'P'
 from uciclient import *

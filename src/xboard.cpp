@@ -109,7 +109,12 @@ void Engine::xbThink(Move ponderMove) {
     if (xb_.analyze) {
         lim.infinite = true;
     } else {
-        if (!xbResult(root).empty()) return;
+        // A finished game gets no move but its result line (ME-402); never while pondering.
+        const std::string over = xbResult(root);
+        if (!over.empty()) {
+            if (!pondering) out::line(over);
+            return;
+        }
         // Book move first (BOK-02), as in UCI mode; not while pondering.
         const Move bm = pondering ? Move(Move::NO_MOVE) : bookMove();
         if (bm != Move::NO_MOVE) {
