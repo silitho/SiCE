@@ -1,0 +1,27 @@
+{
+  "welcome": {
+    "channel": "welcome",
+    "image": "website/src/img/share-en.png",
+    "text": "Welcome to SiCE, a free, open-source chess engine with different playing styles, adjustable strength and explanations in words.\nDownload: <https://github.com/silitho/SiCE/releases/latest>\nQuestions: #help · Bugs and wishes: #bugs-and-ideas"
+  },
+  "general": {
+    "channel": "general",
+    "image": "website/src/img/en-croissant.webp",
+    "text": "SiCE (Tal) against SiCE (Defender). Which playing style would you like to face first, and which GUI do you use?"
+  },
+  "help": {
+    "channel": "help",
+    "image": "website/src/img/chessx.webp",
+    "text": "Stuck with the setup? Tell us your operating system, chess GUI and SiCE version, and what happens."
+  },
+  "bugs": {
+    "channel": "bugs",
+    "image": "website/src/img/console.webp",
+    "text": "Bug: please post the version, your system, the position (FEN or PGN) and what you expected.\nIdea: tell us what you would like SiCE to do and why.\nTip: \"explain\" describes a position in words."
+  },
+  "games": {
+    "channel": "games",
+    "image": "tools/discord/position-1.png",
+    "text": "Position of the week: White to move after 17...Ne5. What would you play, and why?\nFEN: `r4r1k/2qb1pb1/p2pp1pN/1p2n2p/4P3/P4N1P/1PP2PP1/1RBQR1K1 w - - 4 18`\nShare your games against SiCE here, or play it on Lichess: <https://lichess.org/@/Silitho>"
+  }
+}
