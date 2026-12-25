@@ -7,9 +7,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'web/**', help.md, CMakeLists.txt, .github/workflows/pages.yml]
+    paths: ['website/**', 'web/**', help.md, help_de.md, CMakeLists.txt, .github/workflows/pages.yml]
   pull_request:
-    paths: ['website/**', 'web/**', help.md, CMakeLists.txt, .github/workflows/pages.yml]
+    paths: ['website/**', 'web/**', help.md, help_de.md, CMakeLists.txt, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

@@ -19,7 +19,7 @@ mit Tipps und Analyse deiner Partie
 [Release-Seite](https://github.com/silitho/SiCE/releases). Sie können älter sein als der Quellcode;
 die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompilieren).
 
-**Mehr:** [Hilfe mit allen Befehlen und Optionen](help.md) (Englisch), auch als
+**Mehr:** [Hilfe mit allen Befehlen und Optionen](help_de.md), auch als
 [Wiki](https://github.com/silitho/SiCE/wiki) ·
 [Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
 [Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
@@ -59,7 +59,7 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 - Rodent-Persönlichkeitsprofile (`PersonalityFile`, Auswahlliste `Personality` mit Rodents Persönlichkeits-Sets aus `basic.ini`); vorhandene Rodent-IV-Profile funktionieren unverändert; [ein Steckbrief zu jedem der 40 Profile](https://silitho.github.io/SiCE/de/docs.html#opponent-profiles)
 - Stilregler `Dynamism`: ein Gewicht für den dynamischen Teil der Bewertung (Mobilität, Königssicherheit, Drohungen, Raum), von ruhigem bis zu aktivem Spiel
 - Weitere Rodent-Optionen: `UseBook`, `VerboseBook`, `PrintPv`, `CastleNotation`, `Taunting`, dazu `BookDepth`
-- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien und Anpassung an Bewertungen von Stockfish; `eval` zeigt die Bewertung je Term (siehe `help.md`)
+- Rodent-IV-kompatible Bewertung: alle Bewertungsparameter sind UCI-Optionen mit Rodent-Namen, die Standardwerte sind Rodents Werte nach Texel-Tuning auf SiCE-Selbstspielpartien und Anpassung an Bewertungen von Stockfish; `eval` zeigt die Bewertung je Term (siehe `help_de.md`)
 - Analyse-Schalter als UCI-Optionen: `Tactical Mode`, `Tactical Threads`, `Use LMR`, `Null Move Pruning`, `Reduction`
 - Begrenzte Spielstärke (`UCI_LimitStrength`, `UCI_Elo`, Stufen gegen Stockfish gemessen) mit menschlicher Bedenkzeit, kurz bei einfachen und länger bei schwierigen Zügen (`SimulateThinkingTime`), und auf Wunsch menschlichen Fehlern, in Zeitnot mehr davon (`HumanErrors`, `MoveError`, `BlunderError`, `BlunderPercent`)
 - Adaptive Spielstärke während der Partie (`Adaptive Strength`: schwächer bei klarem Vorteil, stärker bei Nachteil) und von Partie zu Partie (`Adapt Between Games`: nach einem Sieg schwächer, nach einer Niederlage stärker)
@@ -160,14 +160,14 @@ für Linux und macOS werden so gebaut, das Windows-Paket ohne Trainingslauf.
 ### Tuning-Build
 
 `-DSICE_TUNE=ON` zeigt die tunebaren Suchkonstanten als UCI-Optionen an, für SPSA-Tuning mit
-OpenBench oder `tools/spsa/spsa.py` (siehe `help.md`, *Tuning the search*). Zum Spielen den
+OpenBench oder `tools/spsa/spsa.py` (siehe `help_de.md`, *Die Suche tunen*). Zum Spielen den
 normalen Build verwenden.
 
 ### Zwei Builds vergleichen
 
 `python3 tools/sprt/sprt.py start --new build/sice --base <alter Build>/sice` lässt den neuen
 Build mit fastchess gegen den alten spielen, bis ein statistischer Test (SPRT) entscheidet, ob
-die Änderung ein Gewinn ist (siehe `help.md`, *Testing a change*).
+die Änderung ein Gewinn ist (siehe `help_de.md`, *Eine Änderung testen*).
 
 ### Sanitizer-Build
 
@@ -205,7 +205,7 @@ damit auch Skripte und Werkzeuge ohne interaktive Shell es finden. Alternativ ei
 
 `-DSICE_ONLINE=ON` fügt die UCI-Optionen `OnlineBook`, `OnlineBookLimit` und `OnlineSyzygy`
 hinzu (Eröffnungsdatenbank chessdb.cn und Lichess-Tablebase-API, alle standardmäßig aus; siehe
-`help.md`). Dieser Build braucht libcurl mit TLS: unter macOS ist es Teil des Systems, unter
+`help_de.md`). Dieser Build braucht libcurl mit TLS: unter macOS ist es Teil des Systems, unter
 Debian/Ubuntu das Paket `libcurl4-openssl-dev` installieren. Der Standard-Build
 (`SICE_ONLINE=OFF`) enthält keinen Netzwerkcode.
 
@@ -259,8 +259,8 @@ Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`), Endspieltraining (`
 Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
 speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
 oder lehnt ab und gibt mit `Can resign` verlorene Partien auf (auch im XBoard-Modus, der nach
-`hard` jetzt pondert). UCI-Optionen und Details stehen in [help.md](help.md) (Englisch). Für öffentliche Partien auf
-Lichess mit gewähltem Profil und Elo-Stufe läuft SiCE über lichess-bot (siehe help.md,
+`hard` jetzt pondert). UCI-Optionen und Details stehen in [help_de.md](help_de.md). Für öffentliche Partien auf
+Lichess mit gewähltem Profil und Elo-Stufe läuft SiCE über lichess-bot (siehe help_de.md,
 *Playing on Lichess*).
 
 ### Kommandozeilenparameter
