@@ -6,6 +6,12 @@
 <p id="status" role="status">[[SiCE wird geladen …||Loading SiCE …]]</p><p id="info"></p>
 <noscript><p>[[Zum Spielen braucht die Seite JavaScript.||This page needs JavaScript to play.]]</p></noscript>
 </div><div>
+<div id="analysis" hidden>
+<div class="nav"><button id="first" type="button" aria-label="[[Zum Anfang||To the start]]">⏮</button><button id="prev" type="button" aria-label="[[Zug zurück ansehen||Previous move]]">◀</button><button id="next" type="button" aria-label="[[Nächsten Zug ansehen||Next move]]">▶</button><button id="last" type="button" aria-label="[[Zum Ende||To the end]]">⏭</button></div>
+<ol id="lines"></ol>
+<form id="load"><label for="fen">[[Eigene Stellung (FEN)||Your own position (FEN)]]</label><input id="fen" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">[[Laden||Load]]</button></form>
+<p id="fenerror" role="alert"></p>
+</div>
 <form id="setup">
 <label>[[Gegner||Opponent]]<select id="opponent"></select></label>
 <label>[[Spielstärke||Level]]<select id="level"><option value="">[[Volle Stärke||Full strength]]</option>{{levels}}</select></label>
@@ -14,6 +20,7 @@
 </form>
 <div class="acts"><button class="main" id="new" type="button" disabled>[[Neue Partie||New game]]</button><button id="undo" type="button" disabled>[[Zug zurück||Take back]]</button>
 <button id="hint" type="button" disabled>[[Tipp||Hint]]</button>
+<button id="analyse" type="button" disabled>[[Analyse||Analyse]]</button>
 <button id="explain" type="button" disabled>[[Stellung erklären||Explain position]]</button><button id="check" type="button" disabled>[[Meinen Zug prüfen||Check my move]]</button></div>
 <h2>[[Erklärung||Explanation]]</h2><div id="words" aria-live="polite"></div>
 <h2>[[Züge||Moves]]</h2><p id="moves"></p>

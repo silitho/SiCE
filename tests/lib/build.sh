@@ -18,4 +18,22 @@ build() {
 }
 bench_of() { nodes "$("$1" --no-ini bench 2>&1)"; }
 
+# Every variant is built from a copy of the sources in build/checks/switches; the working tree stays as it is.
+# variant <name> <new value> <switch...> : builds sice with the switches set to true or false, PROG is the program
+variant() {
+    local d="$CHECKS/switches/$1" v="$2" s n; shift 2
+    rm -rf "$d/source"; mkdir -p "$d/source"
+    (cd "$PROJECT_DIR" && cp -R CMakeLists.txt src include external profiles tools "$d/source/") || return 1
+    for s in "$@"; do
+        n="$(cat "$d"/source/src/* | grep -cE "constexpr bool $s = (true|false);")"
+        [ "$n" = 1 ] || { CMAKE_OUT="switch $s found $n times"; return 1; }
+        for f in "$d"/source/src/*; do
+            if grep -q "constexpr bool $s = " "$f"; then sed -E "s/(constexpr bool $s = )(true|false);/\1$v;/" "$f" > "$f.new" && mv "$f.new" "$f"; fi
+        done
+    done
+    CMAKE_OUT="$(cmake -S "$d/source" -B "$d/build" -DCMAKE_BUILD_TYPE=Release 2>&1 && cmake --build "$d/build" --parallel "$JOBS" --target sice 2>&1)" || return 1
+    PROG="$d/build/sice"
+}
+state() { sed -nE "s/.*constexpr bool $1 = (true|false);.*/\1/p" "$PROJECT_DIR"/src/*; }
+
 if ! command -v cmake >/dev/null 2>&1; then skip "cmake is not installed"; finish; fi
