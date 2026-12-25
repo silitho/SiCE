@@ -31,7 +31,7 @@ hint 2
 Piece: rook on b8
 hint 3
 Hint: Rb4 (b8b4), score +3.34, depth 12</pre>
-<p class="tiny" style="margin-top:12px">[[Echte Ausgabe von SiCE 0.3.65. Die Konsole spricht Englisch.||Real output of SiCE 0.3.65.]]</p></div></div></section>
+<p class="tiny" style="margin-top:12px">[[Echte Ausgabe von SiCE 0.3.65. Mit der Einstellung <code>Language</code> antwortet SiCE auf Deutsch.||Real output of SiCE 0.3.65. With the option <code>Language</code> it can answer in German.]]</p></div></div></section>
 
 <section class="band dark"><h2 id="explain">[[SiCE erklärt seine Bewertung||SiCE explains its evaluation]]</h2>
 <p class="lead">[[Ohne neuronales Netz besteht die Bewertung aus benannten Bausteinen. Deshalb kann SiCE sagen, woran es liegt, auf Deutsch oder Englisch.||Without a neural network, the evaluation is made of named parts. That is why SiCE can tell you the reasons, in English or German.]]</p>
@@ -56,6 +56,7 @@ White's pieces are more mobile: 26 safe squares against 22 (+0.17).</pre>
 
 <section class="band soft"><h2>[[Eröffnung und Endspiel||Opening and endgame]]</h2>
 <div class="pairs">
+<div><h3><a href="{{u:docs}}#console-mode">[[Eröffnungen beim Namen||Openings by name]]</a></h3><p>[[SiCE nennt die Eröffnung mit ECO-Code, in der Konsole, in gespeicherten und in kommentierten Partien. Auch Zugumstellungen erkennt es.||SiCE names the opening with its ECO code, in the console and in saved and annotated games. It recognises transpositions too.]]</p></div>
 <div><h3><a href="{{u:docs}}#opening-book">[[Eröffnungsbücher||Opening books]]</a></h3><p>[[SiCE liest Polyglot-Bücher und baut eigene aus PGN-Partien, auf Wunsch nur aus den Zügen eines Spielers.||SiCE reads Polyglot books and builds its own from PGN games, even from the moves of a single player.]]</p></div>
 <div><h3><a href="{{u:docs}}#position-learning">[[Lernt aus Partien||Learns from games]]</a></h3><p>[[Eingeschaltet merkt sich SiCE Stellungen, in denen es sich verschätzt hat, und spielt erfolgreiche Eröffnungen öfter.||When switched on, SiCE remembers positions it misjudged and plays successful openings more often.]]</p></div>
 <div><h3><a href="{{u:docs}}#endgame-tablebases-syzygy">[[Syzygy-Tabellen||Syzygy tablebases]]</a></h3><p>[[Fehlerfreies Endspiel mit bis zu 7 Steinen, wenn du die Tabellen herunterlädst.||Perfect endgames with up to 7 pieces, if you download the tables.]]</p></div>
@@ -65,6 +66,7 @@ White's pieces are more mobile: 26 safe squares against 22 (+0.17).</pre>
 <section class="band"><h2>[[Technik||Under the hood]]</h2>
 <div class="scroll" style="margin-top:20px"><table><tbody>
 <tr><th scope="row">[[Systeme||Systems]]</th><td>macOS, Linux, Windows</td></tr>
+<tr><th scope="row">Browser</th><td>[[Ohne Installation: <a href="{{u:play}}">im Browser gegen SiCE spielen</a>||No installation: <a href="{{u:play}}">play SiCE in your browser</a>]]</td></tr>
 <tr><th scope="row">[[Protokolle||Protocols]]</th><td>UCI, <a href="{{u:docs}}#xboard-protocol">XBoard</a>, [[eigene Konsole||own console]]</td></tr>
 <tr><th scope="row">[[Varianten||Variants]]</th><td>Chess960, Armageddon</td></tr>
 <tr><th scope="row">[[Rechenkerne||Processor cores]]</th><td>[[Nutzt mehrere Kerne, dazu <a href="{{u:docs}}#large-machines-large-pages-and-numa">Large Pages und NUMA</a> auf großen Rechnern||Uses several cores, plus <a href="{{u:docs}}#large-machines-large-pages-and-numa">large pages and NUMA</a> on big machines]]</td></tr>
