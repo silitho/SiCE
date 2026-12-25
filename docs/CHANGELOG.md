@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Webseite: Artikel zu den 40 Gegnern (ME-433)
+
+- **Neu:** Unter den [Neuigkeiten](https://silitho.github.io/SiCE/de/news.html) steht ein Beitrag zum Artikel [Die 40 Gegner von SiCE](https://silitho.github.io/SiCE/de/opponents.html), deutsch und englisch, mit Links in die Doku.
+
 ## Ohne neue Version – 2026-12-25 – Wiki: Englisch als Standard (ME-432)
 
 - **Geändert:** Die Seitenleiste im [Wiki](https://github.com/silitho/SiCE/wiki) ist englisch und verlinkt die [deutsche Übersetzung](https://github.com/silitho/SiCE/wiki/Startseite). Jede Seite verlinkt ihre Übersetzung.

@@ -33,7 +33,8 @@ REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())
 PAGES = {'home': ('SiCE', 'SiCE'), 'play': ('Gegen SiCE spielen', 'Play against SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
-         'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'features': ('SiCE: Funktionen', 'SiCE features'),
+         'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'opponents': ('Die 40 Gegner von SiCE', 'The 40 opponents of SiCE'),
+         'features': ('SiCE: Funktionen', 'SiCE features'),
          'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
          'contribute': ('Bei SiCE mitmachen', 'Contribute to SiCE'),
          'about': ('Über SiCE', 'About SiCE')}
@@ -103,6 +104,21 @@ def docs(lang):
     return toc, out
 
 
+def opponents(lang):
+    """The article about the opponents: the profiles of the documentation, with links back to it."""
+    de = lang == 'de'
+    intro = ('<p>Die Beschreibung der Profile steht auch in der Doku unter <a href="{{u:docs}}#opponent-profiles">Die Gegner im Steckbrief</a>. '
+             'Wie du Stil und Stärke einstellst, steht unter <a href="{{u:docs}}#personality-profiles">Persönlichkeitsprofile</a>.</p>' if de else
+             '<p>The profiles are also described in the docs under <a href="{{u:docs}}#opponent-profiles">Opponent profiles</a>. '
+             'How to set style and strength is explained under <a href="{{u:docs}}#personality-profiles">Personality profiles</a>.</p>')
+    body = md(re.sub(r'^#(##+ )', r'\1', profiles.text(lang), flags=re.M))
+    ids = [f'group{i}' for i in range(1, len(profiles.GROUPS) + 1)]
+    heads = re.findall(r'<h2>(.*?)</h2>', body)
+    jump = '<p>' + ' · '.join(f'<a href="#{i}">{h}</a>' for i, h in zip(ids, heads)) + '</p>'
+    it = iter(ids)
+    return intro + jump + re.sub('<h2>', lambda m: f'<h2 id="{next(it)}">', body)
+
+
 def fragments():
     posts = news()
     icon = lambda k: re.sub(r'<path class="l"[^>]*>', '', pieces['pc'][k])
@@ -139,6 +155,7 @@ def fragments():
         'mac_req': two('Mac mit Apple Silicon oder Intel-Prozessor, ab macOS 13.', 'a Mac with Apple Silicon or an Intel processor and macOS 13 or newer.') if arm else
                    two('Mac mit Apple Silicon, ab macOS 13. Für Intel-Macs lässt sich SiCE <a href="#build">selbst bauen</a>.', 'a Mac with Apple Silicon and macOS 13 or newer. For Intel Macs you can <a href="#build">build SiCE yourself</a>.'),
         'arm_req': two(' Für ARM64, zum Beispiel Raspberry Pi 4 und 5 mit 64-Bit-System, gibt es ein eigenes Paket.', ' There is a separate package for ARM64, for example Raspberry Pi 4 and 5 with a 64-bit system.') if arm else '',
+        'opponents': f'{{{{de}}}}{opponents("de")}{{{{/de}}}}{{{{en}}}}{opponents("en")}{{{{/en}}}}',
         'toc': f'{{{{de}}}}{toc_de}{{{{/de}}}}{{{{en}}}}{toc}{{{{/en}}}}',
         'docs': f'{{{{de}}}}{doc_de}{{{{/de}}}}{{{{en}}}}{doc}{{{{/en}}}}', 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
