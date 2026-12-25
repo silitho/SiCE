@@ -22,7 +22,8 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 
 **More:** [help with all commands and options](help.md)
 ([in German](help_de.md)), also as a
-[wiki](https://github.com/silitho/SiCE/wiki) ·
+[wiki](https://github.com/silitho/SiCE/wiki)
+([in German](https://github.com/silitho/SiCE/wiki/Startseite)) ·
 [changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
 [report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)
 

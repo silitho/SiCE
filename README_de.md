@@ -20,7 +20,7 @@ mit Tipps und Analyse deiner Partie
 die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompilieren).
 
 **Mehr:** [Hilfe mit allen Befehlen und Optionen](help_de.md), auch als
-[Wiki](https://github.com/silitho/SiCE/wiki) ·
+[Wiki](https://github.com/silitho/SiCE/wiki/Startseite) ·
 [Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
 [Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
 

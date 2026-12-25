@@ -31,4 +31,5 @@ The [wiki](https://github.com/silitho/SiCE/wiki) shows `help.md` and `help_de.md
 and language, in the same order. `wiki.py` builds the pages and `.github/workflows/wiki.yml` publishes them when
 one of the two files changes on `main`. Do not edit or rename these pages in the wiki: every change there starts the
 workflow, which restores them. The texts of the two home pages are `HOME` and
-`STARTSEITE` in `wiki.py`. Pages you add yourself stay.
+`STARTSEITE` in `wiki.py`. English is the default: the sidebar is English and links the German translation, and
+every page links to its translation. Pages you add yourself stay.
