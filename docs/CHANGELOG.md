@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Release-Meldungen mit #ChessSky
+
+- Die Meldung zu einem neuen Release auf Bluesky und Discord trägt jetzt auch den Hashtag `#ChessSky`.
+
 ## 0.3.77 – 2026-12-25 – `why` ohne Widerspruch, Spielseite merkt sich Einstellungen (ME-387, ME-401)
 
 - **Behoben (EXT-52, ME-387):** `why` nannte manchmal einen „besten“ Zug, der nicht höher bewertet war als der gespielte. Jetzt steht dort `SiCE finds nothing better than Nf3.`, auf Deutsch `SiCE findet nichts Besseres als Nf3.`
