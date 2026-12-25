@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Beiträge in die Discord-Kanäle (ME-409)
+
+- **Neu:** Der Workflow *Discord post* schickt vorbereitete Beiträge mit Bild (`tools/discord/posts.json`) in `#welcome`, `#general`, `#help`, `#bugs-and-ideas` und `#games`, je Kanal mit eigenem Webhook.
+
 ## Ohne neue Version – 2026-12-25 – Release-Meldungen mit #ChessSky
 
 - Die Meldung zu einem neuen Release auf Bluesky und Discord trägt jetzt auch den Hashtag `#ChessSky`.

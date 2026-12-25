@@ -1,0 +1,48 @@
+name: Discord post
+
+# Posts prepared messages from tools/discord/posts.json, each with a picture, to channels of the
+# Discord server of SiCE. #announcements is served by the workflow Discord instead.
+#
+# Needs one repository secret per channel with the address of its webhook (Discord: channel
+# settings, Integrations, Webhooks): DISCORD_WEBHOOK_WELCOME, _GENERAL, _HELP, _BUGS and _GAMES.
+on:
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: 'Names from posts.json, separated by spaces, or all'
+        required: true
+        type: string
+      dry_run:
+        description: 'Dry run, send nothing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post to Discord channels
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post
+        env:
+          DISCORD_WEBHOOK_WELCOME: ${{ secrets.DISCORD_WEBHOOK_WELCOME }}
+          DISCORD_WEBHOOK_GENERAL: ${{ secrets.DISCORD_WEBHOOK_GENERAL }}
+          DISCORD_WEBHOOK_HELP: ${{ secrets.DISCORD_WEBHOOK_HELP }}
+          DISCORD_WEBHOOK_BUGS: ${{ secrets.DISCORD_WEBHOOK_BUGS }}
+          DISCORD_WEBHOOK_GAMES: ${{ secrets.DISCORD_WEBHOOK_GAMES }}
+          POSTS: ${{ inputs.posts }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          read -ra names <<< "$POSTS"
+          python3 tools/release/discord_post.py "${names[@]}" $DRY_RUN
