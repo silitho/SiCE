@@ -139,13 +139,14 @@ function look(ply, fen) {
   draw();
   if (!running) running = analyse().finally(() => running = null);
 }
-// One thread: a search cannot be stopped from outside. So it runs in short steps that get longer,
-// and a new position is taken up after the step that is running.
+// One thread: a search cannot be stopped from outside. So it runs in steps of at most a second,
+// and a new position is taken up after the step that is running. The hash table keeps what was found.
 async function analyse() {
   while (an && !an.done) {
     const cmd = an.cmd, current = () => an && an.cmd === cmd;
     if ((await ask('cmd', cmd)).some(l => l.startsWith('info string error'))) {
       if (!current()) continue;
+      if (!an.shown) { look(moves.length); continue; }
       $('fenerror').textContent = t('Das ist keine gültige Stellung.', 'That is not a valid position.');
       // Back to the position shown before.
       an.cmd = an.shown.cmd; an.fen = an.shown.fen; an.ply = an.shown.ply; an.done = false;
@@ -155,7 +156,7 @@ async function analyse() {
     if (!current()) continue;
     an.state = at; an.shown = { cmd, fen: an.fen, ply: an.ply }; an.found = []; an.depth = 0;
     draw();
-    if (at.result === '*') for (const ms of [300, 1000, 3000]) {
+    if (at.result === '*') for (const ms of [300, 700, 1000, 1000, 1000]) {
       const out = await ask('cmd', 'go movetime ' + ms);
       if (!current()) break;
       // The last line of each variation; bounds of the first one are no results.
