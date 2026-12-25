@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **244 von 247 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt |
+| Anforderungen der SPEC | **248 von 251 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
@@ -26,6 +26,7 @@
 | 0.3.77 unter Linux | EXT-52 (`why`) und EXT-99 mit den neuen Prüfungen bestanden (ME-408), dazu Spielseite in Chromium mit Patt und behaltenen Einstellungen, `bench` unverändert |
 | 0.3.77 unter Linux, Cloud | Test zu EXT-71 mit eingeschaltetem Schalter `NodeShareTime` samt TIM-02 bis TIM-08 bestanden, dazu alle Compile-Schalter (74 Prüfungen) |
 | 0.3.77 unter Linux, Cloud | Test zu den Zwischenspeichern der Bewertung bestanden (EVL-05) |
+| Webseite, 25.12.2026 | Browsertest `web/test.js` zur Analyse (WEB-01 bis WEB-04) in Chromium, Firefox und WebKit bestanden (GitHub, Workflow *Website*) |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 
