@@ -1,0 +1,54 @@
+name: Opponent series
+
+# "Meet your opponent": on the day set in tools/series/series.json one post about a profile goes to
+# Bluesky and to #general on Discord (Tuesdays and Fridays). By hand: Actions, Opponent series, Run
+# workflow, with the name of the post. A dry run shows it, checks the logins and sends nothing.
+on:
+  schedule:
+    - cron: '37 16 * * 2,5'
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Post from series.json'
+        required: true
+        type: string
+      dry_run:
+        description: 'Dry run, publish nothing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: series
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post
+        env:
+          BLUESKY_HANDLE: silitho-chess.bsky.social
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          DISCORD_WEBHOOK_GENERAL: ${{ secrets.DISCORD_WEBHOOK_GENERAL }}
+          NAME: ${{ inputs.name }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          LINK: https://silitho.github.io/SiCE/docs.html#opponent-profiles
+        run: |
+          list=tools/series/series.json
+          if [ -z "$NAME" ]; then
+            NAME=$(jq -r --arg day "$(date -u +%F)" 'to_entries[] | select(.value.date == $day) | .key' $list)
+          fi
+          if [ -z "$NAME" ]; then echo "::notice::No post today"; exit 0; fi
+          text=$(jq -er --arg n "$NAME" '.[$n].text' $list)
+          image=$(jq -er --arg n "$NAME" '.[$n].image' $list)
+          python3 tools/release/bluesky.py --text "$text"$'\n#Chess #ChessSky' "$LINK" --image "$image" $DRY_RUN
+          python3 tools/release/discord_post.py "$NAME" --file $list --link "$LINK" $DRY_RUN
