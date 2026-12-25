@@ -25,7 +25,9 @@ the [README](../README.md) and the [help](../help.md).*
 
 - **Behoben (EXT-52, ME-387):** `why` nannte manchmal einen „besten“ Zug, der nicht höher bewertet war als der gespielte. Jetzt steht dort `SiCE finds nothing better than Nf3.`, auf Deutsch `SiCE findet nichts Besseres als Nf3.`
 - **Behoben auf der Webseite (ME-401):** [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) behält Gegner, Stufe, Farbe und Bedenkzeit auch dann, wenn du die Seite ohne Zug neu lädst. Ein Patt heißt dort jetzt „Patt. Remis.“ statt nur „Remis.“
-- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408).
+- **Neu (EXT-100, ME-410):** Das macOS-Paket ist ein Universal-Programm für Apple Silicon und Intel (`sice-macos-universal.zip`, bisher `sice-macos-apple-silicon.zip`). Selbst bauen: `tools/macos-universal-build.sh`.
+- **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
+- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
 

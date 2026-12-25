@@ -1097,6 +1097,10 @@ The Linux and Windows downloads hold two engines, for processors with and withou
 one at start. `sice --cpu` shows which one runs (`x86-64-avx2` or `generic`). To compare their
 speed, set the environment variable `SICE_CPU=generic`, for example `SICE_CPU=generic sice bench`
 on Linux. A program built without `tools/universal-build.sh` does not know `--cpu`.
+
+The macOS download is one universal program for Apple Silicon and Intel Macs. The download for Linux
+on ARM64 (for example Raspberry Pi 4 and 5 with a 64-bit system) is statically linked. Neither
+knows `--cpu`.
 Your `Hash` setting is restored afterwards. The number is the depth, not the thread count:
 `bench 4` searches to depth 4. To measure the speed with several threads, use
 [`speedtest`](#speed-test).

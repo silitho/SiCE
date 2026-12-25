@@ -66,9 +66,11 @@ jobs:
         # on main, at night and for releases.
         include: ${{ fromJSON(github.event_name == 'pull_request'
           && '[{"name":"linux-x86-64","os":"ubuntu-latest","arch":"universal","exe":"sice"},
+          {"name":"linux-arm64","os":"ubuntu-24.04-arm","arch":"arm64","exe":"sice"},
           {"name":"windows-x86-64","os":"windows-latest","arch":"universal","exe":"sice.exe"}]'
           || '[{"name":"linux-x86-64","os":"ubuntu-latest","arch":"universal","exe":"sice"},
-          {"name":"macos-apple-silicon","os":"macos-latest","arch":"apple-silicon","exe":"sice"},
+          {"name":"linux-arm64","os":"ubuntu-24.04-arm","arch":"arm64","exe":"sice"},
+          {"name":"macos-universal","os":"macos-latest","arch":"mac-universal","exe":"sice"},
           {"name":"windows-x86-64","os":"windows-latest","arch":"universal","exe":"sice.exe"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -103,24 +105,31 @@ jobs:
         run: PGO=0 JOBS=4 CXX=g++ sh tools/universal-build.sh build -G "MinGW Makefiles" -DCMAKE_EXE_LINKER_FLAGS=-static
 
       - name: Build universal program with PGO (Linux)
-        if: runner.os == 'Linux'
+        if: matrix.arch == 'universal' && runner.os == 'Linux'
         run: JOBS=4 sh tools/universal-build.sh build
 
-      # macOS: profile-guided build (ME-186, FR-106). tools/pgo-build.sh builds an
-      # instrumented engine, trains it with bench and rebuilds it with the profile in build/.
-      # The node counts are the same as without PGO; only the speed differs.
-      - name: Build with PGO
+      # Linux on ARM, for example Raspberry Pi 4 and 5 (EXT-100): statically linked, so that the
+      # program does not depend on the glibc of the distribution.
+      - name: Build static program with PGO (Linux ARM64)
+        if: matrix.arch == 'arm64'
+        run: |
+          JOBS=4 sh tools/pgo-build.sh build -DSICE_ARCH=generic -DCMAKE_EXE_LINKER_FLAGS=-static
+          file build/sice | tee file.txt
+          grep -q 'ARM aarch64.*statically linked' file.txt
+
+      # macOS: one profile-guided program for Apple Silicon and Intel (ME-186, FR-106, EXT-100).
+      - name: Build universal program with PGO (macOS)
         if: runner.os == 'macOS'
         env:
           MACOSX_DEPLOYMENT_TARGET: '13.0'  # otherwise the program needs the macOS of the runner
         run: |
-          JOBS=4 sh tools/pgo-build.sh build -DSICE_ARCH=${{ matrix.arch }}
+          JOBS=4 sh tools/macos-universal-build.sh build
           vtool -show-build build/sice | tee minos.txt
-          grep -q 'minos 13.0' minos.txt
+          test "$(grep -c 'minos 13.0' minos.txt)" -eq 2
 
       - name: Build tuner (optional, macOS only)
         if: runner.os == 'macOS'
-        run: cmake --build build --config Release --target tuner 2>/dev/null || echo "Tuner target not available"
+        run: cmake --build build/parts/arm64 --config Release --target tuner 2>/dev/null || echo "Tuner target not available"
 
       - name: Locate program
         id: exe
@@ -144,6 +153,10 @@ jobs:
             "${{ steps.exe.outputs.path }}" --cpu
             SICE_CPU=generic "${{ steps.exe.outputs.path }}" bench | tr -d '\r' | awk '/^Nodes:/ {print $2}' \
               > "signature/${{ matrix.name }}-generic.txt"
+          fi
+          if [ "${{ matrix.arch }}" = mac-universal ]; then
+            arch -x86_64 "${{ steps.exe.outputs.path }}" bench | awk '/^Nodes:/ {print $2}' \
+              > "signature/${{ matrix.name }}-x86-64.txt"
           fi
           echo "Bench signature: $nodes" >> "$GITHUB_STEP_SUMMARY"
 
@@ -190,9 +203,9 @@ jobs:
         run: |
           set -e
           for f in signature/*.txt; do echo "$(basename "$f" .txt): $(cat "$f")"; done
-          # Linux and Windows deliver two each, macOS one.
+          # Linux x86-64, Windows and macOS deliver two each, Linux ARM64 one.
           n=$(ls signature/*.txt | wc -l)
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then test "$n" -eq 4; else test "$n" -eq 5; fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then test "$n" -eq 5; else test "$n" -eq 7; fi
           test "$(cat signature/*.txt | sort -u | wc -l)" -eq 1
 
   release:
@@ -220,7 +233,7 @@ jobs:
       # Artifacts lose the executable bit, the zip files must have it again.
       - name: Archive
         run: |
-          chmod +x dist/sice-linux-x86-64/sice dist/sice-macos-apple-silicon/sice
+          chmod +x dist/sice-linux-x86-64/sice dist/sice-linux-arm64/sice dist/sice-macos-universal/sice
           cd dist
           for d in */; do d=${d%/}; zip -qr "$d.zip" "$d"; done
           ls -l
@@ -247,7 +260,7 @@ jobs:
         # Without macOS for pull requests, like the builds.
         include: ${{ fromJSON(github.event_name == 'pull_request'
           && '[{"os":"ubuntu-latest","build":"linux-x86-64"}]'
-          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-apple-silicon"}]') }}
+          || '[{"os":"ubuntu-latest","build":"linux-x86-64"},{"os":"macos-latest","build":"macos-universal"}]') }}
 
     steps:
       - name: Checkout repository

@@ -103,10 +103,14 @@ def fragments():
              ('console', 'Konsole', 'Console', 1062, 797, 'Ganz ohne Oberfläche: Tipps in Stufen und eine Erklärung in Worten.', 'No app needed: hints in stages and an explanation in words.')]
     toc, doc = docs()
     number = lambda v: tuple(map(int, v.split('.')))
+    # From 0.3.77 on the macOS package is universal and there is one for Linux on ARM.
+    arm = number(RELEASE) >= (0, 3, 77)
+    packages = [('macOS', 'Apple Silicon & Intel', 'macos-universal') if arm else ('macOS', 'Apple Silicon', 'macos-apple-silicon'),
+                ('Windows', 'x86-64', 'windows-x86-64'), ('Linux', 'x86-64', 'linux-x86-64')] + ([('Linux', 'ARM64', 'linux-arm64')] if arm else [])
     return {
         'cards': ''.join(f'<div><svg viewBox="12 6 76 84" fill="#f4a825" aria-hidden="true">{icon(k)}</svg><h3>{two(a, b)}</h3><p>{two(c, d)}</p></div>' for k, a, b, c, d in cards),
         'dl': ''.join(f'<a href="{REL}{f}.zip"><b>{n}</b><span>{c} · Version {RELEASE}</span></a>'
-                      for n, c, f in [('macOS', 'Apple Silicon', 'macos-apple-silicon'), ('Windows', 'x86-64', 'windows-x86-64'), ('Linux', 'x86-64', 'linux-x86-64')]),
+                      for n, c, f in packages),
         'news3': ''.join(f'<li><time datetime="{s[:10]}">{t}</time><h3><a href="{{{{u:news}}}}{{{{at:{s}}}}}">{two(m["de"], m["en"])}</a></h3><p>{two(m["kurz"], m["short"])}</p></li>' for s, m, t, _, _ in posts[:3]),
         'news': ''.join(f'<article id="n{s}"><time datetime="{s[:10]}">{t}</time><h2>{two(m["de"], m["en"])}</h2>{{{{de}}}}{d}{{{{/de}}}}{{{{en}}}}{e}{{{{/en}}}}</article>' for s, m, t, d, e in posts),
         'gallery': '<div class="gal" id="gal"><div class="who tabs">' + ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}">{two(s[1], s[2])}</button>' for i, s in enumerate(shots))
@@ -115,6 +119,9 @@ def fragments():
                    + '</div><button class="arr" id="prev" type="button" aria-label="←">‹</button><button class="arr" id="next" type="button" aria-label="→">›</button></div>',
         'symbols': ''.join(f'<symbol id="{k}" viewBox="0 0 100 100">{v}</symbol>' for k, v in pieces['pc'].items()),
         'levels': ''.join(f'<option value="{e}"{" selected" if e == 1600 else ""}>Elo {e}</option>' for e in range(2600, 799, -200)),
+        'mac_req': two('Mac mit Apple Silicon oder Intel-Prozessor, ab macOS 13.', 'a Mac with Apple Silicon or an Intel processor and macOS 13 or newer.') if arm else
+                   two('Mac mit Apple Silicon, ab macOS 13. Für Intel-Macs lässt sich SiCE <a href="#build">selbst bauen</a>.', 'a Mac with Apple Silicon and macOS 13 or newer. For Intel Macs you can <a href="#build">build SiCE yourself</a>.'),
+        'arm_req': two(' Für ARM64, zum Beispiel Raspberry Pi 4 und 5 mit 64-Bit-System, gibt es ein eigenes Paket.', ' There is a separate package for ARM64, for example Raspberry Pi 4 and 5 with a 64-bit system.') if arm else '',
         'toc': toc, 'docs': doc, 'ver': VERSION, 'rel': REL, 'release': RELEASE,
         'date_de': pick(day(args.date), 'de'), 'date_en': pick(day(args.date), 'en'),
         'bluesky': BLUESKY, 'discord': DISCORD, 'feed': '{{feed}}',
