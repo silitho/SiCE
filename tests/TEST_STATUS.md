@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **241 von 245 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt, 1 nicht prüfbar |
+| Anforderungen der SPEC | **243 von 246 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt |
 | Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
 | 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
@@ -24,6 +24,8 @@
 | 0.3.75 unter Linux | Test zum Eröffnungsbuch mit den neuen Prüfungen zu BOK-09 und 14 weitere Skripte rund um Buch, Profile, Optionen und Kommandozeile bestanden (ME-396), `bench` unverändert |
 | 0.3.76 unter Linux | vier Skripte zu XBoard, gestuften Tipps und Deutsch bestanden, mit den neuen Prüfungen zu EXT-23, EXT-62 und EXT-99 (ME-405), `bench` unverändert |
 | 0.3.77 unter Linux | EXT-52 (`why`) und EXT-99 mit den neuen Prüfungen bestanden (ME-408), dazu Spielseite in Chromium mit Patt und behaltenen Einstellungen, `bench` unverändert |
+| 0.3.77 unter Linux, Cloud | Test zu EXT-71 mit eingeschaltetem Schalter `NodeShareTime` samt TIM-02 bis TIM-08 bestanden, dazu alle Compile-Schalter (74 Prüfungen) |
+| 0.3.77 unter Linux, Cloud | Test zu den Zwischenspeichern der Bewertung bestanden (EVL-05) |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 
@@ -34,7 +36,6 @@
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
 | VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
-| EVL-05 (Pawn-Hash und Eval-Cache) | laut SPEC ohne eigenen Test |
 
 ## Vollständiger Lauf je Bereich
 

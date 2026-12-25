@@ -29,7 +29,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Suche | §7 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
-| Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
+| Bewertung | §9 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
 | Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Buch | §12 | 9 | 9 |  |  |  |  |  |  | 100 % |
@@ -39,9 +39,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 98 | 98 |  |  |  |  |  |  | 100 % |
+| EXT | §21 | 99 | 99 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **245** | **241** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
+| **Gesamt** | | **246** | **243** | **1** | **0** | **2** | **0** | **0** | **0** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -138,7 +138,7 @@ Pfade sind relativ zu `tests/`.
 | EVL-02 | Terme der Version 1 | ✅ | [core/eval/test_evl_02_terms.sh](core/eval/test_evl_02_terms.sh) |  |
 | EVL-03 | Standardwerte | ✅ | [core/eval/test_evl_03_rodent.sh](core/eval/test_evl_03_rodent.sh) |  |
 | EVL-04 | Farbsymmetrie | ✅ | [core/eval/test_evl_04_symmetry.sh](core/eval/test_evl_04_symmetry.sh) | 300 Stellungen |
-| EVL-05 | Pawn Hash und Eval Cache | — |  | laut SPEC nur im Vergleich mit einer Version ohne Cache messbar |
+| EVL-05 | Pawn Hash und Eval Cache | ✅ | [core/eval/test_evl_05_cache.sh](core/eval/test_evl_05_cache.sh) | keine veralteten Werte nach Wechsel von Gewichten oder Profil, mit 1 Thread; das Tempo wird nicht geprüft |
 | EVL-06 | Syzygy WDL ersetzt die Bewertung | ✅ | [core/eval/test_evl_06_wdl.sh](core/eval/test_evl_06_wdl.sh) | braucht Syzygy-Tabellen |
 | EVL-07 | Parameter mit Rodent-Namen | ✅ | [core/eval/test_evl_07_tunable.sh](core/eval/test_evl_07_tunable.sh) |  |
 
@@ -341,6 +341,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
 | EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben mit den Parametern von 0.3.67 wie früher 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
+| EXT-71 | Bedenkzeit nach Knotenanteil (Compile-Schalter `NodeShareTime`, aus) | ✅ | [core/build/full/test_ext_71_node_share.sh](core/build/full/test_ext_71_node_share.sh) | eingeschaltet: `bench` gleich, TIM-02 bis TIM-08 erfüllt; die Formel selbst ist von außen nicht messbar, nur dass sie die Zeit ändert |
 | EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke auch mit `UCI_Elo`, `HumanErrors` und einem Profil mit Fehlern |
 | EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | gemeldete Werte und Wirkung: Die gespielten Züge verlieren im Mittel mehr |
 | EXT-74 | Festungserkennung | ✅ | [core/search/test_ext_74_fortress.sh](core/search/test_ext_74_fortress.sh) | beide Regeln aus der SPEC nachgerechnet; der Teil mit Syzygy braucht Tabellen |
