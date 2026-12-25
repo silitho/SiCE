@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-25 – Serie zu den Gegnern (ME-431)
+
+- **Neu:** Die Serie „Meet your opponent“ stellt auf Bluesky und in `#general` auf Discord sechs Mal ein Profil vor, dienstags und freitags, je mit Bild (Workflow *Opponent series*, `tools/series/series.json`).
+
 ## Ohne neue Version – 2026-12-25 – Steckbriefe der 40 Gegner (ME-351)
 
 - **Neu in der Doku und im Wiki:** Jedes der 40 Profile hat einen Steckbrief mit Beinamen, Stil, Aufgabe für dich und gemessenen Zahlen, in fünf Gruppen, auf Deutsch und Englisch ([Doku](https://silitho.github.io/SiCE/de/docs.html#opponent-profiles), [Wiki](https://github.com/silitho/SiCE/wiki/Gegner-Steckbriefe)).

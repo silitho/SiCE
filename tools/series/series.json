@@ -1,0 +1,38 @@
+{
+ "opener": {
+  "date": "2026-12-25",
+  "channel": "general",
+  "image": "tools/series/opener.png",
+  "text": "40 opponents, one engine ♟️\nSiCE has no neural network, just settings you can read, and they change how it plays. Over the next weeks you meet them: attackers, tricksters, defenders, strategists and endgame players.\nWho do you dare to face?"
+ },
+ "tal": {
+  "date": "2026-12-29",
+  "channel": "general",
+  "image": "tools/series/tal.png",
+  "text": "Meet Tal: sacrifices first, counts later ♞\nIn test games it sacrificed almost three times as often as SiCE without a profile, and castled far less.\nYour challenge: take what it offers, trade pieces, get your king safe early."
+ },
+ "swindler": {
+  "date": "2027-01-01",
+  "channel": "general",
+  "image": "tools/series/swindler.png",
+  "text": "Meet the Swindler: it makes a mess of things ♝\nIt keeps the pieces on, avoids draws and gives material for complications.\nYour challenge: once you are ahead, simplify. Don't let it rush you."
+ },
+ "petrosian": {
+  "date": "2027-01-05",
+  "channel": "general",
+  "image": "tools/series/petrosian.png",
+  "text": "Meet Petrosian: allows nothing ♜\nIt watches your attack and your mobility closely and loves a good outpost.\nYour challenge: be patient, improve one piece at a time, force nothing."
+ },
+ "karpov": {
+  "date": "2027-01-08",
+  "channel": "general",
+  "image": "tools/series/karpov.png",
+  "text": "Meet Karpov: the slow squeeze ♛\nPawn structure, passed pawns and outposts count for more than a wild attack.\nYour challenge: keep your pawns intact and keep your pieces active."
+ },
+ "endgame": {
+  "date": "2027-01-12",
+  "channel": "general",
+  "image": "tools/series/endgame.png",
+  "text": "Meet Endgame: trade it all off ♟\nIt seeks to swap queens and pieces and trusts its passed pawns. Great practice.\nYour challenge: keep the queens on, or beat it at its own game."
+ }
+}

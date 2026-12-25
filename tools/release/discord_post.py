@@ -2,9 +2,9 @@
 """Posts prepared messages with a picture to channels of the SiCE Discord server.
 Used by .github/workflows/discord-post.yml.
 
-Usage: discord_post.py NAME... [--dry-run]
+Usage: discord_post.py NAME... [--file FILE] [--link URL] [--dry-run]
 
-The messages are in tools/discord/posts.json. Each channel has its own webhook, whose secret
+The messages are in tools/discord/posts.json or in --file; --link adds an address below each. Each channel has its own webhook, whose secret
 address is in the environment variable DISCORD_WEBHOOK_<CHANNEL>; needs only the Python standard
 library. Sending a name twice posts it twice. --dry-run checks every webhook and picture, shows the
 messages and sends nothing.
@@ -53,19 +53,24 @@ def multipart(text, path):
 
 
 def main():
-    with open(os.path.join(ROOT, "tools", "discord", "posts.json"), encoding="utf-8") as file:
-        posts = json.load(file)
     parser = argparse.ArgumentParser()
     parser.add_argument("names", nargs="+", help="names from posts.json, or all")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--file", default=os.path.join(ROOT, "tools", "discord", "posts.json"))
+    parser.add_argument("--link")
     options = parser.parse_args()
+    with open(options.file, encoding="utf-8") as file:
+        posts = json.load(file)
+    if options.link:
+        for post in posts.values():
+            post["text"] += f"\n<{options.link}>"
     names = list(posts) if options.names == ["all"] else options.names
 
     # Check everything first, so that a mistake does not leave half of the messages posted.
     ready = []
     for name in names:
         if name not in posts:
-            sys.exit(f"::error::No post named {name!r} in tools/discord/posts.json")
+            sys.exit(f"::error::No post named {name!r} in {options.file}")
         post = posts[name]
         secret = "DISCORD_WEBHOOK_" + post["channel"].upper()
         webhook = os.environ.get(secret, "").strip()

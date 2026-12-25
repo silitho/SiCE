@@ -2,10 +2,11 @@
 """Announces a GitHub release or posts a text on Bluesky. Used by .github/workflows/bluesky.yml.
 
 Usage: bluesky.py release.json [--dry-run]
-       bluesky.py --text TEXT LINK [--dry-run]
+       bluesky.py --text TEXT LINK [--image FILE] [--dry-run]
 
 release.json is the answer of the GitHub API for one release. With --text the post is TEXT (\\n starts
-a new line) and a card with title, description and preview image of the page LINK. The environment
+a new line) and a card with title, description and preview image of the page LINK; --image shows
+the picture FILE on the card instead. The environment
 variables BLUESKY_HANDLE and BLUESKY_APP_PASSWORD hold the account; needs only the Python standard
 library. The same release or the same text is not posted twice. --dry-run prints the post, checks
 the login if there is a password, and publishes nothing.
@@ -13,6 +14,7 @@ the login if there is a password, and publishes nothing.
 import datetime
 import html.parser
 import json
+import mimetypes
 import os
 import re
 import sys
@@ -125,6 +127,11 @@ def already_posted(session, post, is_release):
 def main():
     arguments = [a for a in sys.argv[1:] if a != "--dry-run"]
     dry_run = "--dry-run" in sys.argv
+    own = None
+    if "--image" in arguments[:-1]:
+        at = arguments.index("--image")
+        own = arguments[at + 1]
+        del arguments[at:at + 2]
     is_release = len(arguments) == 1
     image = None
     if is_release:
@@ -138,10 +145,14 @@ def main():
         text, link = arguments[1].replace("\\n", "\n").strip(), arguments[2]
         tags = Page(link).tags
         post = build_post(text, link, tags.get("title", link), tags.get("description", ""))
-        if tags.get("image"):
-            image = download(tags["image"])
+        if own or tags.get("image"):
+            if own:
+                with open(own, "rb") as file:
+                    image = file.read(), mimetypes.guess_type(own)[0] or ""
+            else:
+                image = download(tags["image"])
             if len(image[0]) > MAX_IMAGE or not image[1].startswith("image/"):
-                sys.exit(f"::error::Not usable as preview image: {tags['image']}")
+                sys.exit(f"::error::Not usable as preview image: {own or tags['image']}")
     else:
         sys.exit(__doc__)
     card = post["embed"]["external"]
