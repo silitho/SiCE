@@ -29,7 +29,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | Zeitmanagement | §6 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Suche | §7 | 9 | 9 |  |  |  |  |  |  | 100 % |
 | Remiserkennung | §8 | 5 | 5 |  |  |  |  |  |  | 100 % |
-| Bewertung | §9 | 7 | 6 |  |  |  |  |  | 1 | 85 % |
+| Bewertung | §9 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Profile | §10 | 10 | 10 |  |  |  |  |  |  | 100 % |
 | Stärke | §11 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Buch | §12 | 9 | 9 |  |  |  |  |  |  | 100 % |
@@ -41,7 +41,7 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 99 | 99 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **246** | **242** | **1** | **0** | **2** | **0** | **0** | **1** | **98 %** |
+| **Gesamt** | | **246** | **243** | **1** | **0** | **2** | **0** | **0** | **0** | **98 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -138,7 +138,7 @@ Pfade sind relativ zu `tests/`.
 | EVL-02 | Terme der Version 1 | ✅ | [core/eval/test_evl_02_terms.sh](core/eval/test_evl_02_terms.sh) |  |
 | EVL-03 | Standardwerte | ✅ | [core/eval/test_evl_03_rodent.sh](core/eval/test_evl_03_rodent.sh) |  |
 | EVL-04 | Farbsymmetrie | ✅ | [core/eval/test_evl_04_symmetry.sh](core/eval/test_evl_04_symmetry.sh) | 300 Stellungen |
-| EVL-05 | Pawn Hash und Eval Cache | — |  | laut SPEC nur im Vergleich mit einer Version ohne Cache messbar |
+| EVL-05 | Pawn Hash und Eval Cache | ✅ | [core/eval/test_evl_05_cache.sh](core/eval/test_evl_05_cache.sh) | keine veralteten Werte nach Wechsel von Gewichten oder Profil, mit 1 Thread; das Tempo wird nicht geprüft |
 | EVL-06 | Syzygy WDL ersetzt die Bewertung | ✅ | [core/eval/test_evl_06_wdl.sh](core/eval/test_evl_06_wdl.sh) | braucht Syzygy-Tabellen |
 | EVL-07 | Parameter mit Rodent-Namen | ✅ | [core/eval/test_evl_07_tunable.sh](core/eval/test_evl_07_tunable.sh) |  |
 
