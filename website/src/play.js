@@ -42,7 +42,10 @@ async function sync() {
   await call('cmd', 'position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''));
   state = await call('state');
   if (moves.join() !== hints.at) hints = Object.assign([], { at: moves.join() });
-  try { localStorage.setItem(KEY, JSON.stringify({ moves, sans, me, opponent: $('opponent').value, level: $('level').value, time: $('time').value })); } catch {}
+  save();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ moves, sans, me, colour: $('colour').value, opponent: $('opponent').value, level: $('level').value, time: $('time').value })); } catch {}
 }
 async function applyLevel() {
   const want = $('opponent').value + '|' + $('level').value;
@@ -84,7 +87,7 @@ async function start() {
   await call('cmd', 'setoption name Language value ' + t('German', 'English'));
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s) { moves = s.moves; sans = s.sans; me = s.me; $('colour').value = me; $('opponent').value = s.opponent; $('level').value = s.level; $('time').value = s.time; }
+    if (s) { moves = s.moves; sans = s.sans; me = s.me; $('colour').value = s.colour || me; $('opponent').value = s.opponent; $('level').value = s.level; $('time').value = s.time; }
   } catch {}
   await turn();
 }
@@ -107,11 +110,6 @@ async function say(op, arg, after) {
   await call('cmd', 'setoption name PersonalityFile value ');
   applied = '';
   const out = await ask(op, arg);
-  // "Check my move" runs two separate searches. If the second one rates the own move at least as
-  // high as SiCE's choice, the comparison says nothing.
-  const cmp = op === 'why' && /^(?:Best|Bester Zug): \S+ ([+-][\d.]+), (\S+): ([+-][\d.]+)/.exec(out[0]);
-  const fine = cmp && +cmp[3] >= +cmp[1];
-  if (fine) out.splice(0, out.length, t(`SiCE findet nichts Besseres als ${cmp[2]}.`, `SiCE finds nothing better than ${cmp[2]}.`));
   if (op === 'hint') { hints.push(...out); out.splice(0, out.length, ...hints); }
   show(out);
   if (after) await after();
@@ -131,7 +129,7 @@ async function why() {
 // --- board ------------------------------------------------------------------------------------
 function status(text) {
   const r = state?.result, won = r === '1-0' ? 'w' : r === '0-1' ? 'b' : '';
-  $('status').textContent = text || (r === '1/2-1/2' ? t('Remis.', 'Draw.')
+  $('status').textContent = text || (r === '1/2-1/2' ? (Object.keys(state.moves).length ? '' : t('Patt. ', 'Stalemate. ')) + t('Remis.', 'Draw.')
     : won ? (won === me ? t('Matt. Du hast gewonnen.', 'Checkmate. You win.') : t('Matt. SiCE hat gewonnen.', 'Checkmate. SiCE wins.'))
     : busy ? t('SiCE denkt nach …', 'SiCE is thinking …')
     : (state.check ? t('Schach. ', 'Check. ') : '') + t('Du bist am Zug.', 'Your move.'));
@@ -190,5 +188,7 @@ addEventListener('pointerup', e => {
 $('new').onclick = newGame; $('undo').onclick = undo; $('check').onclick = why; $('hint').onclick = hint;
 $('explain').onclick = () => say('cmd', 'explain');
 $('setup').onsubmit = e => e.preventDefault();
+// Kept at once, not only with the next move; before the saved game is loaded there is nothing to keep.
+$('setup').onchange = () => { if (state) save(); };
 draw();
 }

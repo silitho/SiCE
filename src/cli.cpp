@@ -228,6 +228,13 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         return;
     }
     const RootMove played = run({m});
+    const int bs = std::abs(best.score) < VALUE_TB_WIN_IN_MAX_PLY ? best.score - best.varietyBonus : best.score;
+    const int ps = std::abs(played.score) < VALUE_TB_WIN_IN_MAX_PLY ? played.score - played.varietyBonus : played.score;
+    // Two separate searches: the second one may rate the given move at least as high as the "best" one.
+    if (ps >= bs) {
+        out::line(de ? "SiCE findet nichts Besseres als " + mSan + "." : "SiCE finds nothing better than " + mSan + ".");
+        return;
+    }
     const Color mover = before.sideToMove();
     auto traceAtEnd = [&](const RootMove& rm, EvalTrace& tr) {
         Position p = before;
@@ -255,8 +262,6 @@ void Engine::cmdWhy(const std::vector<std::string>& tok) {
         std::snprintf(buf, sizeof(buf), "%+.2f", v / 100.0);
         return std::string(buf);
     };
-    const int bs = std::abs(best.score) < VALUE_TB_WIN_IN_MAX_PLY ? best.score - best.varietyBonus : best.score;
-    const int ps = std::abs(played.score) < VALUE_TB_WIN_IN_MAX_PLY ? played.score - played.varietyBonus : played.score;
     out::line((de ? "Bester Zug: " : "Best: ") + before.toSan(best.move) + " " + formatScore(bs) + ", " + mSan + ": " +
               formatScore(ps) + (de ? " (aus Sicht der Seite am Zug)" : " (side to move's view)"));
     if (diff.empty()) {
