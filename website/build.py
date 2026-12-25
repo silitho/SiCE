@@ -99,9 +99,27 @@ def docs(lang):
             if title == 'Personality profiles':
                 head = 'Die Gegner im Steckbrief' if de else 'Opponent profiles'
                 toc += f'<a href="#opponent-profiles">{head}</a>'
-                out += f'<h2 id="opponent-profiles">{head}</h2>{md(profiles.text(lang))}'
+                # An id for every profile, so that the other pages can link to it
+                out += f'<h2 id="opponent-profiles">{head}</h2>' + re.sub(
+                    r'<h4>(\w+)', lambda m: f'<h4 id="profile-{m[1].lower()}">{m[1]}', md(profiles.text(lang)))
     out = out.replace('<table>', '<div class="scroll"><table>').replace('</table>', '</table></div>').replace('<pre>', '<pre tabindex="0">')
-    return toc, out
+    return toc, row_anchors(out)
+
+
+def row_anchors(page):
+    """An id for every table row that starts with a command or option, so that the features page can
+    link to the row itself and not only to the long section around it."""
+    seen = set()
+
+    def anchor(m):
+        i = 'cmd-' + slug(html.unescape(m[2]))
+        if i in seen:
+            return m[0]
+        seen.add(i)
+        return f'<tr id="{i}">{m[1]}<code>{m[2]}</code>'
+
+    page = page.replace('\\|', '|')  # a pipe in a table cell is escaped in the Markdown source
+    return re.sub(r'<tr>(\s*<td[^>]*>)<code>(.*?)</code>', anchor, page)
 
 
 def opponents(lang):
@@ -122,7 +140,7 @@ def opponents(lang):
 def fragments():
     posts = news()
     icon = lambda k: re.sub(r'<path class="l"[^>]*>', '', pieces['pc'][k])
-    cards = [('n', 'Stil', 'Style', 'Rund 40 Persönlichkeiten und ein Regler von ruhig bis aktiv.', 'Around 40 personalities and one dial from quiet to active.'),
+    cards = [('n', 'Stil', 'Style', 'Rund <a href="{{u:docs}}#opponent-profiles">40 Persönlichkeiten</a> und ein Regler von ruhig bis aktiv.', 'Around <a href="{{u:docs}}#opponent-profiles">40 personalities</a> and one dial from quiet to active.'),
              ('p', 'Menschliche Stufen', 'Human-like levels', 'Natürliche Bedenkzeit und auf Wunsch Fehler, in Zeitnot mehr davon.', 'Natural thinking time and, if you like, mistakes, with more of them in time trouble.'),
              ('r', 'Training', 'Training', 'Gestufte Tipps, Endspiele zum Üben und Aufgaben aus deinen eigenen Partien.', 'Hints in stages, endgames to practise and puzzles from your own games.'),
              ('b', 'Erklärbar', 'Explainable', 'Kein neuronales Netz. SiCE sagt in Worten, wer besser steht und warum.', 'No neural network. SiCE says in words who is better and why.'),

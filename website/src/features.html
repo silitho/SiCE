@@ -3,9 +3,9 @@
 <section class="band"><h2>[[Spielstil||Playing style]]</h2>
 <p class="lead">[[SiCE muss nicht immer gleich spielen. Du bestimmst, was für ein Gegner am Brett sitzt.||SiCE does not have to play the same way every time. You decide what kind of opponent you face.]]</p>
 <div class="pairs">
-<div><h3><a href="{{u:docs}}#personality-profiles">[[Rund 40 Persönlichkeiten||Around 40 personalities]]</a></h3><p>[[Von <code>petrosian</code> bis <code>tal</code>. Die meisten kommen aus Rodent IV, Antihuman, Endgame und Swindler aus SiCE.||From <code>petrosian</code> to <code>tal</code>. Most come from Rodent IV; Antihuman, Endgame and Swindler are SiCE’s own.]]</p></div>
+<div><h3><a href="{{u:docs}}#opponent-profiles">[[Rund 40 Persönlichkeiten||Around 40 personalities]]</a></h3><p>[[Von <a href="{{u:docs}}#profile-petrosian"><code>petrosian</code></a> bis <a href="{{u:docs}}#profile-tal"><code>tal</code></a>. Die meisten kommen aus Rodent IV, <a href="{{u:docs}}#profile-antihuman">Antihuman</a>, <a href="{{u:docs}}#profile-endgame">Endgame</a> und <a href="{{u:docs}}#profile-swindler">Swindler</a> aus SiCE.||From <a href="{{u:docs}}#profile-petrosian"><code>petrosian</code></a> to <a href="{{u:docs}}#profile-tal"><code>tal</code></a>. Most come from Rodent IV; <a href="{{u:docs}}#profile-antihuman">Antihuman</a>, <a href="{{u:docs}}#profile-endgame">Endgame</a> and <a href="{{u:docs}}#profile-swindler">Swindler</a> are SiCE’s own.]]</p></div>
 <div><h3><a href="{{u:docs}}#evaluation-parameters-rodent-iv-names">[[Eigene Profile||Your own profiles]]</a></h3><p>[[Ein Profil ist eine Textdatei. Figurenwerte, Königssicherheit, Bauernstruktur: Alles lässt sich ändern.||A profile is a text file. Piece values, king safety, pawn structure: you can change it all.]]</p></div>
-<div><h3><a href="{{u:docs}}#uci-options">[[Ruhig oder aktiv||Quiet or active]]</a></h3><p>[[Der Regler <code>Dynamism</code> verschiebt den Stil mit einer einzigen Zahl.||The <code>Dynamism</code> dial shifts the style with a single number.]]</p></div>
+<div><h3><a href="{{u:docs}}#cmd-dynamism">[[Ruhig oder aktiv||Quiet or active]]</a></h3><p>[[Der Regler <code>Dynamism</code> verschiebt den Stil mit einer einzigen Zahl.||The <code>Dynamism</code> dial shifts the style with a single number.]]</p></div>
 <div><h3><a href="{{u:docs}}#style-of-a-player">[[Stil eines Spielers||Style of a player]]</a></h3><p>[[<code>playerstyle</code> liest Partien eines Spielers und nennt die ähnlichsten Profile. Ein Hinweis, kein Beweis.||<code>playerstyle</code> reads a player’s games and names the closest profiles. A hint, not proof.]]</p></div>
 </div></section>
 
@@ -15,7 +15,7 @@
 <div><h3><a href="{{u:docs}}#playing-strength-and-style">[[800 bis 2800 Elo||800 to 2800 Elo]]</a></h3><p>[[Stufenlos einstellbar. SiCE teilt sich die Zeit dabei ein wie ein Mensch: kurz bei klaren Zügen, länger bei schwierigen.||Set any level in between. SiCE then spends its time like a person: little on obvious moves, more on hard ones.]]</p></div>
 <div><h3><a href="{{u:docs}}#playing-strength-and-style">[[Menschliche Fehler||Human mistakes]]</a></h3><p>[[Auf Wunsch übersieht SiCE unter 2200 Elo Ideen und patzt ab und zu, in Zeitnot öfter.||If you like, SiCE misses ideas and blunders now and then below 2200 Elo, more often in time trouble.]]</p></div>
 <div><h3><a href="{{u:docs}}#playing-strength-and-style">[[Passt sich an||Adapts to you]]</a></h3><p>[[Auf Wunsch wird SiCE schwächer, wenn es klar besser steht, und stärker, wenn es schlechter steht. Das geht auch von Partie zu Partie.||If you like, SiCE gets weaker when it is clearly ahead and stronger when it is behind. It can also adjust from game to game.]]</p></div>
-<div><h3><a href="{{u:docs}}#console-mode">[[Vorgabepartien||Odds games]]</a></h3><p>[[SiCE spielt ohne Dame, Turm, Springer oder Bauer und trotzdem auf Gewinn.||SiCE plays without a queen, rook, knight or pawn, and still plays to win.]]</p></div>
+<div><h3><a href="{{u:docs}}#cmd-new-odds-queenrookknightpawn">[[Vorgabepartien||Odds games]]</a></h3><p>[[SiCE spielt ohne Dame, Turm, Springer oder Bauer und trotzdem auf Gewinn.||SiCE plays without a queen, rook, knight or pawn, and still plays to win.]]</p></div>
 </div></section>
 
 <section class="band"><h2 id="training">[[Training||Training]]</h2>
@@ -23,7 +23,7 @@
 <div class="two" style="margin-top:28px"><div class="prose">
 <h3><a href="{{u:docs}}#hints-in-stages">[[Tipps in Stufen||Hints in stages]]</a></h3><p>[[Erst das Thema, dann die Figur, dann der Zug. So findest du ihn vielleicht selbst.||First the theme, then the piece, then the move. You may find it yourself before the end.]]</p>
 <h3><a href="{{u:docs}}#endgame-training">[[Endspiele üben||Practise endgames]]</a></h3><p>[[<code>new endgame KBNK</code> stellt dir das Matt mit Läufer und Springer auf. SiCE verteidigt sich.||<code>new endgame KBNK</code> sets up the mate with bishop and knight. SiCE defends.]]</p>
-<h3><a href="{{u:docs}}#console-mode">[[Warnung bei schwachen Zügen||Warnings for weak moves]]</a></h3><p>[[<code>train on</code> meldet einen Fehler, ohne den besseren Zug zu verraten. Du kannst ihn zurücknehmen.||<code>train on</code> reports a mistake without giving away the better move. You can take yours back.]]</p>
+<h3><a href="{{u:docs}}#cmd-train-onoff-ms-n-margin-cp">[[Warnung bei schwachen Zügen||Warnings for weak moves]]</a></h3><p>[[<code>train on</code> meldet einen Fehler, ohne den besseren Zug zu verraten. Du kannst ihn zurücknehmen.||<code>train on</code> reports a mistake without giving away the better move. You can take yours back.]]</p>
 <h3><a href="{{u:docs}}#puzzles-from-your-games">[[Aufgaben aus deinen Partien||Puzzles from your games]]</a></h3><p>[[SiCE sucht Wendepunkte, an denen genau ein Zug richtig war, und speichert sie als Aufgaben.||SiCE looks for turning points where only one move was right and saves them as puzzles.]]</p>
 </div><div><pre tabindex="0" style="white-space:pre-wrap">hint 1
 Theme: a double attack
@@ -42,21 +42,21 @@ Black's king on g8 is less safe: two white pieces attack the squares around it (
 White's pieces are more mobile: 26 safe squares against 22 (+0.17).</pre>
 <dl class="styles">
 <div><dt><a href="{{u:docs}}#the-explain-command"><code>explain</code></a></dt><dd>[[Wer steht besser, und warum?||Who is better, and why?]]</dd></div>
-<div><dt><a href="{{u:docs}}#console-mode"><code>why</code></a></dt><dd>[[Was macht den besten Zug besser als deinen?||What makes the best move better than yours?]]</dd></div>
-<div><dt><a href="{{u:docs}}#console-mode"><code>threat</code></a></dt><dd>[[Was droht der Gegner?||What is the opponent threatening?]]</dd></div>
+<div><dt><a href="{{u:docs}}#cmd-why-move"><code>why</code></a></dt><dd>[[Was macht den besten Zug besser als deinen?||What makes the best move better than yours?]]</dd></div>
+<div><dt><a href="{{u:docs}}#cmd-threat"><code>threat</code></a></dt><dd>[[Was droht der Gegner?||What is the opponent threatening?]]</dd></div>
 <div><dt><a href="{{u:docs}}#the-eval-command"><code>eval</code></a></dt><dd>[[Alle Bausteine der Bewertung als Zahlen.||Every part of the evaluation in numbers.]]</dd></div></dl></section>
 
 <section class="band"><h2>[[Analyse||Analysis]]</h2>
 <div class="pairs">
 <div><h3><a href="{{u:docs}}#analysis-and-annotation">[[Partien kommentieren||Annotate games]]</a></h3><p>[[<code>annotate</code> bewertet jeden Zug einer PGN-Datei, markiert Fehler und zeigt die bessere Fortsetzung. Du siehst, wie die Eröffnung heißt und in welcher Phase du die Partie verloren hast. Ab 10 Partien schätzt es grob die Elo eines Spielers.||<code>annotate</code> scores every move in a PGN file, marks mistakes and shows the better line. You see what the opening is called and in which phase you lost the game. From 10 games on it gives a rough estimate of a player’s Elo.]]</p></div>
 <div><h3><a href="{{u:docs}}#mate-solver">[[Matts beweisen||Prove mates]]</a></h3><p>[[Mit <code>go mate 5</code> sucht SiCE ein Matt in höchstens fünf Zügen, das gegen jede Verteidigung hält.||With <code>go mate 5</code> SiCE looks for a mate in at most five moves that works against every defence.]]</p></div>
-<div><h3><a href="{{u:docs}}#uci-options">[[Gewinnchancen||Winning chances]]</a></h3><p>[[Mehrere Varianten zugleich, Quoten für Gewinn, Remis und Verlust und ein Hinweis auf mögliche Festungen.||Several lines at once, odds for win, draw and loss, and a note about possible fortresses.]]</p></div>
+<div><h3><a href="{{u:docs}}#search-output">[[Gewinnchancen||Winning chances]]</a></h3><p>[[Mehrere Varianten zugleich, Quoten für Gewinn, Remis und Verlust und ein Hinweis auf mögliche Festungen.||Several lines at once, odds for win, draw and loss, and a note about possible fortresses.]]</p></div>
 <div><h3><a href="{{u:docs}}#monte-carlo-tree-search">[[Monte-Carlo-Suche||Monte Carlo search]]</a></h3><p>[[Ein zweiter Suchmodus zum Experimentieren. Die normale Suche bleibt der Standard.||A second search mode for experiments. The normal search stays the default.]]</p></div>
 </div></section>
 
 <section class="band soft"><h2>[[Eröffnung und Endspiel||Opening and endgame]]</h2>
 <div class="pairs">
-<div><h3><a href="{{u:docs}}#console-mode">[[Eröffnungen beim Namen||Openings by name]]</a></h3><p>[[SiCE nennt die Eröffnung mit ECO-Code, in der Konsole, in gespeicherten und in kommentierten Partien. Auch Zugumstellungen erkennt es.||SiCE names the opening with its ECO code, in the console and in saved and annotated games. It recognises transpositions too.]]</p></div>
+<div><h3><a href="{{u:docs}}#cmd-opening">[[Eröffnungen beim Namen||Openings by name]]</a></h3><p>[[SiCE nennt die Eröffnung mit ECO-Code, in der Konsole, in gespeicherten und in kommentierten Partien. Auch Zugumstellungen erkennt es.||SiCE names the opening with its ECO code, in the console and in saved and annotated games. It recognises transpositions too.]]</p></div>
 <div><h3><a href="{{u:docs}}#opening-book">[[Eröffnungsbücher||Opening books]]</a></h3><p>[[SiCE liest Polyglot-Bücher und baut eigene aus PGN-Partien, auf Wunsch nur aus den Zügen eines Spielers.||SiCE reads Polyglot books and builds its own from PGN games, even from the moves of a single player.]]</p></div>
 <div><h3><a href="{{u:docs}}#position-learning">[[Lernt aus Partien||Learns from games]]</a></h3><p>[[Eingeschaltet merkt sich SiCE Stellungen, in denen es sich verschätzt hat, und spielt erfolgreiche Eröffnungen öfter.||When switched on, SiCE remembers positions it misjudged and plays successful openings more often.]]</p></div>
 <div><h3><a href="{{u:docs}}#endgame-tablebases-syzygy">[[Syzygy-Tabellen||Syzygy tablebases]]</a></h3><p>[[Fehlerfreies Endspiel mit bis zu 7 Steinen, wenn du die Tabellen herunterlädst.||Perfect endgames with up to 7 pieces, if you download the tables.]]</p></div>
