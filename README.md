@@ -127,8 +127,10 @@ The program holds the engine twice, for `x86-64-avx2` and for `generic`, and pic
 at start. Both are as fast as the separately built programs and give the same `bench` node count.
 `sice --cpu` shows which one runs; the environment variable `SICE_CPU=generic` selects the slower
 one on newer processors too. It needs GCC 12 or newer and GNU binutils, and a computer with AVX2
-for the training run (`PGO=0` builds without training). On Macs with Apple Silicon this build has
-no use.
+for the training run (`PGO=0` builds without training).
+
+**One program for Apple Silicon and Intel Macs:** `tools/macos-universal-build.sh` builds
+`build-universal/sice` as a macOS universal binary. It needs a Mac with Apple Silicon and Rosetta.
 
 Release builds use link-time optimisation where the compiler supports it (about +4 % nodes
 per second on Apple Silicon, same `bench` node count). `-DSICE_LTO=OFF` switches it off;
@@ -349,9 +351,10 @@ The template is divided into these sections:
 
 The GitHub Actions workflow `.github/workflows/ci.yml` runs for every pull request, for every
 push to `main`, for tags `v*` and every night. It builds SiCE for
-Linux and Windows (one program each for all x86-64 processors) and for macOS (`apple-silicon`), runs
+Linux and Windows (one program each for all x86-64 processors), for Linux on ARM64 (statically
+linked, for example Raspberry Pi 4 and 5) and for macOS (one program for Apple Silicon and Intel), runs
 `perft 5` and `bench` and checks that the bench signature is the same on all platforms. Each build
-is kept as a download (program, profiles, documentation and licenses). For a tag `v*` the three packages
+is kept as a download (program, profiles, documentation and licenses). For a tag `v*` the four packages
 are attached to a GitHub release as zip files. The same workflow then runs the test suites from
 `tests/` against the built programs.
 
@@ -360,7 +363,7 @@ green. You can also start the workflow by hand on GitHub under *Actions*, *SiCE 
 *Run workflow*; the switches there choose the additional tests. If GitHub has no free computer for a
 job, `.github/workflows/rerun.yml` starts it again. Its stages:
 
-1. **Build** on the three platforms (pull requests: without macOS), each with the `perft 5` check (4,865,609 nodes) and `bench`.
+1. **Build** of the four programs (pull requests: without macOS), each with the `perft 5` check (4,865,609 nodes) and `bench`.
 2. **Signature:** the `bench` node count must be the same on all platforms.
 3. **Functional tests** on Linux and macOS: perft, UCI, search, evaluation, book, Syzygy,
    command line, profiles and timing.

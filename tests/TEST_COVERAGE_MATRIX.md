@@ -369,6 +369,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-97 | Eröffnungsnamen | ✅ | [core/cli/test_ext_97_openings.sh](core/cli/test_ext_97_openings.sh) | Konsole, `savegame`, `autosave` und `annotate`; die 3865 Namen der Liste sind nicht einzeln geprüft |
 | EXT-98 | Partieauswertung nach Phasen und Bedenkzeit | ✅ | [features/annotate/test_ext_98_phases_time.sh](features/annotate/test_ext_98_phases_time.sh) | Phasen, Werte und Bedenkzeiten in 38 Partien aus der SPEC nachgerechnet |
 | EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
+| EXT-100 | Release-Pakete macOS universal und Linux ARM64 | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | Architekturen, statisches Linken und Signatur prüft die CI beim Bauen |
 
 ### Sonstige (§1, §5, §19)
 

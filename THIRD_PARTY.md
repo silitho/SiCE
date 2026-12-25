@@ -20,6 +20,13 @@ https://github.com/mingw-w64/mingw-w64) and must accompany the program. The GCC 
 
 All release packages contain these license texts in the folder `licenses/`.
 
+## Linux ARM64 package: static runtime
+
+The published program for Linux on ARM64 is statically linked against the GNU C Library of Ubuntu
+24.04 (LGPL 2.1 or later, source at https://sourceware.org/glibc/) and the GCC runtime libraries
+(GPL-3 with the GCC Runtime Library Exception). The complete source code of SiCE is public, so the
+program can be relinked with a changed library.
+
 ## Browser version: Emscripten
 
 SiCE on the page https://silitho.github.io/SiCE/play.html is built with Emscripten 7.0.5 and contains

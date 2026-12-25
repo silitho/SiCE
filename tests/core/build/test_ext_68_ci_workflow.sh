@@ -42,8 +42,11 @@ check("schedule: once every night", len(cron) == 1 and cron[0][2:] == ["*"] * 3 
 jobs = w["jobs"]; b = jobs["build"]
 steps = b["steps"]
 def script(name, system): return [s["run"] for s in steps if name in s.get("run", "") and s.get("if") == f"runner.os == '{system}'"]
-pgo, lin, uni = script("tools/pgo-build.sh", "macOS"), script("tools/universal-build.sh", "Linux"), script("tools/universal-build.sh", "Windows")
-check("macOS builds with tools/pgo-build.sh", len(pgo) == 1)
+def by_arch(name, cond): return [s["run"] for s in steps if name in s.get("run", "") and s.get("if") == cond]
+pgo, lin, uni = script("tools/macos-universal-build.sh", "macOS"), by_arch("tools/universal-build.sh", "matrix.arch == 'universal' && runner.os == 'Linux'"), script("tools/universal-build.sh", "Windows")
+armb = by_arch("tools/pgo-build.sh", "matrix.arch == 'arm64'")
+check("macOS builds with tools/macos-universal-build.sh", len(pgo) == 1)
+check("Linux ARM64: statically linked program with a training run", len(armb) == 1 and "-static" in armb[0])
 check("Linux builds with tools/universal-build.sh and a training run", len(lin) == 1 and "PGO=0" not in lin[0])
 check("Windows package: tools/universal-build.sh without PGO", len(uni) == 1 and "PGO=0" in uni[0])
 win = [s for s in steps if s.get("if") == "runner.os == 'Windows'" and "cmake" in s.get("run", "")]
@@ -52,9 +55,10 @@ check("perft 5 is checked", any("4865609" in s.get("run", "") for s in steps))
 sig = [k for k, j in jobs.items() if j.get("name") == "Same bench signature everywhere"]
 check("job Same bench signature everywhere", len(sig) == 1 and jobs[sig[0]]["needs"] == "build")
 EVENTS = ("pull_request", "push", "schedule", "workflow_dispatch")
-linux, mac, windows = ("ubuntu", "universal", "linux-x86-64"), ("macos", "apple-silicon", "macos-apple-silicon"), ("windows", "universal", "windows-x86-64")
+linux, mac, windows = ("ubuntu", "universal", "linux-x86-64"), ("macos", "mac-universal", "macos-universal"), ("windows", "universal", "windows-x86-64")
+arm = ("ubuntu", "arm64", "linux-arm64")
 for e in EVENTS:
-    want = [linux, windows] if e == "pull_request" else [mac, linux, windows]
+    want = [linux, arm, windows] if e == "pull_request" else [mac, linux, arm, windows]
     got = sorted((x["os"].split("-")[0], x["arch"], x["name"]) for x in matrix("build", e))
     check(f"{e}: builds for " + ", ".join(x[2] for x in want), got == sorted(want), got)
 def compare(event, files):
@@ -69,7 +73,7 @@ def compare(event, files):
         if subprocess.run(["bash", "-e", "-c", sub(st["run"])], cwd=tmp, env=env, capture_output=True).returncode: return False
     return True
 for e in EVENTS if sig else ():
-    names = [x["name"] for x in matrix("build", e)]; names += [n + "-generic" for n in names if "x86-64" in n]
+    names = [x["name"] for x in matrix("build", e)]; names += [n + "-generic" for n in names if "x86-64" in n] + [n + "-x86-64" for n in names if n == mac[2]]
     full = dict.fromkeys(names, "4017203")
     check(f"{e}: {len(names)} equal signatures are accepted", compare(e, full))
     check(f"{e}: a different or a missing signature is refused", not any(compare(e, {**full, n: "1"}) or compare(e, {k: v for k, v in full.items() if k != n}) for n in names))
@@ -230,7 +234,7 @@ else:
         j = jobs.get(job, {}); done = {s["name"] for s in j.get("steps", []) if s["conclusion"] == "success"}
         return j.get("conclusion") == "success" and all(s in done for s in steps)
     where = f"run {run['id']}, {run['event']}, commit {run['head_sha'][:7]}"
-    for job in ("linux-x86-64", "macos-apple-silicon", "windows-x86-64"): check(f"{job}: built, bench and perft", good(job, "Bench", "Perft check"), where)
+    for job in ("linux-x86-64", "linux-arm64", "macos-universal", "windows-x86-64"): check(f"{job}: built, bench and perft", good(job, "Bench", "Perft check"), where)
     check("Windows: builds with MSVC", good("windows-x86-64", "Configure (MSVC check)", "Build (MSVC check)"))
     check("Windows: MSVC refuses apple-silicon", good("windows-x86-64", "MSVC refuses apple-silicon"))
     check("the same bench signature everywhere", good("Same bench signature everywhere"))

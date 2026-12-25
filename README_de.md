@@ -127,7 +127,11 @@ Start die passende. Beide sind so schnell wie die getrennt gebauten Programme un
 dieselbe `bench`-Knotenzahl. `sice --cpu` zeigt, welche läuft; mit der Umgebungsvariable
 `SICE_CPU=generic` läuft die langsamere auch auf neuen Prozessoren. Nötig sind GCC ab Version 12
 und GNU binutils, für den Trainingslauf außerdem ein Rechner mit AVX2 (`PGO=0` baut ohne
-Training). Auf Macs mit Apple Silicon bringt dieser Build nichts.
+Training).
+
+**Ein Programm für Macs mit Apple Silicon und Intel:** `tools/macos-universal-build.sh` erzeugt
+`build-universal/sice` als Universal-Programm für macOS. Nötig sind ein Mac mit Apple Silicon und
+Rosetta.
 
 Release-Builds nutzen Link-Time-Optimierung, wo der Compiler sie unterstützt (etwa +4 % Knoten
 pro Sekunde auf Apple Silicon, gleiche `bench`-Knotenzahl). `-DSICE_LTO=OFF` schaltet sie ab;
@@ -354,10 +358,11 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 
 Der GitHub-Actions-Workflow `.github/workflows/ci.yml` läuft bei jedem Pull Request, bei jedem Push
 auf `main`, bei Tags `v*` und jede Nacht. Er baut SiCE für Linux
-und Windows (je ein Programm für alle x86-64-Prozessoren) und für macOS (`apple-silicon`), führt
+und Windows (je ein Programm für alle x86-64-Prozessoren), für Linux auf ARM64 (statisch gelinkt,
+zum Beispiel Raspberry Pi 4 und 5) und für macOS (ein Programm für Apple Silicon und Intel), führt
 `perft 5` und `bench` aus und prüft, dass die Bench-Signatur auf allen Plattformen gleich ist.
 Jeder Build bleibt als Download erhalten (Programm, Profile, Dokumentation und Lizenzen). Bei einem Tag
-`v*` werden die drei Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
+`v*` werden die vier Pakete als Zip-Dateien an ein GitHub-Release angehängt. Derselbe Workflow
 führt danach die Testsuiten aus `tests/` mit den gebauten Programmen aus.
 
 Der Job *All checks passed* fasst das Ergebnis zusammen. Ist er grün, kann ein Pull Request nach
