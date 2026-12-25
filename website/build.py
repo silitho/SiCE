@@ -100,7 +100,23 @@ def docs(lang):
                 toc += f'<a href="#opponent-profiles">{head}</a>'
                 out += f'<h2 id="opponent-profiles">{head}</h2>{md(profiles.text(lang))}'
     out = out.replace('<table>', '<div class="scroll"><table>').replace('</table>', '</table></div>').replace('<pre>', '<pre tabindex="0">')
-    return toc, out
+    return toc, row_anchors(out)
+
+
+def row_anchors(page):
+    """An id for every table row that starts with a command or option, so that the features page can
+    link to the row itself and not only to the long section around it."""
+    seen = set()
+
+    def anchor(m):
+        i = 'cmd-' + slug(html.unescape(m[2]))
+        if i in seen:
+            return m[0]
+        seen.add(i)
+        return f'<tr id="{i}">{m[1]}<code>{m[2]}</code>'
+
+    page = page.replace('\\|', '|')  # a pipe in a table cell is escaped in the Markdown source
+    return re.sub(r'<tr>(\s*<td[^>]*>)<code>(.*?)</code>', anchor, page)
 
 
 def fragments():
