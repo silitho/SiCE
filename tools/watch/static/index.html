@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiCE – Tests live</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="watch.css">
+</head>
+<body>
+<header class="band dark"><h1>SiCE – Tests live</h1><p class="lead">Was der Testrechner gerade tut. Nur im Heimnetz.</p></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{{symbols}}</svg>
+<main>
+<p id="offline" class="note" hidden>Keine Verbindung zum Testrechner. Die Anzeige steht.</p>
+
+<section class="band" id="botsec"><h2>Laufende Partie auf Lichess</h2>
+<div class="live"><div class="side1">
+<div class="pl" id="top"><b></b><span></span><time></time></div>
+<svg id="lboard" viewBox="0 0 800 800" role="img" aria-label="Schachbrett"></svg>
+<div class="pl" id="bottom"><b></b><span></span><time></time></div>
+</div><div>
+<p id="botstate" role="status">Lade …</p><p id="botinfo" class="dim"></p>
+<h3>SiCEs Sicht</h3>
+<dl class="nums" id="search"></dl>
+<p class="pv" id="pv"></p>
+<h3>Bewertungskurve <small class="dim">(oben gut für Weiß)</small></h3>
+<svg class="curve" id="botcurve" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+<ol class="moves" id="botmoves"></ol>
+</div></div></section>
+
+<section class="band soft"><h2>Testpartien</h2><div id="runs"><p>Lade …</p></div></section>
+
+<section class="band" id="replay"><h2>Partie nachspielen</h2>
+<div class="pick"><label>Quelle <select id="source"></select></label><label>Partie <select id="pick"></select></label></div>
+<div class="live"><div class="side1">
+<div class="pl" id="rtop"><b></b><span></span><time></time></div>
+<svg id="rboard" viewBox="0 0 800 800" role="img" aria-label="Schachbrett"></svg>
+<div class="pl" id="rbottom"><b></b><span></span><time></time></div>
+</div><div>
+<p id="rtitle" class="strong">Wähle eine beendete Partie.</p><p id="ropening" class="dim"></p>
+<div class="nav4"><button id="first" type="button" aria-label="Zum Anfang">⏮</button><button id="prev" type="button" aria-label="Vorheriger Zug">◀</button><button id="next" type="button" aria-label="Nächster Zug">▶</button><button id="last" type="button" aria-label="Zum Ende">⏭</button></div>
+<p id="rinfo" class="dim"></p>
+<svg class="curve" id="rcurve" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+<ol class="moves" id="rmoves"></ol>
+</div></div></section>
+
+<section class="band soft"><h2>Warteschlange</h2><ol id="queue" class="queue"></ol><p class="tiny" id="queuenote"></p></section>
+</main>
+<script src="watch.js"></script>
+</body>
+</html>
