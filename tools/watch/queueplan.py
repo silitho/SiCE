@@ -117,7 +117,8 @@ def plan(queue, root, live, history, measuring):
                 item["state"] = "läuft" if run.get("running") else "angehalten"
                 pace = run.get("pace") or {}
                 left = pace.get("remaining_minutes")
-                if left is None and run.get("total"):
+                # A rate from the first few games swings widely; until then earlier runs are the better guide.
+                if (left is None or run["stats"]["games"] < 100) and run.get("total"):
                     minutes, _, basis = estimate(dict(spec, games=run["total"] - run["stats"]["games"]), references)
                     left, item["estimate"], item["basis"] = minutes, True, basis
                 else:
