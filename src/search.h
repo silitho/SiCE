@@ -72,6 +72,7 @@ struct SearchSettings {
     bool taunting = false; // Taunting (FR-82)
     // Strength and style (SPEC section 11)
     std::int64_t npsLimit = 0;
+    bool npsFromElo = false;  // npsLimit comes from UCI_Elo, not from the option NpsLimit
     int evalBlur = 0;
     int searchSkill = 10;
     int selectivity = 175;
@@ -335,6 +336,13 @@ class SearchManager {
     // clock earlier, near the soft limit, because an iteration can take far longer than planned (ME-260).
     // Only for the main worker.
     TimePoint iterationLimit(int depth) const;
+    // Whether the node limit slows this search down. The speed of a UCI_Elo level only matters if
+    // time ends the search; with a fixed depth or node count and no clock it would just delay the
+    // same move, by about 27 s for 1000 nodes at Elo 1200 (ME-452).
+    bool throttled() const {
+        const bool fixed = (limits.depth > 0 || limits.nodes > 0) && !timeLimits.active && !limits.infinite;
+        return settings.npsLimit > 0 && !(settings.npsFromElo && fixed);
+    }
     void onIterationBestMove(Move best) { (void)best; }
 
    private:
