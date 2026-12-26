@@ -235,6 +235,33 @@ class Run:
             out["at_latest"] = bool(sprt)
         return out
 
+    def timing(self, cfg, age, sprt):
+        """Time control, real start and end, and the measured seconds one game takes."""
+        engines = (cfg or {}).get("engines") or [{}]
+        tc = engines[0].get("limit", {}).get("tc", {})
+        conc = (cfg or {}).get("concurrency")
+        games = self.pgn.games
+        resumed = self.starts > 1
+        first = analysis.stamp(games[0]["tags"].get("GameStartTime")) if games else None
+        last = self.tally.last_end
+        try:  # sprt.py: run.json is written when the run is created, the PGN grows until the last game
+            if not first:
+                first = os.path.getmtime(os.path.join(self.folder, "run.json"))
+            if not last and games:
+                last = os.path.getmtime(self.pgn.tail.path)
+        except OSError:
+            pass
+        per_minute = None
+        ends = self.tally.ends
+        if len(ends) > 20 and ends[-1] > ends[0]:
+            per_minute = 60 * (len(ends) - 1) / (ends[-1] - ends[0])
+        elif not resumed and first and last and last - first > 300 and age is None:
+            per_minute = 60 * len(games) / (last - first)
+        return {"base": tc["time"] / 1000 if tc.get("time") else None, "inc": tc.get("increment", 0) / 1000,
+                "concurrency": conc, "adjudication": bool(((cfg or {}).get("draw") or {}).get("enabled")),
+                "started": first, "ended": last if age is None else None, "resumed": resumed,
+                "seconds_per_game": conc * 60 / per_minute if conc and per_minute else None}
+
     def conditions(self, info, cfg):
         """[[label, value]] as far as the run's files say; file names without their folders."""
         rows = []
@@ -292,6 +319,7 @@ class Run:
                            "list": [{"kind": k, "engine": e, "count": n}
                                     for (k, e), n in sorted(self.problems.items())]}
         out["conditions"] = self.conditions(info, cfg)
+        out["timing"] = self.timing(cfg, age, out["sprt"])
         curve = analysis.thin(self.tally.curve)
         out["history"] = {"elo": curve, "llr": analysis.thin(self.llr_curve)}
         out["breakdown"] = self.tally.breakdown()
@@ -415,7 +443,7 @@ class Matches:
         for folder, stamp in sorted(self.find().items(), key=lambda kv: -kv[1]):
             key = os.path.relpath(folder, self.root)
             entry = self.cache.get(key)
-            if not entry or entry.get("changed") != stamp:
+            if not entry or entry.get("changed") != stamp or "timing" not in entry:
                 if now_measuring:
                     out.append({"id": key, "changed": stamp, "pending": True})
                     continue
@@ -425,6 +453,7 @@ class Matches:
                 run.update()
                 data = run.summary(None)
                 entry = {"id": key, "changed": stamp, "engines": data["engines"], "new": data.get("new"),
+                         "timing": data["timing"], "total": data["total"],
                          "base": data.get("base"), "sprt": data["sprt"],
                          "stats": {k: v for k, v in data["stats"].items() if k != "penta"}}
                 self.cache[key], changed = entry, True

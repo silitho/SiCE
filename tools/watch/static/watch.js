@@ -241,15 +241,35 @@ function runs(){
   for(const run of state.runs)box.append(runCard(run));
   if(scrollY!==y)scrollTo(0,y);
 }
+const when=t=>t==null?null:new Date(t*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr';
+const span=m=>{if(m==null)return null;if(m<90)return m+' Min.';const h=Math.floor(m/60),r=m%60;return h<48?`${h} Std. ${r} Min.`:`${Math.floor(h/24)} Tage ${h%24} Std.`};
+function facts(pairs){
+  const dl=el('dl',null,'nums');
+  for(const [k,v] of pairs){const c=el('div');c.append(el('dt',k),el('dd',v??'offen'));dl.append(c)}
+  return dl;
+}
 function queue(){
-  const q=state.queue,ol=$('queue');ol.replaceChildren();
+  const q=state.queue,ol=$('queue'),sum=$('queuesum');ol.replaceChildren();sum.replaceChildren();
   if(!q){ol.append(el('li','Keine Warteschlange hinterlegt.'));return}
+  const all=q.total,pre=(flag,word,v)=>v==null?null:(flag?word+' ':'')+v;
+  sum.append(el('p',`Noch offen: ${all.items} ${all.items===1?'Test':'Tests'}${all.unknown?`, davon ${all.unknown} ohne belegbare Dauer (nicht in der Summe)`:''}.`,'strong'),
+    facts([['Restzeit aller offenen Tests',pre(all.at_latest,'höchstens',span(all.remaining_minutes))],
+      ['Alles fertig',pre(all.at_latest,'spätestens',when(all.end))]]));
   for(const item of q.items){
-    const running=state.runs.some(r=>r.running&&item.folder&&(r.id===item.folder||r.id.startsWith(item.folder+'/')));
-    const li=el('li'),h=el('b',item.title);
-    li.append(h,el('span',running?'läuft':item.status??'geplant','badge'+(running?'':' off')),el('p',item.text));ol.append(li);
+    const li=el('li'),done=item.state.includes('erledigt'),late=item.at_latest;
+    li.append(el('b',item.title),el('span',item.state,'badge'+(item.state==='läuft'?'':' off')),el('p',item.text));
+    const games=item.total_games?(item.games!=null?`${item.games} von ${late?'höchstens ':''}${item.total_games} Partien`:`${late?'höchstens ':''}${item.total_games} Partien`):null;
+    if(games)li.append(el('p',games,'tiny'));
+    li.append(facts(done?[['Tatsächliche Dauer',span(item.total_minutes)],['Fertig seit',when(item.end)]]:
+      [[late?'Gesamtdauer höchstens':'Gesamtdauer',span(item.total_minutes)],
+       [late?'Restzeit höchstens':'Restzeit',span(item.remaining_minutes)],
+       [item.state==='geplant'?(item.earliest?'Start frühestens':'Start voraussichtlich'):'Gestartet',when(item.start)],
+       [late?'Fertig spätestens':'Fertig voraussichtlich',when(item.end)]]));
+    if(item.note)li.append(el('p',item.note,'tiny'));
+    if(item.basis)li.append(el('p',(item.estimate?'Schätzung: ':'Grundlage: ')+item.basis+'.','tiny'));
+    ol.append(li);
   }
-  $('queuenote').textContent='Die Warteschlange ist von Hand gepflegt, Stand '+new Date(q.changed*1000).toLocaleString('de-DE')+'.';
+  $('queuenote').textContent='Zeiten in deutscher Zeit, laufend neu berechnet. Wartende Tests sind direkt hintereinander gerechnet; Pausen dazwischen verschieben alles. Ein SPRT kann lange vor der Partiegrenze entscheiden. Liste und Beschreibungen von Hand gepflegt, Stand '+when(q.changed)+'.';
 }
 
 const allRuns=()=>shownRun&&!state.runs.some(r=>r.id===shownRun.id)?[...state.runs,shownRun]:state.runs;

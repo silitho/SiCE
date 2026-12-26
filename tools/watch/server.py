@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 import machine
+import queueplan
 import sources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,10 +65,13 @@ class Watch:
                 host = machine.state(found)
                 processes = subprocess.run(["ps", "-axww", "-o", "etime=,command="], capture_output=True,
                                            text=True).stdout
+                runs = self.matches.state(processes, host["measuring"])
+                queue = queueplan.plan(self.read_queue(), self.matches.root, runs,
+                                       self.matches.archive(host["measuring"]), host["measuring"])
                 self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(), "machine": host,
-                                        "runs": self.matches.state(processes, host["measuring"]),
+                                        "runs": runs,
                                         "lichess": finished,
-                                        "queue": self.read_queue()}, ensure_ascii=False).encode()
+                                        "queue": queue}, ensure_ascii=False).encode()
                 self.at = time.time()
             return self.body
 

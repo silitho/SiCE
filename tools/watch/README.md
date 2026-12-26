@@ -33,6 +33,15 @@ Eröffnungsnamen und Zugzeiten fehlen in Läufen mit `min: true` (`sprt.py`).
 
 Während einer erkannten Tempomessung (`sice … bench`) werden alte Matches nicht neu gelesen.
 
+## Zeiten in der Warteschlange
+
+Laufende Tests: aus dem gemessenen Tempo. Wartende: Partienzahl, Bedenkzeit und gleichzeitige Partien
+aus der vorbereiteten Konfiguration im Ordner des Eintrags (sonst aus `plan`), Sekunden je Partie aus dem
+Lauf mit der ähnlichsten Bedenkzeit, immer als Schätzung gekennzeichnet. Fertig ist ein Eintrag, wenn sein
+Lauf entschieden ist oder alle Partien gespielt sind. Ohne Testordner hilft nur `"done": true`
+(mit `actual_minutes`). Weitere Felder: `plan` (`games`, `tc`, `concurrency`, `sprt`, `adjudication`,
+`minutes`, `kind`), `note`, `assumption`, `not_before`.
+
 ## Was bei Testpartien fehlt
 
 fastchess schreibt eine Partie erst nach ihrem Ende. Für laufende Partien gibt es deshalb weder
