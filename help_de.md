@@ -1144,6 +1144,29 @@ Tipp: Ra8# (a1a8), Wert #1
   Figurenbuchstaben (`Nf3`), weil SiCE sie auch so liest.
 - Alle anderen Ausgaben bleiben englisch, zum Beispiel `eval`, `threat`, `train` und `annotate`.
 
+## Tests und Tuning im Überblick
+
+Diese Prüfungen und Tuning-Werkzeuge gibt es zu SiCE. Die Skripte gehören zum Quellcode, nicht zu
+den Downloads; sie brauchen ein gebautes `build/sice` und laufen im Projektordner.
+
+- **Perft** zählt alle legalen Zugfolgen bis zu einer festen Tiefe und prüft so den Zuggenerator:
+  `sice perft 5` ergibt ab der Grundstellung 4.865.609 Knoten.
+  `tests/core/perft/run_perft_tests.sh` vergleicht Referenzstellungen, auch Kiwipete.
+- **`bench`** gibt eine Knotenzahl aus, die sich nur ändert, wenn sich Suche oder Bewertung ändern,
+  und das Tempo, siehe [Benchmark](#benchmark).
+- **Fuzzing:** `tests/tools/fuzz/fuzz_test.sh` schickt 10 000 zufällige, teils ungültige Zeilen;
+  SiCE darf nicht abstürzen und muss danach auf `isready` antworten.
+- **Zeit-Tests:** `tests/core/timing/run_all_timing_tests.sh` prüft die `go`-Parameter, Zeitgrenzen,
+  Move Overhead und sehr knappe Uhren.
+- **Matt-Tests:** `tests/core/search/test_src_05_mate_values.sh` prüft die Mattbewertungen,
+  `test_ext_83_mate_solver.sh` den [Mattlöser](#mattlöser).
+- **SPRT** entscheidet, ob eine Änderung SiCE stärker macht, siehe
+  [Eine Änderung testen](#eine-änderung-testen-sprt).
+- **SPSA** stimmt die Suchkonstanten ab, siehe [Die Suche tunen](#die-suche-tunen-spsa).
+- **Texel-Tuning** stimmt die Bewertungsparameter ab, siehe [Tuner](#tuner).
+- **Win at Chess** (300 Taktikstellungen): `sice epd tests/data/wac.epd 1000`, siehe
+  [EPD-Testsuiten](#epd-testsuiten).
+
 ## Benchmark
 
 `bench [depth]` (UCI-Modus, Konsolenmodus oder `sice bench [depth]` auf der Kommandozeile)

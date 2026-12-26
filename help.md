@@ -1103,6 +1103,29 @@ Tipp: Ra8# (a1a8), Wert #1
   letters (`Nf3`), because SiCE also reads them that way.
 - All other output stays English, for example `eval`, `threat`, `train` and `annotate`.
 
+## Tests and tuning at a glance
+
+SiCE comes with these checks and tuning tools. The scripts below are part of the source code, not
+of the downloads; they need a built `build/sice` and run from the project folder.
+
+- **Perft** counts all legal move sequences to a fixed depth and so checks the move generator:
+  `sice perft 5` gives 4,865,609 nodes from the start position. `tests/core/perft/run_perft_tests.sh`
+  compares reference positions, including Kiwipete.
+- **`bench`** prints a node count that only changes when search or evaluation change, and the speed,
+  see [Benchmark](#benchmark).
+- **Fuzzing:** `tests/tools/fuzz/fuzz_test.sh` sends 10,000 random, partly invalid lines; SiCE must
+  not crash and must still answer `isready`.
+- **Time tests:** `tests/core/timing/run_all_timing_tests.sh` checks the `go` parameters, time
+  limits, move overhead and very short clocks.
+- **Mate tests:** `tests/core/search/test_src_05_mate_values.sh` checks mate scores,
+  `test_ext_83_mate_solver.sh` the [mate solver](#mate-solver).
+- **SPRT** decides whether a change makes SiCE stronger, see
+  [Testing a change](#testing-a-change-sprt).
+- **SPSA** tunes the search constants, see [Tuning the search](#tuning-the-search-spsa).
+- **Texel tuning** tunes the evaluation parameters, see [Tuner](#tuner).
+- **Win at Chess** (300 tactical positions): `sice epd tests/data/wac.epd 1000`, see
+  [EPD test suites](#epd-test-suites).
+
 ## Benchmark
 
 `bench [depth]` (UCI mode, console mode or `sice bench [depth]` on the command line) searches
