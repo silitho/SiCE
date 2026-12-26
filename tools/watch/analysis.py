@@ -8,6 +8,56 @@ POINTS = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}
 LENGTHS = ((0, 30), (31, 50), (51, 70), (71, 90), (91, 120), (121, None))
 
 
+# Last comment of a game as fastchess writes it -> how the game ended
+ENDS = (("Matt", ("mates",)), ("Stellungswiederholung", ("repetition",)), ("50-Züge-Regel", ("fifty",)),
+        ("zu wenig Material", ("insufficient",)), ("Patt", ("stalemate",)), ("Zeit abgelaufen", ("on time",)),
+        ("vorzeitig gewertet", ("adjudicat",)), ("Absturz oder Hänger", ("disconnect", "crash", "stall")),
+        ("illegaler Zug", ("illegal",)))
+EVAL = re.compile(r"\s*(?:[^{}]*, )?([+-]?)(M?)(\d+(?:\.\d+)?)/(\d+) ")
+
+
+SEARCH = re.compile(r"\s*[+-]?M?\d+(?:\.\d+)?/(\d+) ([\d.]+)s(?:.*?\bnps=(\d+))?")
+
+
+def ending(comments, termination):
+    text = ((comments[-1] if comments else "") + " " + (termination or "")).lower()
+    for label, words in ENDS:
+        if any(w in text for w in words):
+            return label
+    return "unbekannt"
+
+
+def own_scores(comments):
+    """Per ply the mover's own score in pawns, None for book moves; mate counts as 30."""
+    out = []
+    for c in comments:
+        m = EVAL.match(c)
+        if not m or m.group(4) == "0":
+            out.append(None)
+            continue
+        value = 30.0 if m.group(2) else float(m.group(3))
+        out.append(-value if m.group(1) == "-" else value)
+    return out
+
+
+def striking(scores, white_points, white_starts):
+    """(weight, ply, reason) of what makes a game worth a look, or None. ply counts from 1."""
+    found = []
+    sides = [("Weiß" if (i % 2 == 0) == white_starts else "Schwarz") for i in range(len(scores))]
+    for i in range(2, len(scores)):
+        now, before = scores[i], scores[i - 2]
+        if now is None or before is None:
+            continue
+        points = white_points if sides[i] == "Weiß" else 1 - white_points
+        if now >= 3 and before >= 3 and points < 1:
+            found.append((8 + min(now, 10) + (4 if points == 0 else 0), i + 1,
+                          "%s sah sich klar im Vorteil (%+.1f) und gewann nicht" % (sides[i], now)))
+        if abs(before) < 6 and abs(now - before) >= 3:
+            found.append((min(abs(now - before), 15), i + 1, "Bewertung von %s springt von %+.1f auf %s"
+                          % (sides[i], before, "Matt" if abs(now) == 30 else "%+.1f" % now)))
+    return max(found) if found else None
+
+
 def elo(score):
     score = min(max(score, 1e-6), 1 - 1e-6)
     return -400 * math.log10(1 / score - 1)
@@ -39,6 +89,8 @@ class Tally:
         self.openings, self.lengths = {}, []
         self.ends, self.first_start, self.last_end = [], None, None
         self.curve = []
+        self.how, self.strikes = {}, []
+        self.search = {}  # engine -> [moves, sum of depth, seconds, moves with nps, sum of nps]
 
     def add(self, game):
         tags = game["tags"]
@@ -70,6 +122,28 @@ class Tally:
             entry[0] += 1
             entry[1] += points
         self.lengths.append((game["plies"] + 1) // 2)
+        comments = re.findall(r"\{([^}]*)\}", game["text"])
+        how = ending(comments, tags.get("Termination"))
+        self.how[how] = self.how.get(how, 0) + 1
+        fen = (tags.get("FEN") or "- w").split()
+        for i, c in enumerate(comments):
+            m = SEARCH.match(c)
+            if m and m.group(1) != "0":
+                mover = "White" if (i % 2 == 0) == (fen[1:2] != ["b"]) else "Black"
+                s = self.search.setdefault(tags.get(mover), [0, 0, 0.0, 0, 0])
+                s[0] += 1
+                s[1] += int(m.group(1))
+                s[2] += float(m.group(2))
+                if m.group(3):
+                    s[3] += 1
+                    s[4] += int(m.group(3))
+        strike = striking(own_scores(comments), POINTS[result], fen[1:2] != ["b"])
+        if how in ("Zeit abgelaufen", "Absturz oder Hänger", "illegaler Zug"):
+            strike = (100, len(comments), how)
+        if strike:
+            self.strikes.append((strike[0], self.count - 1, strike[1], strike[2], tags.get("White"),
+                                 tags.get("Black"), result))
+            self.strikes = sorted(self.strikes, reverse=True)[:12]
         end = stamp(tags.get("GameEndTime"))
         if end:
             start = stamp(tags.get("GameStartTime"))
@@ -102,8 +176,22 @@ class Tally:
         if self.pairs > 1:
             mean, variance = self.spread()
             if variance > 0:
+                # Normalized Elo as fastchess and fishtest report it: from the spread of the pairs, per game.
+                per_game = 800 / math.log(10) / math.sqrt(2 * variance * self.pairs)
+                out["nelo"] = round((mean - 0.5) * per_game, 1)
+                out["nelo_error"] = round(1.959964 * math.sqrt(variance) * per_game, 1)
                 out["los"] = round(50 * (1 + math.erf((mean - 0.5) / math.sqrt(2 * variance))), 1)
         return out
+
+    def engines(self):
+        """[{engine, moves, depth, seconds per move, nps}] from the comments of the finished games."""
+        return [{"engine": name, "moves": n, "depth": round(depth / n, 1), "time": round(seconds / n, 3),
+                 "nps": round(nps / with_nps) if with_nps else None}
+                for name, (n, depth, seconds, with_nps, nps) in self.search.items()]
+
+    def striking(self):
+        return [{"n": n, "ply": ply, "why": why, "white": w, "black": b, "result": r}
+                for _, n, ply, why, w, b, r in self.strikes]
 
     def breakdown(self):
         openings = sorted(self.openings.items(), key=lambda kv: -kv[1][0])[:8]
@@ -115,6 +203,7 @@ class Tally:
                 "openings": [{"name": k, "games": v[0], "score": round(100 * v[1] / v[0], 1)} for k, v in openings]
                 or None,
                 "openings_total": len(self.openings),
+                "how": sorted(self.how.items(), key=lambda kv: -kv[1]),
                 "length": {"mean": round(sum(self.lengths) / n, 1), "min": min(self.lengths),
                            "max": max(self.lengths), "bins": bins} if n else None}
 

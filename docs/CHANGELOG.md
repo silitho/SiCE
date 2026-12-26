@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – Zuschauerseite erweitert (ME-458 bis ME-469)
+
+- **Neu:** Die Warteschlange füllt sich selbst aus vorbereiteten, laufenden und beendeten Läufen. `tools/sprt/sprt.py` kennt dafür `--title` und `--text`, merkt sich die Commits beider Programme (oder `--new-rev`, `--base-rev`) und schreibt Bewertung, Tiefe, Zeit und Knoten/s in die PGN.
+- **Neu:** Verlauf der Parameter beim Tuning, Fortschritt über alle SPRT-Tests, Rangliste mit Ordo (falls vorhanden).
+- **Neu:** je Test nElo, Hochrechnung des SPRT-Endes, wie die Partien endeten, auffällige Partien, Suchtiefe und Tempo je Version.
+- **Neu:** Großbild, Material und 50-Züge-Zähler unter den Brettern, PGN herunterladen.
+
 ## Ohne neue Version – 2026-12-26 – Bewertung mit mehr Stellungen getunt: kein Gewinn (ME-451)
 
 - **Versuch:** Die Bewertungsparameter wurden mit bis zu 1,55 Mio. statt 181.000 Stellungen neu angepasst. Neu dabei sind Stellungen aus der Bewertungsdatenbank von [Lichess](https://database.lichess.org/#evals) (CC0) und 331.000 aus Kurzpartien von SiCE, bewertet mit Stockfish 17.1.

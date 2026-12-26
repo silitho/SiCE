@@ -95,6 +95,19 @@ def digest(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def revision(program):
+    """Commit of the checkout the program was built in, for the link to the tested code; None outside one."""
+    def git(*args):
+        try:
+            p = subprocess.run(["git", "-C", os.path.dirname(os.path.realpath(program)), *args],
+                               capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return p.stdout.strip() if p.returncode == 0 else None
+    commit = git("rev-parse", "HEAD")
+    return commit and {"commit": commit, "dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
+
+
 def write_config(a, out):
     base, inc = parse_tc(a.tc)
     with open(a.openings, encoding="utf-8") as f:
@@ -119,9 +132,9 @@ def write_config(a, out):
         "opening": {"file": os.path.abspath(a.openings), "format": 0, "order": 0, "plies": -1, "start": 1},
         "pgn": {"additional_lines_rgx": [], "event_name": "SPRT " + a.name, "site": "?",
                 "file": os.path.join(out, "games.pgn"), "notation": 0, "append_file": True,
-                "track_nodes": False, "track_seldepth": False, "track_nps": False, "track_hashfull": False,
+                "track_nodes": False, "track_seldepth": False, "track_nps": True, "track_hashfull": False,
                 "track_tbhits": False, "track_timeleft": False, "track_latency": False, "track_pv": False,
-                "min": True, "crc": False},
+                "min": False, "crc": False},
         "epd": {"file": "", "append_file": True},
         "sprt": {"enabled": True, "alpha": a.alpha, "beta": a.beta, "elo0": a.elo0, "elo1": a.elo1,
                  "model": "normalized"},
@@ -284,7 +297,10 @@ def start(a):
     with open(os.path.join(out, "run.json"), "w", encoding="utf-8") as f:
         json.dump({"fastchess": fastchess, "tc": a.tc,
                    "new": " ".join([names[0]] + a.new_option), "base": " ".join([names[1]] + a.base_option),
-                   "new_sha256": digest(a.new), "base_sha256": digest(a.base)}, f, indent=2)
+                   "new_sha256": digest(a.new), "base_sha256": digest(a.base),
+                   "new_rev": {"commit": a.new_rev} if a.new_rev else revision(a.new),
+                   "base_rev": {"commit": a.base_rev} if a.base_rev else revision(a.base),
+                   "title": a.title, "text": a.text}, f, indent=2)
     print("Folder: " + os.path.relpath(out))
     return 0 if a.dry_run else launch(out, a.wait)
 
@@ -340,6 +356,10 @@ def main():
     s.add_argument("--base-option", action="append", default=[], metavar="NAME=VALUE")
     s.add_argument("--openings", default=os.path.join(HERE, "openings.epd"), help="EPD file")
     s.add_argument("--no-adjudication", action="store_true", help="play every game to its end")
+    s.add_argument("--title", help="name of the test on the spectator page")
+    s.add_argument("--text", help="what is tested, for the spectator page")
+    s.add_argument("--new-rev", help="commit of --new (default: the checkout it was built in)")
+    s.add_argument("--base-rev", help="commit of --base")
     s.add_argument("--no-live", action="store_true", help="do not log the engines for the spectator page")
     s.add_argument("--fastchess", help="default: PATH, then the tournament folder")
     s.add_argument("--wait", action="store_true", help="stay in the foreground until the end")

@@ -32,6 +32,7 @@ class Board:
         self.white = len(parts) < 2 or parts[1] == "w"
         self.castle = parts[2] if len(parts) > 2 else "-"
         self.ep = square(parts[3]) if len(parts) > 3 and parts[3] != "-" else None
+        self.half = int(parts[4]) if len(parts) > 4 else 0  # plies without capture or pawn move
         self.full = int(parts[5]) if len(parts) > 5 else 1
 
     def fen(self):
@@ -45,8 +46,8 @@ class Board:
                 else:
                     gap += 1
             rows.append(row + (str(gap) if gap else ""))
-        return "%s %s %s %s 0 %d" % ("/".join(rows), "w" if self.white else "b", self.castle or "-",
-                                     "-" if self.ep is None else name(self.ep), self.full)
+        return "%s %s %s %s %d %d" % ("/".join(rows), "w" if self.white else "b", self.castle or "-",
+                                      "-" if self.ep is None else name(self.ep), self.half, self.full)
 
     def attacked(self, sq, by_white):
         def has(t, kinds):
@@ -120,6 +121,7 @@ class Board:
         p = n.b[s]
         n.b[t], n.b[s] = p, ""
         n.ep = None
+        n.half = 0 if p.lower() == "p" or self.b[t] else self.half + 1
         if p.lower() == "p":
             if t == self.ep:
                 n.b[t + (8 if self.white else -8)] = ""

@@ -10,7 +10,9 @@ import argparse
 import ipaddress
 import json
 import os
+import re
 import subprocess
+import textwrap
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +20,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import machine
 import queueplan
+import ratings
+import tuning
 import sources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +31,8 @@ SITE = os.path.join(HERE, os.pardir, os.pardir, "website", "src")
 class Watch:
     def __init__(self, a):
         self.matches = sources.Matches(a.root, a.cache)
+        self.tunings = tuning.Tunings(self.matches.root)
+        self.ratings = ratings.Ratings(a.ordo, self.matches.root)
         self.bot = sources.Bot(a.bot_log or os.path.join(
             a.root, "lichess", "lichess-bot", "lichess_bot_auto_logs", "lichess-bot.log"))
         self.lichess = sources.PgnFile(a.bot_pgn or os.path.join(a.root, "lichess", "partien", "Silitho games.pgn"))
@@ -66,24 +72,75 @@ class Watch:
                 processes = subprocess.run(["ps", "-axww", "-o", "etime=,command="], capture_output=True,
                                            text=True).stdout
                 runs = self.matches.state(processes, host["measuring"])
-                queue = queueplan.plan(self.read_queue(), self.matches.root, runs,
-                                       self.matches.archive(host["measuring"]), host["measuring"])
+                history = self.matches.archive(host["measuring"])  # also finds the prepared runs
+                tunings = self.tunings.state()
+                progress = self.progress(history)
+                rated = self.ratings.state([os.path.join(self.matches.root, r["id"]) for r in history
+                                            if "spsa" not in r["id"].lower() and "fehlstart" not in r["id"].lower()],
+                                           host["measuring"])
+                queue = queueplan.plan(self.read_queue(), self.matches.root, runs, history, host["measuring"],
+                                       self.matches.waiting, tunings)
                 self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(), "machine": host,
                                         "runs": runs,
                                         "lichess": finished,
-                                        "queue": queue}, ensure_ascii=False).encode()
+                                        "queue": queue, "tuning": tunings,
+                                        "progress": progress, "ratings": rated}, ensure_ascii=False).encode()
                 self.at = time.time()
             return self.body
+
+    def titles(self, rows):
+        names = {q.get("folder"): q.get("title") for q in (self.read_queue() or {}).get("items", [])}
+        for row in rows:
+            for folder, title in names.items():
+                if folder and (row["id"] == folder or row["id"].startswith(folder + "/")):
+                    row["title"] = title
+        return rows
+
+    def progress(self, history):
+        """Every SPRT that has been stored, oldest first: what was tried and what it measured."""
+        rows = [dict(r) for r in history if r.get("sprt") and not r.get("pending") and r["stats"].get("elo") is not None
+                and "fehlstart" not in r["id"].lower() and "spsa" not in r["id"].lower()]
+        out = []
+        for r in sorted(self.titles(rows), key=lambda r: r["changed"]):
+            llr, p = r["sprt"].get("llr"), r["sprt"]
+            verdict = None if llr is None else "angenommen" if llr >= p["upper"] else \
+                "abgelehnt" if llr <= p["lower"] else None
+            out.append({"id": r["id"], "title": r.get("title"), "date": r["changed"], "games": r["stats"]["games"],
+                        "elo": r["stats"]["elo"], "error": r["stats"]["error"], "verdict": verdict})
+        return out
 
     def archive(self):
         with self.lock:
             rows = self.matches.archive(machine.measuring(machine.processes()))
-            names = {q.get("folder"): q.get("title") for q in (self.read_queue() or {}).get("items", [])}
-            for row in rows:
-                for folder, title in names.items():
-                    if folder and (row["id"] == folder or row["id"].startswith(folder + "/")):
-                        row["title"] = title
+            self.titles(rows)
             return json.dumps({"runs": rows}, ensure_ascii=False).encode()
+
+    def pgn(self, key, n=None):
+        """(file name, bytes) of a match's PGN, or of one game of it."""
+        with self.lock:
+            if key == "lichess":
+                source = self.lichess
+            else:
+                match = self.matches.get(key)
+                source = match and match.pgn
+            if not source:
+                return None
+            name = re.sub(r"[^A-Za-z0-9._-]+", "_", key).strip("._") or "partien"
+            if n is None:
+                try:
+                    with open(source.tail.path, "rb") as f:
+                        return name + ".pgn", f.read()
+                except OSError:
+                    return None
+            if not 0 <= n < len(source.games):
+                return None
+            game = source.games[n]
+            tags = dict(game["tags"])
+            if "FEN" in tags:
+                tags["SetUp"] = "1"
+            head = "".join('[%s "%s"]\n' % kv for kv in tags.items())
+            return "%s_%d.pgn" % (name, n + 1), (head + "\n" + textwrap.fill(
+                game["text"], 100, break_long_words=False, break_on_hyphens=False) + "\n").encode()
 
     def run(self, key):
         with self.lock:
@@ -138,6 +195,13 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/run":
             body = watch.run(parse_qs(url.query).get("id", [""])[0])
             return self.reply(body, "application/json") if body else self.send_error(404)
+        if url.path == "/api/pgn":
+            q = parse_qs(url.query)
+            try:
+                found = watch.pgn(q["run"][0], int(q["n"][0]) if "n" in q else None)
+            except (KeyError, ValueError):
+                found = None
+            return self.reply(found[1], "application/x-chess-pgn", found[0]) if found else self.send_error(404)
         if url.path == "/api/game":
             q = parse_qs(url.query)
             try:
@@ -154,8 +218,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(body, kind)
         self.send_error(404)
 
-    def reply(self, body, kind):
+    def reply(self, body, kind, download=None):
         self.send_response(200)
+        if download:
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % download)
         self.send_header("Content-Type", kind + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -175,6 +241,7 @@ def main():
     p.add_argument("--cache", help="file that keeps the figures of old matches for the archive")
     p.add_argument("--bot-log", help="default: the lichess-bot debug log below --root")
     p.add_argument("--bot-pgn", help="default: the bot's collected games below --root")
+    p.add_argument("--ordo", help="Ordo program for the rating list; default: PATH, then tools/Ordo below --root")
     a = p.parse_args()
     server = ThreadingHTTPServer(("0.0.0.0", a.port), Handler)
     server.watch = Watch(a)
