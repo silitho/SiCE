@@ -113,7 +113,9 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
 - **Behoben (EXT-58, EXT-65, ME-443):** Zwei ausgeschaltete Suchtechniken halten jetzt die Bedingungen der SPEC ein: `HistoryPruning` überspringt im Schach keine Züge mehr, `CounterMovePruning` keine in PV-Knoten. Auf das Spiel wirkt das erst, wenn jemand sie einschaltet. Ein neuer Test prüft die Bedingungen (ME-444).
 - **Behoben (STR-02, ME-452):** Mit `UCI_Elo` kommt der Zug bei `go depth` und `go nodes` ohne Uhr jetzt sofort. Bisher bremste die Knotengrenze der Stufe auch dort: Bei Elo 1200 dauerten 1000 Knoten rund 24 s, obwohl derselbe Zug herauskam. Partien mit Uhr und die Option `NpsLimit` bleiben unverändert.
-- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
+- **Behoben (EXT-60, ME-442):** Ein klar bester Zug, den die Suche um 2 Halbzüge verlängern soll, wurde bei Rochaden, Freibauernvorstößen und manchen Schlagzügen wieder nur um 1 verlängert. Jetzt bleibt es bei 2. Der SPRT-Test gegen Verlust ist nach 4260 Partien bestanden (+2,0 ± 5,9 Elo), ein Gewinn ist damit nicht belegt.
+- **Folge für `Detect Fortress` (EXT-74, ME-442):** Der Zeitpunkt der Festungsmeldung kann sich verschieben. In einer Teststellung mit Dame gegen Turm kommt sie bei Tiefe 29 statt 21.
+- `bench` jetzt **4021778**. SPEC, help.md und Tests (ME-408, ME-411, ME-444).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
 

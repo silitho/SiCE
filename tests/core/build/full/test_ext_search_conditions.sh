@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-58, EXT-65 conditions of search techniques that bench alone does not show
+# EXT-58, EXT-60, EXT-65 conditions of search techniques that bench alone does not show
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -20,4 +20,14 @@ condition() {
 condition EXT-58 HistoryPruning "!inCheck" "nicht im Schach"
 condition EXT-65 CounterMovePruning "!inCheck" "nicht im Schach"
 condition EXT-65 CounterMovePruning "!PV" "außerhalb der PV"
+
+section "EXT-60  DoubleExtension: a singular move extended by 2 keeps the 2"
+# The copy sets the 2 once more after all other extensions, which must change nothing.
+if PATCH='s/^( *)int extension = 0;/\1int extension = 0; bool twice = false;/
+s/extension = 2;/{ extension = 2; twice = true; }/
+s/^( *)const int newDepth = depth - 1 \+ extension;/\1if (twice) extension = 2;\
+&/' variant DoubleExtension-kept true DoubleExtension; then
+    ok "the copy has all three changes" test "$(grep -cE "bool twice|twice = true|if .twice" "$CHECKS/switches/DoubleExtension-kept/source/src/search.cpp")" = 3
+    eq "bench" "$(bench_of "$PROG")" "$(bench_of "$ENGINE")"
+else fail "DoubleExtension: build" "$CMAKE_OUT"; fi
 finish
