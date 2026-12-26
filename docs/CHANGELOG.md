@@ -8,6 +8,20 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – Bewertung mit mehr Stellungen getunt: kein Gewinn (ME-451)
+
+- **Versuch:** Die Bewertungsparameter wurden mit bis zu 1,55 Mio. statt 181.000 Stellungen neu angepasst. Neu dabei sind Stellungen aus der Bewertungsdatenbank von [Lichess](https://database.lichess.org/#evals) (CC0) und 331.000 aus Kurzpartien von SiCE, bewertet mit Stockfish 17.1.
+- **Gemessen** gegen die Bewertung von 0.3.77 mit 2.500 Knoten je Zug:
+
+| Trainingsdaten | Partien | Elo |
+| :-- | --: | --: |
+| 181.000 bisherige und 331.000 neue aus SiCE-Partien | 2.268 | −1 ± 13 |
+| dazu 300.000 von Lichess, Werte um 15 % angehoben | 23.806 | +2 ± 4 |
+| stattdessen 1,03 Mio. von Lichess, ebenso angehoben | 4.376 | −13 ± 9 |
+| nur Lichess, 1,03 Mio. | 2.020 | −21 ± 14 |
+
+- **Ergebnis:** Mehr Stellungen allein bringen mit den vorhandenen Termen keinen messbaren Gewinn. Ein SPRT-Test auf dem Mac mini entfiel deshalb. Die Bewertung bleibt, wie sie ist, `bench` bleibt 4017203.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite zu den Tests im Heimnetz (ME-445, ME-453)
 
 - **Neu:** `tools/watch/` zeigt im Heimnetz, was der Testrechner tut: die Partie des Lichess-Bots, den Stand der Tests (Elo, LLR, Verläufe, Warnungen, Bedingungen), beendete Partien zum Nachspielen, die Auslastung, ein Archiv und die Warteschlange mit Zeitbalken.
