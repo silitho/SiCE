@@ -266,7 +266,7 @@ function timeline(q){
   }
   const ends=el('div',null,'timeends');
   ends.append(el('span',parts[0].item.start?'Beginn '+when(parts[0].item.start):''),
-    el('b',q.total.end?`Ende ${late?'spätestens ':''}${when(q.total.end)}`:'Ende offen'));
+    el('span',q.total.end?`Ende ${late?'spätestens ':''}${when(q.total.end)}`:'Ende offen'));
   const missing=q.items.length-parts.length;
   return[bar,ends,key,el('p',`Die Breite zeigt den Anteil an der gesamten Dauer${late?', bei SPRT-Tests bis zur Partiegrenze':''}. Beim laufenden Test ist der erledigte Teil abgedunkelt.${missing?` Ohne belegbare Dauer und deshalb nicht im Balken: ${missing}.`:''}`,'tiny')];
 }

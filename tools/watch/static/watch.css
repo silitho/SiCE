@@ -36,7 +36,7 @@ h3{margin:18px 0 6px}
 .timeline{display:flex;gap:2px;height:36px;margin:18px 0 6px;border-radius:6px;overflow:hidden}
 .timeline span{position:relative;flex:1 1 0;min-width:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;text-shadow:0 0 3px #000}
 .timeline i{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.4)}
-.timeends{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.timeends span{color:var(--dim);font-size:14px}.timeends b{margin-left:auto;font-size:19px}
+.timeends{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.timeends span{color:var(--dim);font-size:14px}.timeends span:last-child{margin-left:auto}
 .timekey{list-style:none;padding:0;margin:12px 0 6px}.timekey li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:center;margin:6px 0}@media(max-width:560px){.timekey li b{grid-column:2}}
 .timekey i{flex:none;width:22px;height:22px;border-radius:4px;color:#fff;font:800 13px/22px system-ui,sans-serif;text-align:center;text-shadow:0 0 3px #000}.timekey b{font-variant-numeric:tabular-nums}
 .queue li{margin:22px 0}.queue p{color:var(--dim);margin:6px 0}.queue .nums dd,#queuesum .nums dd{font-size:18px}
