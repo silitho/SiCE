@@ -41,9 +41,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 100 | 100 |  |  |  |  |  |  | 100 % |
 | Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
-| Zuschauerseite | §24 | 11 | 11 |  |  |  |  |  |  | 100 % |
+| Zuschauerseite | §24 | 15 | 15 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **269** | **267** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **273** | **271** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -419,6 +419,10 @@ Pfade sind relativ zu `tests/`.
 | WATCH-09 | Rangliste | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ordo ist nachgestellt |
 | WATCH-10 | Partie des Lichess-Bots | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
 | WATCH-11 | Oberfläche im Browser | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | braucht Playwright, sonst übersprungen; Kurven und Diagramme sind nicht geprüft |
+| WATCH-12 | Zeit je Zug | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | das Zeitdiagramm beim Nachspielen ist nicht geprüft |
+| WATCH-13 | Eröffnungsbilanz | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-14 | Meldungen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | die Mitteilung unter macOS ist nicht geprüft |
+| WATCH-15 | Autostart | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | nur die erzeugte Datei, nicht launchd selbst |
 
 ## Offene Punkte
 
