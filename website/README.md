@@ -24,6 +24,7 @@ The result is in `website/site/`, English at the root and German in `de/`.
 - **Feed:** `build.py` writes the news to `feed.xml` and `de/feed.xml`.
 - **Share image:** `src/img/share-en.png` and `share-de.png` appear when someone shares a link. `node website/share.js` makes them from the built home page (needs Playwright).
 - **Play page:** `play.html`, `play.js` and `play.css`. The engine comes from [`web/`](../web/README.md); without `--engine` the page is built but nobody can play on it.
+- **Live page:** `live.html`, `live.js` and `live.css`. The visitor’s browser reads the current game of the Lichess bot from the public Lichess API; no key, nothing is stored.
 - **Release:** the download buttons use the latest GitHub release.
 
 ## Wiki

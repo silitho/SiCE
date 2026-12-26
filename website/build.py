@@ -32,7 +32,7 @@ DISCORD = 'https://discord.gg/cTgZWJwtKd'
 REL = f'{REPO}/releases/download/v{RELEASE}/sice-'
 MONTHS = ('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(),
           'January February March April May June July August September October November December'.split())
-PAGES = {'home': ('SiCE', 'SiCE'), 'play': ('Gegen SiCE spielen', 'Play against SiCE'), 'download': ('SiCE herunterladen', 'Download SiCE'),
+PAGES = {'home': ('SiCE', 'SiCE'), 'play': ('Gegen SiCE spielen', 'Play against SiCE'), 'live': ('SiCE live', 'SiCE live'), 'download': ('SiCE herunterladen', 'Download SiCE'),
          'news': ('SiCE: Neuigkeiten', 'SiCE news'), 'opponents': ('Die 40 Gegner von SiCE', 'The 40 opponents of SiCE'),
          'features': ('SiCE: Funktionen', 'SiCE features'),
          'docs': ('SiCE-Dokumentation', 'SiCE documentation'),
@@ -187,7 +187,7 @@ def fragments():
 def nav(page, switch):
     logo = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="5" fill="#f4a825"/><path d="M0 24h24v24H5a5 5 0 0 1-5-5zM24 0h19a5 5 0 0 1 5 5v19H24z" fill="#ffc65c"/>'
             '<text x="24" y="35" text-anchor="middle" font-size="30" font-weight="800" font-family="system-ui,sans-serif" fill="#20282d">Si</text></svg>')
-    items = [('play', 'Spielen', 'Play'), ('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
+    items = [('play', 'Spielen', 'Play'), ('live', 'Live', 'Live'), ('download', 'Download', 'Download'), ('news', 'Neuigkeiten', 'News'), ('features', 'Funktionen', 'Features'), ('docs', 'Doku', 'Docs'), ('contribute', 'Mitmachen', 'Contribute'), ('about', 'Über', 'About')]
     links = ''.join(f'<a href="{{{{u:{k}}}}}"{" aria-current=page" if k == page else ""}>{two(a, b)}</a>' for k, a, b in items)
     return f'<nav><a class="logo" href="{{{{u:home}}}}">{logo}SiCE</a>{links}{switch}</nav>'
 
@@ -224,7 +224,7 @@ def site(frag):
     out = HERE / 'site'
     shutil.rmtree(out, ignore_errors=True)
     (out / 'de').mkdir(parents=True, exist_ok=True)
-    for f in ('style.css', 'board.js', 'gallery.js', 'favicon.svg', 'play.js', 'play.css'):
+    for f in ('style.css', 'board.js', 'gallery.js', 'favicon.svg', 'play.js', 'play.css', 'live.js', 'live.css'):
         shutil.copy(SRC / f, out / f)
     # SiCE as WebAssembly for the page "play", with the licences of everything inside
     engine, stamp = out / 'engine', hashlib.sha256((SRC / 'play.js').read_bytes() + (SRC / 'play.css').read_bytes())
@@ -233,6 +233,7 @@ def site(frag):
         shutil.copy(args.engine / f, engine / f)
         stamp.update((engine / f).read_bytes())
     stamp = stamp.hexdigest()[:10]
+    live = hashlib.sha256((SRC / 'live.js').read_bytes() + (SRC / 'live.css').read_bytes()).hexdigest()[:10]
     (engine / 'licenses.txt').write_text('\n\n'.join(f'==== {name} ====\n\n{(SICE / f).read_text()}' for name, f in [
         ('chess-library', 'include/chess-library/LICENSE'), ('Fathom', 'external/fathom/LICENSE'), ('Emscripten', 'external/emscripten/emscripten.txt'),
         ('musl', 'external/emscripten/musl.txt'), ('LLVM: libc++, libc++abi, libunwind, compiler-rt', 'external/emscripten/llvm.txt'),
@@ -260,6 +261,9 @@ def site(frag):
             if page == 'play':
                 script = f'<script src="{up}play.js?v={stamp}" data-engine="{up}engine/worker.js?v={stamp}"></script>'
                 extra = f'<link rel="stylesheet" href="{up}play.css?v={stamp}">'
+            if page == 'live':
+                script = f'<script src="{up}live.js?v={live}"></script>'
+                extra = f'<link rel="stylesheet" href="{up}live.css?v={live}">'
             alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'
