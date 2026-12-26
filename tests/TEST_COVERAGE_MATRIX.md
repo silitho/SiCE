@@ -41,8 +41,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 100 | 100 |  |  |  |  |  |  | 100 % |
 | Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
+| Zuschauerseite | §24 | 11 | 11 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **258** | **256** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **269** | **267** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -402,6 +403,22 @@ Pfade sind relativ zu `tests/`.
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
 | VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-453, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
+
+### Zuschauerseite (§24)
+
+| ID | Anforderung | Status | Test | Notiz |
+| :-- | :-- | :--: | :-- | :-- |
+| WATCH-01 | Server nur im Heimnetz, liest nur | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ablehnung öffentlicher Adressen an der Prüffunktion, nicht über das Netz |
+| WATCH-02 | Matches und Kennzahlen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-03 | Warnungen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Absturz, Hänger und illegaler Zug sind nicht einzeln geprüft |
+| WATCH-04 | Nachspielen und PGN | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-05 | Live-Bretter | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | nachgestellter fastchess-Prozess |
+| WATCH-06 | Warteschlange | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | die Grenze „am letzten Tag beendet“ ist nicht geprüft |
+| WATCH-07 | Verlauf der Abstimmung | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-08 | Fortschritt und Archiv | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-09 | Rangliste | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ordo ist nachgestellt |
+| WATCH-10 | Partie des Lichess-Bots | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-11 | Oberfläche im Browser | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | braucht Playwright, sonst übersprungen; Kurven und Diagramme sind nicht geprüft |
 
 ## Offene Punkte
 

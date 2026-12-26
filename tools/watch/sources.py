@@ -12,8 +12,8 @@ import time
 import analysis
 import chessmini
 
-STARTED = re.compile(r"^Started game (\d+) of (\d+) \((\S+) vs (\S+)\)")
-FINISHED = re.compile(r"^Finished game (\d+) \((\S+) vs (\S+)\): (\S+) \{(.*)\}")
+STARTED = re.compile(r"^Started game (\d+) of (\d+) \((.+?) vs (.+?)\)")
+FINISHED = re.compile(r"^Finished game (\d+) \((.+?) vs (.+?)\): (\S+) \{(.*)\}")
 LLR = re.compile(r"^LLR: (\S+) .*?(?:\((-?[\d.]+), (-?[\d.]+)\))?")
 TAG = re.compile(r'^\[(\w+) "(.*)"\]$')
 RESULTS = ("1-0", "0-1", "1/2-1/2", "*")
