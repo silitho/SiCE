@@ -83,7 +83,7 @@ check("option", "option name Detect Fortress type check default false" in ls)
 
 QUIET = {**ON, "Bitbases": "false"}    # the bitbases are computed in the background, with them the search differs from run to run
 for name, pos, go, n, options in (("closed pawn chain", CHAIN, "depth 26", 1, ON), ("chain with a bishop, two rooks against it", BISHOP, "depth 26", 1, ON),
-                                  ("queen against rook on g6", ROOK_G, "depth 26", 1, QUIET), ("queen against rook on e6", ROOK_E, "depth 26", 1, QUIET),
+                                  ("queen against rook on g6", ROOK_G, "depth 26", 1, QUIET), ("queen against rook on e6", ROOK_E, "depth 30", 1, QUIET),
                                   ("won bishop ending", WON, "depth 26", 0, ON), ("Lucena position", LUCENA, "depth 20", 0, ON)):
     best, msg, scores, _ = run(pos, go, options)
     check(f"{name}, go {go}: {n} message(s)", best and len(msg) == n, msg)
