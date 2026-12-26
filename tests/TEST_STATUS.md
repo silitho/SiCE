@@ -1,6 +1,6 @@
 # SiCE - Teststatus
 
-**Stand: 25.12.2026, SiCE 0.3.77.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
+**Stand: 26.12.2026, SiCE 0.3.77.** Hier stehen nur Ergebnisse aus wirklichen Läufen. Welcher Test welche Anforderung belegt, steht in der [Matrix](TEST_COVERAGE_MATRIX.md), die Bedienung in der [README](README.md), die Matches ausführlich in [RESULTS.md](validation/tournaments/RESULTS.md).
 
 ## Auf einen Blick
 
@@ -11,22 +11,9 @@
 | | Ergebnis |
 | :-- | :-- |
 | Anforderungen der SPEC | **248 von 251 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt |
-| Vollständiger Lauf, Mac mini, 0.3.63 | **176 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
-| Einzelprüfungen in diesem Lauf | 2077 bestanden, 0 fehlgeschlagen, 29 übersprungen |
-| 0.3.65 unter Linux | 151 Skripte und alle Compile-Schalter bestanden; nur die Festungsmeldung fehlte teils (ME-315, behoben mit 0.3.66) |
+| Vollständiger Lauf, Mac mini, 0.3.77 | **186 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
+| Einzelprüfungen in diesem Lauf | 2469 bestanden, 0 fehlgeschlagen, 28 übersprungen |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
-| 0.3.68 unter Linux | 151 Skripte bestanden, 4 übersprungen (drei brauchen Syzygy-Tabellen, eines ist ein langes Match); dazu alle Compile-Schalter, `bench` 4017203 |
-| 0.3.70 unter Linux | 18 Skripte rund um die Elo-Stufen und die Tests zu den neuen Funktionen aus 0.3.69 bestanden, `bench` unverändert |
-| 0.3.70 auf dem Mac mini | zwei vorher schwankende Tests (EXT-81, EXT-25) in acht Läufen immer bestanden, dazu EXT-97 und EXT-98 (ME-361) |
-| 0.3.72 unter Linux | sechs Skripte mit den neuen Prüfungen zu UCI-05, UCI-11, BOK-02, BOK-08, EXT-63, EXT-82, EXT-85 und ARG-01 bestanden (ME-376, ME-380), `bench` unverändert |
-| 0.3.73 unter Linux | Test zur simulierten Bedenkzeit mit den neuen Prüfungen bestanden (EXT-11, ME-384) |
-| 0.3.74 unter Linux | EXT-99 (Erklärungen auf Deutsch) und zehn Skripte rund um Konsole, Optionen, `explain`, `why` und `hint` bestanden (ME-345), `bench` unverändert |
-| 0.3.75 unter Linux | Test zum Eröffnungsbuch mit den neuen Prüfungen zu BOK-09 und 14 weitere Skripte rund um Buch, Profile, Optionen und Kommandozeile bestanden (ME-396), `bench` unverändert |
-| 0.3.76 unter Linux | vier Skripte zu XBoard, gestuften Tipps und Deutsch bestanden, mit den neuen Prüfungen zu EXT-23, EXT-62 und EXT-99 (ME-405), `bench` unverändert |
-| 0.3.77 unter Linux | EXT-52 (`why`) und EXT-99 mit den neuen Prüfungen bestanden (ME-408), dazu Spielseite in Chromium mit Patt und behaltenen Einstellungen, `bench` unverändert |
-| 0.3.77 unter Linux, Cloud | Test zu EXT-71 mit eingeschaltetem Schalter `NodeShareTime` samt TIM-02 bis TIM-08 bestanden, dazu alle Compile-Schalter (74 Prüfungen) |
-| 0.3.77 unter Linux, Cloud | Test zu den Zwischenspeichern der Bewertung bestanden (EVL-05) |
-| 0.3.77 unter Linux, Cloud | EXT-52, EXT-84, EXT-85 und EXT-99 mit den neuen Prüfungen zu den berichtigten Erklärungen bestanden (ME-429), `bench` unverändert |
 | Webseite, 25.12.2026 | Browsertest `web/test.js` zur Analyse (WEB-01 bis WEB-04) in Chromium, Firefox und WebKit bestanden (GitHub, Workflow *Website*) |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
@@ -41,32 +28,32 @@
 
 ## Vollständiger Lauf je Bereich
 
-`tests/run_all_suite_tests.sh` auf dem Mac mini (Apple M4, macOS 27.3.1) am 23.12.2026 mit 0.3.63, 28 Minuten. Zwölf Skripte wurden nachgeholt, weil im ersten Durchgang fastchess und die Syzygy-Tabellen fehlten; eines davon, EXT-28, schlug zuerst fehl, weil der Test zu knapp bemessen war (ME-303).
+`tests/run_all_suite_tests.sh` auf dem Mac mini (Apple M4, macOS 27.3.1) am 26.12.2026 mit 0.3.77 (Commit `6cccae4`, `bench` 4017203), mit fastchess und den Syzygy-Tabellen (3 bis 5 Steine), 40 Minuten. Kein Skript musste wiederholt werden. Der Lichess-Bot spielte zeitweise nebenher, die Zeit- und Tempotests bestanden trotzdem.
 
 | Bereich | Prüft | Skripte | Prüfungen | Übersprungen |
 | :-- | :-- | --: | --: | --: |
-| `core/build` | Build, Compiler, Schalter, CI-Datei | 12 | 138 | 14 |
-| `core/cli` | Konsole, Programmargumente, Fehlerfälle | 27 | 436 | |
+| `core/build` | Build, Compiler, Schalter, CI-Datei | 14 | 241 | 12 |
+| `core/cli` | Konsole, Programmargumente, Fehlerfälle | 29 | 483 | |
 | `core/draw` | Remisregeln, Contempt | 7 | 59 | |
-| `core/eval` | Bewertung | 14 | 108 | 5 |
+| `core/eval` | Bewertung | 17 | 220 | 5 |
 | `core/perft` | Zuggenerator | 1 | 10 | |
 | `core/profile` | Persönlichkeitsprofile | 16 | 96 | |
-| `core/search` | Suche | 17 | 166 | 6 |
-| `core/timing` | Zeitmanagement | 12 | 75 | 1, dazu TIM-09 |
-| `core/uci` | UCI-Protokoll und Optionen | 15 | 216 | 1 |
-| `features` | Bücher, Analyse, Spielstärke, Chess960, Syzygy, XBoard und weitere | 36 | 553 | 1, dazu STR-07 |
+| `core/search` | Suche | 18 | 184 | 7 |
+| `core/timing` | Zeitmanagement | 12 | 80 | 1, dazu TIM-09 |
+| `core/uci` | UCI-Protokoll und Optionen | 15 | 221 | 1 |
+| `features` | Bücher, Analyse, Spielstärke, Chess960, Syzygy, XBoard und weitere | 37 | 663 | 1, dazu STR-07 |
 | `performance` | Tempo, Speicher, WAC | 7 | 10 | dazu NFR-05, NFR-09, NFR-10 |
-| `tools` | `bench`, Tuner, SPSA, SPRT, Fuzzing | 11 | 186 | 1 |
-| `validation/hash` | Hashtabelle speichern und laden | 1 | 24 | |
-| **Summe** | | **176** | **2077** | **29 Prüfungen, 5 Matches** |
+| `tools` | `bench`, Tuner, SPSA, SPRT, Fuzzing | 12 | 187 | 1 |
+| `validation/hash` | Hashtabelle speichern und laden | 1 | 15 | |
+| **Summe** | | **186** | **2469** | **28 Prüfungen, 5 Matches** |
 
-`validation/security` gehört nicht zu diesem Lauf. Diese Tests bestehen mit 0.3.64 unter Linux und in der CI, Valgrind eingeschlossen (braucht `SICE_ARCH=generic`, wenn der Prozessor AVX-512 hat).
+`validation/security` gehört nicht zu diesem Lauf. Diese Tests laufen in der CI, Valgrind eingeschlossen (lokal braucht Valgrind `SICE_ARCH=generic`, wenn der Prozessor AVX-512 hat).
 
-**Warum 29 Prüfungen übersprungen sind:** 11 brauchen Selbstspiel (siehe unten), 9 eine andere Plattform oder einen anderen Compiler, 2 einen Lauf auf GitHub, 3 den CHANGELOG oder einen Leser, 4 sind Einzelfälle (echte Online-Dienste, `SICE_TUNE`-Build, Zugsortierung, veralteter Vergleich mit 0.3.37). Die Prüfungen zu GitHub und Windows sind inzwischen durch die CI belegt.
+**Warum 28 Prüfungen übersprungen sind:** 11 brauchen Selbstspiel (siehe unten), 9 eine andere Plattform, einen anderen Compiler oder Prozessor, 3 das Netz oder die CI, 5 sind Einzelfälle (VER-02 braucht einen Leser, EXT-74, Zugsortierung, veralteter Vergleich mit 0.3.37, `SICE_TUNE`-Build).
 
 ## Messwerte
 
-Mac mini, 0.3.63. Während der Messung lief dort noch ein Match, auf dem freien Rechner sind die Werte eher besser. Mit der Bewertung ab 0.3.68 rechnet SiCE laut CHANGELOG etwa 8 % weniger Knoten je Sekunde, hier noch nicht nachgemessen.
+Mac mini, 0.3.63, soweit nicht anders angegeben. Während der Messung lief dort noch ein Match, auf dem freien Rechner sind die Werte eher besser. Mit der Bewertung ab 0.3.68 rechnet SiCE laut CHANGELOG etwa 8 % weniger Knoten je Sekunde, hier noch nicht nachgemessen.
 
 | Messung | Ergebnis | Ziel |
 | :-- | :-- | :-- |
