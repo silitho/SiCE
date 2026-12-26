@@ -1051,12 +1051,13 @@ Partiephase gemischten Wert aus, dann die Summe, die Phase (24 = alle Figuren au
 0 = Bauernendspiel), die benutzten Figurenwerte und die Bewertung aus Sicht von Weiß und aus Sicht
 der Seite am Zug. Alle Termwerte sind aus Sicht von Weiß. Mit `EvalBlur` (oder begrenzter Stärke)
 zeigt eine zusätzliche Zeile `EvalBlur offset: <n>` das in den beiden Bewertungen enthaltene
-Rauschen. In remisträchtigen Endspielen (ungleichfarbige Läufer, Turmendspiele ohne Bauern, falscher
-Läufer und Ähnliches) wird die Summe der Terme verkleinert; eine Zeile `Draw scale: <n>/64` vor der
-Summe zeigt den Faktor. Die Zeile `Complexity` korrigiert den Endspielwert danach, wie gut die
-Stellung zu gewinnen ist: viele Bauern, Freibauern, Bauern auf beiden Flügeln, vorgerückte oder
-entfernte Könige erhöhen den Endspielwert der stärkeren Seite; eine bauernlose oder blockierte
-Stellung senkt ihn. Die Korrektur ändert nie das Vorzeichen des Endspielwerts.
+Rauschen. In remisträchtigen Endspielen (ungleichfarbige Läufer, Turmendspiele ohne Bauern oder mit
+einem Doppelbauern gegen keinen Bauern, falscher Läufer und Ähnliches) wird die Summe der Terme
+verkleinert; eine Zeile `Draw scale: <n>/64` vor der Summe zeigt den Faktor. Die Zeile `Complexity`
+korrigiert den Endspielwert danach, wie gut die Stellung zu gewinnen ist: viele Bauern, Freibauern,
+Bauern auf beiden Flügeln, vorgerückte oder entfernte Könige erhöhen den Endspielwert der stärkeren
+Seite; eine bauernlose oder blockierte Stellung senkt ihn. Die Korrektur ändert nie das Vorzeichen
+des Endspielwerts.
 
 In Turmendspielen (nur Könige, Bauern und ein oder zwei Türme je Seite) bewertet die Zeile
 `Passed pawns` auch, wie nah beide Könige am Umwandlungsfeld eines Freibauern stehen, ob der

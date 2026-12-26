@@ -1014,11 +1014,11 @@ the value blended by game phase, then the total, the phase (24 = all pieces on t
 0 = pawn endgame), the piece values in use and the score from White's point of view and
 from the side to move's point of view. All term values are from White's point of view.
 With `EvalBlur` (or a limited strength) an extra line `EvalBlur offset: <n>` shows the noise
-included in the two scores. In drawish endgames (opposite-coloured bishops, rook endgames
-without pawns, wrong bishop and similar) the sum of the terms is scaled down; a line
-`Draw scale: <n>/64` before the total shows the factor. The line `Complexity` corrects the
-endgame value by how winnable the position is: many pawns, passed pawns, pawns on both wings,
-advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
+included in the two scores. In drawish endgames (opposite-coloured bishops, rook endgames without
+pawns or with two pawns on one file against none, wrong bishop and similar) the sum of the terms is
+scaled down; a line `Draw scale: <n>/64` before the total shows the factor. The line `Complexity`
+corrects the endgame value by how winnable the position is: many pawns, passed pawns, pawns on both
+wings, advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
 position reduces it. The correction never changes the sign of the endgame value.
 
 In rook endgames (only kings, pawns and one or two rooks on each side) the line `Passed pawns`

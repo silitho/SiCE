@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94, EXT-96 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94, EXT-96, EXT-101 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -125,6 +125,12 @@ else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
 
 section "EXT-94"; toggle EXT-94 RookEndgames true
 
+section "EXT-101"; toggle EXT-101 RookDraws true
+if [ -n "$n" ]; then
+    eq "EXT-101 off: bench as since 0.3.68" "$n" 4017203
+    eq "EXT-101 off, old parameters: bench as in 0.3.65 to 0.3.67" "$(old_bench "$PROG")" 4271467
+fi
+
 section "EXT-96"; toggle EXT-96 MoreThreats true
 [ -n "$n" ] && hasnt "MoreThreats = false: the parameters have no effect" \
     "$(for v in -100 200; do nodes "$("$PROG" --no-ini --option TH_HANG_MG=$v --option TH_RESTR_EG=$v bench 2>&1)"; done | grep -v "^$n\$")" "."
@@ -133,9 +139,9 @@ section "EXT-70"
 corr="NonPawnCorrection MinorCorrection ContinuationCorrection"
 for s in $corr; do toggle EXT-70 $s true; done
 # shellcheck disable=SC2086
-if variant EXT-70 false $corr; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
+if variant EXT-70 false $corr RookDraws; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
+if variant EXT-70-94 false $corr RookEndgames RookDraws; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"

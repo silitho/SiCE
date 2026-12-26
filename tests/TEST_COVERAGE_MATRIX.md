@@ -336,9 +336,9 @@ Pfade sind relativ zu `tests/`.
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
-| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | `bench` 4017203; `CounterMovePruning` nicht im Schach und nur außerhalb der PV |
+| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | `bench` 4007389; `CounterMovePruning` nicht im Schach und nur außerhalb der PV |
 | EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | mit den Parametern von 0.3.67 sind 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960, und `bench` ist wieder 4271467 |
-| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4017203 |
+| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4007389 |
 | EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
 | EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben mit den Parametern von 0.3.67 wie früher 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
@@ -372,6 +372,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-98 | Partieauswertung nach Phasen und Bedenkzeit | ✅ | [features/annotate/test_ext_98_phases_time.sh](features/annotate/test_ext_98_phases_time.sh) | Phasen, Werte und Bedenkzeiten in 38 Partien aus der SPEC nachgerechnet |
 | EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
 | EXT-100 | Release-Pakete macOS universal und Linux ARM64 | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | Architekturen, statisches Linken und Signatur prüft die CI beim Bauen |
+| EXT-101 | Remis-Skalierung für Turm und zwei Bauern gegen Turm (`RookDraws`, an) | ✅ | [core/eval/test_ext_101_rook_draws.sh](core/eval/test_ext_101_rook_draws.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | Faktoren in rund 770 zufälligen Stellungen aus der SPEC nachgerechnet, Farbspiegelung, Stellung aus der Bot-Partie; die Elo-Messungen der SPEC sind nicht wiederholt |
 
 ### Webseite (§22)
 
