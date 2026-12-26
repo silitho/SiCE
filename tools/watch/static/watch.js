@@ -248,13 +248,35 @@ function facts(pairs){
   for(const [k,v] of pairs){const c=el('div');c.append(el('dt',k),el('dd',v??'offen'));dl.append(c)}
   return dl;
 }
+// One colour per queue position; finished tests are grey
+const SHADES=['#2a78d6','#1baf7a','#eda100','#008300','#4a3aa7','#e34948','#e87ba4','#eb6834'];
+function timeline(q){
+  const parts=q.items.map((item,i)=>({item,n:i+1,min:item.total_minutes,done:item.state.includes('erledigt'),colour:SHADES[i%SHADES.length]})).filter(p=>p.min>0);
+  if(!parts.length)return[];
+  const sum=parts.reduce((a,p)=>a+p.min,0),bar=el('div',null,'timeline'),key=el('ul',null,'timekey'),late=q.total.at_latest;
+  bar.setAttribute('role','img');bar.setAttribute('aria-label','Zeitanteile der Warteschlange, Einzelwerte in der Liste darunter');
+  for(const p of parts){
+    const share=p.min/sum*100,percent=share<1?'unter 1 %':Math.round(share)+' %';
+    const seg=el('span',share>=4?p.n:'');seg.style.flexGrow=p.min;seg.style.background=p.done?'#8a949a':p.colour;
+    seg.title=`${p.n}. ${p.item.title}: ${span(p.min)} (${percent})`;
+    if(p.item.state==='läuft'&&p.item.remaining_minutes!=null){const gone=el('i');gone.style.width=Math.max(0,Math.min(100,(1-p.item.remaining_minutes/p.min)*100))+'%';seg.append(gone)}
+    bar.append(seg);
+    const li=el('li'),dot=el('i',p.n);dot.style.background=seg.style.background;
+    li.append(dot,el('span',p.item.title),el('b',`${span(p.min)} · ${percent}`));key.append(li);
+  }
+  const ends=el('div',null,'timeends');
+  ends.append(el('span',parts[0].item.start?'Beginn '+when(parts[0].item.start):''),
+    el('b',q.total.end?`Ende ${late?'spätestens ':''}${when(q.total.end)}`:'Ende offen'));
+  const missing=q.items.length-parts.length;
+  return[bar,ends,key,el('p',`Die Breite zeigt den Anteil an der gesamten Dauer${late?', bei SPRT-Tests bis zur Partiegrenze':''}. Beim laufenden Test ist der erledigte Teil abgedunkelt.${missing?` Ohne belegbare Dauer und deshalb nicht im Balken: ${missing}.`:''}`,'tiny')];
+}
 function queue(){
   const q=state.queue,ol=$('queue'),sum=$('queuesum');ol.replaceChildren();sum.replaceChildren();
   if(!q){ol.append(el('li','Keine Warteschlange hinterlegt.'));return}
   const all=q.total,pre=(flag,word,v)=>v==null?null:(flag?word+' ':'')+v;
   sum.append(el('p',`Noch offen: ${all.items} ${all.items===1?'Test':'Tests'}${all.unknown?`, davon ${all.unknown} ohne belegbare Dauer (nicht in der Summe)`:''}.`,'strong'),
     facts([['Restzeit aller offenen Tests',pre(all.at_latest,'höchstens',span(all.remaining_minutes))],
-      ['Alles fertig',pre(all.at_latest,'spätestens',when(all.end))]]));
+      ['Alles fertig',pre(all.at_latest,'spätestens',when(all.end))]]),...timeline(q));
   for(const item of q.items){
     const li=el('li'),done=item.state.includes('erledigt'),late=item.at_latest;
     li.append(el('b',item.title),el('span',item.state,'badge'+(item.state==='läuft'?'':' off')),el('p',item.text));
