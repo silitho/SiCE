@@ -1384,7 +1384,10 @@ und `summary.txt` (von `status` geschrieben), sodass SiCE währenddessen neu geb
 
 Für die Live-Bretter der Zuschauerseite (`tools/watch/`) protokolliert fastchess auch, was die
 Engines melden, in `fastchess.log` im Ordner des Laufs (etwa 1 MB je Partie). `--no-live` schaltet
-das ab.
+das ab. Die Seite führt auch vorbereitete Läufe (`start --dry-run`, später mit `resume <Ordner>`
+gestartet) in ihrer Warteschlange. `--title` und `--text` benennen den Test dort, `--new-rev` und
+`--base-rev` nennen die Commits der beiden Programme, falls sie nicht in ihren Arbeitsordnern
+gebaut wurden.
 
 | `--test` | Grenzen | Frage | Partien, wenn die Änderung elo0 oder elo1 wert ist / dazwischen |
 | :-- | :-- | :-- | --: |

@@ -40,9 +40,10 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 101 | 101 |  |  |  |  |  |  | 100 % |
-| Webseite | §22 | 4 | 4 |  |  |  |  |  |  | 100 % |
+| Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
+| Zuschauerseite | §24 | 11 | 11 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **252** | **250** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **270** | **268** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -85,8 +86,8 @@ Pfade sind relativ zu `tests/`.
 | UCI-07 | `stop` innerhalb von 50 bzw. 100 ms | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-08 | `ponderhit` | ✅ | [core/uci/test_multipv_ponder.sh](core/uci/test_multipv_ponder.sh)<br>[core/uci/test_uci_08_ponderhit.sh](core/uci/test_uci_08_ponderhit.sh) |  |
 | UCI-09 | Kein legaler Zug | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
-| UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
-| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) | seit 0.3.71 auch beliebig lange Zahlen |
+| UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | Groß- und Kleinschreibung an jeder Option |
+| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | seit 0.3.71 auch beliebig lange Zahlen; Grenzen an jeder `spin`-Option (bei den Hash-Optionen nur die untere) |
 | UCI-12 | Inhalt der `info`-Zeilen | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-13 | `score cp` und `score mate` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-14 | `info currmove` | ✅ | [core/uci/test_uci_14_currmove.sh](core/uci/test_uci_14_currmove.sh) |  |
@@ -163,7 +164,7 @@ Pfade sind relativ zu `tests/`.
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
 | STR-01 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
-| STR-02 | `UCI_Elo` steuert Knoten, Blur, Buchtiefe | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | die ganze Tabelle der SPEC nachgerechnet, 101 Stufen mit je 5 Seeds |
+| STR-02 | `UCI_Elo` steuert Knoten, Blur, Buchtiefe | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | die ganze Tabelle der SPEC nachgerechnet, 101 Stufen mit je 5 Seeds; `go depth` und `go nodes` werden nicht gebremst (ME-452) |
 | STR-03 | Tabelle in help.md | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
@@ -224,7 +225,7 @@ Pfade sind relativ zu `tests/`.
 | ARG-04 | `--profile` | ✅ | [core/cli/test_arg_04_profile.sh](core/cli/test_arg_04_profile.sh) |  |
 | ARG-05 | `--book` | ✅ | [core/cli/test_arg_05_book.sh](core/cli/test_arg_05_book.sh) |  |
 | ARG-06 | `--syzygy` | ✅ | [core/cli/test_arg_06_syzygy.sh](core/cli/test_arg_06_syzygy.sh) |  |
-| ARG-07 | `--option` | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh) |  |
+| ARG-07 | `--option` | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | Meldungen an jeder `spin`-Option außer den Hash-Optionen |
 | ARG-08 | Reihenfolge der Parameter | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh) |  |
 | ARG-09 | Befehle | ✅ | [core/cli/test_arg_09_commands.sh](core/cli/test_arg_09_commands.sh)<br>[tools/test_arg_09_commands.sh](tools/test_arg_09_commands.sh) |  |
 | ARG-10 | Fehlerhafte Aufrufe | ✅ | [core/cli/test_arg_10_invalid.sh](core/cli/test_arg_10_invalid.sh)<br>[core/cli/test_arg_10_missing_value.sh](core/cli/test_arg_10_missing_value.sh) |  |
@@ -245,10 +246,10 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| ERR-01 | Ungültige FEN | ✅ | [core/cli/test_err_01_invalid_fen.sh](core/cli/test_err_01_invalid_fen.sh) |  |
+| ERR-01 | Ungültige FEN | ✅ | [core/cli/test_err_01_invalid_fen.sh](core/cli/test_err_01_invalid_fen.sh) | mit den noch gültigen Grenzwerten der Zähler und den Chess960-Rochadefeldern; die Länge von 128 Zeichen ist nur darüber geprüft |
 | ERR-02 | Illegaler Zug | ✅ | [core/cli/test_err_02_illegal_move.sh](core/cli/test_err_02_illegal_move.sh)<br>[core/cli/test_err_02_invalid_position.sh](core/cli/test_err_02_invalid_position.sh) |  |
 | ERR-03 | Unbekannte Option | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh) |  |
-| ERR-04 | Ungültiger Wert | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh) |  |
+| ERR-04 | Ungültiger Wert | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | an jeder `spin`-, `check`- und `combo`-Option |
 | ERR-05 | Fehlende Datei | ✅ | [core/profile/test_prf_09_missing.sh](core/profile/test_prf_09_missing.sh)<br>[features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh)<br>[features/syzygy/test_tb_01_wdl.sh](features/syzygy/test_tb_01_wdl.sh)<br>[core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) | Buch, Profil, Syzygy und Log-Datei |
 | ERR-06 | Leerzeilen und Leerzeichen | ✅ | [core/cli/test_cli_errors.sh](core/cli/test_cli_errors.sh) |  |
 | ERR-07 | 10 000 zufällige Zeilen | ✅ | [tools/fuzz/fuzz_test.sh](tools/fuzz/fuzz_test.sh) |  |
@@ -331,17 +332,17 @@ Pfade sind relativ zu `tests/`.
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
 | EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | mit allen vier Schaltern 11 % weniger Knoten, mit den alten Parametern 21 %, mittlere Tiefe 19,33 statt 18,26; `HistoryPruning` nicht im Schach |
 | EXT-59 | Build und Qualitätssicherung | ✅ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur 4271467 auf Linux, macOS und Windows in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
-| EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
+| EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | doppelte Verlängerung wird nicht gesenkt; Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
-| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | `bench` 4007389; `CounterMovePruning` nicht im Schach und nur außerhalb der PV |
-| EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | mit den Parametern von 0.3.67 sind 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960, und `bench` ist wieder 4271467 |
-| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4007389 |
+| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | `bench` 4015116; `CounterMovePruning` nicht im Schach und nur außerhalb der PV |
+| EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit den Parametern von 0.3.67 sind 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960; mit der früheren doppelten Verlängerung ist `bench` wieder 4271467 |
+| EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4015116 |
 | EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-69 | SPRT-Matches | ✅ | [tools/test_ext_69_sprt.sh](tools/test_ext_69_sprt.sh) | kurze Partien mit 0,5 s + 0,01 s, braucht fastchess |
-| EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben mit den Parametern von 0.3.67 wie früher 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
+| EXT-70 | Weitere Correction Histories (drei Schalter, an) | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | jeder Schalter einzeln aus ändert `bench`, alle drei aus ergeben mit den Parametern von 0.3.67 und der früheren doppelten Verlängerung wieder 4483101; das SPRT-Match der SPEC ist nicht wiederholt |
 | EXT-71 | Bedenkzeit nach Knotenanteil (Compile-Schalter `NodeShareTime`, aus) | ✅ | [core/build/full/test_ext_71_node_share.sh](core/build/full/test_ext_71_node_share.sh) | eingeschaltet: `bench` gleich, TIM-02 bis TIM-08 erfüllt; die Formel selbst ist von außen nicht messbar, nur dass sie die Zeit ändert |
 | EXT-72 | `threat`: Drohung des Gegners | ✅ | [core/cli/test_ext_72_threat.sh](core/cli/test_ext_72_threat.sh) | volle Stärke auch mit `UCI_Elo`, `HumanErrors` und einem Profil mit Fehlern |
 | EXT-73 | Mehr Fehler in Zeitnot | ✅ | [features/strength/test_ext_73_time_trouble.sh](features/strength/test_ext_73_time_trouble.sh) | gemeldete Werte und Wirkung: Die gespielten Züge verlieren im Mittel mehr |
@@ -374,7 +375,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-100 | Release-Pakete macOS universal und Linux ARM64 | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | Architekturen, statisches Linken und Signatur prüft die CI beim Bauen |
 | EXT-101 | Remis-Skalierung für Turm und zwei Bauern gegen Turm (`RookDraws`, an) | ✅ | [core/eval/test_ext_101_rook_draws.sh](core/eval/test_ext_101_rook_draws.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | Faktoren in rund 770 zufälligen Stellungen aus der SPEC nachgerechnet, Farbspiegelung, Stellung aus der Bot-Partie; die Elo-Messungen der SPEC sind nicht wiederholt |
 
-### Webseite (§22)
+### Webseite (§22, §23)
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
@@ -382,6 +383,13 @@ Pfade sind relativ zu `tests/`.
 | WEB-02 | Blättern durch die Partie | ✅ | [../web/test.js](../web/test.js) |  |
 | WEB-03 | Eigene Stellung als FEN | ✅ | [../web/test.js](../web/test.js) |  |
 | WEB-04 | Partie bleibt von der Analyse unberührt | ✅ | [../web/test.js](../web/test.js) | Züge auf dem Brett während der Analyse sind nicht geprüft |
+| WEB-05 | SiCE live: laufende oder letzte Partie | ✅ | [../web/test-live.js](../web/test-live.js) | Lichess ist im Test nachgestellt |
+| WEB-06 | SiCE live: Blättern | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-07 | SiCE live: Farben | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-08 | SiCE live: Material | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-09 | SiCE live: Profile, Wertungen, Bilanz | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-10 | SiCE live: Bewertung im Browser | ✅ | [../web/test-live.js](../web/test-live.js) | die Höhe des Balkens und der Kurvenverlauf sind nicht geprüft |
+| WEB-11 | SiCE live: Ausfälle | ✅ | [../web/test-live.js](../web/test-live.js) | der neue Versuch nach einer Minute ist nicht abgewartet |
 
 ### Sonstige (§1, §5, §19)
 
@@ -390,12 +398,28 @@ Pfade sind relativ zu `tests/`.
 | ZIEL-01 | Klassische UCI-Engine ohne NNUE in C++17 | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh)<br>[core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) |  |
 | ZIEL-02 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | wie STR-01 |
 | ZIEL-03 | Name und Lizenz | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) |  |
-| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) | Typ, Standard und Bereich aus §5; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
+| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh)<br>[core/uci/test_opt_01_extension_options.sh](core/uci/test_opt_01_extension_options.sh) | Typ, Standard und Bereich aus §5 und von 23 Optionen aus §21; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
-| VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-438, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
+| VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-453, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
+
+### Zuschauerseite (§24)
+
+| ID | Anforderung | Status | Test | Notiz |
+| :-- | :-- | :--: | :-- | :-- |
+| WATCH-01 | Server nur im Heimnetz, liest nur | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ablehnung öffentlicher Adressen an der Prüffunktion, nicht über das Netz |
+| WATCH-02 | Matches und Kennzahlen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-03 | Warnungen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Absturz, Hänger und illegaler Zug sind nicht einzeln geprüft |
+| WATCH-04 | Nachspielen und PGN | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-05 | Live-Bretter | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | nachgestellter fastchess-Prozess |
+| WATCH-06 | Warteschlange | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | die Grenze „am letzten Tag beendet“ ist nicht geprüft |
+| WATCH-07 | Verlauf der Abstimmung | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-08 | Fortschritt und Archiv | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-09 | Rangliste | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ordo ist nachgestellt |
+| WATCH-10 | Partie des Lichess-Bots | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-11 | Oberfläche im Browser | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | braucht Playwright, sonst übersprungen; Kurven und Diagramme sind nicht geprüft |
 
 ## Offene Punkte
 

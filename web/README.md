@@ -8,6 +8,7 @@ WebAssembly. The page itself is `website/src/play.html` with `play.js` and `play
 - `web.cpp` takes the place of `src/main.cpp`
 - `worker.js` runs the engine in a Web Worker, so that the page stays responsive
 - `test.js` plays on the built website in Chromium, Firefox and WebKit (needs Playwright)
+- `test-live.js` tests the live page (SPEC WEB-05 to WEB-11) with made-up answers of Lichess
 
 Try it locally:
 

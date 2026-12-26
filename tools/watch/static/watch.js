@@ -17,6 +17,19 @@ function board(svg,fen,lm,flip){
   svg.innerHTML=s;
 }
 
+// Pieces on the board and plies since the last capture or pawn move, as one line
+function material(fen){
+  const parts=fen.split(' '),count={};for(const c of parts[0])count[c]=(count[c]??0)+1;
+  const names={q:['Dame','Damen'],r:['Turm','Türme'],b:['Läufer','Läufer'],n:['Springer','Springer'],p:['Bauer','Bauern']},worth={q:9,r:5,b:3,n:3,p:1};
+  let diff=0;const more=[[],[]];
+  for(const k of 'qrbnp'){const d=(count[k.toUpperCase()]??0)-(count[k]??0);diff+=d*worth[k];if(d)more[d>0?0:1].push(Math.abs(d)+' '+names[k][Math.abs(d)>1?1:0])}
+  const has=['Weiß','Schwarz'].map((c,i)=>more[i].length?`${c} hat ${more[i].join(' und ')} mehr`:null).filter(Boolean);
+  const text=has.length?`Material: ${has.join(', ')}${diff?` (${diff>0?'Weiß':'Schwarz'} +${Math.abs(diff)})`:' (Wert gleich)'}`:'Material gleich';
+  const half=Number(parts[4]??0);
+  return text+` · 50-Züge-Zähler: ${Math.floor(half/2)} von 50`;
+}
+const pgnLink=(run,n,text)=>{const a=el('a',text);a.href=`api/pgn?run=${encodeURIComponent(run)}`+(n==null?'':`&n=${n}`);a.download='';return a};
+
 const open=new Set();
 const duration=m=>m>=2880?num(m/1440,1)+' Tage':m>=90?num(m/60,1)+' Stunden':m+' Minuten';
 const kinds={time:'Zeitüberschreitung',crash:'Absturz oder Verbindungsabbruch',stall:'Hänger',illegal:'Illegaler Zug'};
@@ -32,7 +45,7 @@ function warnings(run){
 }
 
 // series: [[x,value,error?]]; rules: horizontal lines [value,label]
-function chart(title,series,rules){
+function chart(title,series,rules,unit='Partie'){
   const box=el('div'),h=el('h4',title);box.append(h);
   if(series.length<2){box.append(el('p','Noch nicht verfügbar (zu wenige Zwischenstände).','tiny'));return box}
   const all=series.map(s=>s[1]).concat(rules.map(r=>r[0]));
@@ -46,7 +59,7 @@ function chart(title,series,rules){
   for(const [v] of rules)s+=`<line class="rule" x1="0" x2="600" y1="${y(v)}" y2="${y(v)}"/>`;
   s+=`<polyline points="${series.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"/>`;
   svg.innerHTML=s;box.append(svg);
-  const end=el('div',null,'ends');end.append(el('span',`Partie ${first}`),el('span',rules.map(r=>r[1]+' '+num(r[0],2)).join(' · ')),el('span',`Partie ${last}: ${num(series[series.length-1][1],2)}`));
+  const end=el('div',null,'ends');end.append(el('span',`${unit} ${first}`),el('span',rules.map(r=>r[1]+' '+num(r[0],2)).join(' · ')),el('span',`${unit} ${last}: ${num(series[series.length-1][1],2)}`));
   box.append(end);return box;
 }
 
@@ -64,11 +77,11 @@ function bars(items){
 }
 
 function codeLink(run){
-  const c=explain(run).code,hex=/^[0-9a-f]{7,40}$/;
+  const hand=explain(run).code,c=hand??run.code,hex=/^[0-9a-f]{7,40}$/;
   if(!c||!hex.test(c.base)||!hex.test(c.new))return el('p','Geprüfter Code (Commit): nicht verfügbar, beim Lauf nicht gespeichert.','tiny');
   const p=el('p','Geprüfter Code: '),a=el('a',`Vergleich ${c.base.slice(0,7)} → ${c.new.slice(0,7)} auf GitHub`);
   a.href=`https://github.com/silitho/SiCE/compare/${c.base}...${c.new}`;a.target='_blank';a.rel='noopener';
-  p.append(a,el('span',' (Commits von Hand hinterlegt)','tiny'));return p;
+  p.append(a,el('span',hand?' (Commits von Hand hinterlegt)':` (Stand der Arbeitsordner beim Start${c.dirty?', mit nicht übernommenen Änderungen':''})`,'tiny'));return p;
 }
 
 function more(run){
@@ -89,11 +102,16 @@ function more(run){
       bars(['0 Punkte (zweimal verloren)','½ Punkt','1 Punkt','1½ Punkte','2 Punkte (zweimal gewonnen)'].map((l,i)=>[l,s.penta[i]])));
     d.append(chart('Elo-Verlauf (mit 95-%-Bereich)',run.history.elo,[[0,'Null']]));
     if(run.sprt)d.append(chart('LLR-Verlauf',run.history.llr,[[run.sprt.upper,'angenommen'],[run.sprt.lower,'abgelehnt']]));
+    if(run.search?.length){
+      d.append(el('h4','Suche je Version'),table(['Programm','Tiefe je Zug','Zeit je Zug','Knoten je Sekunde','Züge'],run.search.map(e=>[e.engine,num(e.depth),num(e.time,2)+' s',e.nps==null?'–':rate(e.nps).replace(' Knoten/s',''),e.moves.toLocaleString('de-DE')])),
+        el('p','Mittel über alle beendeten Partien dieses Tests, ohne Buchzüge.','tiny'));
+    }
     d.append(el('h4','Testbedingungen'),run.conditions.length?table(['',''],run.conditions):el('p','Nicht gespeichert.'),codeLink(run));
     d.append(el('h4',`Nach Farbe („${b.engine??'?'}“)`),table(['Farbe','Siege','Remis','Niederlagen','Punkte'],['white','black'].map(c=>{const [w,dr,l]=b.color[c],n=w+dr+l;return[c==='white'?'Weiß':'Schwarz',w,dr,l,n?num((w+dr/2)/n*100)+' %':'–']})));
     d.append(el('h4','Nach Eröffnung'));
     if(b.openings){d.append(table(['Eröffnung','Partien','Punkte'],b.openings.map(o=>[o.name,o.games,num(o.score)+' %'])));d.append(el('p',`Die häufigsten ${b.openings.length} von ${b.openings_total} Eröffnungen.`,'tiny'))}
     else d.append(el('p','Nicht verfügbar: Die Partien dieses Laufs enthalten keine Eröffnungsnamen.','tiny'));
+    if(b.how?.length)d.append(el('h4','Wie die Partien endeten'),bars(b.how));
     d.append(el('h4','Partielänge (Züge)'));
     if(b.length)d.append(el('p',`Im Mittel ${num(b.length.mean)}, kürzeste ${b.length.min}, längste ${b.length.max}.`),bars(b.length.bins));
   };
@@ -177,7 +195,7 @@ function bot(){
   const g=state.bot,s=$('botstate');
   if(!g){s.textContent='Zurzeit ist keine Partie im Protokoll des Bots.';s.classList.remove('on');board($('lboard'),START);return}
   const last=g.plies[g.plies.length-1];
-  board($('lboard'),last.fen,last.lm,g.sice==='black');clocks();
+  board($('lboard'),last.fen,last.lm,g.sice==='black');clocks();$('lmaterial').textContent=material(last.fen);
   s.classList.toggle('on',!g.over);
   const result=g.winner?(g.winner==='white'?'1-0':'0-1'):g.status==='aborted'?'':'½-½';
   s.textContent=g.over?`Letzte Partie: ${result} (${reasons[g.status]??g.status??'beendet'})`:'SiCE spielt gerade';
@@ -194,6 +212,7 @@ function bot(){
 function explain(run){
   const entry=state.queue?.items?.find(q=>q.folder&&(run.id===q.folder||run.id.startsWith(q.folder+'/')));
   if(entry)return entry;
+  if(run.title)return{title:run.title,text:run.text??''};
   if(run.sprt)return{title:run.id.split('/').pop(),text:run.new===run.base?`Geprüft wird eine Änderung: das neue Programm („new“) gegen das Vergleichsprogramm („base“), beide melden sich als ${run.new}.`:`Geprüft wird, ob „${run.new}“ stärker ist als „${run.base}“.`};
   return{title:run.id,text:`Vergleich „${run.engines.join('“ gegen „')}“. Keine Beschreibung hinterlegt.`};
 }
@@ -222,7 +241,7 @@ function liveGame(g){
     if(turn&&g.clock.age!=null&&t!=null)t=Math.max(0,t-g.clock.age-(Date.now()-got)/1000);
     player(node,colour,name,null,t,turn);return node;
   };
-  card.append(el('p',`Partie ${g.number}${g.san?' · '+Math.ceil(g.plies/2)+(g.plies%2?'. ':'… ')+g.san:''}`,'strong'),bar('black',g.black),svg,bar('white',g.white));
+  card.append(el('p',`Partie ${g.number}${g.san?' · '+Math.ceil(g.plies/2)+(g.plies%2?'. ':'… ')+g.san:''}`,'strong'),bar('black',g.black),svg,bar('white',g.white),el('p',material(g.fen),'tiny'));
   for(const [c,label] of [['w','Weiß'],['b','Schwarz']]){
     const s=g.search[c];if(!s)continue;
     card.append(el('p',`${label}: ${value(s)} · Tiefe ${s.depth??'–'}${s.nps?' · '+rate(s.nps):''}`,'line'));
@@ -232,12 +251,40 @@ function liveGame(g){
   chart.setAttribute('class','curve');chart.setAttribute('viewBox','0 0 600 160');chart.setAttribute('preserveAspectRatio','none');
   curve(chart,g.curve,g.plies);card.append(chart);return card;
 }
+// From the drift of the LLR so far; only a rough guide, the LLR is a random walk
+function forecast(run){
+  const p=run.sprt,n=run.stats.games,llr=p?.llr,rate=run.pace?.per_minute;
+  if(!run.running||llr==null||llr>=p.upper||llr<=p.lower)return null;
+  if(n<200||Math.abs(llr)<0.3)return el('p','Voraussichtliches Ende: noch nicht abschätzbar, die Richtung ist zu unklar.','tiny');
+  const bound=llr>0?p.upper:p.lower,total=Math.round(n*bound/llr),word=llr>0?'Annahme':'Ablehnung';
+  if(run.total&&total>run.total)return el('p',`Hochrechnung: Geht es so weiter, fällt bis zur Partiegrenze (${run.total}) keine Entscheidung.`);
+  const minutes=rate?Math.round((total-n)/rate):null;
+  return el('p',`Hochrechnung: ${word} nach etwa ${(Math.round(total/100)*100).toLocaleString('de-DE')} Partien${minutes==null?'':`, also in etwa ${duration(minutes)}`}. Grob, kann sich noch stark ändern.`);
+}
+function strikes(run){
+  if(!run.striking?.length)return null;
+  const d=el('details'),key=run.id+' auffällig';d.open=open.has(key);d.ontoggle=()=>d.open?open.add(key):open.delete(key);
+  d.append(el('summary',`Auffällige Partien (${run.striking.length})`));
+  const ul=el('ul',null,'strikes');
+  for(const s of run.striking){
+    const li=el('li'),b=el('button',`Partie ${s.n+1}: ${s.white} – ${s.black} ${s.result}`,'link');b.type='button';
+    b.onclick=()=>show_game(run.id,s.n,s.ply);
+    li.append(b,el('span',' '+s.why+` (Zug ${Math.ceil(s.ply/2)})`));ul.append(li);
+  }
+  d.append(ul);return d;
+}
+async function show_game(id,n,ply){
+  sources();$('source').value=id;games(true);
+  const sel=$('pick');
+  if(![...sel.options].some(o=>o.value===String(n)))sel.add(new Option(`Partie ${n+1}`,n));
+  sel.value=n;await load();if(game){go(ply)}$('replay').scrollIntoView();
+}
 function runCard(run){
     const e=explain(run),s=run.stats,d=el('article',null,'run'),h=el('h3',e.title);
     h.append(el('span',run.running?'läuft':'beendet/angehalten','badge'+(run.running?'':' off')));
     d.append(h,el('p',e.text),el('p',verdict(run),'strong'));
     const dl=el('dl',null,'nums'),a=run.engines[0]??'?';
-    for(const [k,v] of [['Partien',s.games+(run.total?' / '+run.total:'')],[`Siege „${a}“`,s.wins],['Remis',s.draws],['Niederlagen',s.losses],['Elo (95 %)',s.elo==null?'–':`${signed(s.elo)} ± ${num(s.error)}`]]){const c=el('div');c.append(el('dt',k),el('dd',v));dl.append(c)}
+    for(const [k,v] of [['Partien',s.games+(run.total?' / '+run.total:'')],[`Siege „${a}“`,s.wins],['Remis',s.draws],['Niederlagen',s.losses],['Elo (95 %)',s.elo==null?'–':`${signed(s.elo)} ± ${num(s.error)}`],['nElo (95 %)',s.nelo==null?'–':`${signed(s.nelo)} ± ${num(s.nelo_error)}`]]){const c=el('div');c.append(el('dt',k),el('dd',v));dl.append(c)}
     d.append(dl);
     const warn=warnings(run);if(warn)d.append(warn);
     const p=run.sprt;
@@ -247,6 +294,7 @@ function runCard(run){
       const ends=el('div',null,'ends');ends.append(el('span','abgelehnt '+num(p.lower,2)),el('span','LLR '+(p.llr==null?'noch keiner':num(p.llr,2))),el('span','angenommen '+num(p.upper,2)));
       d.append(bar,ends);
     }
+    const guess=p&&forecast(run);if(guess)d.append(guess);
     if(run.running){
       d.append(el('p',`Laufende Partien (${run.live.length}):`));
       const shown=run.live.filter(g=>g.fen),hidden=run.live.filter(g=>!g.fen);
@@ -256,9 +304,71 @@ function runCard(run){
         for(const g of hidden)ul.append(el('li',`Partie ${g.number}: ${g.white} – ${g.black}`));
         d.append(ul,el('p','Brett, Uhren und Bewertung dieser Partien sind nicht verfügbar: Der Lauf wurde ohne Live-Protokoll gestartet.','tiny'))}
     }
+    const notable=strikes(run);if(notable)d.append(notable);
     d.append(more(run));
+    const dl_pgn=el('p',null,'tiny');dl_pgn.append(pgnLink(run.id,null,'Alle Partien dieses Tests als PGN herunterladen'));d.append(dl_pgn);
     if(run.finished.length){const b=el('button','Letzte beendete Partie ansehen','btn');b.type='button';b.onclick=()=>{$('source').value=run.id;games();$('replay').scrollIntoView()};d.append(el('p'),b)}
     return d;
+}
+const openTunings=new Set();let tuned='';
+function tunings(){
+  const list=state.tuning??[];$('tuningsec').hidden=!list.length;
+  const key=JSON.stringify(list);if(key===tuned)return;tuned=key;
+  $('tuning').replaceChildren(...list.map(t=>{
+    const card=el('article',null,'run'),h=el('h3',t.id.split('/').pop());
+    h.append(el('span',t.running?'läuft':'beendet/angehalten','badge'+(t.running?'':' off')));
+    card.append(h,el('p',`Iteration ${t.iteration} von ${t.total}${t.remaining_minutes!=null?' · noch etwa '+duration(t.remaining_minutes):''}. Jeder Wert ist eine Einstellung der Suche; die gestrichelte Linie zeigt den Anfangswert.`));
+    const d=el('details');d.open=openTunings.has(t.id);d.ontoggle=()=>d.open?openTunings.add(t.id):openTunings.delete(t.id);
+    d.append(el('summary',`Verlauf der ${t.params.length} Parameter`));
+    const grid=el('div',null,'params');
+    for(const p of t.params)grid.append(chart(`${p.name}: ${num(p.start)} → ${num(p.now)}`,p.points,[[p.start,'Start']],'Iteration'));
+    d.append(grid);card.append(d);return card;
+  }));
+}
+let progressed='';
+function rating(){
+  const r=state.ratings;if(!r)return[];
+  return[el('h3','Rangliste (Ordo)'),
+    table(['Platz','Programm','Elo','± (95 %)','Partien','Punkte'],r.players.map((p,i)=>[i+1,p.name,signed(p.rating,0),p.error==null?'Bezugspunkt':num(p.error,0),p.games.toLocaleString('de-DE'),num(p.percent)+' %'])),
+    el('p',`Berechnet aus allen gespeicherten Partien, „${r.anchor}“ ist auf 0 gesetzt. Stand ${when(r.time)}.${r.left_out?` Nicht dabei: ${r.left_out} Programme ohne gemeinsame Gegner.`:''} Die Tests liefen mit verschiedenen Bedenkzeiten, die Abstände sind deshalb nur ein grober Vergleich. In Klammern steht der Code-Stand oder die Kennung des Programms.`,'tiny')];
+}
+function progress(){
+  const rows=state.progress??[];$('progresssec').hidden=!rows.length&&!state.ratings;
+  const key=JSON.stringify([rows,state.ratings]);if(key===progressed)return;progressed=key;
+  let sum=0;const curve=[[0,0]];
+  for(const r of rows)if(r.verdict==='angenommen'){sum+=r.elo;curve.push([curve.length,Math.round(sum*10)/10])}
+  const word=r=>r.verdict??'ohne Entscheidung';
+  $('progress').replaceChildren(
+    el('p',`${rows.length} SPRT-Tests gespeichert, ${curve.length-1} davon angenommen. Zusammengezählt: etwa ${signed(sum,0)} Elo.`,'strong'),
+    ...(curve.length>1?[chart('Summe der angenommenen Änderungen (Elo)',curve,[[0,'Null']],'Änderung')]:[]),
+    table(['Letzte Partie','Test','Partien','Elo (95 %)','Ergebnis'],[...rows].reverse().map(r=>[new Date(r.date*1000).toLocaleDateString('de-DE'),r.title??r.id,String(r.games),`${signed(r.elo)} ± ${num(r.error)}`,word(r)])),
+    el('p','Die Summe ist eine Obergrenze: Ein bestandener SPRT überschätzt den Gewinn meist, und gegen die eigene Vorversion fallen die Werte höher aus als gegen fremde Programme. Gezählt sind nur Tests, deren Ordner noch da sind.','tiny'),...rating());
+}
+// Big screen: one game large, the next one every 20 seconds
+let bigAt=0,bigSince=0,bigKey='';
+const bigGames=()=>[...state.runs.filter(r=>r.running).flatMap(r=>r.live.filter(g=>g.fen).map(g=>({run:r,g}))),...(state.bot&&!state.bot.over?[{bot:state.bot}]:[])];
+function big(){
+  if($('big').hidden||!state)return;
+  const list=bigGames(),box=$('bigbox');
+  if(!list.length){$('bigtitle').textContent='Zurzeit läuft keine Partie mit Live-Brett.';box.replaceChildren();bigKey='';return}
+  const hold=$('bighold').getAttribute('aria-pressed')==='true';
+  if(!hold&&Date.now()-bigSince>20000){bigAt++;bigSince=Date.now()}
+  let item=list[bigAt%list.length];
+  if(hold)item=list.find(x=>keyOf(x)===bigKey)??item;
+  bigKey=keyOf(item);
+  if(item.run){$('bigtitle').textContent=explain(item.run).title;box.replaceChildren(liveGame(item.g));return}
+  const b=item.bot,last=b.plies[b.plies.length-1],flip=b.sice==='black',card=el('div',null,'game'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','board');svg.setAttribute('viewBox','0 0 800 800');board(svg,last.fen,last.lm,flip);
+  const bar=colour=>{const c=colour[0],node=el('div',null,'pl');node.append(el('b'),el('span'),el('time'));
+    const turn=last.fen.split(' ')[1]===c;let t=b.clock[c];if(turn&&b.plies.length>2)t=Math.max(0,t-b.clock.age-(Date.now()-got)/1000);
+    player(node,colour,b.players[colour].name??'?',b.players[colour].rating,t,turn);return node};
+  card.append(el('p',last.san?'Letzter Zug: '+last.san:'Partie beginnt','strong'),bar(flip?'white':'black'),svg,bar(flip?'black':'white'),el('p',material(last.fen),'tiny'));
+  $('bigtitle').textContent='Lichess-Bot';box.replaceChildren(card);
+}
+const keyOf=x=>x.run?x.run.id+' '+x.g.number:'bot';
+function bigShow(on){
+  $('big').hidden=!on;document.body.style.overflow=on?'hidden':'';
+  if(on){bigSince=Date.now();$('big').requestFullscreen?.().catch(()=>{});big()}else if(document.fullscreenElement)document.exitFullscreen();
 }
 function runs(){
   const box=$('runs'),y=scrollY;box.replaceChildren();
@@ -316,7 +426,7 @@ function queue(){
     if(item.basis)li.append(el('p',(item.estimate?'Schätzung: ':'Grundlage: ')+item.basis+'.','tiny'));
     ol.append(li);
   }
-  $('queuenote').textContent='Zeiten in deutscher Zeit, laufend neu berechnet. Wartende Tests sind direkt hintereinander gerechnet; Pausen dazwischen verschieben alles. Ein SPRT kann lange vor der Partiegrenze entscheiden. Liste und Beschreibungen von Hand gepflegt, Stand '+when(q.changed)+'.';
+  $('queuenote').textContent='Zeiten in deutscher Zeit, laufend neu berechnet. Wartende Tests sind direkt hintereinander gerechnet; Pausen dazwischen verschieben alles. Ein SPRT kann lange vor der Partiegrenze entscheiden. Vorbereitete und laufende Tests erscheinen von selbst'+(q.changed?', von Hand ergänzte Einträge Stand '+when(q.changed):'')+'.';
 }
 
 const allRuns=()=>shownRun&&!state.runs.some(r=>r.id===shownRun.id)?[...state.runs,shownRun]:state.runs;
@@ -331,7 +441,7 @@ function games(keep){
   if(keep===true&&document.activeElement===sel)return;
   const old=sel.value;
   sel.replaceChildren(new Option('– wählen –',''),...list().map(g=>new Option(`${g.n+1}: ${g.white} – ${g.black} ${g.result??''}${g.opening?' · '+g.opening:''}`,g.n)));
-  if(keep===true)sel.value=old;else if(list().length){sel.value=list()[0].n;load()}
+  if(keep===true){if(old!==''&&!list().some(g=>String(g.n)===old))sel.add(new Option(`Partie ${+old+1}`,old));sel.value=old}else if(list().length){sel.value=list()[0].n;load()}
 }
 async function load(){
   if($('pick').value==='')return;
@@ -342,7 +452,8 @@ async function load(){
 function show(){
   if(!game){board($('rboard'),START);return}
   const t=game.tags,p=game.plies[at];
-  board($('rboard'),p.fen,p.lm);
+  board($('rboard'),p.fen,p.lm);$('rmaterial').textContent=material(p.fen);
+  $('rpgn').replaceChildren(pgnLink($('source').value,$('pick').value,'Diese Partie als PGN'),' · ',pgnLink($('source').value,null,'alle Partien'));
   const clockOf=c=>{for(let i=at;i>0;i--)if(game.plies[i].clock!=null&&(i%2===1)===(c==='w'))return game.plies[i].clock;return null};
   player($('rbottom'),'white',t.White,null,clockOf('w'));player($('rtop'),'black',t.Black,null,clockOf('b'));
   $('rtitle').textContent=`${t.White} – ${t.Black}: ${t.Result}`;
@@ -359,6 +470,10 @@ function show(){
 const go=i=>{if(game){at=Math.max(0,Math.min(game.plies.length-1,i));show()}};
 $('first').onclick=()=>go(0);$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('last').onclick=()=>go(1e9);
 $('loadarchive').onclick=loadArchive;
+$('bigopen').onclick=()=>bigShow(true);$('bigclose').onclick=()=>bigShow(false);
+$('bignext').onclick=()=>{bigAt++;bigSince=Date.now();$('bighold').setAttribute('aria-pressed','false');big()};
+$('bighold').onclick=()=>{const b=$('bighold'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Wieder wechseln':'Partie festhalten';bigSince=Date.now()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('big').hidden)bigShow(false)});
 $('source').onchange=()=>games();$('pick').onchange=load;
 document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')go(at-1);if(e.key==='ArrowRight')go(at+1)});
 
@@ -366,7 +481,7 @@ async function refresh(){
   if(!document.hidden)try{
     const r=await fetch('api/state',{cache:'no-store'});if(!r.ok)throw 0;
     state=await r.json();got=Date.now();$('offline').hidden=true;
-    bot();runs();machine();queue();sources();
+    bot();runs();tunings();progress();machine();queue();sources();big();
   }catch(e){$('offline').hidden=false}
   setTimeout(refresh,3000);
 }

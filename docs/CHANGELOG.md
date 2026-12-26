@@ -13,7 +13,18 @@ the [README](../README.md) and the [help](../help.md).*
 - **Geändert (EXT-101):** Turm und zwei Bauern gegen Turm zählt weniger, wenn die Bauern auf einer Linie stehen oder der verteidigende König vor weit gestellten Bauern steht. Solche Stellungen sind meist remis, SiCE zeigte aber oft drei bis vier Bauern Vorteil. Beispiel: [Partie des Lichess-Bots](https://lichess.org/QYuTSLoJ) ab Zug 73.
 - **Gemessen** an den 220 Remisstellungen dieser Partie: Bewertung ohne Suche im Mittel (Median) 1,04 statt 4,16 Bauern.
 - **Spielstärke** in Kurzpartien aus Turmendspielen: −3 ± 4 Elo mit 2.500 Knoten je Zug, +3,5 ± 3,9 Elo mit 25.000. Stärkere Abwertungen verloren bis zu 12 Elo und sind verworfen.
-- `bench` jetzt **4007389**. SPEC, help.md, help_de.md und Tests (ME-456).
+- `bench` jetzt **4015116**, vorher 4021778. SPEC, help.md, help_de.md und Tests (ME-456).
+
+## Ohne neue Version – 2026-12-26 – Zuschauerseite: Engine-Namen mit Leerzeichen (ME-473)
+
+- **Behoben (WATCH-03, WATCH-05):** Hatten die Programme in einem Match Namen mit Leerzeichen, fehlten auf der Zuschauerseite die Warnungen (Zeitüberschreitung, Absturz, illegaler Zug) und die laufenden Partien. Läufe von `sprt.py` waren nicht betroffen.
+
+## Ohne neue Version – 2026-12-26 – Zuschauerseite erweitert (ME-458 bis ME-469)
+
+- **Neu:** Die Warteschlange füllt sich selbst aus vorbereiteten, laufenden und beendeten Läufen. `tools/sprt/sprt.py` kennt dafür `--title` und `--text`, merkt sich die Commits beider Programme (oder `--new-rev`, `--base-rev`) und schreibt Bewertung, Tiefe, Zeit und Knoten/s in die PGN.
+- **Neu:** Verlauf der Parameter beim Tuning, Fortschritt über alle SPRT-Tests, Rangliste mit Ordo (falls vorhanden).
+- **Neu:** je Test nElo, Hochrechnung des SPRT-Endes, wie die Partien endeten, auffällige Partien, Suchtiefe und Tempo je Version.
+- **Neu:** Großbild, Material und 50-Züge-Zähler unter den Brettern, PGN herunterladen.
 
 ## Ohne neue Version – 2026-12-26 – Bewertung mit mehr Stellungen getunt: kein Gewinn (ME-451)
 
@@ -109,7 +120,9 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
 - **Behoben (EXT-58, EXT-65, ME-443):** Zwei ausgeschaltete Suchtechniken halten jetzt die Bedingungen der SPEC ein: `HistoryPruning` überspringt im Schach keine Züge mehr, `CounterMovePruning` keine in PV-Knoten. Auf das Spiel wirkt das erst, wenn jemand sie einschaltet. Ein neuer Test prüft die Bedingungen (ME-444).
 - **Behoben (STR-02, ME-452):** Mit `UCI_Elo` kommt der Zug bei `go depth` und `go nodes` ohne Uhr jetzt sofort. Bisher bremste die Knotengrenze der Stufe auch dort: Bei Elo 1200 dauerten 1000 Knoten rund 24 s, obwohl derselbe Zug herauskam. Partien mit Uhr und die Option `NpsLimit` bleiben unverändert.
-- Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
+- **Behoben (EXT-60, ME-442):** Ein klar bester Zug, den die Suche um 2 Halbzüge verlängern soll, wurde bei Rochaden, Freibauernvorstößen und manchen Schlagzügen wieder nur um 1 verlängert. Jetzt bleibt es bei 2. Der SPRT-Test gegen Verlust ist nach 4260 Partien bestanden (+2,0 ± 5,9 Elo), ein Gewinn ist damit nicht belegt.
+- **Folge für `Detect Fortress` (EXT-74, ME-442):** Der Zeitpunkt der Festungsmeldung kann sich verschieben. In einer Teststellung mit Dame gegen Turm kommt sie bei Tiefe 29 statt 21.
+- `bench` jetzt **4021778**. SPEC, help.md und Tests (ME-408, ME-411, ME-444).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
 

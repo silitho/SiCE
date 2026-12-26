@@ -10,11 +10,13 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **250 von 252 voll belegt**, 2 Ziele nicht bestätigt |
+| Anforderungen der SPEC | **268 von 270 voll belegt**, 2 Ziele nicht bestätigt |
 | Vollständiger Lauf, Mac mini, 0.3.77 | **186 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2469 bestanden, 0 fehlgeschlagen, 28 übersprungen |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
 | Webseite, 25.12.2026 | Browsertest `web/test.js` zur Analyse (WEB-01 bis WEB-04) in Chromium, Firefox und WebKit bestanden (GitHub, Workflow *Website*) |
+| SiCE live, 26.12.2026 | Browsertest `web/test-live.js` (WEB-05 bis WEB-11) in Chromium bestanden (Cloud-Rechner, Lichess nachgestellt) |
+| Zuschauerseite, 26.12.2026 | `tools/test_watch_page.sh` (WATCH-01 bis WATCH-11): 55 bestanden, 0 fehlgeschlagen (Cloud-Rechner, mit Chromium) |
 | CI auf GitHub, 0.3.65 | [grün](https://github.com/silitho/SiCE/actions/runs/51378983042) unter Linux, macOS und Windows, überall `bench` 4271467 |
 | Lange Matches | TIM-09, NFR-05 und STR-07 bestanden, NFR-10 gemessen; NFR-09 mit 3003 knapp nicht bestätigt |
 
@@ -27,7 +29,7 @@
 
 ## Änderungsdokumentation (VER-02)
 
-Am 26.12.2026 von Hand geprüft (ME-440), Stand Commit `becc1e7` (0.3.77, bis ME-438): die Git-Historie gegen `docs/CHANGELOG.md`, die Funktionslisten von README und README_de, die Code-Angaben von `help.md` und `help_de.md` gegeneinander und die Standardwerte und Bereiche in den Optionstabellen gegen die Ausgabe von `uci`.
+Am 26.12.2026 von Hand geprüft (ME-440), Stand Commit `becc1e7` (0.3.77, bis ME-438), und am selben Abend bis Commit `b1670e2` (bis ME-453) nachgeführt: Dort haben alle sichtbaren Änderungen einen CHANGELOG-Eintrag, neue Optionen oder Befehle gibt es nicht. Geprüft wurden beim ersten Mal die Git-Historie gegen `docs/CHANGELOG.md`, die Funktionslisten von README und README_de, die Code-Angaben von `help.md` und `help_de.md` gegeneinander und die Standardwerte und Bereiche in den Optionstabellen gegen die Ausgabe von `uci`.
 
 - **Programm:** keine Lücke gefunden.
 - **Webseite und Repository:** Im CHANGELOG fehlten ME-304, ME-305, ME-321, ME-325 bis ME-327, ME-333, ME-334, ME-407, ME-414 und ME-425. Nachgetragen.
@@ -59,6 +61,17 @@ Kein Test prüft, ob jede Änderung beschrieben ist. Für spätere Änderungen g
 `validation/security` gehört nicht zu diesem Lauf. Diese Tests laufen in der CI, Valgrind eingeschlossen (lokal braucht Valgrind `SICE_ARCH=generic`, wenn der Prozessor AVX-512 hat).
 
 **Warum 28 Prüfungen übersprungen sind:** 11 brauchen Selbstspiel (siehe unten), 9 eine andere Plattform, einen anderen Compiler oder Prozessor, 3 das Netz oder die CI, 5 sind Einzelfälle (VER-02 braucht einen Leser, EXT-74, Zugsortierung, veralteter Vergleich mit 0.3.37, `SICE_TUNE`-Build).
+
+### Änderungen nach diesem Lauf
+
+Bis Commit `b1670e2` kamen zwei Änderungen am Programm dazu: die Bedingungen von `HistoryPruning` und `CounterMovePruning` (ME-443, beide Schalter aus) und `UCI_Elo` ohne Bremse bei fester Tiefe oder Knotenzahl (ME-452). Ein vollständiger Lauf mit diesem Stand steht aus. Einzeln am 26.12.2026 unter Linux (Cloud-Rechner) ausgeführt:
+
+| Test | Ergebnis |
+| :-- | :-- |
+| `features/strength/test_str_01_07.sh` | 21 bestanden, 0 fehlgeschlagen |
+| `core/build/full/test_ext_search_conditions.sh` (neu) | 5 bestanden, 0 fehlgeschlagen |
+| `tools/test_status_charts.sh` | 1 bestanden, 0 fehlgeschlagen |
+| `bench` | 4017203, wie im vollständigen Lauf |
 
 ## Messwerte
 
@@ -143,6 +156,8 @@ Alle 14 Vergleiche bestehen. „Bestanden“ heißt: nicht nachweisbar schlechte
 | Aufgegebene und remis vereinbarte Partien nicht gespeichert (EXT-63, ME-377), `--help` nannte `montecarlo` als direkten Aufruf, den es nicht gibt (ME-378), falsches Thema bei `hint 1` (EXT-85, ME-379) | 0.3.72 |
 | SiCE wartete mit Stärkebegrenzung und Uhr auch bei fester Suchtiefe (EXT-11, ME-381) | 0.3.73 |
 | Festungen wurden seit den neuen Correction Histories seltener erkannt (EXT-74, ME-315) | 0.3.66 |
+| Sachliche Fehler in `explain`, `why` und `hint 1` (EXT-52, EXT-84, EXT-85, ME-387, ME-428) | 0.3.77 |
+| `HistoryPruning` und `CounterMovePruning` hielten je eine Bedingung der SPEC nicht ein (EXT-58, EXT-65, ME-443), `UCI_Elo` bremste auch `go depth` und `go nodes` (STR-02, ME-452) | 0.3.77 |
 
 Die Grafiken zeichnet `python3 tests/tools/status_charts.py` aus den Tabellen hier und in der Matrix, nach jeder Änderung neu starten.
 

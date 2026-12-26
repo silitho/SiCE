@@ -42,11 +42,12 @@ jobs:
           read -r tag date < <(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name + " " + .published_at[:10]')
           python3 website/build.py --release "$tag" --date "$date" --engine build-web
           python3 website/check_links.py
-      - name: Test the play page in three browsers
+      - name: Test the play page and the live page in three browsers
         run: |
           npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium firefox webkit > pw.txt 2>&1 || { cat pw.txt; exit 1; }
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test.js
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node web/test-live.js
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:
           path: website/site
