@@ -8,6 +8,20 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – Bewertung mit mehr Stellungen getunt: kein Gewinn (ME-451)
+
+- **Versuch:** Die Bewertungsparameter wurden mit bis zu 1,57 Mio. statt 181.000 Stellungen neu angepasst. Neu dabei sind Stellungen aus der Bewertungsdatenbank von [Lichess](https://database.lichess.org/#evals) (CC0) und 331.000 aus Kurzpartien von SiCE, bewertet mit Stockfish 17.1.
+- **Gemessen** gegen die Bewertung von 0.3.77 mit 2.500 Knoten je Zug:
+
+| Trainingsdaten | Partien | Elo |
+| :-- | --: | --: |
+| 181.000 bisherige und 331.000 neue aus SiCE-Partien | 2.268 | −1 ± 13 |
+| dazu 300.000 von Lichess | 23.806 | +2 ± 4 |
+| dazu 1,03 Mio. von Lichess | 4.376 | −13 ± 9 |
+| nur Lichess, 1,03 Mio. | 2.020 | −21 ± 14 |
+
+- **Ergebnis:** Mehr Stellungen allein bringen mit den vorhandenen Termen keinen messbaren Gewinn. Ein SPRT-Test auf dem Mac mini entfiel deshalb. Die Bewertung bleibt, wie sie ist, `bench` bleibt 4017203.
+
 ## Ohne neue Version – 2026-12-26 – SiCE live: Bewertung, Material und Bilanz (ME-448 bis ME-450)
 
 - **Neu:** SiCE bewertet auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) die Stellungen im Browser mit: Balken neben dem Brett und Kurve über die Partie. Das ist nicht die Bewertung des Bots während der Partie, und man kann es abschalten.
