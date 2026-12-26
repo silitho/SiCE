@@ -25,13 +25,14 @@ const time=s=>s==null?'–:––':`${s>=3600?Math.floor(s/3600)+':':''}${String
 function players(){
   const down=flip??botBlack(),last=pos[pos.length-1],turn=last.fen.split(' ')[1];
   for(const [el,colour] of [[$('bot'),down?'black':'white'],[$('top'),down?'white':'black']]){
-    const p=meta?.players?.[colour],c=colour[0];
-    el.children[0].textContent=p?(p.user?.title?p.user.title+' ':'')+(p.user?.name??t('Unbekannt','Anonymous')):t(colour==='white'?'Weiß':'Schwarz',colour==='white'?'White':'Black');
-    el.children[1].textContent=p?.rating??'';
+    const p=meta?.players?.[colour],c=colour[0],[mark,name,rating,clock]=el.children;
+    mark.className=c;
+    name.textContent=p?(p.user?.title?p.user.title+' ':'')+(p.user?.name??t('Unbekannt','Anonymous')):t('Unbekannt','Anonymous');
+    rating.textContent=[colour==='white'?t('Weiß','White'):t('Schwarz','Black'),p?.rating].filter(Boolean).join(' · ');
     const running=live()&&view===null&&turn===c&&pos.length>2;
     let s=pos[shown()][c+'c'];
     if(running&&s!=null)s=Math.max(0,s-(Date.now()-since)/1000);
-    el.children[2].textContent=time(s);
+    clock.textContent=time(s);
     el.classList.toggle('turn',live()&&turn===c);
   }
 }

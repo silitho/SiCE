@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – SiCE live: Farben erkennbar (ME-447)
+
+- **Behoben:** Auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) steht bei jedem Spieler ein weißer oder schwarzer Punkt und das Wort „Weiß“ oder „Schwarz“.
+
 ## Ohne neue Version – 2026-12-26 – Webseite: SiCE live (ME-438)
 
 - **Neu:** Die Seite [SiCE live](https://silitho.github.io/SiCE/de/live.html) zeigt die laufende Partie des Lichess-Bots Silitho auf eigenem Brett, mit Uhren und Zugliste zum Zurückblättern. Spielt der Bot gerade nicht, zeigt sie seine letzte Partie. Lichess gibt die Züge leicht verzögert heraus.
