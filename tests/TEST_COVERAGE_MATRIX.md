@@ -85,8 +85,8 @@ Pfade sind relativ zu `tests/`.
 | UCI-07 | `stop` innerhalb von 50 bzw. 100 ms | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-08 | `ponderhit` | ✅ | [core/uci/test_multipv_ponder.sh](core/uci/test_multipv_ponder.sh)<br>[core/uci/test_uci_08_ponderhit.sh](core/uci/test_uci_08_ponderhit.sh) |  |
 | UCI-09 | Kein legaler Zug | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
-| UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
-| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) | seit 0.3.71 auch beliebig lange Zahlen |
+| UCI-10 | `setoption` | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | Groß- und Kleinschreibung an jeder Option |
+| UCI-11 | Begrenzung von `spin`-Werten | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | seit 0.3.71 auch beliebig lange Zahlen; Grenzen an jeder `spin`-Option (bei den Hash-Optionen nur die untere) |
 | UCI-12 | Inhalt der `info`-Zeilen | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-13 | `score cp` und `score mate` | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | UCI-14 | `info currmove` | ✅ | [core/uci/test_uci_14_currmove.sh](core/uci/test_uci_14_currmove.sh) |  |
@@ -224,7 +224,7 @@ Pfade sind relativ zu `tests/`.
 | ARG-04 | `--profile` | ✅ | [core/cli/test_arg_04_profile.sh](core/cli/test_arg_04_profile.sh) |  |
 | ARG-05 | `--book` | ✅ | [core/cli/test_arg_05_book.sh](core/cli/test_arg_05_book.sh) |  |
 | ARG-06 | `--syzygy` | ✅ | [core/cli/test_arg_06_syzygy.sh](core/cli/test_arg_06_syzygy.sh) |  |
-| ARG-07 | `--option` | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh) |  |
+| ARG-07 | `--option` | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | Meldungen an jeder `spin`-Option außer den Hash-Optionen |
 | ARG-08 | Reihenfolge der Parameter | ✅ | [core/cli/test_cli_args.sh](core/cli/test_cli_args.sh) |  |
 | ARG-09 | Befehle | ✅ | [core/cli/test_arg_09_commands.sh](core/cli/test_arg_09_commands.sh)<br>[tools/test_arg_09_commands.sh](tools/test_arg_09_commands.sh) |  |
 | ARG-10 | Fehlerhafte Aufrufe | ✅ | [core/cli/test_arg_10_invalid.sh](core/cli/test_arg_10_invalid.sh)<br>[core/cli/test_arg_10_missing_value.sh](core/cli/test_arg_10_missing_value.sh) |  |
@@ -245,10 +245,10 @@ Pfade sind relativ zu `tests/`.
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
-| ERR-01 | Ungültige FEN | ✅ | [core/cli/test_err_01_invalid_fen.sh](core/cli/test_err_01_invalid_fen.sh) |  |
+| ERR-01 | Ungültige FEN | ✅ | [core/cli/test_err_01_invalid_fen.sh](core/cli/test_err_01_invalid_fen.sh) | mit den noch gültigen Grenzwerten der Zähler und den Chess960-Rochadefeldern; die Länge von 128 Zeichen ist nur darüber geprüft |
 | ERR-02 | Illegaler Zug | ✅ | [core/cli/test_err_02_illegal_move.sh](core/cli/test_err_02_illegal_move.sh)<br>[core/cli/test_err_02_invalid_position.sh](core/cli/test_err_02_invalid_position.sh) |  |
 | ERR-03 | Unbekannte Option | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh) |  |
-| ERR-04 | Ungültiger Wert | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh) |  |
+| ERR-04 | Ungültiger Wert | ✅ | [core/cli/test_err_03_04_invalid_option.sh](core/cli/test_err_03_04_invalid_option.sh)<br>[core/uci/test_uci_11_all_options.sh](core/uci/test_uci_11_all_options.sh) | an jeder `spin`-, `check`- und `combo`-Option |
 | ERR-05 | Fehlende Datei | ✅ | [core/profile/test_prf_09_missing.sh](core/profile/test_prf_09_missing.sh)<br>[features/book/core/test_book_functionality.sh](features/book/core/test_book_functionality.sh)<br>[features/syzygy/test_tb_01_wdl.sh](features/syzygy/test_tb_01_wdl.sh)<br>[core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) | Buch, Profil, Syzygy und Log-Datei |
 | ERR-06 | Leerzeilen und Leerzeichen | ✅ | [core/cli/test_cli_errors.sh](core/cli/test_cli_errors.sh) |  |
 | ERR-07 | 10 000 zufällige Zeilen | ✅ | [tools/fuzz/fuzz_test.sh](tools/fuzz/fuzz_test.sh) |  |
@@ -389,7 +389,7 @@ Pfade sind relativ zu `tests/`.
 | ZIEL-01 | Klassische UCI-Engine ohne NNUE in C++17 | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh)<br>[core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) |  |
 | ZIEL-02 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | wie STR-01 |
 | ZIEL-03 | Name und Lizenz | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) |  |
-| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh) | Typ, Standard und Bereich aus §5; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
+| OPT-01 | Optionstabelle vollständig | ✅ | [core/uci/test_opt_01_option_table.sh](core/uci/test_opt_01_option_table.sh)<br>[core/uci/test_opt_01_extension_options.sh](core/uci/test_opt_01_extension_options.sh) | Typ, Standard und Bereich aus §5 und von 23 Optionen aus §21; jede weitere Option steht in der SPEC oder in einem Rodent-Profil |
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
