@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **267 von 269 voll belegt**, 2 Ziele nicht bestätigt |
+| Anforderungen der SPEC | **271 von 273 voll belegt**, 2 Ziele nicht bestätigt |
 | Vollständiger Lauf, Mac mini, 0.3.77 | **186 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2469 bestanden, 0 fehlgeschlagen, 28 übersprungen |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
