@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "folder": "me-000",
+      "title": "ME-000: Titel des Tests",
+      "text": "In ein bis zwei Sätzen: was wird geprüft?",
+      "status": "geplant"
+    }
+  ]
+}
