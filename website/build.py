@@ -233,6 +233,7 @@ def site(frag):
         shutil.copy(args.engine / f, engine / f)
         stamp.update((engine / f).read_bytes())
     stamp = stamp.hexdigest()[:10]
+    live = hashlib.sha256((SRC / 'live.js').read_bytes() + (SRC / 'live.css').read_bytes()).hexdigest()[:10]
     (engine / 'licenses.txt').write_text('\n\n'.join(f'==== {name} ====\n\n{(SICE / f).read_text()}' for name, f in [
         ('chess-library', 'include/chess-library/LICENSE'), ('Fathom', 'external/fathom/LICENSE'), ('Emscripten', 'external/emscripten/emscripten.txt'),
         ('musl', 'external/emscripten/musl.txt'), ('LLVM: libc++, libc++abi, libunwind, compiler-rt', 'external/emscripten/llvm.txt'),
@@ -261,8 +262,8 @@ def site(frag):
                 script = f'<script src="{up}play.js?v={stamp}" data-engine="{up}engine/worker.js?v={stamp}"></script>'
                 extra = f'<link rel="stylesheet" href="{up}play.css?v={stamp}">'
             if page == 'live':
-                script = f'<script src="{up}live.js"></script>'
-                extra = f'<link rel="stylesheet" href="{up}live.css">'
+                script = f'<script src="{up}live.js?v={live}"></script>'
+                extra = f'<link rel="stylesheet" href="{up}live.css?v={live}">'
             alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'

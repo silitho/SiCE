@@ -14,6 +14,8 @@ own search and evaluation.
 **Play now:** [against SiCE in your browser](https://silitho.github.io/SiCE/play.html), with nothing to install,
 with hints and an analysis of your game
 
+**Watch:** [the current game of the SiCE bot](https://silitho.github.io/SiCE/live.html), live from Lichess
+
 **Community:** [Discord](https://discord.gg/cTgZWJwtKd) · [Bluesky](https://bsky.app/profile/silitho-chess.bsky.social)
 
 **Download:** programs for macOS, Linux and Windows are on the

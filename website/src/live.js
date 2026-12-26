@@ -4,7 +4,7 @@
 const BOT='Silitho',API='https://lichess.org/api/';
 const $=i=>document.getElementById(i),en=document.documentElement.lang==='en',t=(de,e)=>en?e:de;
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w';
-let id,pos,sans=[],game=null,meta=null,view=null,flip=null,since=0,abort,asked=0,pending;
+let broken,id,pos,sans=[],game=null,meta=null,view=null,flip=null,since=0,abort,asked=0,pending;
 const reset=()=>{pos=[{fen:START,wc:null,bc:null}];sans=[];game=null;meta=null;view=null;flip=null};
 reset();
 const live=()=>game&&(game.status==='started'||game.status==='created');
@@ -67,7 +67,7 @@ const current=async()=>{const r=await fetch(`${API}user/${BOT}/current-game?move
 function take(g){game=g;sans=g.moves?g.moves.split(' '):[];meta??={players:g.players};later()}
 
 async function stream(gameId){
-  abort?.abort();abort=new AbortController();
+  abort?.abort();abort=new AbortController();broken=false;
   const r=await fetch(`${API}stream/game/${gameId}`,{signal:abort.signal});if(!r.ok)throw r.status;
   const read=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
   for(;;){
@@ -87,7 +87,9 @@ async function poll(){
   let wait=10000;
   if(!document.hidden)try{
     const g=await current();asked=Date.now();
-    if(g.id!==id){id=g.id;reset();take(g);stream(g.id).catch(()=>{if(id===g.id)id=null})}else take(g);
+    if(g.id!==id||(broken&&(g.status==='started'||g.status==='created'))){
+      id=g.id;reset();take(g);const end=()=>{if(id===g.id)broken=true};stream(g.id).then(end,end);
+    }else take(g);
     if(live())wait=5000;
   }catch(e){wait=60000;$('state').classList.remove('on');$('state').textContent=t('Lichess ist gerade nicht erreichbar. Neuer Versuch in einer Minute.','Lichess cannot be reached right now. Trying again in a minute.')}
   setTimeout(poll,wait);

@@ -1361,6 +1361,9 @@ SiCE can play public games on Lichess through
 [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot) (Python, runs on macOS, Linux and
 Windows). lichess-bot talks UCI to SiCE; profile and strength are set as UCI options.
 
+SiCE has its own bot there, [Silitho](https://lichess.org/@/Silitho). You can watch its current game
+on the [live page](https://silitho.github.io/SiCE/live.html).
+
 1. Create a Lichess account for the bot and turn it into a bot account (an API token with the
    scope `bot:play`, then the upgrade described in the lichess-bot wiki; the upgrade cannot be
    undone and the account must not have played games before).
