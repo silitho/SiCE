@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – SiCE live: Bewertung, Material und Bilanz (ME-448 bis ME-450)
+
+- **Neu:** SiCE bewertet auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) die Stellungen im Browser mit: Balken neben dem Brett und Kurve über die Partie. Das ist nicht die Bewertung des Bots während der Partie, und man kann es abschalten.
+- **Neu:** Bei jedem Spieler stehen die geschlagenen Figuren und der Materialvorsprung.
+- **Neu:** Die Namen führen zum Profil auf Lichess. Darunter stehen SiCEs Wertungen und die Bilanz des Tages (UTC).
+
 ## Ohne neue Version – 2026-12-26 – SiCE live: Farben erkennbar (ME-447)
 
 - **Behoben:** Auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) steht bei jedem Spieler ein weißer oder schwarzer Punkt und das Wort „Weiß“ oder „Schwarz“.

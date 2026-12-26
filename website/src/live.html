@@ -2,13 +2,17 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{{symbols}}</svg>
 <section class="band"><div class="live"><div class="side1">
 <div class="pl" id="top"><i></i><b></b><span></span><time></time></div>
-<svg id="lboard" viewBox="0 0 800 800" role="img" aria-label="[[Schachbrett||Chess board]]"></svg>
+<div class="bw"><div id="bar" role="img" hidden><div></div></div><svg id="lboard" viewBox="0 0 800 800" role="img" aria-label="[[Schachbrett||Chess board]]"></svg></div>
 <div class="pl" id="bot"><i></i><b></b><span></span><time></time></div>
 </div><div>
 <p id="state" role="status">[[Verbinde mit Lichess …||Connecting to Lichess …]]</p><p id="info"></p>
 <noscript><p>[[Für die Übertragung braucht die Seite JavaScript.||This page needs JavaScript to show the game.]]</p></noscript>
 <div class="nav4"><button id="first" type="button" aria-label="[[Zum Anfang||To the start]]">⏮</button><button id="prev" type="button" aria-label="[[Vorheriger Zug||Previous move]]">◀</button><button id="next" type="button" aria-label="[[Nächster Zug||Next move]]">▶</button><button id="last" type="button" aria-label="[[Zum aktuellen Zug||To the latest move]]">⏭</button></div>
+<div id="evbox" hidden><h2>[[Bewertung||Evaluation]] <span id="score"></span></h2>
+<svg id="curve" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="[[Verlauf der Bewertung, oben steht Weiß besser||Evaluation over the game, White is better at the top]]"></svg>
+<label class="tiny"><input type="checkbox" id="think" checked> [[SiCE rechnet auf deinem Gerät mit. Das ist nicht die Bewertung des Bots während der Partie.||SiCE calculates along on your device. This is not what the bot saw during the game.]]</label></div>
 <h2>[[Züge||Moves]]</h2><ol id="moves"></ol>
+<div id="sice" hidden><h2>[[SiCE auf Lichess||SiCE on Lichess]]</h2><p id="ratings"></p><p id="today"></p></div>
 <p class="acts2"><button id="flip" type="button">[[Brett drehen||Flip board]]</button><a id="ext" href="https://lichess.org/@/Silitho">[[Auf Lichess ansehen||View on Lichess]]</a></p>
 <p class="tiny">[[Lichess gibt laufende Partien leicht verzögert heraus. Die Uhren sind deshalb ein Richtwert. Die Daten kommen direkt von Lichess in deinen Browser.||Lichess hands out ongoing games with a short delay, so treat the clocks as a guide. The data goes straight from Lichess to your browser.]]</p>
 </div></div></section>
