@@ -1380,6 +1380,10 @@ dem Befehl angegebenen Ordner. Die Zahlen in `status` werden nach je 10 Partiepa
 Jeder Lauf hat einen eigenen Ordner `sprt/<name>_<time>/` mit Kopien beider Programme, den Partien
 und `summary.txt` (von `status` geschrieben), sodass SiCE währenddessen neu gebaut werden kann.
 
+Für die Live-Bretter der Zuschauerseite (`tools/watch/`) protokolliert fastchess auch, was die
+Engines melden, in `fastchess.log` im Ordner des Laufs (etwa 1 MB je Partie). `--no-live` schaltet
+das ab.
+
 | `--test` | Grenzen | Frage | Partien, wenn die Änderung elo0 oder elo1 wert ist / dazwischen |
 | :-- | :-- | :-- | --: |
 | `gain` (Standard) | [0, 10] | Ist die Änderung ein Gewinn? | etwa 6 400 / 10 500 |

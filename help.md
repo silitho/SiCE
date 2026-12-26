@@ -1330,6 +1330,9 @@ computer from idle sleep. `status`, `stop` and `resume` use the latest run or th
 after the command. The numbers in `status` are updated after every 10 game pairs. Every run has its own folder `sprt/<name>_<time>/` with copies of both
 programs, the games and `summary.txt` (written by `status`), so SiCE can be rebuilt meanwhile.
 
+For the live boards of the spectator page (`tools/watch/`), fastchess also logs what the engines
+say, to `fastchess.log` in the run folder (about 1 MB per game). `--no-live` turns this off.
+
 | `--test` | Bounds | Question | Games if the change is worth elo0 or elo1 / in between |
 | :-- | :-- | :-- | --: |
 | `gain` (default) | [0, 10] | Is the change a gain? | about 6 400 / 10 500 |

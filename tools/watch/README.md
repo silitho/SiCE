@@ -42,17 +42,13 @@ Lauf entschieden ist oder alle Partien gespielt sind. Ohne Testordner hilft nur 
 (mit `actual_minutes`). Weitere Felder: `plan` (`games`, `tc`, `concurrency`, `sprt`, `adjudication`,
 `minutes`, `kind`), `note`, `assumption`, `not_before`.
 
-## Was bei Testpartien fehlt
+## Live-Bretter der Testpartien
 
-fastchess schreibt eine Partie erst nach ihrem Ende. Für laufende Partien gibt es deshalb weder
-Brett noch Uhren, letzten Zug, Bewertung, Tiefe, Knoten/s oder Hauptvariante. Künftige Läufe
-bräuchten dafür (in `tools/sprt/sprt.py` noch nicht gesetzt):
+`tools/sprt/sprt.py` lässt fastchess die Engines mitprotokollieren (`fastchess.log`, etwa 1 MB je
+Partie, abschaltbar mit `--no-live`). Daraus liest die Seite Brett, Uhren, letzten Zug, Bewertung,
+Tiefe, Knoten/s und Zugfolge. Andere Match-Skripte brauchen dafür
+`-log file=<Ordner>/live.log level=trace engine=true realtime=true`. Ohne Protokoll zeigt die Seite
+nur, welche Partien laufen.
 
-- live: `-log file=<Datei> level=trace engine=true realtime=true`, dann stehen `position`, `go` und
-  `info` während der Partie im Protokoll (große Dateien; die Seite müsste das Format noch lesen),
-- in beendeten Partien zusätzlich Knoten/s, Hauptvariante und Restzeit:
-  `-pgnout ... nodes=true nps=true pv=true timeleft=true`; in `sprt.py` entsprechend
-  `track_nodes`, `track_nps`, `track_pv`, `track_timeleft` und `min: false` (sonst fehlen auch
-  Bewertung und Eröffnungsname in SPRT-Partien).
-
-Eine fertige Alternative mit Live-Brettern ist fastchess-gui (ME-427).
+In beendeten Partien fehlen Knoten/s, Hauptvariante und Restzeit; dafür bräuchte es
+`-pgnout ... nodes=true nps=true pv=true timeleft=true`.
