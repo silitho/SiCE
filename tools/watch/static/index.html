@@ -14,6 +14,8 @@
 <main>
 <p id="offline" class="note" hidden>Keine Verbindung zum Testrechner. Die Anzeige steht.</p>
 
+<section class="band soft" id="eventsec" hidden><h2>Meldungen</h2><ul id="events" class="strikes"></ul></section>
+
 <section class="band" id="botsec"><h2>Laufende Partie auf Lichess</h2>
 <div class="live"><div class="side1">
 <div class="pl" id="top"><b></b><span></span><time></time></div>
@@ -36,6 +38,8 @@
 
 <section class="band" id="progresssec" hidden><h2>Fortschritt von SiCE</h2><div id="progress"></div></section>
 
+<section class="band soft" id="balancesec" hidden><h2>Eröffnungsbilanz</h2><div id="balance"></div></section>
+
 <section class="band"><h2>Der Testrechner</h2><div id="machine"><p>Lade …</p></div></section>
 
 <section class="band soft"><h2>Archiv</h2><p><button id="loadarchive" type="button" class="btn">Archiv laden</button></p><div id="archive"></div><div id="archiverun"></div></section>
@@ -52,6 +56,7 @@
 <div class="nav4"><button id="first" type="button" aria-label="Zum Anfang">⏮</button><button id="prev" type="button" aria-label="Vorheriger Zug">◀</button><button id="next" type="button" aria-label="Nächster Zug">▶</button><button id="last" type="button" aria-label="Zum Ende">⏭</button></div>
 <p id="rinfo" class="dim"></p><p id="rpgn" class="tiny"></p>
 <svg class="curve" id="rcurve" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+<p class="tiny">Zugzeiten: Weiß nach oben, Schwarz nach unten.</p><svg class="curve times" id="rtimes" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
 <ol class="moves" id="rmoves"></ol>
 </div></div></section>
 

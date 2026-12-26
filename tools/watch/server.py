@@ -18,7 +18,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+import balance
+import events
 import machine
+import openings
 import queueplan
 import ratings
 import tuning
@@ -33,6 +36,10 @@ class Watch:
         self.matches = sources.Matches(a.root, a.cache)
         self.tunings = tuning.Tunings(self.matches.root)
         self.ratings = ratings.Ratings(a.ordo, self.matches.root)
+        self.balance = balance.Balance()
+        beside = os.path.dirname(os.path.abspath(a.cache)) if a.cache else None
+        self.events = events.Events(sources.Matches(a.root), tuning.Tunings(self.matches.root),
+                                    a.events or (beside and os.path.join(beside, "events.json")))
         self.bot = sources.Bot(a.bot_log or os.path.join(
             a.root, "lichess", "lichess-bot", "lichess_bot_auto_logs", "lichess-bot.log"))
         self.lichess = sources.PgnFile(a.bot_pgn or os.path.join(a.root, "lichess", "partien", "Silitho games.pgn"))
@@ -75,16 +82,18 @@ class Watch:
                 history = self.matches.archive(host["measuring"])  # also finds the prepared runs
                 tunings = self.tunings.state()
                 progress = self.progress(history)
-                rated = self.ratings.state([os.path.join(self.matches.root, r["id"]) for r in history
-                                            if "spsa" not in r["id"].lower() and "fehlstart" not in r["id"].lower()],
-                                           host["measuring"])
+                folders = [os.path.join(self.matches.root, r["id"]) for r in history
+                           if "spsa" not in r["id"].lower() and "fehlstart" not in r["id"].lower()]
+                rated = self.ratings.state(folders, host["measuring"])
+                balanced = self.balance.state(folders, host["measuring"])
                 queue = queueplan.plan(self.read_queue(), self.matches.root, runs, history, host["measuring"],
                                        self.matches.waiting, tunings)
                 self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(), "machine": host,
                                         "runs": runs,
                                         "lichess": finished,
                                         "queue": queue, "tuning": tunings,
-                                        "progress": progress, "ratings": rated}, ensure_ascii=False).encode()
+                                        "progress": progress, "ratings": rated, "balance": balanced,
+                                        "events": self.events.messages()}, ensure_ascii=False).encode()
                 self.at = time.time()
             return self.body
 
@@ -166,7 +175,10 @@ class Watch:
             if key not in self.games:
                 if len(self.games) > 50:
                     self.games.clear()
-                self.games[key] = json.dumps(sources.replay(games[n]), ensure_ascii=False).encode()
+                data = sources.replay(games[n])
+                if not data["tags"].get("Opening") and games[n]["tags"].get("FEN"):
+                    data["near"] = openings.label(games[n]["tags"]["FEN"])
+                self.games[key] = json.dumps(data, ensure_ascii=False).encode()
             return self.games[key]
 
 
@@ -242,9 +254,11 @@ def main():
     p.add_argument("--bot-log", help="default: the lichess-bot debug log below --root")
     p.add_argument("--bot-pgn", help="default: the bot's collected games below --root")
     p.add_argument("--ordo", help="Ordo program for the rating list; default: PATH, then tools/Ordo below --root")
+    p.add_argument("--events", help="file that keeps the messages; default: beside --cache")
     a = p.parse_args()
     server = ThreadingHTTPServer(("0.0.0.0", a.port), Handler)
     server.watch = Watch(a)
+    server.watch.events.start()
     print("http://localhost:%d/" % a.port, flush=True)
     server.serve_forever()
 

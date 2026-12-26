@@ -419,6 +419,10 @@ Pfade sind relativ zu `tests/`.
 | WATCH-09 | Rangliste | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Ordo ist nachgestellt |
 | WATCH-10 | Partie des Lichess-Bots | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
 | WATCH-11 | Oberfläche im Browser | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | braucht Playwright, sonst übersprungen; Kurven und Diagramme sind nicht geprüft |
+| WATCH-12 | Zeit je Zug | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | das Zeitdiagramm beim Nachspielen ist nicht geprüft |
+| WATCH-13 | Eröffnungsbilanz | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
+| WATCH-14 | Meldungen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | die Mitteilung unter macOS ist nicht geprüft |
+| WATCH-15 | Autostart | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | nur die erzeugte Datei, nicht launchd selbst |
 
 ## Offene Punkte
 

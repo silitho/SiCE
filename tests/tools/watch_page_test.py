@@ -6,6 +6,7 @@ usage: python3 watch_page_test.py <project folder> <work folder> [--serve]
 
 import json
 import os
+import plistlib
 import shutil
 import signal
 import socket
@@ -141,6 +142,74 @@ def get(base, path):
 
 def state(base):
     return json.loads(get(base, "api/state")[2])
+
+
+def more(project, work):
+    """WATCH-12 to WATCH-15, each on its own small test folder."""
+    root = os.path.join(work, "root2")
+    match(root, "good_1", 3.10, "Good change")
+    for name, result, fen in (("drawn", "1/2-1/2", "rnbqkbnr/pp1p1ppp/2p5/8/2P1p3/7P/PP1PPPP1/RNBQKBNR w KQkq - 0 5"),
+                              ("onesided", "1-0", "r1bqkb1r/pp1npppp/2pp1n2/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 5")):
+        folder = os.path.join(root, "sprt", name)
+        write(os.path.join(folder, "games.pgn"), "".join(
+            '[White "%s"]\n[Black "%s"]\n[Result "%s"]\n[FEN "%s"]\n[Round "%d"]\n\n%s\n\n'
+            % (NEW, BASE, result, fen, i // 2, result) for i in range(4)))
+        write(os.path.join(folder, "output.txt"), "")
+    process, base = serve(project, root, os.path.join(work, "none.json"), None)
+    try:
+        balance = None
+        for _ in range(60):
+            balance = state(base).get("balance")
+            if balance:
+                break
+            time.sleep(1)
+        run = json.loads(get(base, "api/run?id=sprt/good_1")[2])
+        use = run.get("clock_use", {})
+        check("WATCH-12 time per move by move number", {e["engine"]: e["seconds"] for e in use.get("engines", [])}
+              == {NEW: [0.15] + [None] * 5, BASE: [0.15] + [None] * 5} and use.get("phases", [""])[0] == "1–10", use)
+        pairs = dict(run.get("breakdown", {}).get("pairs", []))
+        check("WATCH-13 how the pairs ended", pairs == {"ein Programm gewann beide": 1, "ein Sieg, ein Remis": 1}, pairs)
+        check("WATCH-13 almost only draws", [(r["draws"], r["games"]) for r in (balance or {}).get("drawish", [])]
+              == [(4, 4)], balance)
+        check("WATCH-13 one-sided", [(r["white"], r["games"]) for r in (balance or {}).get("onesided", [])]
+              == [(4, 4)], balance)
+        check("WATCH-13 every position has a name", balance and all(f["name"] for f in balance["families"]), balance)
+    finally:
+        process.kill()
+
+    sys.path.insert(0, os.path.join(project, os.path.dirname(SERVER)))
+    import events
+    import sources
+    import tuning
+    root = os.path.realpath(os.path.join(work, "root3"))
+    folder = match(root, "a", 0.5, "Watched change", how="Black disconnects")
+    kept = os.path.join(work, "events.json")
+
+    def watcher():
+        return events.Events(sources.Matches(root), tuning.Tunings(root), kept)
+
+    ps = "01:00 /x/fastchess -config file=%s\n" % os.path.join(folder, "state.json")
+    w = watcher()
+    first, again, gone_once = w.check(ps), w.check(ps), w.check("")
+    w = watcher()  # the server was restarted
+    gone, later = w.check(""), w.check("")
+    check("WATCH-14 a crash is told once", len(first) == 1 and "Abstürze" in first[0] and again == [], [first, again])
+    check("WATCH-14 not at the first look", gone_once == [], gone_once)
+    check("WATCH-14 the end is told once, with the title",
+          len(gone) == 1 and "Watched change" in gone[0] and later == [], [gone, later])
+    check("WATCH-14 kept for the page", len(watcher().messages()) == 2, watcher().messages())
+
+    script = os.path.join(project, os.path.dirname(SERVER), "autostart.py")
+    shown = subprocess.run([sys.executable, "-B", script, "show", "--root", root], capture_output=True)
+    try:
+        agent = plistlib.loads(shown.stdout)
+    except Exception:
+        agent = {}
+    arguments = agent.get("ProgramArguments", [])
+    check("WATCH-15 agent file", shown.returncode == 0 and agent.get("RunAtLoad") is True and len(arguments) == 4
+          and arguments[1].endswith("server.py") and arguments[2:] == ["--root", root], agent)
+    check("WATCH-15 needs the test folder",
+          subprocess.run([sys.executable, "-B", script, "show"], capture_output=True).returncode == 2)
 
 
 def tests(project, work):
@@ -302,3 +371,4 @@ if __name__ == "__main__":
             process.kill()
     else:
         tests(project, work)
+        more(project, work)

@@ -19,6 +19,24 @@ EVAL = re.compile(r"\s*(?:[^{}]*, )?([+-]?)(M?)(\d+(?:\.\d+)?)/(\d+) ")
 SEARCH = re.compile(r"\s*[+-]?M?\d+(?:\.\d+)?/(\d+) ([\d.]+)s(?:.*?\bnps=(\d+))?")
 
 
+# Move numbers whose thinking time is averaged together
+PHASES = ((1, 10), (11, 20), (21, 30), (31, 40), (41, 60), (61, None))
+
+
+def pair_kind(first, second):
+    """What the two games of an opening with swapped colours say about the opening and the programs."""
+    both = sorted((first, second))
+    if both == ["1/2-1/2", "1/2-1/2"]:
+        return "beide Remis"
+    if both == ["1-0", "1-0"]:
+        return "Weiß gewann beide (Stellung einseitig)"
+    if both == ["0-1", "0-1"]:
+        return "Schwarz gewann beide (Stellung einseitig)"
+    if both == ["0-1", "1-0"]:
+        return "ein Programm gewann beide"
+    return "ein Sieg, ein Remis"
+
+
 def ending(comments, termination):
     text = ((comments[-1] if comments else "") + " " + (termination or "")).lower()
     for label, words in ENDS:
@@ -90,6 +108,8 @@ class Tally:
         self.ends, self.first_start, self.last_end = [], None, None
         self.curve = []
         self.how, self.strikes = {}, []
+        self.times = {}  # engine -> [[moves, seconds] per phase]
+        self.pair_kinds = {}
         self.search = {}  # engine -> [moves, sum of depth, seconds, moves with nps, sum of nps]
 
     def add(self, game):
@@ -105,9 +125,11 @@ class Tally:
         self.color["white" if white else "black"][kind] += 1
         other = self.open_pairs.pop(tags.get("Round"), None)
         if other is None:
-            self.open_pairs[tags.get("Round")] = points
+            self.open_pairs[tags.get("Round")] = (points, result)
         else:
-            score = (points + other) / 2
+            kind_name = pair_kind(other[1], result)
+            self.pair_kinds[kind_name] = self.pair_kinds.get(kind_name, 0) + 1
+            score = (points + other[0]) / 2
             self.penta[int(round(score * 4))] += 1
             self.pairs += 1
             self.sum += score
@@ -134,6 +156,11 @@ class Tally:
                 s[0] += 1
                 s[1] += int(m.group(1))
                 s[2] += float(m.group(2))
+                number = (int(fen[5]) if len(fen) > 5 else 1) + (i + (fen[1:2] == ["b"])) // 2
+                phase = next(k for k, (_, last) in enumerate(PHASES) if last is None or number <= last)
+                per_phase = self.times.setdefault(tags.get(mover), [[0, 0.0] for _ in PHASES])
+                per_phase[phase][0] += 1
+                per_phase[phase][1] += float(m.group(2))
                 if m.group(3):
                     s[3] += 1
                     s[4] += int(m.group(3))
@@ -189,6 +216,12 @@ class Tally:
                  "nps": round(nps / with_nps) if with_nps else None}
                 for name, (n, depth, seconds, with_nps, nps) in self.search.items()]
 
+    def clock_use(self):
+        """Average seconds per move by move number, per engine."""
+        return {"phases": ["%d–%d" % p if p[1] else "ab %d" % p[0] for p in PHASES],
+                "engines": [{"engine": name, "seconds": [round(t / n, 3) if n else None for n, t in v]}
+                            for name, v in self.times.items()]}
+
     def striking(self):
         return [{"n": n, "ply": ply, "why": why, "white": w, "black": b, "result": r}
                 for _, n, ply, why, w, b, r in self.strikes]
@@ -203,6 +236,7 @@ class Tally:
                 "openings": [{"name": k, "games": v[0], "score": round(100 * v[1] / v[0], 1)} for k, v in openings]
                 or None,
                 "openings_total": len(self.openings),
+                "pairs": sorted(self.pair_kinds.items(), key=lambda kv: -kv[1]),
                 "how": sorted(self.how.items(), key=lambda kv: -kv[1]),
                 "length": {"mean": round(sum(self.lengths) / n, 1), "min": min(self.lengths),
                            "max": max(self.lengths), "bins": bins} if n else None}
