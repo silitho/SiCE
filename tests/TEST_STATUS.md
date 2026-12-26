@@ -23,7 +23,7 @@
 | Anforderung | Stand |
 | :-- | :-- |
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
-| NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
+| NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) nicht erreicht: 2,25 Mio. (0.3.77); der schnellere Mac mini (M4) schafft 3,24 Mio. |
 
 ## Änderungsdokumentation (VER-02)
 
@@ -62,16 +62,30 @@ Kein Test prüft, ob jede Änderung beschrieben ist. Für spätere Änderungen g
 
 ## Messwerte
 
-Mac mini, 0.3.63, soweit nicht anders angegeben. Während der Messung lief dort noch ein Match, auf dem freien Rechner sind die Werte eher besser. Mit der Bewertung ab 0.3.68 rechnet SiCE laut CHANGELOG etwa 8 % weniger Knoten je Sekunde, hier noch nicht nachgemessen.
+Mac mini, 0.3.63, soweit nicht anders angegeben. Während jener Messung lief dort noch ein Match, auf dem freien Rechner sind die Werte eher besser. Das Tempo ist für 0.3.77 neu gemessen, siehe unten.
 
 | Messung | Ergebnis | Ziel |
 | :-- | :-- | :-- |
-| `bench`, 1 Thread | 3,33 Mio. Knoten je Sekunde (0.3.65) | NFR-02: 1 Mio. ✅ |
-| 4 Threads gegen 1 Thread | 3,8-fach | NFR-08: 1,5-fach ✅ |
+| `bench`, 1 Thread | 3,24 Mio. Knoten je Sekunde (0.3.77, mit PGO) | NFR-02: 1 Mio. ✅ |
+| 4 Threads gegen 1 Thread | 4,0-fach (0.3.77) | NFR-08: 1,5-fach ✅ |
 | WAC, 1 s je Stellung | 289 von 300 (96 %) | NFR-04: 80 % ✅ |
 | Speicher bei `Hash` 16 / 64 / 256 | 22 / 70 / 262 MB | NFR-06: höchstens 80 / 128 / 320 MB ✅ |
 | Zufällige Befehlszeilen | 10 000 ohne Absturz | ERR-07 ✅ |
 | Codeabdeckung (`run_full_coverage.sh`) | 83,6 % der Zeilen, 89,0 % der Funktionen, mit 0.3.30 | kein Ziel in der SPEC |
+
+### Tempo mit 0.3.77 (ME-441)
+
+26.12.2026, Release mit `SICE_ARCH=native` und LTO, kein Match nebenher. Knoten je Sekunde, Median; `bench` aus 5, die NFR-08-Messung aus 3 Läufen, `speedtest 10` ein Lauf (iMac: ein Lauf je Threadzahl).
+
+| Messung | iMac (M1, Referenzrechner) ohne / mit PGO | Mac mini (M4) ohne / mit PGO |
+| :-- | :-- | :-- |
+| `bench`, 1 Thread | 2,13 / 2,25 Mio. | 3,05 / 3,24 Mio. |
+| `go movetime 10000`, 1 Thread | 1,68 / 1,76 Mio. | 2,34 / 2,43 Mio. |
+| `go movetime 10000`, 4 Threads | 6,56 / 6,74 Mio. | 9,26 / 9,79 Mio. |
+| `speedtest 10`, 1 Thread | 2,39 / 2,61 Mio. | 3,37 / 3,68 Mio. |
+| `speedtest 10`, 4 Threads | 9,73 / 10,44 Mio. | 14,40 / 15,59 Mio. |
+
+Commit `becc1e7` (iMac) und `f5025b9` (Mac mini), `bench` überall 4017203. NFR-08 (mindestens 1,5-fach) ist auf beiden erfüllt, der iMac erreicht 3,8- bis 3,9-fach.
 
 ## Lange Matches
 
