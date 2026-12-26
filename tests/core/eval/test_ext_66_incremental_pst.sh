@@ -10,7 +10,7 @@ eq "perft 5" "$(nodes "$(sice perft 5)")" 4865609
 section "EXT-66  eval as in 0.3.25"
 # 0.3.68 has other default values and more threats (EXT-96). With the parameters of 0.3.67 the evaluation is the old one.
 OLD="$DATA/params_0_3_67.txt"
-eq "bench as in 0.3.65 to 0.3.67 with their parameters" "$(nodes "$(sice --option "PersonalityFile=$OLD" bench)")" 4271467
+# bench with these parameters: core/build/full/test_ext_switches.sh
 # a profile sets everything else to the default, so the old defaults come first and the profile after them
 for n in tal karpov; do cat "$OLD" "$PROJECT_DIR/profiles/$n.txt" > "$TMP/$n.txt"; done
 # The values were written by 0.3.25: 50 positions of the WAC and 112 random games, 58 of them Chess960, with

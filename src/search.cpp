@@ -1203,21 +1203,24 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                 m.typeOf() != Move::CASTLING && capturedAt_[ply - 1] && currentMove_[ply - 1] != Move::NULL_MOVE &&
                 m.to() == currentMove_[ply - 1].to())
                 extension = 1;
-            if (extension == 0 && feature::CheckExtension && givesCheck &&
-                (!feature::CheckExtensionSeeSafe || pos_.seeGe(m, 0))) {
-                extension = 1;
-            } else if (feature::CastlingExtension && m.typeOf() == Move::CASTLING) {
-                extension = 1;
-            } else if (feature::PassedPawnExtension && m == killers_.moves[ply][0] &&
-                       pos_.movedPiece(m) == PieceType::PAWN &&
-                       (us == Color::WHITE ? static_cast<int>(m.to().rank()) >= 5 : static_cast<int>(m.to().rank()) <= 2) &&
-                       pawnPassedAt(pos_, us, m.to())) {
-                extension = 1;
-            } else if (feature::LastCaptureExtension && pos_.isCapture(m) && m.typeOf() != Move::CASTLING) {
-                const PieceType cap = pos_.capturedPiece(m);
-                if (cap != PieceType::PAWN && cap != PieceType::NONE &&
-                    nonPawnMaterial(pos_) - SeeValue[static_cast<int>(cap)] <= 2 * SeeValue[3])
+            // The others never lower a double extension (EXT-60).
+            if (extension == 0) {
+                if (feature::CheckExtension && givesCheck &&
+                    (!feature::CheckExtensionSeeSafe || pos_.seeGe(m, 0))) {
                     extension = 1;
+                } else if (feature::CastlingExtension && m.typeOf() == Move::CASTLING) {
+                    extension = 1;
+                } else if (feature::PassedPawnExtension && m == killers_.moves[ply][0] &&
+                           pos_.movedPiece(m) == PieceType::PAWN &&
+                           (us == Color::WHITE ? static_cast<int>(m.to().rank()) >= 5 : static_cast<int>(m.to().rank()) <= 2) &&
+                           pawnPassedAt(pos_, us, m.to())) {
+                    extension = 1;
+                } else if (feature::LastCaptureExtension && pos_.isCapture(m) && m.typeOf() != Move::CASTLING) {
+                    const PieceType cap = pos_.capturedPiece(m);
+                    if (cap != PieceType::PAWN && cap != PieceType::NONE &&
+                        nonPawnMaterial(pos_) - SeeValue[static_cast<int>(cap)] <= 2 * SeeValue[3])
+                        extension = 1;
+                }
             }
         }
         const int newDepth = depth - 1 + extension;

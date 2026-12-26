@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94, EXT-96 techniques that can be switched in the code
+# EXT-01, EXT-02, EXT-04, EXT-58, EXT-60, EXT-66, EXT-70, EXT-91, EXT-92, EXT-93, EXT-94, EXT-96 techniques that can be switched in the code
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../lib/common.sh"
 . "$TESTS_DIR/lib/build.sh"
 
@@ -56,7 +56,7 @@ for s in $all; do eq "EXT-58 $s: state" "$(state $s)" false; done
 # shellcheck disable=SC2086
 if variant EXT-58 true $all; then
     # the 17 % were measured before the new evaluation of 0.3.68, so this part takes the parameters from before
-    n="$(old_bench "$PROG")"; p=$((100 - 100 * n / 4271467))
+    n="$(old_bench "$PROG")"; p=$((100 - 100 * n / $(old_bench "$ENGINE")))
     ok "all four switches, old parameters: about 17 % fewer nodes ($n, $p %)" test $p -ge 12 -a $p -le 22
     n="$(bench_of "$PROG")"; p=$((100 - 100 * n / BENCH_NODES))
     ok "all four switches, standard parameters: fewer nodes ($n, $p %)" test $p -ge 5
@@ -132,10 +132,14 @@ section "EXT-96"; toggle EXT-96 MoreThreats true
 section "EXT-70"
 corr="NonPawnCorrection MinorCorrection ContinuationCorrection"
 for s in $corr; do toggle EXT-70 $s true; done
+# before ME-442 castling, passed pawns and the last capture lowered a double extension (EXT-60) to 1
+lowered='s/^( *)if \(extension == 0\) \{$/\1if (true) {/
+s/if \(feature::CheckExtension && givesCheck/if (extension == 0 \&\& feature::CheckExtension \&\& givesCheck/'
+if PATCH="$lowered" variant EXT-66 true DoubleExtension; then eq "EXT-66 old parameters: bench as in 0.3.65 to 0.3.67" "$(old_bench "$PROG")" 4271467; else fail "EXT-66: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if variant EXT-70 false $corr; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
+if PATCH="$lowered" variant EXT-70 false $corr; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
+if PATCH="$lowered" variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"
