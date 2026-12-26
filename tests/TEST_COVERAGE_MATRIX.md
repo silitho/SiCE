@@ -1,9 +1,9 @@
 # SiCE - Testabdeckungsmatrix
 
-## Stand: 25.12.2026, SiCE 0.3.77
+## Stand: 26.12.2026, SiCE 0.3.77
 
 Diese Matrix ordnet jeder Anforderung aus [docs/SPEC.md](../docs/SPEC.md) den Test zu, der sie belegt.
-Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 23.12.2026 mit 0.3.63, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Mit 0.3.64 und 0.3.65 liefen alle Skripte außer den Zeit- und Tempotests und den Matches erneut, unter Linux, mit 0.3.66 die Funktionstests in der CI, mit 0.3.68 die Funktionstests und die Compile-Schalter unter Linux. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
+Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 mit 0.3.77, die Tests mit Syzygy-Tabellen (3 bis 5 Steine) eingeschlossen. Die Sicherheits- und Windows-Tests laufen in der CI. Die Partien und Selbstspiele liefen mit den jeweils genannten Versionen. Einzelheiten stehen in [TEST_STATUS.md](TEST_STATUS.md).
 
 **Legende**
 
