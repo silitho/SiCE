@@ -15,6 +15,20 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu:** je Test nElo, Hochrechnung des SPRT-Endes, wie die Partien endeten, auffällige Partien, Suchtiefe und Tempo je Version.
 - **Neu:** Großbild, Material und 50-Züge-Zähler unter den Brettern, PGN herunterladen.
 
+## Ohne neue Version – 2026-12-26 – Bewertung mit mehr Stellungen getunt: kein Gewinn (ME-451)
+
+- **Versuch:** Die Bewertungsparameter wurden mit bis zu 1,55 Mio. statt 181.000 Stellungen neu angepasst. Neu dabei sind Stellungen aus der Bewertungsdatenbank von [Lichess](https://database.lichess.org/#evals) (CC0) und 331.000 aus Kurzpartien von SiCE, bewertet mit Stockfish 17.1.
+- **Gemessen** gegen die Bewertung von 0.3.77 mit 2.500 Knoten je Zug:
+
+| Trainingsdaten | Partien | Elo |
+| :-- | --: | --: |
+| 181.000 bisherige und 331.000 neue aus SiCE-Partien | 2.268 | −1 ± 13 |
+| dazu 300.000 von Lichess, Werte um 15 % angehoben | 23.806 | +2 ± 4 |
+| stattdessen 1,03 Mio. von Lichess, ebenso angehoben | 4.376 | −13 ± 9 |
+| nur Lichess, 1,03 Mio. | 2.020 | −21 ± 14 |
+
+- **Ergebnis:** Mehr Stellungen allein bringen mit den vorhandenen Termen keinen messbaren Gewinn. Ein SPRT-Test auf dem Mac mini entfiel deshalb. Die Bewertung bleibt, wie sie ist, `bench` bleibt 4017203.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite zu den Tests im Heimnetz (ME-445, ME-453)
 
 - **Neu:** `tools/watch/` zeigt im Heimnetz, was der Testrechner tut: die Partie des Lichess-Bots, den Stand der Tests (Elo, LLR, Verläufe, Warnungen, Bedingungen), beendete Partien zum Nachspielen, die Auslastung, ein Archiv und die Warteschlange mit Zeitbalken.
@@ -94,6 +108,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu (EXT-100, ME-410):** Das macOS-Paket ist ein Universal-Programm für Apple Silicon und Intel (`sice-macos-universal.zip`, bisher `sice-macos-apple-silicon.zip`). Selbst bauen: `tools/macos-universal-build.sh`.
 - **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
 - **Behoben (EXT-58, EXT-65, ME-443):** Zwei ausgeschaltete Suchtechniken halten jetzt die Bedingungen der SPEC ein: `HistoryPruning` überspringt im Schach keine Züge mehr, `CounterMovePruning` keine in PV-Knoten. Auf das Spiel wirkt das erst, wenn jemand sie einschaltet. Ein neuer Test prüft die Bedingungen (ME-444).
+- **Behoben (STR-02, ME-452):** Mit `UCI_Elo` kommt der Zug bei `go depth` und `go nodes` ohne Uhr jetzt sofort. Bisher bremste die Knotengrenze der Stufe auch dort: Bei Elo 1200 dauerten 1000 Knoten rund 24 s, obwohl derselbe Zug herauskam. Partien mit Uhr und die Option `NpsLimit` bleiben unverändert.
 - Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)

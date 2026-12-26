@@ -163,7 +163,7 @@ Pfade sind relativ zu `tests/`.
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
 | STR-01 | Volle Stärke ohne Profil | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
-| STR-02 | `UCI_Elo` steuert Knoten, Blur, Buchtiefe | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | die ganze Tabelle der SPEC nachgerechnet, 101 Stufen mit je 5 Seeds |
+| STR-02 | `UCI_Elo` steuert Knoten, Blur, Buchtiefe | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) | die ganze Tabelle der SPEC nachgerechnet, 101 Stufen mit je 5 Seeds; `go depth` und `go nodes` werden nicht gebremst (ME-452) |
 | STR-03 | Tabelle in help.md | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
@@ -393,7 +393,7 @@ Pfade sind relativ zu `tests/`.
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
-| VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-438, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
+| VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-453, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
 
 ## Offene Punkte

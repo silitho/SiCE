@@ -55,6 +55,20 @@ out="$(uci "${lines[@]}" | grep '^info string strength: ' | tail -21)"
 eq "format of all messages" "$(printf '%s\n' "$out" | grep -cE '^info string strength: elo [0-9]+ nps [0-9]+ blur [0-9]+ bookdepth ')" "21"
 eq "nps never falls, blur never rises" "$(printf '%s\n' "$out" | awk '{if (NR>1 && ($6<n || $8>b)) bad++; n=$6; b=$8} END{print bad+0}')" "0"
 has "UCI_LimitStrength also prints the message" "$(uci "$L")" '^info string strength: elo '
+section "STR-02  fixed depth or nodes"
+py <<'P'
+from uciclient import *
+LIMIT = {"UCI_LimitStrength": "true", "UCI_Elo": 1200}
+def go(g, **o):
+    e = Engine(o); r = e.go("startpos", g); e.quit(); return r
+for g in ("depth 5", "nodes 1000"):
+    ms, m, _ = go(g, **LIMIT); check(f"Elo 1200, go {g}: at most 1 s", bool(m) and ms <= 1000, f"{ms:.0f} ms")
+# the speed of the level still counts where time ends the search
+_, _, ls = go("movetime 1000 nodes 100000", **LIMIT)
+n = [int(l.split(" nodes ")[1].split()[0]) for l in ls if l.startswith("info depth") and " nodes " in l]
+check("Elo 1200, go movetime 1000 nodes 100000: still slow", bool(n) and max(n) <= 200, max(n, default=None))
+ms, _, _ = go("nodes 100", NpsLimit=100); check("option NpsLimit 100, go nodes 100: still slow", ms >= 700, f"{ms:.0f} ms")
+P
 section "STR-06"
 n="$(info_val "$(uci "setoption name NpsLimit value 5000" "position startpos" "go movetime 3000")" nps)"
 ok "NpsLimit 5000: nps $n <= 5500" test -n "$n" -a "${n:-99999}" -le 5500

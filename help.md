@@ -518,7 +518,9 @@ Without a profile and with `UCI_LimitStrength` = false SiCE plays at full streng
 - **`NpsLimit`:** limits the nodes per second (from root depth 2 on; the search then runs on one
   thread). With a clock (`wtime`/`btime`) SiCE then also stops in the middle of a search depth
   when the planned time is used up, so that weak levels do not burn their clock: without an
-  increment they plan about 1/30 of the remaining time per move. **`EvalBlur`:** adds a reproducible offset between −EvalBlur/2 and +EvalBlur/2 to
+  increment they plan about 1/30 of the remaining time per move. A limit set by `UCI_Elo` does not
+  slow down `go depth` and `go nodes` without a clock: the move would be the same, only later.
+  **`EvalBlur`:** adds a reproducible offset between −EvalBlur/2 and +EvalBlur/2 to
   the evaluation, depending on the position and the game seed (`RandomSeed`); `eval` shows it.
 - **`SearchSkill`** (0–10) switches search techniques off from the top, as in Rodent IV:
   below 8 no reverse futility pruning, below 7 no aspiration windows, below 6 no late move
