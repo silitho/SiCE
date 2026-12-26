@@ -134,7 +134,7 @@ def plan(queue, root, live, history, measuring):
         elif entry.get("done"):
             item.update(state="erledigt", remaining_minutes=0, total_minutes=entry.get("actual_minutes"),
                         basis="von Hand als erledigt eingetragen")
-        elif later:
+        elif later and not spec.get("games"):  # matches may change places; they leave a folder anyway
             item.update(state="vermutlich erledigt", remaining_minutes=0,
                         basis="ein späterer Test läuft schon; hier liegt kein Testordner vor")
         else:
