@@ -42,8 +42,8 @@ constexpr bool EndgameScaling = false;  // ME-183 (FR-150, SF11): opposite bisho
                                         // and few pawns of the stronger side scale the endgame part; off: -4 +- 26 Elo
 constexpr bool Complexity = true;   // FR-27: complexity (initiative) of the endgame value
 constexpr bool Imbalance = false;   // FR-28: second-order imbalance (Stockfish 11 tables); off: -28 +- 31 Elo (ME-105)
-constexpr bool LazyEval = true;      // ME-126: skip the expensive terms in clearly decided positions
-constexpr int LazyMargin = 400;  // ME-185: base threshold of the lazy evaluation (centipawns)
+constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clearly decided positions
+constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
 constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
                                      // from such positions, +1 +- 3 Elo from normal openings
 constexpr bool MoreThreats = true;  // ME-309: pawn threats, squares contested by both sides, attacks on the queen;
