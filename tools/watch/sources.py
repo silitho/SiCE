@@ -156,7 +156,7 @@ class Run:
     def reset(self):
         self.open, self.total, self.first, self.llr = {}, None, None, None
         self.llr_curve, self.report_games, self.starts, self.lines = [], None, 0, 0
-        self.problems = {}
+        self.problems, self.how = {}, {}
 
     def update(self):
         self.pgn.update()
@@ -175,6 +175,8 @@ class Run:
             m = FINISHED.match(line)
             if m:
                 self.open.pop(int(m.group(1)), None)
+                how = analysis.ending([m.group(5)], None)
+                self.how[how] = self.how.get(how, 0) + 1
                 bad = analysis.problem(m.group(5))
                 if bad:
                     engine = m.group(2) if bad[1] == "white" else m.group(3)
@@ -314,6 +316,11 @@ class Run:
                            for n, (w, b) in sorted(self.open.items())]
         if info:
             out["new"], out["base"], out["tc"] = info.get("new"), info.get("base"), info.get("tc")
+            out["title"], out["text"] = info.get("title"), info.get("text")
+            new, base = info.get("new_rev") or {}, info.get("base_rev") or {}
+            if new.get("commit") and base.get("commit") and new["commit"] != base["commit"]:
+                out["code"] = {"new": new["commit"], "base": base["commit"],
+                               "dirty": bool(new.get("dirty") or base.get("dirty"))}
         if sprt.get("enabled"):
             a, b = sprt["alpha"], sprt["beta"]
             out["sprt"] = {"elo0": sprt["elo0"], "elo1": sprt["elo1"], "llr": self.llr,
@@ -329,6 +336,12 @@ class Run:
         curve = analysis.thin(self.tally.curve)
         out["history"] = {"elo": curve, "llr": analysis.thin(self.llr_curve)}
         out["breakdown"] = self.tally.breakdown()
+        out["striking"] = self.tally.striking()
+        out["search"] = self.tally.engines()
+        # sprt.py's older PGN files carry no comments; the console output has the reasons.
+        if self.how and sum(self.how.values()) > self.tally.how.get("unbekannt", 0) * 0.5 \
+                and self.tally.how.get("unbekannt", 0) > sum(self.tally.how.values()) * 0.5:
+            out["breakdown"]["how"] = sorted(self.how.items(), key=lambda kv: -kv[1])
         finished = []
         for i in range(len(games) - 1, max(-1, len(games) - 41), -1):
             t = games[i]["tags"]
@@ -363,6 +376,7 @@ class Matches:
     def __init__(self, root, cache=None, max_age_days=3, others=3):
         self.root, self.max_age, self.others = os.path.realpath(root), max_age_days * 86400, others
         self.runs, self.scanned, self.old = {}, 0, {}
+        self.waiting = []  # runs set up with "sprt.py start --dry-run", not started yet
         self.cache_file, self.cache = cache, {}
         if cache:
             try:
@@ -381,7 +395,7 @@ class Matches:
 
     def find(self):
         """{folder: time of the last game} of every match, at most four levels below the test folder."""
-        found = {}
+        found, waiting = {}, []
 
         def walk(folder, depth):
             try:
@@ -393,8 +407,22 @@ class Matches:
                     found[folder] = e.stat().st_mtime
                 elif depth and e.is_dir(follow_symlinks=False) and not e.name.startswith(".") and e.name not in SKIP:
                     walk(e.path, depth - 1)
+                elif e.name == "run.json" and time.time() - e.stat().st_mtime < 7 * 86400:
+                    waiting.append(folder)
         walk(self.root, 4)
+        self.waiting = sorted((self.prepared(f) for f in waiting if f not in found and "fehlstart" not in f.lower()),
+                              key=lambda r: r["created"])
         return found
+
+    def prepared(self, folder):
+        try:
+            with open(os.path.join(folder, "run.json"), encoding="utf-8") as f:
+                info = json.load(f)
+            created = os.path.getmtime(os.path.join(folder, "run.json"))
+        except (OSError, ValueError):
+            info, created = {}, 0
+        return {"id": os.path.relpath(folder, self.root), "created": created,
+                "title": info.get("title"), "text": info.get("text")}
 
     def state(self, processes, now_measuring):
         folders = {f: age for f, age in fastchess_processes(processes).items() if f.startswith(self.root + os.sep)}
@@ -460,7 +488,7 @@ class Matches:
                 run.update()
                 data = run.summary(None)
                 entry = {"id": key, "changed": stamp, "engines": data["engines"], "new": data.get("new"),
-                         "timing": data["timing"], "total": data["total"],
+                         "title": data.get("title"), "timing": data["timing"], "total": data["total"],
                          "base": data.get("base"), "sprt": data["sprt"],
                          "stats": {k: v for k, v in data["stats"].items() if k != "penta"}}
                 self.cache[key], changed = entry, True

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import time
 
 MOVES = 70  # a typical game, for comparing time controls
@@ -89,21 +90,54 @@ def decided(run):
     return bool(run.get("total")) and run["stats"]["games"] >= run["total"]
 
 
-def plan(queue, root, live, history, measuring):
-    """queue: the hand-written file; live: summaries of the shown runs; history: those of all runs."""
-    if not queue:
-        return None
+def ticket(*texts):
+    m = re.search(r"(?i)(?<![a-z])me-?(\d{2,4})", " ".join(t for t in texts if t))
+    return m and m.group(1)
+
+
+def automatic(entries, runs, waiting):
+    """Puts matches on the list that nobody entered by hand (ME-458), and finds the folder of a
+    hand entry without one by its ticket number."""
+    entries = [dict(e) for e in entries]
+    free = [r for r in list(runs.values()) + waiting
+            if "fehlstart" not in r["id"] and not any(belongs(r["id"], e.get("folder")) for e in entries)]
+    ids = set()
+    free = [r for r in free if not (r["id"] in ids or ids.add(r["id"]))]
+    for entry in entries:
+        number = not entry.get("folder") and not entry.get("done") and ticket(entry.get("title"))
+        for run in free:
+            fresh = run.get("running") or "created" in run
+            if number and fresh and ticket(run.get("title"), run["id"]) == number:
+                entry["folder"] = run["id"]
+                free.remove(run)
+                break
+
+    def entry(run):
+        return {"folder": run["id"], "title": run.get("title") or run["id"].split("/")[-1],
+                "text": run.get("text") or "Automatisch aus dem Testordner erkannt."}
     now = time.time()
+    done = sorted((r for r in free if not r.get("running") and r.get("stats", {}).get("games")
+                   and now - r.get("changed", 0) < 86400), key=lambda r: r["changed"])
+    return ([entry(r) for r in done] + [entry(r) for r in free if r.get("running")] + entries
+            + [entry(r) for r in free if "created" in r])
+
+
+def plan(queue, root, live, history, measuring, waiting=(), tunings=()):
+    """queue: the hand-written file or None; live: summaries of the shown runs; history: those of
+    all runs; waiting: runs set up but not started; tunings: SPSA runs."""
+    now = time.time()
+    queue = queue or {"items": [], "changed": None}
     runs = {r["id"]: r for r in history if not r.get("pending")}
     runs.update({r["id"]: r for r in live})
     references = [r for r in runs.values() if r.get("timing") and "fehlstart" not in r["id"]]
+    entries = automatic(queue.get("items", []), runs, list(waiting))
     items, matched = [], []
-    for entry in queue.get("items", []):
+    for entry in entries:
         folder = entry.get("folder")
         own = [r for r in runs.values() if belongs(r["id"], folder)]
         own.sort(key=lambda r: (bool(r.get("running")), r["changed"]))
         matched.append(own[-1] if own else None)
-    for i, (entry, run) in enumerate(zip(queue.get("items", []), matched)):
+    for i, (entry, run) in enumerate(zip(entries, matched)):
         item = {k: entry.get(k) for k in ("title", "text", "folder", "code", "note")}
         later = any(m and (m.get("running") or m["stats"]["games"]) for m in matched[i + 1:])
         spec = dict(entry.get("plan") or {})
@@ -150,6 +184,14 @@ def plan(queue, root, live, history, measuring):
             item.update(total_minutes=minutes, remaining_minutes=minutes, estimate=guess,
                         basis=basis + ("; " + entry["assumption"] if entry.get("assumption") else ""))
         items.append(item)
+    for t in tunings:
+        if t["running"]:
+            items.insert(0, {"title": "Parameter-Abstimmung (SPSA) " + t["id"].split("/")[-1], "state": "läuft",
+                             "text": "Iteration %d von %d." % (t["iteration"], t["total"]),
+                             "remaining_minutes": t["remaining_minutes"], "estimate": True,
+                             "basis": "bisheriges Tempo der Abstimmung"})
+    if not items:
+        return None
 
     cursor, unknown = now, False
     for item in sorted(items, key=lambda x: x["state"] != "läuft"):

@@ -1332,6 +1332,9 @@ programs, the games and `summary.txt` (written by `status`), so SiCE can be rebu
 
 For the live boards of the spectator page (`tools/watch/`), fastchess also logs what the engines
 say, to `fastchess.log` in the run folder (about 1 MB per game). `--no-live` turns this off.
+The page also lists prepared runs (`start --dry-run`, played later with `resume <folder>`) in its
+queue. `--title` and `--text` name the test there, `--new-rev` and `--base-rev` give the commits of
+the two programs if they were not built in their checkouts.
 
 | `--test` | Bounds | Question | Games if the change is worth elo0 or elo1 / in between |
 | :-- | :-- | :-- | --: |
