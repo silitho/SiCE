@@ -171,6 +171,9 @@ build.
 against the old one with fastchess until a statistical test (SPRT) says whether the change is a
 gain (see `help.md`, *Testing a change*).
 
+A page for the home network shows the running tests with live boards: see
+[`tools/watch/README.md`](tools/watch/README.md) (in German).
+
 ### Sanitizer build
 
 `-DSICE_SANITIZE=address,undefined` builds SiCE with AddressSanitizer and

@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – Zuschauerseite zu den Tests im Heimnetz (ME-445, ME-453)
+
+- **Neu:** `tools/watch/` zeigt im Heimnetz, was der Testrechner tut: die Partie des Lichess-Bots, den Stand der Tests (Elo, LLR, Verläufe, Warnungen, Bedingungen), beendete Partien zum Nachspielen, die Auslastung, ein Archiv und die Warteschlange mit Zeitbalken.
+- **Neu:** Bretter, Uhren, Bewertung, Tiefe und Zugfolge der laufenden Testpartien. `tools/sprt/sprt.py` protokolliert dafür jetzt die Engines mit (etwa 1 MB je Partie, abschaltbar mit `--no-live`). Gemessen an je 4 × 60 Partien bei 2 s + 0,02 s: kein erkennbarer Unterschied im Tempo, keine Zeitverluste.
+
 ## Ohne neue Version – 2026-12-26 – SiCE live: Bewertung, Material und Bilanz (ME-448 bis ME-450)
 
 - **Neu:** SiCE bewertet auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) die Stellungen im Browser mit: Balken neben dem Brett und Kurve über die Partie. Das ist nicht die Bewertung des Bots während der Partie, und man kann es abschalten.

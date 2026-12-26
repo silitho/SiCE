@@ -171,6 +171,9 @@ normalen Build verwenden.
 Build mit fastchess gegen den alten spielen, bis ein statistischer Test (SPRT) entscheidet, ob
 die Änderung ein Gewinn ist (siehe `help_de.md`, *Eine Änderung testen*).
 
+Eine Seite für das Heimnetz zeigt die laufenden Tests mit Live-Brettern: siehe
+[`tools/watch/README.md`](tools/watch/README.md).
+
 ### Sanitizer-Build
 
 `-DSICE_SANITIZE=address,undefined` baut SiCE mit AddressSanitizer und

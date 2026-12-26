@@ -130,8 +130,10 @@ def write_config(a, out):
         "autosaveinterval": 20, "games": 2, "rounds": a.max_games // 2, "concurrency": a.concurrency,
         "force_concurrency": False, "recover": True, "noswap": False, "reverse": False, "report_penta": True,
         "affinity": False, "check_mate_pvs": False, "show_latency": False,
-        "log": {"file": os.path.join(out, "fastchess.log"), "level": 2, "append_file": True, "compress": False,
-                "realtime": True, "engine_coms": False},
+        # Live boards of the spectator page (tools/watch) need the engine communication: fastchess's
+        # level 1 is "trace", 2 is "info". About 1 MB per game.
+        "log": {"file": os.path.join(out, "fastchess.log"), "level": 2 if a.no_live else 1, "append_file": True,
+                "compress": False, "realtime": True, "engine_coms": not a.no_live},
         "engines": engines, "stats": {}}
     with open(os.path.join(out, "state.json"), "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
@@ -338,6 +340,7 @@ def main():
     s.add_argument("--base-option", action="append", default=[], metavar="NAME=VALUE")
     s.add_argument("--openings", default=os.path.join(HERE, "openings.epd"), help="EPD file")
     s.add_argument("--no-adjudication", action="store_true", help="play every game to its end")
+    s.add_argument("--no-live", action="store_true", help="do not log the engines for the spectator page")
     s.add_argument("--fastchess", help="default: PATH, then the tournament folder")
     s.add_argument("--wait", action="store_true", help="stay in the foreground until the end")
     s.add_argument("--dry-run", action="store_true", help="only prepare the run folder")
