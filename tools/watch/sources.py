@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+import analysis
 import chessmini
 
 STARTED = re.compile(r"^Started game (\d+) of (\d+) \((\S+) vs (\S+)\)")
@@ -16,7 +17,7 @@ FINISHED = re.compile(r"^Finished game (\d+) \((\S+) vs (\S+)\): (\S+) \{(.*)\}"
 LLR = re.compile(r"^LLR: (\S+) .*?(?:\((-?[\d.]+), (-?[\d.]+)\))?")
 TAG = re.compile(r'^\[(\w+) "(.*)"\]$')
 RESULTS = ("1-0", "0-1", "1/2-1/2", "*")
-KEPT = {"White", "Black", "Result", "Round", "ECO", "Opening", "Termination", "Date", "TimeControl", "FEN",
+KEPT = {"PlyCount", "GameEndTime", "White", "Black", "Result", "Round", "ECO", "Opening", "Termination", "Date", "TimeControl", "FEN",
         "GameId", "GameStartTime"}
 
 
@@ -68,7 +69,10 @@ class PgnFile:
                 self.cur["text"].append(line)
                 # The result token outside any comment ends the game.
                 if line.split()[-1] in RESULTS and line.count("}") >= line.count("{"):
-                    self.games.append({"tags": self.cur["tags"], "text": " ".join(self.cur["text"])})
+                    text = " ".join(self.cur["text"])
+                    count = self.cur["tags"].get("PlyCount", "")
+                    plies = int(count) if count.isdigit() else analysis.ply_count(text)
+                    self.games.append({"tags": self.cur["tags"], "text": text, "plies": plies})
                     self.cur = None
 
 
@@ -135,37 +139,6 @@ def replay(game):
             "plies": plies, "error": error}
 
 
-def elo(score):
-    score = min(max(score, 1e-6), 1 - 1e-6)
-    return -400 * math.log10(1 / score - 1)
-
-
-def statistics(games, first):
-    """W/D/L and Elo of engine `first`, with the 95 % range from game pairs (like fastchess)."""
-    win = draw = loss = 0
-    pairs, curve = {}, []
-    for g in games:
-        t = g["tags"]
-        result = t.get("Result")
-        if result not in RESULTS[:3]:
-            continue
-        points = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
-        if t.get("Black") == first:
-            points = 1 - points
-        win, draw, loss = win + (points == 1), draw + (points == 0.5), loss + (points == 0)
-        pairs.setdefault(t.get("Round"), []).append(points)
-    n = win + draw + loss
-    out = {"games": n, "wins": win, "draws": draw, "losses": loss}
-    full = [sum(p) / 2 for p in pairs.values() if len(p) == 2]
-    if n and len(full) > 1:
-        mean = sum(full) / len(full)
-        error = 1.959964 * math.sqrt(sum((x - mean) ** 2 for x in full) / len(full) / len(full))
-        if 0 < mean < 1:
-            out["elo"] = round(elo(mean), 1)
-            out["error"] = round((elo(mean + error) - elo(mean - error)) / 2, 1)
-    return out
-
-
 class Run:
     """One fastchess match: a folder with a PGN file and fastchess's console output."""
 
@@ -173,11 +146,14 @@ class Run:
         self.key, self.folder = key, folder
         self.pgn = PgnFile(pgn)
         self.log = Tail(log)
+        self.tally = None
+        self.samples = []
         self.reset()
 
     def reset(self):
         self.open, self.total, self.first, self.llr = {}, None, None, None
-        self.done = False
+        self.llr_curve, self.report_games, self.starts, self.lines = [], None, 0, 0
+        self.problems = {}
 
     def update(self):
         self.pgn.update()
@@ -185,23 +161,32 @@ class Run:
         if restarted:
             self.reset()
         for line in lines:
+            self.lines += 1
             m = STARTED.match(line)
             if m:
                 number, self.total = int(m.group(1)), int(m.group(2))
                 self.open[number] = (m.group(3), m.group(4))
                 if number == 1:
                     self.first = m.group(3)
-                self.done = False
                 continue
             m = FINISHED.match(line)
             if m:
                 self.open.pop(int(m.group(1)), None)
+                bad = analysis.problem(m.group(5))
+                if bad:
+                    engine = m.group(2) if bad[1] == "white" else m.group(3)
+                    self.problems[(bad[0], engine)] = self.problems.get((bad[0], engine), 0) + 1
                 continue
+            if line.startswith("Indexing opening suite"):
+                self.starts += 1
+            m = re.match(r"^Games: (\d+), ", line)
+            if m:
+                self.report_games = int(m.group(1))
             m = re.match(r"^LLR: (-?[\d.]+)", line)
             if m:
                 self.llr = float(m.group(1))
-            elif line.startswith(("Finished match", "Saved results")) or " completed - " in line:
-                self.done = True
+                if self.report_games:
+                    self.llr_curve.append([self.report_games, self.llr])
 
     def load_json(self, name):
         try:
@@ -210,24 +195,106 @@ class Run:
         except (OSError, ValueError):
             return None
 
-    def summary(self, running):
-        info, cfg = self.load_json("run.json"), self.load_json("state.json")
+    def count(self):
         games = self.pgn.games
+        info = self.load_json("run.json")
         first = "new" if info else self.first or (games[0]["tags"].get("White") if games else None)
+        if not self.tally or self.tally.first != first or self.tally.count > len(games):
+            self.tally = analysis.Tally(first)
+        for game in games[self.tally.count:]:
+            self.tally.add(game)
+        return info, first
+
+    def pace(self, age, sprt):
+        """Games per minute and the time left, from whatever the run has stored."""
+        t, games = self.tally, sum(self.tally.wdl)
+        rate = basis = None
+        if len(t.ends) > 1 and t.ends[-1] > t.ends[0]:
+            rate, basis = 60 * (len(t.ends) - 1) / (t.ends[-1] - t.ends[0]), "Endzeiten der letzten Partien"
+        elif age is not None:
+            now = time.time()
+            self.samples = [x for x in self.samples if now - x[0] < 1800 and x[1] <= games] + [(now, games)]
+            if now - self.samples[0][0] >= 180 and games > self.samples[0][1]:
+                rate = 60 * (games - self.samples[0][1]) / (now - self.samples[0][0])
+                basis = "von dieser Seite beobachtet"
+            elif self.starts == 1 and age > 60 and games:
+                rate, basis = 60 * games / age, "seit dem Start von fastchess"
+        elif games and self.starts == 1:
+            try:  # sprt.py writes run.json when the run is created
+                seconds_run = os.path.getmtime(self.pgn.tail.path) - os.path.getmtime(
+                    os.path.join(self.folder, "run.json"))
+                if seconds_run > 60:
+                    rate, basis = 60 * games / seconds_run, "Start bis letzte Partie"
+            except OSError:
+                pass
+        out = {"per_minute": round(rate, 1) if rate else None, "basis": basis}
+        total = self.total
+        if rate and age is not None and total and total > games:
+            out["remaining_minutes"] = round((total - games) / rate)
+            out["end"] = round(time.time() + 60 * (total - games) / rate)
+            out["at_latest"] = bool(sprt)
+        return out
+
+    def conditions(self, info, cfg):
+        """[[label, value]] as far as the run's files say; file names without their folders."""
+        rows = []
+        engines = (cfg or {}).get("engines") or []
+        if info:
+            rows += [["Neu", "%s (Programm %s)" % (info.get("new"), str(info.get("new_sha256"))[:12])],
+                     ["Vergleich", "%s (Programm %s)" % (info.get("base"), str(info.get("base_sha256"))[:12])]]
+        if engines:
+            tc = engines[0].get("limit", {}).get("tc", {})
+            if tc.get("time"):
+                rows.append(["Bedenkzeit", "%g s + %g s" % (tc["time"] / 1000, tc.get("increment", 0) / 1000)])
+            options = [{k: os.path.basename(v) for k, v in e.get("options", [])} for e in engines]
+            for name in sorted(set().union(*options)):
+                values = [o.get(name, "–") for o in options]
+                rows.append([name, values[0] if len(set(values)) == 1 else " / ".join(
+                    "%s: %s" % (e.get("name"), v) for e, v in zip(engines, values))])
+        if cfg:
+            opening = (cfg.get("opening") or {}).get("file")
+            rows.append(["Eröffnungen", os.path.basename(opening) if opening else "keine Datei (Buch der Engines)"])
+            if cfg.get("concurrency"):
+                rows.append(["Gleichzeitige Partien", str(cfg["concurrency"])])
+            if "draw" in cfg:
+                rows.append(["Vorzeitige Wertung", "Remis und Aufgabe durch fastchess"
+                             if cfg["draw"].get("enabled") or cfg.get("resign", {}).get("enabled") else "aus"])
+            sprt = cfg.get("sprt") or {}
+            if sprt.get("enabled"):
+                rows.append(["SPRT", "[%g, %g] normalisierte Elo, alpha %g, beta %g"
+                             % (sprt["elo0"], sprt["elo1"], sprt["alpha"], sprt["beta"])])
+        return rows
+
+    def summary(self, age):
+        """age: seconds fastchess has been running, None if it is not."""
+        running = age is not None
+        info, first = self.count()
+        cfg = self.load_json("state.json") or self.load_json("config.json")
+        games = self.pgn.games
         names = [first] if first else []
         for g in games[-2:]:
             names += [g["tags"].get(c) for c in ("White", "Black") if g["tags"].get(c) not in names]
+        sprt = (cfg or {}).get("sprt") or {}
         out = {"id": self.key, "running": running, "engines": names, "total": self.total,
-               "stats": statistics(games, first), "sprt": None,
+               "stats": self.tally.statistics(), "sprt": None,
                "live": [{"number": n, "white": w, "black": b} for n, (w, b) in sorted(self.open.items())]
                if running else []}
         if info:
             out["new"], out["base"], out["tc"] = info.get("new"), info.get("base"), info.get("tc")
-        sprt = (cfg or {}).get("sprt") or {}
         if sprt.get("enabled"):
             a, b = sprt["alpha"], sprt["beta"]
             out["sprt"] = {"elo0": sprt["elo0"], "elo1": sprt["elo1"], "llr": self.llr,
                            "lower": round(math.log(b / (1 - a)), 2), "upper": round(math.log((1 - b) / a), 2)}
+            if out["total"] is None and cfg.get("rounds"):
+                out["total"] = 2 * cfg["rounds"]
+        out["pace"] = self.pace(age, out["sprt"])
+        out["problems"] = {"checked": self.lines > 0,
+                           "list": [{"kind": k, "engine": e, "count": n}
+                                    for (k, e), n in sorted(self.problems.items())]}
+        out["conditions"] = self.conditions(info, cfg)
+        curve = analysis.thin(self.tally.curve)
+        out["history"] = {"elo": curve, "llr": analysis.thin(self.llr_curve)}
+        out["breakdown"] = self.tally.breakdown()
         finished = []
         for i in range(len(games) - 1, max(-1, len(games) - 41), -1):
             t = games[i]["tags"]
@@ -237,85 +304,134 @@ class Run:
         return out
 
 
-def fastchess_processes():
-    """[(pgn or config path, pgn path or None)] of the running fastchess processes."""
-    out = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True).stdout
-    found = []
-    for line in out.splitlines():
-        if not re.match(r"\S*fastchess ", line):
+def fastchess_processes(found):
+    """{match folder: seconds running} of the running fastchess processes."""
+    folders = {}
+    for line in found.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) < 2 or not re.match(r"\S*fastchess ", parts[1]):
             continue
-        m = re.search(r"-config file=(\S+)", line)
-        if m:
-            found.append(os.path.dirname(m.group(1)))
-        m = re.search(r"-pgnout (?:\S+=\S+ )*?file=(\S+)", line)
-        if m:
-            found.append(os.path.dirname(m.group(1)))
-    return found
+        clock = [int(x) for x in re.split("[-:]", parts[0])]
+        age = sum(v * f for v, f in zip(reversed(clock), (1, 60, 3600, 86400)))
+        for pattern in (r"-config file=(\S+)", r"-pgnout (?:\S+=\S+ )*?file=(\S+)"):
+            m = re.search(pattern, parts[1])
+            if m:
+                folders[os.path.realpath(os.path.dirname(m.group(1)))] = age
+    return folders
+
+
+SKIP = ("build", "src", "external", "docs", "tests", "vibe-logs", "syzygy", "lichess", "tools", "website", "web")
 
 
 class Matches:
-    """The running matches and the few most recently changed others."""
+    """The running matches and the few most recently changed others; all of them for the archive."""
 
-    def __init__(self, root, max_age_days=3, others=3):
+    def __init__(self, root, cache=None, max_age_days=3, others=3):
         self.root, self.max_age, self.others = os.path.realpath(root), max_age_days * 86400, others
-        self.runs, self.found, self.scanned = {}, {}, 0
+        self.runs, self.scanned, self.old = {}, 0, {}
+        self.cache_file, self.cache = cache, {}
+        if cache:
+            try:
+                with open(cache, encoding="utf-8") as f:
+                    self.cache = json.load(f)
+            except (OSError, ValueError):
+                pass
 
-    def add(self, folder):
-        folder = os.path.realpath(folder)
-        if not folder.startswith(self.root + os.sep):
-            return
-        key = os.path.relpath(folder, self.root)
-        # SPSA tuning games are no comparison of two programs; failed starts are of no interest.
-        if key in self.runs or "spsa" in key.lower() or "fehlstart" in key.lower():
-            return
+    def make(self, folder):
         for pgn, log in (("games.pgn", "output.txt"), ("match.pgn", "match.log")):
-            if os.path.isfile(os.path.join(folder, pgn)):
-                self.runs[key] = Run(key, folder, os.path.join(folder, pgn), os.path.join(folder, log))
-                return
+            path = os.path.join(folder, pgn)
+            if os.path.isfile(path) and os.path.getsize(path):
+                return Run(os.path.relpath(folder, self.root), folder, path, os.path.join(folder, log))
+        return None
 
-    def scan(self):
-        """Folders with a match, at most three levels below the test folder."""
+    def find(self):
+        """{folder: time of the last game} of every match, at most four levels below the test folder."""
+        found = {}
+
         def walk(folder, depth):
             try:
                 entries = list(os.scandir(folder))
             except OSError:
                 return
             for e in entries:
-                if e.name in ("match.pgn", "games.pgn") and time.time() - e.stat().st_mtime < self.max_age:
-                    self.found[folder] = e.stat().st_mtime
-                elif depth and e.is_dir(follow_symlinks=False) and not e.name.startswith(".") \
-                        and e.name not in ("build", "src", "external", "docs", "tests", "vibe-logs",
-                                           "syzygy", "lichess", "tools", "website", "web"):
+                if e.name in ("match.pgn", "games.pgn") and e.stat().st_size:
+                    found[folder] = e.stat().st_mtime
+                elif depth and e.is_dir(follow_symlinks=False) and not e.name.startswith(".") and e.name not in SKIP:
                     walk(e.path, depth - 1)
-        self.found = {}
-        walk(self.root, 3)
-        newest = sorted((f for f in self.found if "spsa" not in f.lower() and "fehlstart" not in f.lower()),
-                        key=self.found.get, reverse=True)
-        return newest[:self.others]
+        walk(self.root, 4)
+        return found
 
-    def state(self):
-        folders = {os.path.realpath(f) for f in fastchess_processes()}
+    def state(self, processes, now_measuring):
+        folders = {f: age for f, age in fastchess_processes(processes).items() if f.startswith(self.root + os.sep)}
         if time.time() - self.scanned > 60:
             self.scanned = time.time()
-            keep = set(self.scan()) | folders
+            found = self.find()
+            recent = sorted((f for f in found if time.time() - found[f] < self.max_age
+                             and "spsa" not in f.lower() and "fehlstart" not in f.lower()),
+                            key=found.get, reverse=True)[:self.others]
+            keep = set(recent) | set(folders)
             for key, run in list(self.runs.items()):
                 if run.folder not in keep:
                     del self.runs[key]
-            for f in keep:
-                self.add(f)
-        for f in folders:
-            self.add(f)
+        else:
+            keep = set(folders)
+        for folder in keep:
+            key = os.path.relpath(folder, self.root)
+            # Reading a whole old match is work; it waits while the speed is being measured.
+            if key not in self.runs and (folder in folders or not now_measuring):
+                run = self.make(folder)
+                if run:
+                    self.runs[key] = run
         out = []
         for run in list(self.runs.values()):
             run.update()
-            running = run.folder in folders
-            data = run.summary(running)
+            data = run.summary(folders.get(run.folder))
             try:
                 data["changed"] = os.path.getmtime(run.pgn.tail.path)
             except OSError:
                 continue
             out.append(data)
         out.sort(key=lambda r: (not r["running"], -r["changed"]))
+        return out
+
+    def get(self, key):
+        """A run by its key, loaded on demand for the archive; None if there is no such match."""
+        if key in self.runs:
+            return self.runs[key]
+        if key not in self.old:
+            folder = next((f for f in self.find() if os.path.relpath(f, self.root) == key), None)
+            run = folder and self.make(folder)
+            if not run:
+                return None
+            while len(self.old) >= 2:
+                del self.old[next(iter(self.old))]
+            self.old[key] = run
+        self.old[key].update()
+        return self.old[key]
+
+    def archive(self, now_measuring):
+        """One line per match ever stored below the test folder. Figures are kept until the file changes."""
+        out, changed = [], False
+        for folder, stamp in sorted(self.find().items(), key=lambda kv: -kv[1]):
+            key = os.path.relpath(folder, self.root)
+            entry = self.cache.get(key)
+            if not entry or entry.get("changed") != stamp:
+                if now_measuring:
+                    out.append({"id": key, "changed": stamp, "pending": True})
+                    continue
+                run = self.make(folder)
+                if not run:
+                    continue
+                run.update()
+                data = run.summary(None)
+                entry = {"id": key, "changed": stamp, "engines": data["engines"], "new": data.get("new"),
+                         "base": data.get("base"), "sprt": data["sprt"],
+                         "stats": {k: v for k, v in data["stats"].items() if k != "penta"}}
+                self.cache[key], changed = entry, True
+            out.append(entry)
+        if changed and self.cache_file:
+            with open(self.cache_file, "w", encoding="utf-8") as f:
+                json.dump(self.cache, f)
         return out
 
 

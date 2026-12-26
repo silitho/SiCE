@@ -10,11 +10,13 @@ import argparse
 import ipaddress
 import json
 import os
+import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+import machine
 import sources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +25,7 @@ SITE = os.path.join(HERE, os.pardir, os.pardir, "website", "src")
 
 class Watch:
     def __init__(self, a):
-        self.matches = sources.Matches(a.root)
+        self.matches = sources.Matches(a.root, a.cache)
         self.bot = sources.Bot(a.bot_log or os.path.join(
             a.root, "lichess", "lichess-bot", "lichess_bot_auto_logs", "lichess-bot.log"))
         self.lichess = sources.PgnFile(a.bot_pgn or os.path.join(a.root, "lichess", "partien", "Silitho games.pgn"))
@@ -58,20 +60,45 @@ class Watch:
                     t = games[i]["tags"]
                     finished.append({"n": i, "white": t.get("White"), "black": t.get("Black"),
                                      "result": t.get("Result"), "eco": t.get("ECO"), "opening": t.get("Opening")})
-                self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(),
-                                        "runs": self.matches.state(), "lichess": finished,
+                found = machine.processes()
+                host = machine.state(found)
+                processes = subprocess.run(["ps", "-axww", "-o", "etime=,command="], capture_output=True,
+                                           text=True).stdout
+                self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(), "machine": host,
+                                        "runs": self.matches.state(processes, host["measuring"]),
+                                        "lichess": finished,
                                         "queue": self.read_queue()}, ensure_ascii=False).encode()
                 self.at = time.time()
             return self.body
+
+    def archive(self):
+        with self.lock:
+            rows = self.matches.archive(machine.measuring(machine.processes()))
+            names = {q.get("folder"): q.get("title") for q in (self.read_queue() or {}).get("items", [])}
+            for row in rows:
+                for folder, title in names.items():
+                    if folder and (row["id"] == folder or row["id"].startswith(folder + "/")):
+                        row["title"] = title
+            return json.dumps({"runs": rows}, ensure_ascii=False).encode()
+
+    def run(self, key):
+        with self.lock:
+            run = self.matches.get(key)
+            if not run:
+                return None
+            data = run.summary(None)
+            data["changed"] = os.path.getmtime(run.pgn.tail.path)
+            return json.dumps(data, ensure_ascii=False).encode()
 
     def game(self, run, n):
         with self.lock:
             if run == "lichess":
                 games = self.lichess.games
-            elif run in self.matches.runs:
-                games = self.matches.runs[run].pgn.games
             else:
-                return None
+                match = self.matches.get(run)
+                if not match:
+                    return None
+                games = match.pgn.games
             if not 0 <= n < len(games):
                 return None
             key = (run, n, games[n]["tags"].get("GameStartTime") or games[n]["tags"].get("GameId"))
@@ -102,6 +129,11 @@ class Handler(BaseHTTPRequestHandler):
         watch = self.server.watch
         if url.path == "/api/state":
             return self.reply(watch.state(), "application/json")
+        if url.path == "/api/archive":
+            return self.reply(watch.archive(), "application/json")
+        if url.path == "/api/run":
+            body = watch.run(parse_qs(url.query).get("id", [""])[0])
+            return self.reply(body, "application/json") if body else self.send_error(404)
         if url.path == "/api/game":
             q = parse_qs(url.query)
             try:
@@ -136,6 +168,7 @@ def main():
     p.add_argument("--root", required=True, help="test folder with the match folders and lichess/")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--queue", help="JSON file with the planned tests, see queue.example.json")
+    p.add_argument("--cache", help="file that keeps the figures of old matches for the archive")
     p.add_argument("--bot-log", help="default: the lichess-bot debug log below --root")
     p.add_argument("--bot-pgn", help="default: the bot's collected games below --root")
     a = p.parse_args()
