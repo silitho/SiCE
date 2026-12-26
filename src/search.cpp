@@ -1156,10 +1156,11 @@ int Worker::search(int alpha, int beta, int depth, int ply, bool cutNode) {
                 if (feature::Futility && !tacticalMode && skill > 4 && !inCheck && depth <= tune::FutilityMaxDepth &&
                     eval + tune::FutilityBase + tune::FutilityDepth * depth <= alpha)
                     continue;
-                if (feature::HistoryPruning && !tacticalMode && skill > 5 && depth <= 3 && statScore < -4000 * depth) continue;
+                if (feature::HistoryPruning && !tacticalMode && skill > 5 && !inCheck && depth <= 3 && statScore < -4000 * depth) continue;
                 // ME-175 (Ethereal 12.75): counter move and follow-up move pruning on the
                 // continuation history of the opponent's last move and of our own move before it.
-                if (feature::CounterMovePruning && feature::ContinuationHistory && !tacticalMode && skill > 5 && !inCheck && depth <= (improving ? 2 : 3)) {
+                if (feature::CounterMovePruning && feature::ContinuationHistory && !tacticalMode && skill > 5 && !PV &&
+                    !inCheck && depth <= (improving ? 2 : 3)) {
                     const int pc = static_cast<int>(pos_.pieceOn(m.from()).internal());
                     if ((*cont1)[pc][m.to().index()] < (improving ? -1000 : 0)) continue;
                     if ((*cont2)[pc][m.to().index()] < (improving ? -4000 : -2000)) continue;

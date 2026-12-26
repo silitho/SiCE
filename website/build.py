@@ -262,7 +262,7 @@ def site(frag):
                 script = f'<script src="{up}play.js?v={stamp}" data-engine="{up}engine/worker.js?v={stamp}"></script>'
                 extra = f'<link rel="stylesheet" href="{up}play.css?v={stamp}">'
             if page == 'live':
-                script = f'<script src="{up}live.js?v={live}"></script>'
+                script = f'<script src="{up}live.js?v={live}"' + (f' data-engine="{up}engine/worker.js?v={stamp}"' if args.engine else '') + '></script>'
                 extra = f'<link rel="stylesheet" href="{up}live.css?v={live}">'
             alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{target}">'
             (out / ('de' if lang == 'de' else '') / fname(page)).write_text(

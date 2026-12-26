@@ -8,6 +8,16 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – SiCE live: Bewertung, Material und Bilanz (ME-448 bis ME-450)
+
+- **Neu:** SiCE bewertet auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) die Stellungen im Browser mit: Balken neben dem Brett und Kurve über die Partie. Das ist nicht die Bewertung des Bots während der Partie, und man kann es abschalten.
+- **Neu:** Bei jedem Spieler stehen die geschlagenen Figuren und der Materialvorsprung.
+- **Neu:** Die Namen führen zum Profil auf Lichess. Darunter stehen SiCEs Wertungen und die Bilanz des Tages (UTC).
+
+## Ohne neue Version – 2026-12-26 – SiCE live: Farben erkennbar (ME-447)
+
+- **Behoben:** Auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) steht bei jedem Spieler ein weißer oder schwarzer Punkt und das Wort „Weiß“ oder „Schwarz“.
+
 ## Ohne neue Version – 2026-12-26 – Webseite: SiCE live (ME-438)
 
 - **Neu:** Die Seite [SiCE live](https://silitho.github.io/SiCE/de/live.html) zeigt die laufende Partie des Lichess-Bots Silitho auf eigenem Brett, mit Uhren und Zugliste zum Zurückblättern. Spielt der Bot gerade nicht, zeigt sie seine letzte Partie. Lichess gibt die Züge leicht verzögert heraus.
@@ -71,6 +81,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben auf der Webseite (ME-401):** [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) behält Gegner, Stufe, Farbe und Bedenkzeit auch dann, wenn du die Seite ohne Zug neu lädst. Ein Patt heißt dort jetzt „Patt. Remis.“ statt nur „Remis.“
 - **Neu (EXT-100, ME-410):** Das macOS-Paket ist ein Universal-Programm für Apple Silicon und Intel (`sice-macos-universal.zip`, bisher `sice-macos-apple-silicon.zip`). Selbst bauen: `tools/macos-universal-build.sh`.
 - **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
+- **Behoben (EXT-58, EXT-65, ME-443):** Zwei ausgeschaltete Suchtechniken halten jetzt die Bedingungen der SPEC ein: `HistoryPruning` überspringt im Schach keine Züge mehr, `CounterMovePruning` keine in PV-Knoten. Auf das Spiel wirkt das erst, wenn jemand sie einschaltet. Ein neuer Test prüft die Bedingungen (ME-444).
 - Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
