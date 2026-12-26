@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – Zuschauerseite: Engine-Namen mit Leerzeichen (ME-473)
+
+- **Behoben (WATCH-03, WATCH-05):** Hatten die Programme in einem Match Namen mit Leerzeichen, fehlten auf der Zuschauerseite die Warnungen (Zeitüberschreitung, Absturz, illegaler Zug) und die laufenden Partien. Läufe von `sprt.py` waren nicht betroffen.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite erweitert (ME-458 bis ME-469)
 
 - **Neu:** Die Warteschlange füllt sich selbst aus vorbereiteten, laufenden und beendeten Läufen. `tools/sprt/sprt.py` kennt dafür `--title` und `--text`, merkt sich die Commits beider Programme (oder `--new-rev`, `--base-rev`) und schreibt Bewertung, Tiefe, Zeit und Knoten/s in die PGN.
