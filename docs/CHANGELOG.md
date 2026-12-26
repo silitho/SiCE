@@ -8,6 +8,16 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-26 – SiCE live: Bewertung, Material und Bilanz (ME-448 bis ME-450)
+
+- **Neu:** SiCE bewertet auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) die Stellungen im Browser mit: Balken neben dem Brett und Kurve über die Partie. Das ist nicht die Bewertung des Bots während der Partie, und man kann es abschalten.
+- **Neu:** Bei jedem Spieler stehen die geschlagenen Figuren und der Materialvorsprung.
+- **Neu:** Die Namen führen zum Profil auf Lichess. Darunter stehen SiCEs Wertungen und die Bilanz des Tages (UTC).
+
+## Ohne neue Version – 2026-12-26 – SiCE live: Farben erkennbar (ME-447)
+
+- **Behoben:** Auf [SiCE live](https://silitho.github.io/SiCE/de/live.html) steht bei jedem Spieler ein weißer oder schwarzer Punkt und das Wort „Weiß“ oder „Schwarz“.
+
 ## Ohne neue Version – 2026-12-26 – Webseite: SiCE live (ME-438)
 
 - **Neu:** Die Seite [SiCE live](https://silitho.github.io/SiCE/de/live.html) zeigt die laufende Partie des Lichess-Bots Silitho auf eigenem Brett, mit Uhren und Zugliste zum Zurückblättern. Spielt der Bot gerade nicht, zeigt sie seine letzte Partie. Lichess gibt die Züge leicht verzögert heraus.
@@ -45,9 +55,17 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) zeigt der Knopf „Analyse“ die Bewertung und die 3 besten Varianten, immer mit voller Stärke. Mit Vor und Zurück gehst du durch die laufende Partie, ohne sie zu verändern, und eine eigene Stellung lässt sich als FEN einfügen (SPEC WEB-01 bis WEB-04).
 - Der Code von SiCE ist unverändert. Für den Browser ist nur die Ausgabe der Varianten in Kurzschrift dazugekommen (`web/`).
 
+## Ohne neue Version – 2026-12-25 – Webseite: Layout (ME-414, ME-425)
+
+- **Geändert auf der Webseite:** Der Text nutzt die ganze Breite, bevor er umbricht. Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) ist mehr Platz zwischen Logo und Überschrift.
+
 ## Ohne neue Version – 2026-12-25 – Beiträge in die Discord-Kanäle (ME-409)
 
 - **Neu:** Der Workflow *Discord post* schickt vorbereitete Beiträge mit Bild (`tools/discord/posts.json`) in `#welcome`, `#general`, `#help`, `#bugs-and-ideas` und `#games`, je Kanal mit eigenem Webhook.
+
+## Ohne neue Version – 2026-12-25 – Webseite: Neuigkeit zu 0.3.76 (ME-407)
+
+- **Neu auf der Webseite:** Unter den [Neuigkeiten](https://silitho.github.io/SiCE/de/news.html) steht ein Beitrag zu 0.3.76. Die Seite zu den Funktionen nennt jetzt auch die Eröffnungsnamen, die Antworten auf Deutsch (`Language`) und das Spielen im Browser.
 
 ## Ohne neue Version – 2026-12-25 – Release-Meldungen mit #ChessSky
 
@@ -63,6 +81,7 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben auf der Webseite (ME-401):** [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) behält Gegner, Stufe, Farbe und Bedenkzeit auch dann, wenn du die Seite ohne Zug neu lädst. Ein Patt heißt dort jetzt „Patt. Remis.“ statt nur „Remis.“
 - **Neu (EXT-100, ME-410):** Das macOS-Paket ist ein Universal-Programm für Apple Silicon und Intel (`sice-macos-universal.zip`, bisher `sice-macos-apple-silicon.zip`). Selbst bauen: `tools/macos-universal-build.sh`.
 - **Neu (EXT-100, ME-410):** Zusätzliches Paket für Linux auf ARM64 (`sice-linux-arm64.zip`), statisch gelinkt, zum Beispiel für Raspberry Pi 4 und 5 mit 64-Bit-System.
+- **Behoben (EXT-58, EXT-65, ME-443):** Zwei ausgeschaltete Suchtechniken halten jetzt die Bedingungen der SPEC ein: `HistoryPruning` überspringt im Schach keine Züge mehr, `CounterMovePruning` keine in PV-Knoten. Auf das Spiel wirkt das erst, wenn jemand sie einschaltet. Ein neuer Test prüft die Bedingungen (ME-444).
 - Suche und Spielstärke unverändert, `bench` bleibt 4017203. SPEC, help.md und Tests (ME-408, ME-411).
 
 ## 0.3.76 – 2026-12-25 – XBoard meldet beendete Partien auch ohne eigenen Zug (ME-402 bis ME-404)
@@ -208,6 +227,11 @@ the [README](../README.md) and the [help](../help.md).*
 - **Rücknahme:** erst, wenn sich die Bewertung um mehr als 20 cp und mehr als 10 % ändert.
 - Die Meldung bleibt ein Hinweis, viele Festungen erkennt SiCE weiterhin nicht. Suche und Spielstärke sind unverändert, `bench` bleibt 4271467. SPEC und help.md.
 
+## Ohne neue Version – 2026-12-23 – Discord-Server verlinkt, Startseite und Download (ME-333, ME-334)
+
+- **Neu:** Der [Discord-Server von SiCE](https://discord.gg/cTgZWJwtKd) ist auf der Webseite, in README und in README_de verlinkt.
+- **Geändert auf der Webseite:** „Was ist SiCE?“ steht auf der Startseite weiter oben, unter dem Download-Knopf steht „Kein Konto, keine Werbung, kein Abo, läuft offline“. Die Download-Seite nennt je System die Voraussetzungen.
+
 ## Ohne neue Version – 2026-12-23 – Bluesky-Beiträge auch auf Discord (ME-335)
 
 - **Neu:** `.github/workflows/discord.yml` übernimmt jeden Beitrag des Bluesky-Kontos in den Kanal `#announcements` auf Discord, gleich nach dem Workflow *Bluesky* und stündlich für Beiträge aus der Bluesky-App. Jeder Beitrag erscheint nur einmal, Antworten und Reposts bleiben weg.
@@ -221,6 +245,10 @@ the [README](../README.md) and the [help](../help.md).*
 
 - **Webseite:** Die Startseite zeigt drei Partien von SiCE als Tal, Petrosian und Swindler zum Durchklicken, ein Beispiel für `explain` und Einstiege zum Spielen, Üben und Auswerten eigener Partien. Die Download-Seite führt mit Bildern zur ersten Partie in En Croissant.
 - **Spielstärke:** Webseite und README nennen jetzt dieselbe Messung: 3003 (2986 bis 3021) mit 0.3.64 auf der `UCI_Elo`-Skala von Stockfish 19.
+
+## Ohne neue Version – 2026-12-23 – Webseite: Funktionen, Mitmachen, News-Feed (ME-321, ME-325 bis ME-327)
+
+- **Neu auf der Webseite:** Seiten zu den Funktionen und zum Mitmachen, ein News-Feed zum Abonnieren (RSS) und ein Vorschaubild, wenn jemand einen Link teilt. Die Symbole zu GitHub, Bluesky und dem Feed stehen in der Fußzeile.
 
 ## Ohne neue Version – 2026-12-23 – Releases erscheinen auf Bluesky (ME-324)
 
@@ -255,6 +283,12 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu:** Das [Wiki](https://github.com/silitho/SiCE/wiki) zeigt die Hilfe auf Englisch, eine Seite je Abschnitt mit Startseite und Seitenleiste, in derselben Reihenfolge wie die Doku der Webseite.
 - Gepflegt wird weiter nur die `help.md`. Ändert sie sich auf `main`, baut `.github/workflows/wiki.yml` die Seiten mit `website/wiki.py` neu.
 - Wird eine dieser Seiten im Browser geändert, umbenannt oder gelöscht, stellt derselbe Lauf sie wieder her. Ohne `Home` hätte das Wiki keine Startseite.
+
+## Ohne neue Version – 2026-12-23 – Projekt-Webseite und CHANGELOG öffentlich (ME-304, ME-305)
+
+- **Neu:** SiCE hat eine [Webseite](https://silitho.github.io/SiCE/de/) auf Deutsch und Englisch mit Download, Neuigkeiten, Doku aus der `help.md` und Bildern von SiCE in Schachprogrammen. GitHub Pages baut sie neu, wenn sich die Webseite, die `help.md` oder die Versionsnummer ändern.
+- **Neu:** Dieses CHANGELOG liegt im Repository. Für Fehler und Wünsche gibt es Formulare unter [Issues](https://github.com/silitho/SiCE/issues/new/choose).
+- README und README_de beginnen mit Spielstärke, Download, Hilfe und dem Link zur Webseite.
 
 ## 0.3.64 – 2026-12-23 – Mehr Wissen über Turmendspiele (ME-292)
 

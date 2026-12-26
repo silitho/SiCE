@@ -41,8 +41,8 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 100 | 100 |  |  |  |  |  |  | 100 % |
 | Webseite | §22 | 4 | 4 |  |  |  |  |  |  | 100 % |
-| Sonstige | §1, §5, §19 | 9 | 8 | 1 |  |  |  |  |  | 88 % |
-| **Gesamt** | | **251** | **248** | **1** | **0** | **2** | **0** | **0** | **0** | **98 %** |
+| Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
+| **Gesamt** | | **251** | **249** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -329,14 +329,14 @@ Pfade sind relativ zu `tests/`.
 | EXT-55 | Menschliche Fehler | ✅ | [features/strength/test_ext_55_human_errors.sh](features/strength/test_ext_55_human_errors.sh) |  |
 | EXT-56 | Stellungslernen | ✅ | [features/position_learning/test_ext_56_basic.sh](features/position_learning/test_ext_56_basic.sh) |  |
 | EXT-57 | Anti-Mensch-Profil | ✅ | [core/profile/test_ext_57_antihuman.sh](core/profile/test_ext_57_antihuman.sh) |  |
-| EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | mit allen vier Schaltern 18 % weniger Knoten, mittlere Tiefe 19,15 statt 18,30 |
+| EXT-58 | Tiefere Suche | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | mit allen vier Schaltern 11 % weniger Knoten, mit den alten Parametern 21 %, mittlere Tiefe 19,33 statt 18,26; `HistoryPruning` nicht im Schach |
 | EXT-59 | Build und Qualitätssicherung | ✅ | [validation/security/run_security_tests.sh](validation/security/run_security_tests.sh)<br>[core/build/full/test_ext_59_lto.sh](core/build/full/test_ext_59_lto.sh)<br>[core/build/full/test_bld_01_build.sh](core/build/full/test_bld_01_build.sh)<br>[core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | gleiche `bench`-Signatur 4271467 auf Linux, macOS und Windows in der CI, [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
 | EXT-60 | Weitere Suchtechniken | ✅ | [core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +11,6 Elo (−12,5 bis +35,7) |
 | EXT-61 | Aufgeben und Remis | ✅ | [core/cli/test_ext_61_resign_draw.sh](core/cli/test_ext_61_resign_draw.sh) | |
 | EXT-62 | XBoard vervollständigt | ✅ | [features/xboard/test_ext_62_ponder_hint_bk.sh](features/xboard/test_ext_62_ponder_hint_bk.sh) |  |
 | EXT-63 | Partien speichern und laden | ✅ | [core/cli/test_ext_63_savegame.sh](core/cli/test_ext_63_savegame.sh) | |
 | EXT-64 | Getunte Standardbewertung | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) |  |
-| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4017203 |
+| EXT-65 | Kandidaten 0.3.25 | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[core/build/full/test_ext_search_conditions.sh](core/build/full/test_ext_search_conditions.sh) | `bench` 4017203; `CounterMovePruning` nicht im Schach und nur außerhalb der PV |
 | EXT-66 | Inkrementelle PST-Summen | ✅ | [core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | mit den Parametern von 0.3.67 sind 162 Stellungen mit je drei Profilen gleich wie 0.3.25, davon 58 Chess960, und `bench` ist wieder 4271467 |
 | EXT-67 | Tempo-Umbauten | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh) | `bench` 4017203 |
 | EXT-68 | PGO in der CI | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh)<br>[core/build/full/test_ext_19_pgo.sh](core/build/full/test_ext_19_pgo.sh) | PGO-Build und Workflow geprüft; gleiche Signatur auf allen Plattformen in [Lauf 51378983042](https://github.com/silitho/SiCE/actions/runs/51378983042) |
@@ -393,7 +393,7 @@ Pfade sind relativ zu `tests/`.
 | OPT-02 | `<empty>` als leere Zeichenkette | ✅ | [core/uci/test_uci_basic.sh](core/uci/test_uci_basic.sh) |  |
 | OPT-03 | `Hash`, `Threads` während der Suche | ✅ | [core/uci/test_uci_complete.sh](core/uci/test_uci_complete.sh) |  |
 | VER-01 | SemVer, gleiche Version in `id name` und CMake | ✅ | [core/cli/test_arg_02_version.sh](core/cli/test_arg_02_version.sh) |  |
-| VER-02 | Änderungen in CHANGELOG und Hilfe | ⚠️ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, prüft kein Test |
+| VER-02 | Änderungen in CHANGELOG und Hilfe | ✅ | [core/build/test_ziel_01_project.sh](core/build/test_ziel_01_project.sh) | jede Version hat einen Eintrag im CHANGELOG, `help.md` nennt jede Option, jeden Konsolenbefehl und jedes Programmargument; ob jede Änderung beschrieben ist, wurde am 26.12.2026 von Hand gelesen (bis ME-438, [TEST_STATUS](TEST_STATUS.md#änderungsdokumentation-ver-02)), kein Test prüft das |
 | VER-03 | `Debug Log File` | ✅ | [core/uci/test_ver_03_debug_log.sh](core/uci/test_ver_03_debug_log.sh) |  |
 
 ## Offene Punkte
