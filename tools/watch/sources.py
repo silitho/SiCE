@@ -338,6 +338,7 @@ class Run:
         out["breakdown"] = self.tally.breakdown()
         out["striking"] = self.tally.striking()
         out["search"] = self.tally.engines()
+        out["clock_use"] = self.tally.clock_use()
         # sprt.py's older PGN files carry no comments; the console output has the reasons.
         if self.how and sum(self.how.values()) > self.tally.how.get("unbekannt", 0) * 0.5 \
                 and self.tally.how.get("unbekannt", 0) > sum(self.tally.how.values()) * 0.5:

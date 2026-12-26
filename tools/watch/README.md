@@ -9,8 +9,8 @@ Nur Python-Standardbibliothek, keine externen Ressourcen. Die Figuren und Farben
 Dann `http://<Rechnername>.local:8765/` öffnen. Anfragen von außerhalb privater Netze werden abgewiesen.
 Nichts davon gehört ins Internet (keine Portfreigabe, kein Tunnel).
 
-Der Server liest nur: höchstens alle 2 Sekunden, nur den Zuwachs der Dateien, und nur, wenn jemand
-die Seite offen hat.
+Der Server liest nur: höchstens alle 2 Sekunden, nur den Zuwachs der Dateien, und, bis auf den Blick für die
+Meldungen, nur, wenn jemand die Seite offen hat.
 
 ## Woher die Daten kommen
 
@@ -39,6 +39,26 @@ Außerdem: nElo, eine Hochrechnung des SPRT-Endes, wie die Partien endeten, auff
 Suchtiefe und Tempo je Version, der Fortschritt über alle SPRT-Tests, PGN-Download und ein Großbild.
 Zugzeiten, Tiefe und Bewertungen fehlen in Läufen, die vor dem 26.12.2026 mit `sprt.py` gestartet
 wurden (PGN ohne Kommentare).
+
+Dazu die Zeit je Zug nach Zugnummer (beim Nachspielen als Diagramm), der Ausgang der Partiepaare und
+eine Eröffnungsbilanz über alle Partien: welche Startstellungen fast nur remis oder einseitig
+ausgehen. Die Namen dort sind ungefähr (nächstliegende bekannte Stellung aus `src/openings_data.h`).
+
+## Meldungen
+
+Hört ein Match oder eine Abstimmung auf zu laufen oder meldet fastchess Abstürze, Hänger, illegale
+Züge oder Zeitüberschreitungen, erscheint das oben auf der Seite und unter macOS als Mitteilung. Der
+Server sieht dafür einmal je Minute nach, auch wenn niemand die Seite offen hat, und merkt sich die
+Meldungen in `events.json` neben `--cache` (oder `--events <Datei>`).
+
+## Autostart (macOS)
+
+    python3 tools/watch/autostart.py install --root <Testordner> --queue <queue.json> --cache <archiv.json> --port 8765
+    python3 tools/watch/autostart.py remove
+
+Vorher den von Hand gestarteten Server beenden. Die Seite startet dann nach der Anmeldung des
+Benutzers (nach einem Neustart also erst, wenn jemand angemeldet ist) und nach einem Absturz neu.
+Ausgaben stehen in `~/Library/Logs/sice-watch.log`.
 
 ## Rangliste (Ordo)
 

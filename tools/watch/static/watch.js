@@ -110,7 +110,10 @@ function more(run){
     d.append(el('h4',`Nach Farbe („${b.engine??'?'}“)`),table(['Farbe','Siege','Remis','Niederlagen','Punkte'],['white','black'].map(c=>{const [w,dr,l]=b.color[c],n=w+dr+l;return[c==='white'?'Weiß':'Schwarz',w,dr,l,n?num((w+dr/2)/n*100)+' %':'–']})));
     d.append(el('h4','Nach Eröffnung'));
     if(b.openings){d.append(table(['Eröffnung','Partien','Punkte'],b.openings.map(o=>[o.name,o.games,num(o.score)+' %'])));d.append(el('p',`Die häufigsten ${b.openings.length} von ${b.openings_total} Eröffnungen.`,'tiny'))}
-    else d.append(el('p','Nicht verfügbar: Die Partien dieses Laufs enthalten keine Eröffnungsnamen.','tiny'));
+    else d.append(el('p','Die Partien dieses Laufs enthalten keine Eröffnungsnamen. Ungefähre Namen stehen unten in der Eröffnungsbilanz.','tiny'));
+    if(b.pairs?.length)d.append(el('h4','Ausgang der Partiepaare (gleiche Stellung, Farben getauscht)'),bars(b.pairs));
+    const c=run.clock_use;
+    if(c?.engines.length)d.append(el('h4','Zeit je Zug nach Zugnummer'),table(['Züge',...c.engines.map(e=>e.engine)],c.phases.map((p,i)=>[p,...c.engines.map(e=>e.seconds[i]==null?'–':num(e.seconds[i],2)+' s')])));
     if(b.how?.length)d.append(el('h4','Wie die Partien endeten'),bars(b.how));
     d.append(el('h4','Partielänge (Züge)'));
     if(b.length)d.append(el('p',`Im Mittel ${num(b.length.mean)}, kürzeste ${b.length.min}, längste ${b.length.max}.`),bars(b.length.bins));
@@ -344,6 +347,36 @@ function progress(){
     table(['Letzte Partie','Test','Partien','Elo (95 %)','Ergebnis'],[...rows].reverse().map(r=>[new Date(r.date*1000).toLocaleDateString('de-DE'),r.title??r.id,String(r.games),`${signed(r.elo)} ± ${num(r.error)}`,word(r)])),
     el('p','Die Summe ist eine Obergrenze: Ein bestandener SPRT überschätzt den Gewinn meist, und gegen die eigene Vorversion fallen die Werte höher aus als gegen fremde Programme. Gezählt sind nur Tests, deren Ordner noch da sind.','tiny'),...rating());
 }
+function events(){
+  const list=state.events??[];$('eventsec').hidden=!list.length;
+  $('events').replaceChildren(...list.map(e=>el('li',when(e.time)+': '+e.text)));
+}
+let balanced='';
+function balance(){
+  const b=state.balance;$('balancesec').hidden=!b;
+  const key=JSON.stringify(b);if(!b||key===balanced)return;balanced=key;
+  const cards=(title,rows,none)=>{
+    const out=[el('h3',title)];if(!rows.length)return[...out,el('p',none,'tiny')];
+    const grid=el('div',null,'games');
+    for(const r of rows){const card=el('div',null,'game'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('class','board');svg.setAttribute('viewBox','0 0 800 800');svg.setAttribute('role','img');svg.setAttribute('aria-label',r.name);board(svg,r.fen);
+      card.append(el('p',r.name,'strong'),svg,el('p',`${r.games} Partien: ${r.white} × Weiß, ${r.draws} × Remis, ${r.black} × Schwarz · ${r.fen.split(' ')[1]==='w'?'Weiß':'Schwarz'} am Zug`,'tiny'));grid.append(card)}
+    return[...out,grid];
+  };
+  $('balance').replaceChildren(
+    el('p',`${b.games.toLocaleString('de-DE')} Partien aus ${b.positions.toLocaleString('de-DE')} Startstellungen, davon ${b.often.toLocaleString('de-DE')} mit mindestens ${b.enough} Partien.`),
+    ...cards('Fast nur Remis',b.drawish,'Keine Stellung mit genug Partien ist fast nur Remis.'),
+    ...cards('Einseitig',b.onesided,'Keine Stellung mit genug Partien ist deutlich einseitig.'),
+    el('h3','Nach Eröffnung (ungefähr)'),
+    table(['Eröffnung','Partien','Remis','Punkte für Weiß'],b.families.map(f=>[f.name,f.games.toLocaleString('de-DE'),num(f.draw)+' %',num(f.white)+' %'])),
+    el('p','„ähnlich …“ ist die nächstliegende bekannte Stellung (höchstens drei Figuren stehen anders), sonst beschreibt der Name nur den Bauernaufbau.','tiny'));
+}
+// Thinking time per ply: White above the line, Black below
+function times(svg,plies,mark){
+  const max=Math.max(0.001,...plies.map(p=>p.time??0)),w=600/Math.max(1,plies.length-1);
+  svg.innerHTML=`<line x1="0" x2="600" y1="80" y2="80"/>`+plies.map((p,i)=>{if(!i||p.time==null)return'';const h=p.time/max*78,up=p.fen.split(' ')[1]==='b';
+    return`<rect x="${((i-1)*w).toFixed(1)}" y="${(up?80-h:80).toFixed(1)}" width="${Math.max(1,w-1).toFixed(1)}" height="${h.toFixed(1)}" class="${i===mark?'at':''}"/>`}).join('');
+}
 // Big screen: one game large, the next one every 20 seconds
 let bigAt=0,bigSince=0,bigKey='';
 const bigGames=()=>[...state.runs.filter(r=>r.running).flatMap(r=>r.live.filter(g=>g.fen).map(g=>({run:r,g}))),...(state.bot&&!state.bot.over?[{bot:state.bot}]:[])];
@@ -457,7 +490,7 @@ function show(){
   const clockOf=c=>{for(let i=at;i>0;i--)if(game.plies[i].clock!=null&&(i%2===1)===(c==='w'))return game.plies[i].clock;return null};
   player($('rbottom'),'white',t.White,null,clockOf('w'));player($('rtop'),'black',t.Black,null,clockOf('b'));
   $('rtitle').textContent=`${t.White} – ${t.Black}: ${t.Result}`;
-  $('ropening').textContent=[t.ECO,t.Opening].filter(Boolean).join(' ')||'Kein Eröffnungsname in der Partie.';
+  $('ropening').textContent=[t.ECO,t.Opening].filter(Boolean).join(' ')||(game.near?'Startstellung ungefähr: '+game.near:'Kein Eröffnungsname in der Partie.');
   const info=[at?`Zug ${Math.ceil(at/2)}${at%2?'.':'…'} ${p.san}`:'Anfangsstellung'];
   if(score(p))info.push('Bewertung '+score(p)+' (Sicht Weiß)');
   if(p.depth)info.push('Tiefe '+p.depth);
@@ -465,6 +498,7 @@ function show(){
   if(game.error)info.push(game.error);
   $('rinfo').textContent=info.join(' · ');
   curve($('rcurve'),game.plies.map((q,i)=>({...q,ply:i})).filter(q=>q.score!=null||q.mate!=null),game.plies.length-1,at);
+  times($('rtimes'),game.plies,at);
   moveList($('rmoves'),game.plies,at,i=>{at=i;show()});
 }
 const go=i=>{if(game){at=Math.max(0,Math.min(game.plies.length-1,i));show()}};
@@ -481,7 +515,7 @@ async function refresh(){
   if(!document.hidden)try{
     const r=await fetch('api/state',{cache:'no-store'});if(!r.ok)throw 0;
     state=await r.json();got=Date.now();$('offline').hidden=true;
-    bot();runs();tunings();progress();machine();queue();sources();big();
+    bot();runs();tunings();progress();events();balance();machine();queue();sources();big();
   }catch(e){$('offline').hidden=false}
   setTimeout(refresh,3000);
 }

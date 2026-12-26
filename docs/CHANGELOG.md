@@ -15,6 +15,13 @@ the [README](../README.md) and the [help](../help.md).*
 - **Spielstärke** in Kurzpartien aus Turmendspielen: −3 ± 4 Elo mit 2.500 Knoten je Zug, +3,5 ± 3,9 Elo mit 25.000. Stärkere Abwertungen verloren bis zu 12 Elo und sind verworfen.
 - `bench` jetzt **4015116**, vorher 4021778. SPEC, help.md, help_de.md und Tests (ME-456).
 
+## Ohne neue Version – 2026-12-26 – Zuschauerseite: Meldungen, Autostart, Eröffnungen, Zugzeiten (ME-474 bis ME-478)
+
+- **Neu:** Meldung auf der Seite und am Rechner, wenn ein Test endet, abbricht oder Partien nicht sauber enden.
+- **Neu:** `tools/watch/autostart.py` startet die Seite unter macOS nach der Anmeldung von selbst.
+- **Neu:** Eröffnungsbilanz (fast nur remis, einseitig, je Eröffnung mit ungefähren Namen) und Ausgang der Partiepaare.
+- **Neu:** Zeit je Zug nach Zugnummer und als Diagramm beim Nachspielen.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite: Engine-Namen mit Leerzeichen (ME-473)
 
 - **Behoben (WATCH-03, WATCH-05):** Hatten die Programme in einem Match Namen mit Leerzeichen, fehlten auf der Zuschauerseite die Warnungen (Zeitüberschreitung, Absturz, illegaler Zug) und die laufenden Partien. Läufe von `sprt.py` waren nicht betroffen.
