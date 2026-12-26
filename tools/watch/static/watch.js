@@ -26,8 +26,9 @@ function curve(svg,points,plies,mark){
 }
 
 const clock=s=>s==null?'':`${s>=3600?Math.floor(s/3600)+':':''}${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function player(node,name,extra,time,turn){
-  node.children[0].textContent=name??'';node.children[1].textContent=extra??'';node.children[2].textContent=clock(time);
+function player(node,colour,name,extra,time,turn){
+  node.dataset.colour=colour;
+  node.children[0].textContent=name??'';node.children[1].textContent=[colour==='white'?'Weiß':'Schwarz',extra].filter(Boolean).join(' · ');node.children[2].textContent=clock(time);
   node.classList.toggle('turn',!!turn);
 }
 
@@ -51,7 +52,7 @@ function clocks(){
     const p=g.players[colour],c=colour[0];
     let t=g.clock[c];
     if(!g.over&&turn===c&&g.plies.length>2)t=Math.max(0,t-g.clock.age-(Date.now()-got)/1000);
-    player(node,(p.title?p.title+' ':'')+(p.name??'?'),p.rating,t,!g.over&&turn===c);
+    player(node,colour,(p.title?p.title+' ':'')+(p.name??'?'),p.rating,t,!g.over&&turn===c);
   }
 }
 function bot(){
@@ -152,7 +153,7 @@ function show(){
   const t=game.tags,p=game.plies[at];
   board($('rboard'),p.fen,p.lm);
   const clockOf=c=>{for(let i=at;i>0;i--)if(game.plies[i].clock!=null&&(i%2===1)===(c==='w'))return game.plies[i].clock;return null};
-  player($('rbottom'),t.White,'Weiß',clockOf('w'));player($('rtop'),t.Black,'Schwarz',clockOf('b'));
+  player($('rbottom'),'white',t.White,null,clockOf('w'));player($('rtop'),'black',t.Black,null,clockOf('b'));
   $('rtitle').textContent=`${t.White} – ${t.Black}: ${t.Result}`;
   $('ropening').textContent=[t.ECO,t.Opening].filter(Boolean).join(' ')||'Kein Eröffnungsname in der Partie.';
   const info=[at?`Zug ${Math.ceil(at/2)}${at%2?'.':'…'} ${p.san}`:'Anfangsstellung'];

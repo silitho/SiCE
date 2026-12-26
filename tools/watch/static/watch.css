@@ -5,6 +5,8 @@
 .live .w{fill:#fff;stroke:#20282d;--eye:#20282d}.live .b{fill:#20282d;stroke:#dfe5e8;--eye:#dfe5e8}
 .live use{stroke-width:2.5;stroke-linejoin:round}.e{fill:var(--eye)}
 .pl{display:flex;gap:10px;align-items:center;min-height:52px}.pl b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl[data-colour]::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #20282d}
+.pl[data-colour=black]::before{background:#20282d;border-color:var(--dim)}
 .pl span{color:var(--dim);font-size:15px;margin-right:auto}
 .pl time{font:700 22px/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:6px;padding:8px 12px}
 .pl time:empty{display:none}.pl.turn time{background:var(--amber);color:#20282d}
