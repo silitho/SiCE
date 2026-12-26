@@ -10,7 +10,7 @@
 
 | | Ergebnis |
 | :-- | :-- |
-| Anforderungen der SPEC | **248 von 251 voll belegt**, 1 teilweise, 2 Ziele nicht bestätigt |
+| Anforderungen der SPEC | **249 von 251 voll belegt**, 2 Ziele nicht bestätigt |
 | Vollständiger Lauf, Mac mini, 0.3.77 | **186 Skripte bestanden, 0 fehlgeschlagen**, 5 übersprungen (die langen Matches) |
 | Einzelprüfungen in diesem Lauf | 2469 bestanden, 0 fehlgeschlagen, 28 übersprungen |
 | 0.3.66 unter Linux und Windows | alle Funktions-, Sicherheits- und Windows-Tests bestanden ([CI-Lauf](https://github.com/silitho/SiCE/actions/runs/51462417702)), `bench` unverändert |
@@ -24,7 +24,16 @@
 | :-- | :-- |
 | NFR-09 (3000 Elo) | mit 0.3.64 gemessen: 3003 auf Stockfishs Skala, Bereich 2986 bis 3021 (1000 Partien); belegt ist das Ziel erst, wenn auch die untere Grenze bei 3000 liegt |
 | NFR-07 (3 Mio. Knoten je Sekunde) | auf dem Referenzrechner (iMac, M1) 2,29 Mio.; der schnellere Mac mini (M4) schafft 3,33 Mio. |
-| VER-02 (Änderungen dokumentiert) | Versionen, Optionen und Befehle sind geprüft; ob jede Änderung beschrieben ist, muss jemand lesen |
+
+## Änderungsdokumentation (VER-02)
+
+Am 26.12.2026 von Hand geprüft (ME-440), Stand Commit `becc1e7` (0.3.77, bis ME-438): die Git-Historie gegen `docs/CHANGELOG.md`, die Funktionslisten von README und README_de, die Code-Angaben von `help.md` und `help_de.md` gegeneinander und die Standardwerte und Bereiche in den Optionstabellen gegen die Ausgabe von `uci`.
+
+- **Programm:** keine Lücke gefunden.
+- **Webseite und Repository:** Im CHANGELOG fehlten ME-304, ME-305, ME-321, ME-325 bis ME-327, ME-333, ME-334, ME-407, ME-414 und ME-425. Nachgetragen.
+- Reine Test-, CI- und Aufräumarbeiten ohne sichtbare Wirkung haben keinen eigenen Eintrag.
+
+Kein Test prüft, ob jede Änderung beschrieben ist. Für spätere Änderungen gilt die Prüfung nicht.
 
 ## Vollständiger Lauf je Bereich
 
