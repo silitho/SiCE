@@ -462,7 +462,7 @@ void Worker::checkTime() {
 
     // NpsLimit: throttle by sleeping until the node budget allows the next node.
     // As in Rodent IV the limit applies from root depth 2 on, so a move is always available.
-    if (mgr_.settings.npsLimit > 0 && rootDepth_ > 1) {
+    if (rootDepth_ > 1 && mgr_.throttled()) {
         const std::uint64_t n = nodes.load(std::memory_order_relaxed);
         while (!stopped()) {
             const TimePoint expected = static_cast<TimePoint>(n * 1000 / static_cast<std::uint64_t>(mgr_.settings.npsLimit));

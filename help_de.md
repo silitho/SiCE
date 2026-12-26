@@ -532,7 +532,8 @@ Ohne Profil und mit `UCI_LimitStrength` = false spielt SiCE mit voller Stärke.
 - **`NpsLimit`:** begrenzt die Knoten pro Sekunde (ab Wurzeltiefe 2; die Suche läuft dann in einem
   Thread). Mit Uhr (`wtime`/`btime`) bricht SiCE dann auch mitten in einer Suchtiefe ab, wenn die
   geplante Zeit verbraucht ist, damit schwache Stufen ihre Uhr nicht verbrennen: Ohne Inkrement
-  planen sie etwa 1/30 der Restzeit je Zug. **`EvalBlur`:** addiert zur Bewertung eine wiederholbare
+  planen sie etwa 1/30 der Restzeit je Zug. Eine Grenze durch `UCI_Elo` bremst `go depth` und
+  `go nodes` ohne Uhr nicht: Der Zug wäre derselbe, nur später. **`EvalBlur`:** addiert zur Bewertung eine wiederholbare
   Abweichung zwischen −EvalBlur/2 und +EvalBlur/2, abhängig von Stellung und Partie-Startwert
   (`RandomSeed`); `eval` zeigt sie.
 - **`SearchSkill`** (0–10) schaltet Suchtechniken von oben her ab, wie in Rodent IV: unter 8 kein

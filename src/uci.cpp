@@ -399,6 +399,7 @@ SearchSettings Engine::currentSettings() const {
                      : static_cast<int>(
                            std::clamp<std::int64_t>(options.getInt("Contempt") + opponentContempt(), -500, 500));
     s.npsLimit = strength_.nps;
+    s.npsFromElo = strength_.limited;
     s.evalBlur = strength_.blur;
     s.searchSkill = static_cast<int>(options.getInt("SearchSkill"));
     s.selectivity = static_cast<int>(options.getInt("Selectivity"));
