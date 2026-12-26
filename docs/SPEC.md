@@ -472,6 +472,22 @@ Geprüft mit `web/test.js` auf der gebauten Webseite. „Analyse“ ist die Betr
 
 ---
 
+## 23. Webseite „SiCE live“ (ME-438, ME-447 bis ME-450)
+
+Geprüft mit `web/test-live.js` auf der gebauten Webseite. Die Antworten von `lichess.org` werden dabei nachgestellt, damit der Test nicht vom Netz und vom Spielplan des Bots abhängt.
+
+| ID | Anforderung | Akzeptanzkriterium |
+|---|---|---|
+| WEB-05 | **Partie:** Die Seite zeigt die laufende, sonst die letzte Partie des Lichess-Bots `Silitho`: eigenes Brett, beide Spieler mit Namen, Wertung und Uhr, Zugliste in Kurzschrift, Bedenkzeit, gewertet oder ungewertet und Eröffnung. Silitho sitzt unten, „Brett drehen“ vertauscht die Seiten. Neue Züge erscheinen ohne Neuladen. Die Seite holt die Daten nur bei `lichess.org`, braucht keinen Schlüssel und lädt nichts von fremden Rechnern. | Laufende Partie → `SiCE spielt gerade`, Züge und Uhren wie in den Daten. Beendete Partie → `Letzte Partie: 0-1 (Matt)`. Silitho mit Schwarz → Silitho steht unten. Alle Anfragen gehen an die Seite selbst oder an `lichess.org`. |
+| WEB-06 | **Blättern:** Mit Knöpfen (Anfang, zurück, vor, aktueller Zug), den Pfeiltasten links und rechts und einem Klick auf einen Zug geht man durch die Partie. Brett, Uhren und Material folgen. | Am Anfang sind „zurück“ und „Anfang“ gesperrt, am Ende „vor“ und „aktueller Zug“. Ein Klick auf den zweiten Halbzug zeigt Stellung und Uhren nach diesem Halbzug. |
+| WEB-07 | **Farben:** Bei jedem Spieler stehen ein weißer oder schwarzer Punkt und das Wort `Weiß` oder `Schwarz` (ME-447). | Unten und oben je passend, auch nach „Brett drehen“. |
+| WEB-08 | **Material:** Bei jedem Spieler stehen die von ihm geschlagenen Figuren und, beim Führenden, der Vorsprung in Bauerneinheiten (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9), passend zur angezeigten Stellung (ME-448). | `1. e4 d5 2. exd5 Qxd5 3. Nc3 Qxg2 4. Bxg2`: Weiß hat Dame und Bauer geschlagen und zeigt `+8`, Schwarz hat zwei Bauern geschlagen und zeigt keinen Vorsprung. In der Ausgangsstellung nichts. |
+| WEB-09 | **Profile und Bilanz:** Die Spielernamen führen zum Profil auf Lichess. Darunter stehen Silithos Wertungen (Bullet, Blitz, Schnellschach, nur mit gespielten Partien) und die Bilanz des laufenden Tages (UTC) oder der Hinweis, dass noch keine Partie beendet ist (ME-449). | Verweis `https://lichess.org/@/<Name>`. Nachgestellte Werte erscheinen mit Summe der Siege, Remis und Niederlagen; ein leerer Tag meldet `Heute (UTC) noch keine beendete Partie.` |
+| WEB-10 | **Bewertung:** SiCE bewertet die Stellungen im Browser: Balken neben dem Brett, Zahl aus Sicht von Weiß mit Tiefe und Kurve über die Partie. Die Seite sagt, dass das nicht die Bewertung des Bots während der Partie ist. Man kann das Rechnen abschalten (ME-450). | Weiß mit Dame mehr → positive Zahl; Schwarz am Matt-Ende → `0-1`. Bei abgeschaltetem Rechnen erscheint für eine noch nicht bewertete Stellung `…`. |
+| WEB-11 | **Ausfälle:** Ist Lichess nicht erreichbar, meldet die Seite das und versucht es später wieder. Ohne die Browser-Fassung von SiCE läuft die Seite ohne Bewertung. | Fehlerantwort → `Lichess ist gerade nicht erreichbar.` Worker nicht ladbar → Balken und Kurve fehlen, Brett und Züge sind da. |
+
+---
+
 ## Anhang A – Perft-Referenzwerte
 
 Geprüft am 19.12.2026 mit chess-library (Commit `e6ef6b7`).

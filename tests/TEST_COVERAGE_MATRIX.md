@@ -40,9 +40,9 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
 | EXT | §21 | 100 | 100 |  |  |  |  |  |  | 100 % |
-| Webseite | §22 | 4 | 4 |  |  |  |  |  |  | 100 % |
+| Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **251** | **249** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **258** | **256** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -373,7 +373,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
 | EXT-100 | Release-Pakete macOS universal und Linux ARM64 | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | Architekturen, statisches Linken und Signatur prüft die CI beim Bauen |
 
-### Webseite (§22)
+### Webseite (§22, §23)
 
 | ID | Anforderung | Status | Test | Notiz |
 | :-- | :-- | :-: | :-- | :-- |
@@ -381,6 +381,13 @@ Pfade sind relativ zu `tests/`.
 | WEB-02 | Blättern durch die Partie | ✅ | [../web/test.js](../web/test.js) |  |
 | WEB-03 | Eigene Stellung als FEN | ✅ | [../web/test.js](../web/test.js) |  |
 | WEB-04 | Partie bleibt von der Analyse unberührt | ✅ | [../web/test.js](../web/test.js) | Züge auf dem Brett während der Analyse sind nicht geprüft |
+| WEB-05 | SiCE live: laufende oder letzte Partie | ✅ | [../web/test-live.js](../web/test-live.js) | Lichess ist im Test nachgestellt |
+| WEB-06 | SiCE live: Blättern | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-07 | SiCE live: Farben | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-08 | SiCE live: Material | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-09 | SiCE live: Profile, Wertungen, Bilanz | ✅ | [../web/test-live.js](../web/test-live.js) |  |
+| WEB-10 | SiCE live: Bewertung im Browser | ✅ | [../web/test-live.js](../web/test-live.js) | die Höhe des Balkens und der Kurvenverlauf sind nicht geprüft |
+| WEB-11 | SiCE live: Ausfälle | ✅ | [../web/test-live.js](../web/test-live.js) | der neue Versuch nach einer Minute ist nicht abgewartet |
 
 ### Sonstige (§1, §5, §19)
 
