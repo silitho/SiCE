@@ -8,6 +8,14 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Noch nicht veröffentlicht – Neue Königssicherheit (ME-342, EXT-101)
+
+- **Anlass:** Im Vergleich mit Stockfish an 565.000 Stellungen war die Königssicherheit die größte Lücke der Bewertung.
+- **Neu:** Beim Königsangriff zählen jetzt auch mehrere sichere Schachs, die Zahl der angreifenden Figuren, Angriff und Verteidigung auf dem Flügel des Königs, offene Linien zum König, ein vorgelaufener König und ein fehlender Springer in der Verteidigung. Ein Angriff ohne Dame zählt nun ebenfalls. Alle Bewertungsparameter außer den Gewichten sind neu angepasst.
+- **Wirkung:** +49 ± 16 Elo (1.200 Partien) gegen 0.3.77 mit 20 ms je Zug. Der SPRT mit Bedenkzeit steht noch aus. Das Rechentempo bleibt fast gleich (etwa 1 bis 2 % weniger Knoten je Sekunde).
+- Persönlichkeitsprofile setzen ihre Werte weiter selbst. Für nicht genannte Parameter gelten die neuen Standardwerte.
+- `bench` jetzt **3887036**.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite: Meldungen, Autostart, Eröffnungen, Zugzeiten (ME-474 bis ME-478)
 
 - **Neu:** Meldung auf der Seite und am Rechner, wenn ein Test endet, abbricht oder Partien nicht sauber enden.

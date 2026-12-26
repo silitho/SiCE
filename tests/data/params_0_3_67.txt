@@ -1,5 +1,5 @@
 ; Evaluation parameters of SiCE 0.3.67, the last version before the fit to Stockfish scores (EXT-96).
-; Only the values that differ from the defaults of 0.3.68. The TH_ terms did not exist, 0 switches them off.
+; Only the values that differ from the defaults of 0.3.68 or of a later version. The TH_ terms did not exist, 0 switches them off.
 setoption name PawnValueMg value 65
 setoption name PawnValueEg value 110
 setoption name KnightValueMg value 396
@@ -132,3 +132,27 @@ setoption name TH_MINOR_MG value 0
 setoption name TH_MINOR_EG value 0
 setoption name TH_RESTR_MG value 0
 setoption name TH_RESTR_EG value 0
+; same value from 0.3.67 to 0.3.77
+setoption name RookValueMg value 456
+setoption name R_ATT1 value 7
+setoption name B_OPP_P value -1
+setoption name IsolatedPawnMg value -9
+setoption name RBH_EG value 0
+setoption name RSR_MG value 10
+; king attack as before EXT-101
+setoption name KA_CHK_N value 12
+setoption name KA_CHK_B value 10
+setoption name KA_CHK_R value 14
+setoption name KA_CHK_Q value 12
+setoption name KA_CHK2 value 0
+setoption name KA_CHKW value 0
+setoption name KA_UNSAFE value 0
+setoption name KA_MANY value 0
+setoption name KA_FLANK value 0
+setoption name KA_FLDEF value 0
+setoption name KA_NDEF value 0
+setoption name KA_OPEN value 0
+setoption name KA_WALK value 0
+setoption name KA_NOQ value 0
+setoption name KA_MG value 100
+setoption name KA_EG value 100

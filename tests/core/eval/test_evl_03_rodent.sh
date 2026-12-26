@@ -5,5 +5,5 @@
 section "EVL-03"
 out="$(sice eval)"
 eq "Material in the start position" "$(term "$out" Material mg) $(term "$out" Material eg)" "0 0"
-has "piece values" "$out" 'Piece values Mg/Eg: P 71/120 +N 501/383 +B 503/410 +R 456/705 +Q 1058/1130 '
+has "piece values" "$out" 'Piece values Mg/Eg: P 67/126 +N 500/378 +B 528/410 +R 487/716 +Q 1114/1103 '
 finish

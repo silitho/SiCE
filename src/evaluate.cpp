@@ -82,6 +82,7 @@ inline int popFirst(U64& b) {
     b &= b - 1;
     return s;
 }
+inline bool moreThanOne(U64 b) { return (b & (b - 1)) != 0; }
 inline int fileOf(int sq) { return sq & 7; }
 inline int rankOf(int sq) { return sq >> 3; }
 
@@ -204,6 +205,9 @@ struct EData {
     U64 minorAttacks[2] = {0, 0}, bishopAttacks[2] = {0, 0}, rookAttacks[2] = {0, 0}, twiceAttacks[2] = {0, 0};  // ME-309
     U64 pawnCanTake[2] = {0, 0};  // squares the pawns can attack after advancing
     int att[2] = {0, 0};
+    U64 knightAttacks[2] = {0, 0}, queenAttacks[2] = {0, 0};  // EXT-101
+    int attackers[2] = {0, 0}, attackerWeight[2] = {0, 0};    // pieces that attack the king zone
+    U64 kingLines[2] = {0, 0};                                 // rook and bishop lines from the enemy king
     U64 checks[2][4] = {};  // FR-25: squares from which knights, bishops, rooks, queens give check
     void add(EvalTerm t, int sd, int m, int e) {
         mg[t][sd] += m;
@@ -419,11 +423,17 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
 
     const U64 safe = ~b.own[sd] & ~e.pawnTakes[op];
     const U64 nChecks = knightAtt(kingSq) & safe;
-    const U64 bChecks = bishopAtt(kingSq, b.occ) & safe;
-    const U64 rChecks = rookAtt(kingSq, b.occ) & safe;
+    const U64 bLines = bishopAtt(kingSq, b.occ), rLines = rookAtt(kingSq, b.occ);
+    e.kingLines[sd] = bLines | rLines;
+    const U64 bChecks = bLines & safe;
+    const U64 rChecks = rLines & safe;
     const U64 qChecks = rChecks | bChecks;
     const U64 excluded = b.pcs[sd][0] | e.pawnTakes[op];
-    auto zoneAttack = [&](U64 attack, EvalValue a1, EvalValue a2) {
+    int attackers = 0, attackerWeight = 0;
+    auto zoneAttack = [&](U64 attack, EvalValue a1, EvalValue a2, int weight) {
+        if (!attack) return;
+        ++attackers;
+        attackerWeight += weight;
         att += P[a1] * popcnt(attack & ~e.pawnTakes[op]);
         att += P[a2] * popcnt(attack & e.pawnTakes[op]);
     };
@@ -463,6 +473,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         twice |= allAtt & knightAtt(sq);
         allAtt |= knightAtt(sq);
         minorAtt |= knightAtt(sq);
+        e.knightAttacks[sd] |= knightAtt(sq);
         nbrqAtt |= control;
         nbrAtt |= control;
         if (!(control & ~e.pawnTakes[op] & away)) pieceAdd(P[N_OWH_MG], P[N_OWH_EG]);
@@ -471,7 +482,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         outpost(rodent::pstKnightOutpost, sq);
         if (control & nChecks) att += P[N_CHK];
         chk[0] |= control & nChecks;
-        zoneAttack(knightAtt(sq) & kingZone, N_ATT1, N_ATT2);
+        zoneAttack(knightAtt(sq) & kingZone, N_ATT1, N_ATT2, 8);
         const int cnt = popcnt(control & ~e.pawnTakes[op]);
         mobMg += rodent::n_mob_mg_decreasing[cnt];
         mobEg += rodent::n_mob_eg_decreasing[cnt];
@@ -508,7 +519,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         chk[1] |= control & bChecks;
         // X-ray through own queens; the attack set only changes if one of them blocks a ray.
         const U64 xray = (control & b.pcs[sd][4]) ? bishopAtt(sq, b.occ ^ b.pcs[sd][4]) : control;
-        zoneAttack(xray & kingZone, B_ATT1, B_ATT2);
+        zoneAttack(xray & kingZone, B_ATT1, B_ATT2, 5);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::b_mob_mg_decreasing[cnt];
         mobEg += rodent::b_mob_eg_decreasing[cnt];
@@ -541,7 +552,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         }
         const U64 straightOwn = b.pcs[sd][3] | b.pcs[sd][4];  // x-ray through own rooks and queens
         const U64 xray = (control & straightOwn) ? rookAtt(sq, b.occ ^ straightOwn) : control;
-        zoneAttack(xray & kingZone, R_ATT1, R_ATT2);
+        zoneAttack(xray & kingZone, R_ATT1, R_ATT2, 4);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::r_mob_mg_decreasing[cnt];
         mobEg += rodent::r_mob_eg_decreasing[cnt];
@@ -557,6 +568,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         twice |= allAtt & control;
         allAtt |= control;
         nbrqAtt |= control;
+        e.queenAttacks[sd] |= control;
         chk[3] |= control & qChecks & ~b.own[sd];
         if (control & qChecks) {
             att += P[Q_CHK];
@@ -574,7 +586,7 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
         const U64 diag = b.pcs[sd][2] | b.pcs[sd][4], straight = b.pcs[sd][3] | b.pcs[sd][4];
         const U64 xray =
             (control & (diag | straight)) ? bishopAtt(sq, b.occ ^ diag) | rookAtt(sq, b.occ ^ straight) : control;
-        zoneAttack(xray & kingZone, Q_ATT1, Q_ATT2);
+        zoneAttack(xray & kingZone, Q_ATT1, Q_ATT2, 1);
         const int cnt = popcnt(control & ~excluded);
         mobMg += rodent::q_mob_mg_decreasing[cnt];
         mobEg += rodent::q_mob_eg_decreasing[cnt];
@@ -605,6 +617,8 @@ void evalPieces(const Position& pos, const Board& b, EData& e, int sd, const int
     e.nbrAttacks[sd] = nbrAtt;
     for (int i = 0; i < 4; ++i) e.checks[sd][i] = chk[i];
     e.att[sd] = att;
+    e.attackers[sd] = attackers;
+    e.attackerWeight[sd] = attackerWeight;
 }
 
 // Patterns (Rodent eval_patterns.cpp and EvalPin, EXT-35), all from fixed squares.
@@ -775,26 +789,59 @@ void evalMoreThreats(const Board& b, EData& e, int sd) {
     e.add(T_THREATS, sd, mg, eg);
 }
 
-constexpr int kSafeCheck[4] = {12, 10, 14, 12};  // knight, bishop, rook, queen (attack units)
+// Squares around the king that count for flank attacks: its wing, the four central files for a central king.
+constexpr U64 kingFlank(int file) {
+    if (file < 3) return QUEEN_SIDE | (FILE_A_BB << 3);
+    if (file > 4) return KING_SIDE | (FILE_A_BB << 4);
+    return CENTRAL_FILES;
+}
 
+// King attack: Rodent's units plus further units after Stockfish 11 (SPEC EXT-47, EXT-101). The sum goes
+// through the non-linear danger table; middlegame and endgame have their own weight.
 void evalKingAttack(const Board& b, EData& e, int sd, const int sideAtt[2]) {
     const EvalParams& P = evalParams;
     const int op = sd ^ 1;
-    const U64 kingZone = kingAtt(rodent::kRoot[b.kingSq[op]]);
+    const int ksq = b.kingSq[op];
+    const bool queen = b.cnt[sd][4] != 0;
+    if (!queen && P[KA_NOQ] == 0) return;
+    const U64 kingMoves = kingAtt(ksq);
+    const U64 kingZone = kingAtt(rodent::kRoot[ksq]);
     const U64 attacks = (e.pawnTakes[sd] | e.nbrqAttacks[sd]) & kingZone;
     const U64 defences = e.pawnTakes[op] | e.nbrqAttacks[op];
-    e.att[sd] += 5 * popcnt(attacks & ~defences);
+    int att = e.att[sd] + 5 * popcnt(attacks & ~defences) + P[KA_MANY] * e.attackers[sd] * e.attackerWeight[sd] / 16;
+
     if (feature::SafeChecks) {
-        // Checks from squares the defender does not cover at all (SF11 "safe checks"); one bonus
-        // per piece type. The defending king counts as a defender.
-        const U64 covered = defences | kingAtt(b.kingSq[op]);
-        for (int t = 0; t < 4; ++t)
-            if (e.checks[sd][t] & ~covered) e.att[sd] += kSafeCheck[t];
+        // Checks from squares the defender (including the king) does not cover at all: one bonus per
+        // piece type, one more for a second square of a rook or queen. A smaller bonus for squares we attack
+        // twice and only the king or queen defends, once. The other checks count per square.
+        static constexpr EvalValue checkValue[4] = {KA_CHK_N, KA_CHK_B, KA_CHK_R, KA_CHK_Q};
+        const U64 covered = defences | kingMoves;
+        const U64 weak = e.twiceAttacks[sd] & ~e.twiceAttacks[op] & (kingMoves | e.queenAttacks[op]);
+        U64 unsafe = 0;
+        for (int t = 0; t < 4; ++t) {
+            const U64 safe = e.checks[sd][t] & ~covered;
+            if (safe) {
+                att += P[checkValue[t]];
+                if (t >= 2 && moreThanOne(safe)) att += P[KA_CHK2];
+            } else if (e.checks[sd][t] & weak) {
+                att += P[KA_CHKW];
+            } else {
+                unsafe |= e.checks[sd][t];
+            }
+        }
+        att += P[KA_UNSAFE] * popcnt(unsafe);
     }
-    int a = std::min(e.att[sd], 399);
-    if (b.cnt[sd][4] == 0) a = 0;
-    const int v = percent(P.danger[a], sideAtt[sd]);
-    e.add(T_KING, sd, v, v);
+
+    const U64 flank = kingFlank(fileOf(ksq)) & ~(relRankBB(op, 5) | relRankBB(op, 6) | relRankBB(op, 7));
+    const U64 flankAttacks = e.allAttacks[sd] & flank;
+    att += P[KA_FLANK] * (popcnt(flankAttacks) + popcnt(flankAttacks & e.twiceAttacks[sd]));
+    att += P[KA_FLDEF] * popcnt(e.allAttacks[op] & flank);
+    if (!(e.knightAttacks[op] & kingMoves)) att += P[KA_NDEF];
+    if (queen) att += P[KA_OPEN] * popcnt(e.kingLines[sd]) + P[KA_WALK] * relRank(rankOf(ksq), op);
+
+    int v = percent(P.danger[std::clamp(att, 0, 511)], sideAtt[sd]);
+    if (!queen) v = percent(v, P[KA_NOQ]);
+    e.add(T_KING, sd, percent(v, P[KA_MG]), percent(v, P[KA_EG]));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -931,7 +978,6 @@ constexpr int BN_bb[64] = {100, 85,  60,  45,  30,  15,  0,   0,   85,  100, 85,
                            30,  45,  60,  85,  100, 85,  60,  45,  15,  30,  45,  60,  85,  100, 85,  60,
                            0,   15,  30,  45,  60,  85,  100, 85,  0,   0,   15,  30,  45,  60,  85,  100};
 
-inline bool moreThanOne(U64 x) { return (x & (x - 1)) != 0; }
 inline U64 relBit(int sq, int sd) { return bit(relSq(sq, sd)); }
 
 // True if side bishSide has no bishop on the colour of square sq.
