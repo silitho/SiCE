@@ -210,6 +210,28 @@ function verdict(run){
   if(Math.abs(s.elo)>s.error)return`${state_}: „${a}“ ist ${s.elo>0?'stärker':'schwächer'}; der Abstand ist größer als die Unsicherheit. Feste Partienzahl, kein SPRT.`;
   return`${state_}: noch kein sicherer Unterschied. Feste Partienzahl, kein SPRT.`;
 }
+const value=s=>s.mate!=null?'Matt in '+Math.abs(s.mate)+(s.mate<0?' (gegen sich)':''):s.score!=null?signed(s.score,2):'–';
+const rate=v=>v==null?'':v>=1e6?num(v/1e6)+' Mio. Knoten/s':num(v/1e3,0)+' Tsd. Knoten/s';
+function liveGame(g){
+  const card=el('div',null,'game'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','board');svg.setAttribute('viewBox','0 0 800 800');svg.setAttribute('role','img');svg.setAttribute('aria-label','Brett der Partie '+g.number);
+  board(svg,g.fen,g.lm);
+  const bar=(colour,name)=>{
+    const c=colour[0],node=el('div',null,'pl');node.append(el('b'),el('span'),el('time'));
+    let t=g.clock[c];const turn=g.clock.turn===c;
+    if(turn&&g.clock.age!=null&&t!=null)t=Math.max(0,t-g.clock.age-(Date.now()-got)/1000);
+    player(node,colour,name,null,t,turn);return node;
+  };
+  card.append(el('p',`Partie ${g.number}${g.san?' · '+Math.ceil(g.plies/2)+(g.plies%2?'. ':'… ')+g.san:''}`,'strong'),bar('black',g.black),svg,bar('white',g.white));
+  for(const [c,label] of [['w','Weiß'],['b','Schwarz']]){
+    const s=g.search[c];if(!s)continue;
+    card.append(el('p',`${label}: ${value(s)} · Tiefe ${s.depth??'–'}${s.nps?' · '+rate(s.nps):''}`,'line'));
+    if(s.pv)card.append(el('p',s.pv,'pv'));
+  }
+  const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  chart.setAttribute('class','curve');chart.setAttribute('viewBox','0 0 600 160');chart.setAttribute('preserveAspectRatio','none');
+  curve(chart,g.curve,g.plies);card.append(chart);return card;
+}
 function runCard(run){
     const e=explain(run),s=run.stats,d=el('article',null,'run'),h=el('h3',e.title);
     h.append(el('span',run.running?'läuft':'beendet/angehalten','badge'+(run.running?'':' off')));
@@ -227,9 +249,12 @@ function runCard(run){
     }
     if(run.running){
       d.append(el('p',`Laufende Partien (${run.live.length}):`));
-      const ul=el('ul',null,'boards');
-      for(const g of run.live)ul.append(el('li',`Partie ${g.number}: ${g.white} – ${g.black}`));
-      d.append(ul,el('p','Brett, Uhren, letzter Zug, Bewertung, Tiefe und Hauptvariante dieser Partien sind nicht verfügbar: fastchess schreibt eine Partie erst, wenn sie beendet ist.','tiny'));
+      const shown=run.live.filter(g=>g.fen),hidden=run.live.filter(g=>!g.fen);
+      if(shown.length){const grid=el('div',null,'games');for(const g of shown)grid.append(liveGame(g));
+        d.append(grid,el('p','Bewertung aus Sicht der jeweiligen Seite, Kurve: oben gut für Weiß. Die Bretter werden etwa alle 3 Sekunden erneuert.','tiny'))}
+      if(hidden.length){const ul=el('ul',null,'boards');
+        for(const g of hidden)ul.append(el('li',`Partie ${g.number}: ${g.white} – ${g.black}`));
+        d.append(ul,el('p','Brett, Uhren und Bewertung dieser Partien sind nicht verfügbar: Der Lauf wurde ohne Live-Protokoll gestartet.','tiny'))}
     }
     d.append(more(run));
     if(run.finished.length){const b=el('button','Letzte beendete Partie ansehen','btn');b.type='button';b.onclick=()=>{$('source').value=run.id;games();$('replay').scrollIntoView()};d.append(el('p'),b)}

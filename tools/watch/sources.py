@@ -146,6 +146,9 @@ class Run:
         self.key, self.folder = key, folder
         self.pgn = PgnFile(pgn)
         self.log = Tail(log)
+        import livelog  # imports this module
+        self.engine_log = livelog.LiveLog(os.path.join(folder, "live.log" if os.path.isfile(
+            os.path.join(folder, "live.log")) else "fastchess.log"))
         self.tally = None
         self.samples = []
         self.reset()
@@ -304,8 +307,11 @@ class Run:
         sprt = (cfg or {}).get("sprt") or {}
         out = {"id": self.key, "running": running, "engines": names, "total": self.total,
                "stats": self.tally.statistics(), "sprt": None,
-               "live": [{"number": n, "white": w, "black": b} for n, (w, b) in sorted(self.open.items())]
-               if running else []}
+               "live": []}
+        if running:
+            self.engine_log.update()
+            out["live"] = [{"number": n, "white": w, "black": b, **(self.engine_log.state(n) or {})}
+                           for n, (w, b) in sorted(self.open.items())]
         if info:
             out["new"], out["base"], out["tc"] = info.get("new"), info.get("base"), info.get("tc")
         if sprt.get("enabled"):
@@ -365,10 +371,11 @@ class Matches:
             except (OSError, ValueError):
                 pass
 
-    def make(self, folder):
+    def make(self, folder, running=False):
+        """running: also a match that has not finished its first game."""
         for pgn, log in (("games.pgn", "output.txt"), ("match.pgn", "match.log")):
             path = os.path.join(folder, pgn)
-            if os.path.isfile(path) and os.path.getsize(path):
+            if os.path.isfile(path) and (running or os.path.getsize(path)):
                 return Run(os.path.relpath(folder, self.root), folder, path, os.path.join(folder, log))
         return None
 
@@ -407,7 +414,7 @@ class Matches:
             key = os.path.relpath(folder, self.root)
             # Reading a whole old match is work; it waits while the speed is being measured.
             if key not in self.runs and (folder in folders or not now_measuring):
-                run = self.make(folder)
+                run = self.make(folder, folder in folders)
                 if run:
                     self.runs[key] = run
         out = []
