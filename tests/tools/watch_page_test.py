@@ -198,6 +198,10 @@ def more(project, work):
     check("WATCH-14 the end is told once, with the title",
           len(gone) == 1 and "Watched change" in gone[0] and later == [], [gone, later])
     check("WATCH-14 kept for the page", len(watcher().messages()) == 2, watcher().messages())
+    import i18n
+    said = [m["text"] for m in i18n.translate(watcher().messages(), "en")]
+    check("WATCH-16 messages in English, also after a restart", len(said) == 2 and "no longer running" in said[0]
+          and "Watched change" in said[0] and "crashes" in said[1], said)
 
     script = os.path.join(project, os.path.dirname(SERVER), "autostart.py")
     shown = subprocess.run([sys.executable, "-B", script, "show", "--root", root], capture_output=True)
@@ -225,6 +229,16 @@ def tests(project, work):
                   "http://www.w3.org", "") and "https://" not in page)
         check("WATCH-01 unknown address", get(base, "nothing")[0] == 404)
         check("WATCH-01 no other files", get(base, "../server.py")[0] == 404)
+        english = json.loads(get(base, "api/state?lang=en")[2])
+        labels = {row[0] for r in english["runs"] for row in r["conditions"]}
+        check("WATCH-16 conditions in English", "Time control" in labels and "Bedenkzeit" not in labels, labels)
+        bases = [i.get("basis") for i in english["queue"]["items"]]
+        check("WATCH-16 queue in English", "duration not fixed, set by hand" in bases, bases)
+        for path in ("api/state", "api/state?lang=fr"):
+            rows = {row[0] for r in json.loads(get(base, path)[2])["runs"] for row in r["conditions"]}
+            check("WATCH-16 German otherwise: " + path, "Bedenkzeit" in rows and "Time control" not in rows, rows)
+        kept = json.loads(get(base, "api/run?id=sprt/bad_1&lang=en")[2])["breakdown"]["how"]
+        check("WATCH-16 endings in English", "Time forfeit" in [k for k, _ in kept], kept)
         sys.path.insert(0, os.path.join(project, os.path.dirname(SERVER)))
         import server
         check("WATCH-01 private addresses", all(server.local(a) for a in

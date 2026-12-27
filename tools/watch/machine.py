@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import time
+from i18n import Msg
 
 
 def _sysctl(name):
@@ -71,8 +72,8 @@ LOAD = Load()
 
 def state(found):
     LOAD.update(found)
-    groups = {"Testpartien (Engines und fastchess)": 0.0, "Lichess-Bot": 0.0, "Zuschauerseite": 0.0,
-              "Alles andere": 0.0}
+    groups = {Msg("Testpartien (Engines und fastchess)"): 0.0, Msg("Lichess-Bot"): 0.0, Msg("Zuschauerseite"): 0.0,
+              Msg("Alles andere"): 0.0}
     for pid, _, command in found:
         cpu = LOAD.shares.get(pid, 0.0)
         program = command.split(" ")[0]

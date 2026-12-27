@@ -12,6 +12,10 @@ Nichts davon gehört ins Internet (keine Portfreigabe, kein Tunnel).
 Der Server liest nur: höchstens alle 2 Sekunden, nur den Zuwachs der Dateien, und, bis auf den Blick für die
 Meldungen, nur, wenn jemand die Seite offen hat.
 
+## Sprache
+
+Die Seite gibt es auf Deutsch und Englisch. Ohne Wahl gilt die Sprache des Browsers (Deutsch, sonst Englisch); der Knopf oben wechselt und der Browser merkt sich das, `?lang=de` oder `?lang=en` in der Adresse legt es fest. Die Texte des Servers stehen in `i18n.py`; die Mitteilung am Rechner bleibt deutsch.
+
 ## Woher die Daten kommen
 
 - Matches: Ordner mit `match.pgn` + `match.log` oder `games.pgn` + `output.txt` (`sprt.py`),

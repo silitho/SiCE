@@ -5,6 +5,7 @@ import os
 import re
 
 import chessmini
+from i18n import Msg
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, "src", "openings_data.h")
 LINE = re.compile(r'\s*\{"\w+", "(.*?)", "(.*?)"\},')
@@ -52,14 +53,14 @@ def shape(placement):
     """What the middle pawns say, when no named position is near."""
     b = chessmini.Board(placement + " w - - 0 1").b
     if sum(1 for p in b if p and p.lower() != "p") <= 6:
-        return "Endspiel"
+        return Msg("Endspiel")
     at = lambda name: b[chessmini.square(name)]
     if at("e4") == "P":
-        return "Offene Stellung (e4 e5)" if at("e5") == "p" else "Sizilianischer Aufbau" \
-            if at("c5") == "p" else "e4-Aufbau"
+        return Msg("Offene Stellung (e4 e5)") if at("e5") == "p" else Msg("Sizilianischer Aufbau") \
+            if at("c5") == "p" else Msg("e4-Aufbau")
     if at("d4") == "P":
-        return "Damenbauern-Aufbau (d4 d5)" if at("d5") == "p" else "d4-Aufbau"
-    return "Englischer Aufbau" if at("c4") == "P" else "Flankenaufbau"
+        return Msg("Damenbauern-Aufbau (d4 d5)") if at("d5") == "p" else Msg("d4-Aufbau")
+    return Msg("Englischer Aufbau") if at("c4") == "P" else Msg("Flankenaufbau")
 
 
 def label(fen):
@@ -67,5 +68,5 @@ def label(fen):
     if placement not in _cache:
         here = bits(placement)
         distance, name = min(((_ones(here ^ k), name) for k, name in known()), default=(99, ""))
-        _cache[placement] = name if distance == 0 else "ähnlich " + name if distance <= NEAR else shape(placement)
+        _cache[placement] = name if distance == 0 else Msg("ähnlich %s", name) if distance <= NEAR else shape(placement)
     return _cache[placement]
