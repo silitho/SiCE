@@ -61,6 +61,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .bars span:nth-child(3n+2){height:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .bars i{display:block;height:100%;background:var(--amber)}
 .soft .curve{background:var(--bg)}
+button.btn:not(.alt){border:0}
 button.link{border:0;background:none;padding:6px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px;color:inherit}
 html[lang=de] span[lang=en],html[lang=en] span[lang=de]{display:none}
 .langbtn{float:right;cursor:pointer}

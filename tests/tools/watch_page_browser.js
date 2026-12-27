@@ -49,6 +49,8 @@ const check = (name, ok, detail = '') => console.log(ok ? `PASS ${name}` : `FAIL
     await english.goto(base);
     await english.locator('#runs article', { hasText: TITLE }).waitFor({ timeout: 20000 });
     check('WATCH-16 choice is kept', /Testpartien/.test(await english.innerText('body')) && errors.length === 0, errors);
+    const raised = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => /outset|inset/.test(getComputedStyle(b).borderTopStyle)).map(b => b.id || b.textContent));
+    check('WATCH-11 no button with the raised border of the browser', raised.length === 0, raised);
     server.stdin.end();
     await page.locator('#offline').waitFor({ state: 'visible', timeout: 20000 });
     check('WATCH-11 server gone is reported', OFFLINE.test(await page.textContent('#offline')));
