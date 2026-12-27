@@ -13,6 +13,10 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben:** Die Seite startet unter macOS ohne rund 35 Sekunden Wartezeit.
 - **Behoben:** Ordo konnte endlos rechnen, wenn nur eine Seite gewonnen hatte. Programme ohne Wertung fehlen jetzt in der Rangliste, und ein laufendes Ordo endet mit dem Server.
 
+## Ohne neue Version – 2026-12-27 – README und Hilfe: Tests und Tuning im Überblick (ME-486)
+
+- **Dokumentation:** README und Hilfe (Englisch und Deutsch) nennen an einer Stelle, was es zum Prüfen und Abstimmen schon gibt: Perft, `bench`, Fuzzing, Zeit- und Matt-Tests, SPRT, SPSA, Texel-Tuning und Win at Chess.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite: Meldungen, Autostart, Eröffnungen, Zugzeiten (ME-474 bis ME-478)
 
 - **Neu:** Meldung auf der Seite und am Rechner, wenn ein Test endet, abbricht oder Partien nicht sauber enden.
