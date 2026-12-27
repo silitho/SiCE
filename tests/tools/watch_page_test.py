@@ -12,6 +12,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -328,6 +329,35 @@ def tests(project, work):
               and (bot.get("clock") or {}).get("b") == 240 and bot.get("over") is False, bot.get("clock"))
         check("WATCH-10 score from White's view", bot.get("curve") == [{"score": -1.0, "ply": 2}], bot.get("curve"))
         check("WATCH-01 test folder unchanged", snapshot(root) == before)
+
+        import socket
+        real, socket.getfqdn = socket.getfqdn, lambda *a: sys.exit("FAIL WATCH-01 name of the computer looked up")
+        try:
+            server.Server(("127.0.0.1", 0), server.BaseHTTPRequestHandler).server_close()
+            check("WATCH-01 starts without looking up the computer's name", True)
+        finally:
+            socket.getfqdn = real
+        import ratings
+        one_sided = {("new", "old", "1-0"): 3, ("old", "new", "0-1"): 3}
+        both = {("a", "b", "1-0"): 2, ("b", "a", "1-0"): 2}
+        check("WATCH-09 only wins of one side give no list", len(ratings.largest_group(one_sided)) < 2)
+        check("WATCH-09 a program without a finite rating is left out",
+              ratings.largest_group({**both, ("a", "weak", "1-0"): 9}) == {"a", "b"})
+        check("WATCH-09 draws count for both", ratings.largest_group({("a", "b", "1/2-1/2"): 1}) == {"a", "b"})
+
+        hang = os.path.join(work, "hang")
+        write(hang, "#!/bin/sh\nexec sleep 60\n")
+        os.chmod(hang, 0o755)
+        runner = ratings.Ratings(hang)
+        worker = threading.Thread(target=lambda: runner.compute([os.path.join(root, "sprt", "good_1")]))
+        worker.start()
+        for _ in range(50):
+            if runner.child:
+                break
+            time.sleep(0.1)
+        runner.stop()
+        worker.join(5)
+        check("WATCH-09 Ordo ends with the server", runner.child is not None and runner.child.poll() is not None)
 
         # WATCH-05: a match that is being played. A stand-in process looks like fastchess to ps.
         live = match(root, "live_1", 0.5, "Running change", games=GAMES[:2])
