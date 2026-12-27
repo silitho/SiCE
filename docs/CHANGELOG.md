@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-27 – Zuschauerseite: Seitenstart unter macOS, Ordo-Hänger
+
+- **Behoben:** Die Seite startet unter macOS ohne rund 35 Sekunden Wartezeit.
+- **Behoben:** Ordo konnte endlos rechnen, wenn nur eine Seite gewonnen hatte. Programme ohne Wertung fehlen jetzt in der Rangliste, und ein laufendes Ordo endet mit dem Server.
+
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite: Meldungen, Autostart, Eröffnungen, Zugzeiten (ME-474 bis ME-478)
 
 - **Neu:** Meldung auf der Seite und am Rechner, wenn ein Test endet, abbricht oder Partien nicht sauber enden.

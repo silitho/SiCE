@@ -49,23 +49,33 @@ def count(path):
 
 
 def largest_group(games):
-    """The players of the biggest set that games connect; ratings of separate sets cannot be compared."""
-    parent, played = {}, {}
-
-    def top(x):
-        while parent.setdefault(x, x) != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    for (white, black, _), n in games.items():
-        parent[top(white)] = top(black)
-        for player in (white, black):
+    """The players of the biggest set in which everyone has, directly or through others, taken points
+    from everyone else. Only there do ratings exist: a program that only won or only lost has none,
+    and Ordo may loop forever on such games."""
+    beat, lost, played = {}, {}, {}
+    for (white, black, result), n in games.items():
+        for player, other, took in ((white, black, result != "0-1"), (black, white, result != "1-0")):
             played[player] = played.get(player, 0) + n
-    groups = {}
-    for player in played:
-        groups.setdefault(top(player), []).append(player)
-    return set(max(groups.values(), key=lambda g: sum(played[p] for p in g))) if groups else set()
+            if took:
+                beat.setdefault(player, set()).add(other)
+                lost.setdefault(other, set()).add(player)
+
+    def reach(start, edges):
+        seen, todo = {start}, [start]
+        while todo:
+            for other in edges.get(todo.pop(), ()):
+                if other not in seen:
+                    seen.add(other)
+                    todo.append(other)
+        return seen
+
+    groups, done = [], set()
+    for player in sorted(played):
+        if player not in done:
+            group = reach(player, beat) & reach(player, lost)
+            done |= group
+            groups.append(group)
+    return max(groups, key=lambda g: (len(g) > 1, sum(played[p] for p in g))) if groups else set()
 
 
 class Ratings:
@@ -74,6 +84,26 @@ class Ratings:
         self.program = program or shutil.which("ordo") or (fallback if os.path.isfile(fallback) else None)
         self.every, self.cache, self.stamps = every, {}, None
         self.result, self.started, self.thread = None, 0, None
+        self.child, self.stopped = None, False
+
+    def stop(self):
+        """Ends a running Ordo, so that it does not outlive the server."""
+        self.stopped = True
+        if self.child and self.child.poll() is None:
+            self.child.kill()
+            self.child.wait()
+
+    def run(self, command):
+        if self.stopped:
+            raise OSError("stopped")
+        self.child = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if self.child.wait(timeout=600):
+                raise OSError("Ordo failed")
+        finally:
+            if self.child.poll() is None:
+                self.child.kill()
+                self.child.wait()
 
     def state(self, folders, now_measuring):
         """The latest list; a new one is computed aside at most every 10 minutes. None without Ordo."""
@@ -118,12 +148,12 @@ class Ratings:
             pgn, out = os.path.join(tmp, "all.pgn"), os.path.join(tmp, "list.csv")
             with open(pgn, "w", encoding="utf-8") as f:
                 for (white, black, result), n in games.items():
-                    if white in group:
+                    if white in group and black in group:
                         f.write(('[White "%s"]\n[Black "%s"]\n[Result "%s"]\n\n%s\n\n'
                                  % (white, black, result, result)) * n)
             try:
-                subprocess.run(["nice", "-n", "15", self.program, "-q", "-G", "-W", "-D", "-a", "0", "-A", anchor,
-                                "-s", "100", "-p", pgn, "-c", out], check=True, capture_output=True, timeout=600)
+                self.run(["nice", "-n", "15", self.program, "-q", "-G", "-W", "-D", "-a", "0", "-A", anchor,
+                          "-s", "100", "-p", pgn, "-c", out])
                 with open(out, encoding="utf-8", newline="") as f:
                     rows = list(csv.DictReader(f))
                 players = [{"name": r["PLAYER"], "rating": float(r["RATING"]),
