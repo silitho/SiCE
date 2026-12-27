@@ -51,6 +51,20 @@ const check = (name, ok, detail = '') => console.log(ok ? `PASS ${name}` : `FAIL
     check('WATCH-16 choice is kept', /Testpartien/.test(await english.innerText('body')) && errors.length === 0, errors);
     const raised = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => /outset|inset/.test(getComputedStyle(b).borderTopStyle)).map(b => b.id || b.textContent));
     check('WATCH-11 no button with the raised border of the browser', raised.length === 0, raised);
+    // made-up figures, so that the boards of the opening balance are there
+    const balance = await (await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: 'de-DE' })).newPage();
+    const row = { name: 'Position', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', games: 4, white: 0, draws: 4, black: 0 };
+    await balance.route('**/api/state*', async route => {
+      const answer = await route.fetch(), state = await answer.json();
+      state.balance = { games: 48, positions: 12, often: 12, enough: 4, drawish: Array(8).fill(row), onesided: Array(4).fill(row), families: [] };
+      await route.fulfill({ response: answer, json: state });
+    });
+    await balance.goto(base);
+    await balance.locator('#balance svg.board').nth(11).waitFor({ timeout: 20000 });
+    const widths = await balance.locator('#balance svg.board').evaluateAll(list => list.map(b => Math.round(b.getBoundingClientRect().width)));
+    check('WATCH-11 small boards in the opening balance', widths.every(w => w >= 140 && w <= 220), widths);
+    if (process.env.SHOT) await balance.locator('#balancesec').screenshot({ path: process.env.SHOT });
+    await balance.close();
     server.stdin.end();
     await page.locator('#offline').waitFor({ state: 'visible', timeout: 20000 });
     check('WATCH-11 server gone is reported', OFFLINE.test(await page.textContent('#offline')));
