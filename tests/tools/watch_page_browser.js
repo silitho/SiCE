@@ -12,7 +12,7 @@ const check = (name, ok, detail = '') => console.log(ok ? `PASS ${name}` : `FAIL
   const base = await new Promise(done => server.stdout.once('data', d => done(String(d).trim())));
   const browser = await chromium.launch(), errors = [], hosts = new Set();
   try {
-    const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
+    const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: 'de-DE' })).newPage();
     page.on('pageerror', e => errors.push(e.message));
     page.on('request', r => hosts.add(new URL(r.url()).hostname));
     await page.goto(base);
@@ -32,6 +32,23 @@ const check = (name, ok, detail = '') => console.log(ok ? `PASS ${name}` : `FAIL
     check('WATCH-11 big screen closes', await page.isHidden('#big'));
     check('WATCH-01 the page asks only its own server', [...hosts].join() === '127.0.0.1', [...hosts]);
     check('WATCH-11 no script errors', errors.length === 0, errors);
+    const english = await (await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: 'en-US' })).newPage();
+    english.on('pageerror', e => errors.push(e.message));
+    await english.goto(base);
+    const changed = english.locator('#runs article', { hasText: TITLE });
+    await changed.waitFor({ timeout: 20000 });
+    await changed.getByRole('button', { name: /finished game/ }).click();
+    await english.waitForFunction(() => document.querySelectorAll('#rmoves li, #rmoves button').length > 0, null, { timeout: 20000 });
+    const text = await english.innerText('body');
+    check('WATCH-16 English for an English browser', /Test games/.test(text) && /Games\s*4/.test(text) && /Queue/.test(text), text);
+    const left = text.match(/Testpartien|Warteschlange|Partie\b|Partien|Weiß|Schwarz|Bedenkzeit|Eröffnung|Lade …/g);
+    check('WATCH-16 no German left', !left, left);
+    await english.click('#lang');
+    await english.locator('#runs article', { hasText: TITLE }).waitFor({ timeout: 20000 });
+    check('WATCH-16 button switches to German', /Testpartien/.test(await english.innerText('body')));
+    await english.goto(base);
+    await english.locator('#runs article', { hasText: TITLE }).waitFor({ timeout: 20000 });
+    check('WATCH-16 choice is kept', /Testpartien/.test(await english.innerText('body')) && errors.length === 0, errors);
     server.stdin.end();
     await page.locator('#offline').waitFor({ state: 'visible', timeout: 20000 });
     check('WATCH-11 server gone is reported', OFFLINE.test(await page.textContent('#offline')));

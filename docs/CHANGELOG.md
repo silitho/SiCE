@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-27 – Zuschauerseite auf Deutsch und Englisch (ME-513)
+
+- **Neu (WATCH-16):** Die Zuschauerseite gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Browsers, ein Knopf oben wechselt, `?lang=de` oder `?lang=en` legt die Sprache fest.
+
 ## Ohne neue Version – 2026-12-27 – Zuschauerseite: Seitenstart unter macOS, Ordo-Hänger
 
 - **Behoben:** Die Seite startet unter macOS ohne rund 35 Sekunden Wartezeit.
