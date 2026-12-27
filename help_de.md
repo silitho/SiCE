@@ -1152,6 +1152,9 @@ Tipp: Ra8# (a1a8), Wert #1
 Diese Prüfungen und Tuning-Werkzeuge gibt es zu SiCE. Die Skripte gehören zum Quellcode, nicht zu
 den Downloads; sie brauchen ein gebautes `build/sice` und laufen im Projektordner.
 
+Getestet wird SiCE mit [BenchLab](https://silitho.github.io/BenchLab/de/index.html), freien Testwerkzeugen für UCI-Engines: SPRT-Matches,
+Tuning und Tempomessungen.
+
 - **Perft** zählt alle legalen Zugfolgen bis zu einer festen Tiefe und prüft so den Zuggenerator:
   `sice perft 5` ergibt ab der Grundstellung 4.865.609 Knoten.
   `tests/core/perft/run_perft_tests.sh` vergleicht Referenzstellungen, auch Kiwipete.

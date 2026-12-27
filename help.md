@@ -1111,6 +1111,9 @@ Tipp: Ra8# (a1a8), Wert #1
 SiCE comes with these checks and tuning tools. The scripts below are part of the source code, not
 of the downloads; they need a built `build/sice` and run from the project folder.
 
+SiCE is tested with [BenchLab](https://silitho.github.io/BenchLab/), free test tools for UCI engines: SPRT matches, tuning and
+speed measurements.
+
 - **Perft** counts all legal move sequences to a fixed depth and so checks the move generator:
   `sice perft 5` gives 4,865,609 nodes from the start position. `tests/core/perft/run_perft_tests.sh`
   compares reference positions, including Kiwipete.
