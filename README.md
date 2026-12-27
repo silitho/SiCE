@@ -359,7 +359,8 @@ The template is divided into these sections:
 
 What is already there to check SiCE and to tune it. All commands run from the project folder
 after building; details are in the [help](help.md#tests-and-tuning-at-a-glance) and in
-[`tests/README.md`](tests/README.md) (in German).
+[`tests/README.md`](tests/README.md) (in German). SiCE is tested with [BenchLab](https://silitho.github.io/BenchLab/), free test
+tools for UCI engines.
 
 | What | What it checks or does | How to run |
 | :-- | :-- | :-- |

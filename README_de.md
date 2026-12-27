@@ -364,7 +364,8 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 
 Was es schon gibt, um SiCE zu prüfen und abzustimmen. Alle Befehle laufen nach dem Bauen im
 Projektordner; Einzelheiten stehen in der [Hilfe](help_de.md#tests-und-tuning-im-überblick) und in
-[`tests/README.md`](tests/README.md).
+[`tests/README.md`](tests/README.md). Getestet wird SiCE mit [BenchLab](https://silitho.github.io/BenchLab/de/index.html), freien
+Testwerkzeugen für UCI-Engines.
 
 | Was | Was es prüft oder tut | Aufruf |
 | :-- | :-- | :-- |

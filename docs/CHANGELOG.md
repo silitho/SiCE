@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-27 – Verweis auf BenchLab
+
+- Webseite (bei „Wie stark ist SiCE?“), Hilfe und READMEs nennen [BenchLab](https://silitho.github.io/BenchLab/de/index.html) als Testwerkzeug.
+
 ## Für 0.3.77 – 2026-12-27 – Dame gegen Rand- oder Läuferbauer auf der 7. Reihe (ME-571)
 
 - **Geändert (EXT-36):** SiCE erkennt ohne Tablebases, dass Dame gegen einen Rand- oder Läuferbauern auf der 7. Reihe remis ist, wenn der König den Bauern stützt und der andere König zu weit weg ist. Bisher zeigte die Bewertung dort 7 bis 8 Bauern Vorteil.
