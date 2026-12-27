@@ -1021,6 +1021,9 @@ endgame value by how winnable the position is: many pawns, passed pawns, pawns o
 advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
 position reduces it. The correction never changes the sign of the endgame value.
 
+A queen against a rook or bishop pawn on the 7th rank counts as a draw (`Draw scale: 0/64`) if the
+pawn's king supports it and the other king is too far away.
+
 In rook endgames (only kings, pawns and one or two rooks on each side) the line `Passed pawns`
 also scores how close both kings are to the promotion square of a passed pawn, whether the passed
 pawn has a pawn on an adjacent file, that rook pawns are worth less, and enemy pawns attacked by the king.

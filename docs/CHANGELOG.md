@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Für 0.3.77 – 2026-12-27 – Dame gegen Rand- oder Läuferbauer auf der 7. Reihe (ME-571)
+
+- **Geändert (EXT-36):** SiCE erkennt ohne Tablebases, dass Dame gegen einen Rand- oder Läuferbauern auf der 7. Reihe remis ist, wenn der König den Bauern stützt und der andere König zu weit weg ist. Bisher zeigte die Bewertung dort 7 bis 8 Bauern Vorteil.
+- **Geprüft** an allen Stellungen mit diesem Material: Von 14.737 so bewerteten Stellungen mit der Dame am Zug sind 99,3 % wirklich remis.
+- **Mit Suche** (100.000 Knoten, ohne Bitbases, 200 zufällige Remisstellungen): im Mittel (Median) 1,7 statt 8,4 Bauern. 84 der 200 Stellungen stehen weiter bei mindestens 3 Bauern, vorher 195. 200 gewonnene Stellungen bleiben klar gewonnen.
+- In Partien wirkt das nur, bis die eingebauten Bitbases fertig gerechnet sind; danach kennt SiCE das genaue Ergebnis. `bench` unverändert **4021778**. SPEC, Hilfe und Tests (ME-572).
+
 ## Ohne neue Version – 2026-12-27 – Zuschauerseite auf Deutsch und Englisch (ME-513)
 
 - **Neu (WATCH-16):** Die Zuschauerseite gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Browsers, ein Knopf oben wechselt, `?lang=de` oder `?lang=en` legt die Sprache fest.
