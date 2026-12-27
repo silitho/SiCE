@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-27 – BenchLab-Webseite auf Bluesky und Discord (ME-599)
+
+- **Neu:** Ein Bluesky-Beitrag kann Links auf Wörtern und ein eigenes Bild tragen (`[Wörter](https://…)`, `--picture`). Für die Kopie nach `#announcements` lässt sich in `tools/announce/discord.json` ein eigener Text vorgeben.
+
 ## Ohne neue Version – 2026-12-27 – Verweis auf BenchLab
 
 - Webseite (bei „Wie stark ist SiCE?“), Hilfe und READMEs nennen [BenchLab](https://silitho.github.io/BenchLab/de/index.html) als Testwerkzeug.

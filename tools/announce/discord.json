@@ -1,0 +1,6 @@
+[
+  {
+    "post": "BenchLab was built to test the SiCE chess engine and now has a new website",
+    "text": "**[BenchLab](<https://silitho.github.io/BenchLab/>) has a new website**\nBenchLab was built to test the [SiCE chess engine](<https://silitho.github.io/SiCE/>). It tests changes to UCI engines on your own computer:\n• SPRT matches, old version against new\n• SPSA and Bayesian parameter tuning\n• Speed measurement\n• A spectator page with live boards, queue and results for your home network\n\nFree and open source (GPL-3), for macOS and Linux."
+  }
+]
