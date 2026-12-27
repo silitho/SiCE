@@ -333,7 +333,7 @@ function rating(){
   const r=state.ratings;if(!r)return[];
   return[el('h3','Rangliste (Ordo)'),
     table(['Platz','Programm','Elo','± (95 %)','Partien','Punkte'],r.players.map((p,i)=>[i+1,p.name,signed(p.rating,0),p.error==null?'Bezugspunkt':num(p.error,0),p.games.toLocaleString('de-DE'),num(p.percent)+' %'])),
-    el('p',`Berechnet aus allen gespeicherten Partien, „${r.anchor}“ ist auf 0 gesetzt. Stand ${when(r.time)}.${r.left_out?` Nicht dabei: ${r.left_out} Programme ohne gemeinsame Gegner.`:''} Die Tests liefen mit verschiedenen Bedenkzeiten, die Abstände sind deshalb nur ein grober Vergleich. In Klammern steht der Code-Stand oder die Kennung des Programms.`,'tiny')];
+    el('p',`Berechnet aus allen gespeicherten Partien, „${r.anchor}“ ist auf 0 gesetzt. Stand ${when(r.time)}.${r.left_out?` Nicht dabei: ${r.left_out} Programme ohne vergleichbare Ergebnisse.`:''} Die Tests liefen mit verschiedenen Bedenkzeiten, die Abstände sind deshalb nur ein grober Vergleich. In Klammern steht der Code-Stand oder die Kennung des Programms.`,'tiny')];
 }
 function progress(){
   const rows=state.progress??[];$('progresssec').hidden=!rows.length&&!state.ratings;
