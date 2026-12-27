@@ -3,10 +3,12 @@
 
 Usage: bluesky.py release.json [--dry-run]
        bluesky.py --text TEXT LINK [--image FILE] [--dry-run]
+       bluesky.py --text TEXT --picture FILE ALT [--dry-run]
 
 release.json is the answer of the GitHub API for one release. With --text the post is TEXT (\\n starts
 a new line) and a card with title, description and preview image of the page LINK; --image shows
-the picture FILE on the card instead. The environment
+the picture FILE on the card instead. With --picture the post has no card but the picture itself,
+described by ALT. In TEXT, [words](https://address) puts a link on the words. The environment
 variables BLUESKY_HANDLE and BLUESKY_APP_PASSWORD hold the account; needs only the Python standard
 library. The same release or the same text is not posted twice. --dry-run prints the post, checks
 the login if there is a password, and publishes nothing.
@@ -87,24 +89,62 @@ def release_post(release):
                       "Downloads and release notes on GitHub")
 
 
-def build_post(text, link, title, description):
-    """A post with clickable hashtags and a link card."""
+def split_links(text):
+    """The text without the [words](address) marks, and the link facets for those words."""
+    plain, facets, end = "", [], 0
+    for mark in re.finditer(r"\[([^\]]+)\]\((https://[^)\s]+)\)", text):
+        plain += text[end:mark.start()]
+        start = len(plain.encode())
+        plain += mark[1]
+        facets.append({"index": {"byteStart": start, "byteEnd": len(plain.encode())},
+                       "features": [{"$type": "app.bsky.richtext.facet#link", "uri": mark[2]}]})
+        end = mark.end()
+    return plain + text[end:], facets
+
+
+def build_post(text, link=None, title="", description=""):
+    """A post with clickable hashtags and links, and a link card if there is a link."""
+    text, facets = split_links(text)
     if len(text) > MAX_LENGTH:
         sys.exit(f"::error::The post has {len(text)} characters, allowed are {MAX_LENGTH}")
-    facets = []
     for tag in re.finditer(r"#(\w+)", text):
         start = len(text[:tag.start()].encode())  # Bluesky counts bytes, not characters
         facets.append({"index": {"byteStart": start, "byteEnd": start + len(tag[0].encode())},
                        "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": tag[1]}]})
-    return {
+    post = {
         "$type": POST,
         "text": text,
         "facets": facets,
         "langs": ["en"],
         "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "embed": {"$type": "app.bsky.embed.external",
-                  "external": {"uri": link, "title": title, "description": description}},
     }
+    if link:
+        post["embed"] = {"$type": "app.bsky.embed.external",
+                         "external": {"uri": link, "title": title, "description": description}}
+    return post
+
+
+def read_image(path):
+    """Content and type of a picture file."""
+    with open(path, "rb") as file:
+        return file.read(), mimetypes.guess_type(path)[0] or ""
+
+
+def check_image(image, name):
+    """Ends the program if Bluesky would refuse the picture."""
+    if len(image[0]) > MAX_IMAGE or not image[1].startswith("image/"):
+        sys.exit(f"::error::Not usable as picture: {name}")
+
+
+def picture_size(data):
+    """Width and height of a JPEG, so that Bluesky does not show it as a square."""
+    at = 2
+    while at + 9 < len(data) and data[at] == 0xFF:
+        if data[at + 1] in (0xC0, 0xC1, 0xC2):
+            return {"width": int.from_bytes(data[at + 7:at + 9], "big"),
+                    "height": int.from_bytes(data[at + 5:at + 7], "big")}
+        at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
+    return None
 
 
 def already_posted(session, post, is_release):
@@ -132,6 +172,11 @@ def main():
         at = arguments.index("--image")
         own = arguments[at + 1]
         del arguments[at:at + 2]
+    picture = None
+    if "--picture" in arguments[:-2]:
+        at = arguments.index("--picture")
+        picture = arguments[at + 1], arguments[at + 2]
+        del arguments[at:at + 3]
     is_release = len(arguments) == 1
     image = None
     if is_release:
@@ -141,24 +186,29 @@ def main():
             print("::notice::Drafts and pre-releases are not announced")
             return
         post = release_post(release)
+    elif picture and len(arguments) == 2 and arguments[0] == "--text":
+        post = build_post(arguments[1].replace("\\n", "\n").strip())
+        image = read_image(picture[0])
+        check_image(image, picture[0])
     elif len(arguments) == 3 and arguments[0] == "--text":
         text, link = arguments[1].replace("\\n", "\n").strip(), arguments[2]
         tags = Page(link).tags
         post = build_post(text, link, tags.get("title", link), tags.get("description", ""))
         if own or tags.get("image"):
-            if own:
-                with open(own, "rb") as file:
-                    image = file.read(), mimetypes.guess_type(own)[0] or ""
-            else:
-                image = download(tags["image"])
-            if len(image[0]) > MAX_IMAGE or not image[1].startswith("image/"):
-                sys.exit(f"::error::Not usable as preview image: {own or tags['image']}")
+            image = read_image(own) if own else download(tags["image"])
+            check_image(image, own or tags["image"])
     else:
         sys.exit(__doc__)
-    card = post["embed"]["external"]
-    print(post["text"], "\n".join([card["uri"], card["title"], card["description"]]), sep="\n\n")
+    card = post.get("embed", {}).get("external")
+    print(post["text"])
+    for facet in post["facets"]:
+        if "uri" in facet["features"][0]:
+            start, end = facet["index"]["byteStart"], facet["index"]["byteEnd"]
+            print(f"Link: {post['text'].encode()[start:end].decode()} -> {facet['features'][0]['uri']}")
+    if card:
+        print("", card["uri"], card["title"], card["description"], sep="\n")
     if image:
-        print(f"Preview image: {image[1]}, {len(image[0])} bytes")
+        print(f"{'Preview image' if card else 'Picture'}: {image[1]}, {len(image[0])} bytes")
 
     handle, password = os.environ["BLUESKY_HANDLE"], os.environ.get("BLUESKY_APP_PASSWORD", "").strip()
     if not password:
@@ -171,7 +221,15 @@ def main():
         print("::notice::Dry run: the login works, nothing posted")
     else:
         if image:
-            card["thumb"] = call("com.atproto.repo.uploadBlob", session["accessJwt"], image[0], image[1])["blob"]
+            blob = call("com.atproto.repo.uploadBlob", session["accessJwt"], image[0], image[1])["blob"]
+            if card:
+                card["thumb"] = blob
+            else:
+                entry = {"image": blob, "alt": picture[1]}
+                size = picture_size(image[0])
+                if size:
+                    entry["aspectRatio"] = size
+                post["embed"] = {"$type": "app.bsky.embed.images", "images": [entry]}
         answer = call("com.atproto.repo.createRecord", session["accessJwt"],
                       {"repo": session["did"], "collection": POST, "record": post})
         print(f"::notice::Posted: https://bsky.app/profile/{handle}/post/{answer['uri'].rsplit('/', 1)[-1]}")
