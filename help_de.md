@@ -1058,6 +1058,9 @@ Stellung zu gewinnen ist: viele Bauern, Freibauern, Bauern auf beiden Flügeln, 
 entfernte Könige erhöhen den Endspielwert der stärkeren Seite; eine bauernlose oder blockierte
 Stellung senkt ihn. Die Korrektur ändert nie das Vorzeichen des Endspielwerts.
 
+Dame gegen einen Rand- oder Läuferbauern auf der 7. Reihe zählt als remis (`Draw scale: 0/64`), wenn der
+König den Bauern unterstützt und der andere König zu weit weg ist.
+
 In Turmendspielen (nur Könige, Bauern und ein oder zwei Türme je Seite) bewertet die Zeile
 `Passed pawns` auch, wie nah beide Könige am Umwandlungsfeld eines Freibauern stehen, ob der
 Freibauer einen Bauern auf einer Nachbarlinie hat, dass Randbauern weniger wert sind, und vom König
