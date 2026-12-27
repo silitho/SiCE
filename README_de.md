@@ -360,6 +360,24 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 - **Matches und Tests:** `sice --no-ini` ignoriert jede Startdatei, damit eine persönliche
   `sice.ini` das Ergebnis nicht beeinflussen kann.
 
+## Tests und Tuning
+
+Was es schon gibt, um SiCE zu prüfen und abzustimmen. Alle Befehle laufen nach dem Bauen im
+Projektordner; Einzelheiten stehen in der [Hilfe](help_de.md#tests-und-tuning-im-überblick) und in
+[`tests/README.md`](tests/README.md).
+
+| Was | Was es prüft oder tut | Aufruf |
+| :-- | :-- | :-- |
+| Perft | Zuggenerator: Knotenzahlen gegen Referenzwerte, auch die Kiwipete-Stellung | `build/sice perft 5`, `tests/core/perft/run_perft_tests.sh` |
+| `bench` | Fingerabdruck der Suche (`Nodes`) und Tempo (`NPS`) | `build/sice bench` |
+| Fuzzing | 10 000 zufällige, teils ungültige Eingabezeilen dürfen SiCE nicht abstürzen lassen | `tests/tools/fuzz/fuzz_test.sh` |
+| Zeit-Tests | `go`-Parameter, Zeitgrenzen, Move Overhead, sehr knappe Uhr | `tests/core/timing/run_all_timing_tests.sh` |
+| Matt-Tests | Mattbewertungen und Mattlöser (`go mate <n>`) | `tests/core/search/test_src_05_mate_values.sh`, `test_ext_83_mate_solver.sh` |
+| SPRT | Ist ein geändertes SiCE stärker als das alte? | `python3 tools/sprt/sprt.py start …` |
+| SPSA | Stimmt die Suchkonstanten ab (Build mit `-DSICE_TUNE=ON`) | `python3 tools/spsa/spsa.py …` |
+| Texel-Tuning | Stimmt die Bewertungsparameter an Stellungen mit bekanntem Ausgang ab | `tuner`, Trainingsdaten aus `build/sice datagen …` |
+| Win at Chess | 300 Taktikstellungen; zuletzt 289 gelöst bei 1 s je Stellung ([Teststatus](tests/TEST_STATUS.md)) | `build/sice epd tests/data/wac.epd 1000` |
+
 ## Automatische Builds
 
 Der GitHub-Actions-Workflow `.github/workflows/ci.yml` läuft bei jedem Pull Request, bei jedem Push

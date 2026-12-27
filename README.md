@@ -355,6 +355,24 @@ The template is divided into these sections:
 - **Matches and tests:** `sice --no-ini` ignores every startup file, so that a personal `sice.ini`
   cannot influence the result.
 
+## Tests and tuning
+
+What is already there to check SiCE and to tune it. All commands run from the project folder
+after building; details are in the [help](help.md#tests-and-tuning-at-a-glance) and in
+[`tests/README.md`](tests/README.md) (in German).
+
+| What | What it checks or does | How to run |
+| :-- | :-- | :-- |
+| Perft | Move generator: node counts against reference values, including the Kiwipete position | `build/sice perft 5`, `tests/core/perft/run_perft_tests.sh` |
+| `bench` | Fingerprint of the search (`Nodes`) and speed (`NPS`) | `build/sice bench` |
+| Fuzzing | 10,000 random, partly invalid input lines must not crash SiCE | `tests/tools/fuzz/fuzz_test.sh` |
+| Time tests | `go` parameters, time limits, move overhead, very short clocks | `tests/core/timing/run_all_timing_tests.sh` |
+| Mate tests | Mate scores and the mate solver (`go mate <n>`) | `tests/core/search/test_src_05_mate_values.sh`, `test_ext_83_mate_solver.sh` |
+| SPRT | Is a changed SiCE stronger than the old one? | `python3 tools/sprt/sprt.py start …` |
+| SPSA | Tunes the search constants (build with `-DSICE_TUNE=ON`) | `python3 tools/spsa/spsa.py …` |
+| Texel tuning | Tunes the evaluation parameters on positions with known results | `tuner`, training data from `build/sice datagen …` |
+| Win at Chess | 300 tactical positions; last run 289 solved at 1 s each ([test status](tests/TEST_STATUS.md)) | `build/sice epd tests/data/wac.epd 1000` |
+
 ## Automatic builds
 
 The GitHub Actions workflow `.github/workflows/ci.yml` runs for every pull request, for every
