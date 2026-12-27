@@ -19,6 +19,11 @@ the [README](../README.md) and the [help](../help.md).*
 
 - **Neu (WATCH-16):** Die Zuschauerseite gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Browsers, ein Knopf oben wechselt, `?lang=de` oder `?lang=en` legt die Sprache fest.
 
+## Ohne neue Version – 2026-12-27 – Zuschauerseite: flache Knöpfe, kleinere Bretter
+
+- **Behoben:** „Großbild“, „Archiv laden“ und die Knöpfe im Großbild haben nicht mehr den erhabenen Rahmen des Browsers.
+- Die Bretter der Eröffnungsbilanz sind kleiner, damit man mehr Stellungen auf einmal sieht.
+
 ## Ohne neue Version – 2026-12-27 – Zuschauerseite: Seitenstart unter macOS, Ordo-Hänger
 
 - **Behoben:** Die Seite startet unter macOS ohne rund 35 Sekunden Wartezeit.

@@ -367,7 +367,7 @@ function balance(){
   const key=JSON.stringify(b);if(!b||key===balanced)return;balanced=key;
   const cards=(title,rows,none)=>{
     const out=[el('h3',title)];if(!rows.length)return[...out,el('p',none,'tiny')];
-    const grid=el('div',null,'games');
+    const grid=el('div',null,'games small');
     for(const r of rows){const card=el('div',null,'game'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('class','board');svg.setAttribute('viewBox','0 0 800 800');svg.setAttribute('role','img');svg.setAttribute('aria-label',r.name);board(svg,r.fen);
       card.append(el('p',r.name,'strong'),svg,el('p',T(`${r.games} Partien: ${r.white} × Weiß, ${r.draws} × Remis, ${r.black} × Schwarz · ${r.fen.split(' ')[1]==='w'?'Weiß':'Schwarz'} am Zug`,`${r.games} games: ${r.white} × White, ${r.draws} × draw, ${r.black} × Black · ${r.fen.split(' ')[1]==='w'?'White':'Black'} to move`),'tiny'));grid.append(card)}
