@@ -16,7 +16,7 @@ GROUPS = {
     'Books, tablebases and memory': ['Opening book', 'Endgame tablebases (Syzygy)', 'Position learning', 'Persistent hash',
                                      'Online services (optional)', 'Large machines: large pages and NUMA'],
     'Analysis': ['Mate solver', 'Monte Carlo tree search', 'EPD test suites'],
-    'For developers': ['Benchmark', 'Speed test', 'Evaluation parameters (Rodent IV names)', 'Tuner', 'Tuning the search (SPSA)',
+    'For developers': ['Tests and tuning at a glance', 'Benchmark', 'Speed test', 'Evaluation parameters (Rodent IV names)', 'Tuner', 'Tuning the search (SPSA)',
                        'Testing a change (SPRT)'],
 }
 
