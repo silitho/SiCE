@@ -16,7 +16,16 @@ jobs:
           Get-ComputerInfo -Property OsName,OsVersion | Format-List
           # A user name with a space and an umlaut, as many real folders have.
           $u = [char]0x00F6
-          $base = "C:\dl test\J${u}rg M${u}ller\Downloads"
+          foreach ($name in @('plain', 'with space', "J${u}rg", ([string][char]0x0418 + [char]0x0432))) {
+            $d = "C:\t\$name"; New-Item -ItemType Directory -Force $d | Out-Null
+            Invoke-WebRequest https://github.com/silitho/SiCE/releases/download/v0.3.76/sice-windows-x86-64.zip -OutFile "$d\s.zip"
+            Expand-Archive "$d\s.zip" $d
+            $o = & "$d\sice-windows-x86-64\sice.exe" --version 2>&1
+            "PATHTEST [$name] exit=$LASTEXITCODE out=$o"
+            $o = 'uci' | & "$d\sice-windows-x86-64\sice.exe" 2>&1 | Select-String '^uciok'
+            "PATHTEST [$name] uci exit=$LASTEXITCODE $o"
+          }
+          $base = "C:\dl test\Joerg Mueller\Downloads"
           New-Item -ItemType Directory -Force $base | Out-Null
           $zip = Join-Path $base 'sice-windows-x86-64.zip'
           Invoke-WebRequest https://github.com/silitho/SiCE/releases/download/v0.3.76/sice-windows-x86-64.zip -OutFile $zip
