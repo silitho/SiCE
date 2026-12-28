@@ -23,7 +23,7 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 
 **Mehr:** [Hilfe mit allen Befehlen und Optionen](help_de.md), auch als
 [Wiki](https://github.com/silitho/SiCE/wiki/Startseite) ·
-[Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
+[Changelog](https://github.com/silitho/SiCE/blob/main/docs/CHANGELOG.md) · [Spezifikation](https://github.com/silitho/SiCE/blob/main/docs/SPEC.md) ·
 [Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
 
 *English version: [README.md](README.md)*
@@ -241,6 +241,21 @@ SiCE/
   neben dem Programm. Mit `OwnBook` = true werden sie benutzt.
 - **Endspieltabellen:** Die Syzygy-Dateien (`*.rtbw`, `*.rtbz`) in einen beliebigen Ordner legen und
   `SyzygyPath` darauf setzen (mehrere Ordner mit `:` trennen, unter Windows mit `;`).
+
+### Erster Start nach dem Download
+
+Die Download-Pakete sind nicht signiert, deshalb kann dein Rechner einmal warnen:
+
+- **macOS** sperrt das heruntergeladene Programm („sice“ nicht geöffnet, oder der Start bleibt einfach
+  hängen). Öffne das Terminal, tippe `cd ` (mit Leerzeichen), ziehe den entpackten Ordner in das Fenster
+  und drücke die Eingabetaste. Führe dann einmal `xattr -d com.apple.quarantine sice` aus.
+- **Windows** zeigt beim Doppelklick auf `sice.exe` möglicherweise „Der Computer wurde durch Windows
+  geschützt“. Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+
+Ein Fenster von `sice`, in dem nichts steht, ist normal: SiCE wartet auf eine Schach-Oberfläche oder auf
+einen Befehl wie `new`.
+
+### SiCE in einer Schach-Oberfläche eintragen
 
 SiCE als UCI-Engine in der Schach-Oberfläche eintragen:
 

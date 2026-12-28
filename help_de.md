@@ -11,6 +11,17 @@ Dort nutzt SiCE einen Thread und keine Bitbases, und die Elo-Stufen sind nur ein
 
 ## SiCE starten
 
+**Erster Start nach dem Download.** Die Download-Pakete sind nicht signiert, deshalb kann dein Rechner einmal warnen:
+
+- **macOS** sperrt das heruntergeladene Programm („sice“ nicht geöffnet, oder der Start bleibt einfach
+  hängen). Öffne das Terminal, tippe `cd ` (mit Leerzeichen), ziehe den entpackten Ordner in das Fenster
+  und drücke die Eingabetaste. Führe dann einmal `xattr -d com.apple.quarantine sice` aus.
+- **Windows** zeigt beim Doppelklick auf `sice.exe` möglicherweise „Der Computer wurde durch Windows
+  geschützt“. Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+
+Ein Fenster von `sice`, in dem nichts steht, ist normal: SiCE wartet auf eine Schach-Oberfläche oder auf
+einen Befehl wie `new`.
+
 ```
 sice [options] [command [arguments]]
 ```

@@ -26,7 +26,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 ([in German](help_de.md)), also as a
 [wiki](https://github.com/silitho/SiCE/wiki)
 ([in German](https://github.com/silitho/SiCE/wiki/Startseite)) ·
-[changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
+[changelog](https://github.com/silitho/SiCE/blob/main/docs/CHANGELOG.md) (German) · [specification](https://github.com/silitho/SiCE/blob/main/docs/SPEC.md) (German) ·
 [report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)
 
 *Deutsche Fassung: [README_de.md](README_de.md)*
@@ -240,6 +240,20 @@ SiCE/
   next to the program. Set `OwnBook` to true to use them.
 - **Endgame tablebases:** keep the Syzygy files (`*.rtbw`, `*.rtbz`) in any folder and set
   `SyzygyPath` to it (several folders separated by `:`, on Windows by `;`).
+
+### First start after downloading
+
+The download packages are not signed, so your computer may warn you once:
+
+- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Open
+  Terminal, type `cd ` (with the space), drag the unpacked folder into the window and press Return.
+  Then run `xattr -d com.apple.quarantine sice` once.
+- **Windows** may show "Windows protected your PC" when you start `sice.exe` by double-click.
+  Choose **More info**, then **Run anyway**.
+
+A window of `sice` that shows nothing is normal: SiCE waits for a chess GUI, or for a command such as `new`.
+
+### Add SiCE to a chess GUI
 
 Add SiCE to a chess GUI as a UCI engine:
 
