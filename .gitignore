@@ -1,8 +1,9 @@
 # Local planning documents (guidelines, architecture, backups docs/_backup_*) – not versioned,
-# except the specification and the changelog
+# except the specification, the changelog and the release notes
 docs/*
 !docs/SPEC.md
 !docs/CHANGELOG.md
+!docs/releases/
 
 # Build output
 /build/
