@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Release 0.3.77 – 2026-12-28 – Veröffentlichung
+
+- **Release:** 0.3.77 ist veröffentlicht, mit allem seit 0.3.76 (die Einträge zu „0.3.77“ weiter unten). Vorgezogen wegen des Absturzes unter Windows (ME-686).
+- **Neu:** Die Release-Notizen stehen in `docs/releases/`, der Release-Job übernimmt sie von dort.
+
 ## Für 0.3.77 – 2026-12-28 – Windows: Ordner mit Umlauten, erster Start (ME-686, ME-677)
 
 - **Behoben (EXT-102):** Unter Windows stürzte SiCE beim Start ab, wenn der Ordnerpfad Umlaute oder Akzente enthielt, zum Beispiel unter `C:\Users\Jörg`. In Ordnern mit anderen Schriften startete es, fand aber vermutlich seine Profile nicht. Betroffen ist auch der Release 0.3.76.
