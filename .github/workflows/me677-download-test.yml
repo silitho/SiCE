@@ -1,5 +1,5 @@
-# Temporary (ME-677): try the public Windows download like a new user. Delete after the run.
-name: ME-677 download test
+# Temporary (ME-686): build the Windows program on this branch and run the path test.
+name: ME-686 path test
 on:
   push:
     branches: [claude/project-thread-yw7tez]
@@ -9,61 +9,17 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - name: Download, unpack and start
-        shell: pwsh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: PGO=0 JOBS=4 CXX=g++ sh tools/universal-build.sh build -G "MinGW Makefiles" -DCMAKE_EXE_LINKER_FLAGS=-static
+      - shell: pwsh
+        run: ./tests/core/windows/test_ext_102_paths.ps1 -Build build
+      - shell: pwsh
+        continue-on-error: true
         run: |
-          $ErrorActionPreference = 'Continue'
-          Get-ComputerInfo -Property OsName,OsVersion | Format-List
-          # A user name with a space and an umlaut, as many real folders have.
-          $u = [char]0x00F6
-          foreach ($name in @('plain', 'with space', "J${u}rg", ([string][char]0x0418 + [char]0x0432))) {
-            $d = "C:\t\$name"; New-Item -ItemType Directory -Force $d | Out-Null
-            Invoke-WebRequest https://github.com/silitho/SiCE/releases/download/v0.3.76/sice-windows-x86-64.zip -OutFile "$d\s.zip"
-            Expand-Archive "$d\s.zip" $d
-            $o = & "$d\sice-windows-x86-64\sice.exe" --version 2>&1
-            "PATHTEST [$name] exit=$LASTEXITCODE out=$o"
-            $o = 'uci' | & "$d\sice-windows-x86-64\sice.exe" 2>&1 | Select-String '^uciok'
-            "PATHTEST [$name] uci exit=$LASTEXITCODE $o"
-          }
-          $base = "C:\dl test\Joerg Mueller\Downloads"
-          New-Item -ItemType Directory -Force $base | Out-Null
-          $zip = Join-Path $base 'sice-windows-x86-64.zip'
-          Invoke-WebRequest https://github.com/silitho/SiCE/releases/download/v0.3.76/sice-windows-x86-64.zip -OutFile $zip
-          (Get-FileHash $zip).Hash
-          Set-Content -Path $zip -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
-          Expand-Archive $zip $base
-          $dir = Join-Path $base 'sice-windows-x86-64'
-          $exe = Join-Path $dir 'sice.exe'
-          "== signature"; (Get-AuthenticodeSignature $exe).Status
-          "== version info"; (Get-Item $exe).VersionInfo | Format-List CompanyName,ProductName,FileVersion
-          "== defender"
-          Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion
-          try { Set-MpPreference -DisableRealtimeMonitoring $false; Update-MpSignature } catch { "defender setup: $_" }
-          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
-          & $mp -Scan -ScanType 3 -File $dir -DisableRemediation
-          "defender exit code: $LASTEXITCODE"
-          function Run($cwd, [string[]]$cmds) {
-            $p = New-Object System.Diagnostics.ProcessStartInfo $exe
-            $p.WorkingDirectory = $cwd; $p.UseShellExecute = $false
-            $p.RedirectStandardInput = $true; $p.RedirectStandardOutput = $true
-            $p.StandardOutputEncoding = [Text.Encoding]::UTF8
-            $p.StandardInputEncoding = New-Object Text.UTF8Encoding $false
-            $pr = [Diagnostics.Process]::Start($p)
-            $out = $pr.StandardOutput.ReadToEndAsync()
-            foreach ($c in $cmds) { $pr.StandardInput.WriteLine($c); $pr.StandardInput.Flush(); Start-Sleep -Milliseconds 1500 }
-            $pr.StandardInput.WriteLine('quit'); $pr.StandardInput.Close()
-            if (-not $pr.WaitForExit(30000)) { $pr.Kill(); "TIMEOUT" }
-            "exit code: $($pr.ExitCode)"
-            $out.Result -split "`n" | Where-Object { $_ -match '^(id |uciok|readyok|bestmove|info string)|Personality type|SiCE|Nodes|rror' } | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }
-          }
-          "== version"; & $exe --version; & $exe --cpu
-          "== uci, start in own folder"; Run $dir @('uci','setoption name Personality value Tal','isready','go movetime 1000')
-          "== uci, started from another folder"; Run 'C:\' @('uci','setoption name Personality value Petrosian','isready','go movetime 1000')
-          "== profile by full path with umlaut"; Run 'C:\' @('uci',"setoption name PersonalityFile value $dir\profiles\tal.txt",'isready','go movetime 500')
-          "== startup file next to program"
-          Set-Content (Join-Path $dir 'sice.ini') 'Hash=32'
-          Run 'C:\' @('uci','isready')
-          Remove-Item (Join-Path $dir 'sice.ini')
-          "== console mode"; Run $dir @('new','e4','explain')
-          "== bench"; & $exe bench | Select-Object -Last 4
-          exit 0
+          cmake -B msvc -DSICE_ARCH=x86-64-avx2
+          cmake --build msvc --config Release --target sice --parallel
+          Copy-Item profiles msvc\Release -Recurse -Force
+          ./tests/core/windows/test_ext_102_paths.ps1 -Build msvc\Release

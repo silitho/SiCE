@@ -166,10 +166,18 @@ add_executable(sice
   src/syzygy.cpp
   src/bitbase.cpp
   src/sysmem.cpp
+  src/textencoding.cpp
   src/tools.cpp)
 target_link_libraries(sice PRIVATE sice_core fathom)
 if(WIN32)
   target_link_libraries(sice PRIVATE advapi32)  # large pages: token privilege (FR-107)
+  # EXT-102: the manifest makes paths with letters outside ASCII work.
+  if(MSVC)
+    target_sources(sice PRIVATE src/windows/sice.manifest)
+  else()
+    enable_language(RC)
+    target_sources(sice PRIVATE src/windows/sice.rc)
+  endif()
 endif()
 
 # SiCE looks for its personality profiles in profiles/ next to the program. A build outside the

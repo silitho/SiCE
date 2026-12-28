@@ -19,6 +19,7 @@
 #include "pgnplayer.h"
 #include "profile_parser.h"
 #include "syzygy.h"
+#include "textencoding.h"
 #include "bitbase.h"
 #include "sysmem.h"
 #include "tune.h"
@@ -1487,6 +1488,7 @@ int Engine::loop(const std::string& firstLine) {
             }
         }
         first = false;
+        toUtf8(line);  // Windows: paths typed or sent in the local code page (EXT-102)
         out::logInput(line);
         // "xboard" switches to the XBoard protocol (FR-110), "uci" to UCI.
         if (!uciMode_ && !xboardMode_ && first_token_is(line, "xboard")) xboardMode_ = true;

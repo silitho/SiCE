@@ -6,6 +6,7 @@
 #include <string>
 
 #include "profile_parser.h"
+#include "textencoding.h"
 #include "uci.h"
 
 int main(int argc, char** argv) {
@@ -13,6 +14,7 @@ int main(int argc, char** argv) {
     // Reading a command must not flush std::cout: that would bypass the lock in out::line while the
     // search thread prints (ME-268). out::line flushes every line itself.
     std::cin.tie(nullptr);
+    sice::useUtf8Paths();  // before the first path (EXT-102)
     sice::setExecutablePath(argc > 0 ? argv[0] : nullptr);
     sice::Engine engine;
     bool readIni = true;  // FR-128: sice.ini unless --no-ini (--help and --version never need it)
