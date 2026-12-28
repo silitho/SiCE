@@ -11,6 +11,16 @@ There it uses one thread and no bitbases, and the Elo levels are only a guide.
 
 ## Starting SiCE
 
+**First start after downloading.** The download packages are not signed, so your computer may warn you once:
+
+- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Open
+  Terminal, type `cd ` (with the space), drag the unpacked folder into the window and press Return.
+  Then run `xattr -d com.apple.quarantine sice` once.
+- **Windows** may show "Windows protected your PC" when you start `sice.exe` by double-click.
+  Choose **More info**, then **Run anyway**.
+
+A window of `sice` that shows nothing is normal: SiCE waits for a chess GUI, or for a command such as `new`.
+
 ```
 sice [options] [command [arguments]]
 ```
