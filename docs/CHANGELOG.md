@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-28 – Webseite: News zu SiCE live (ME-656)
+
+- **Neu:** Unter Neuigkeiten kündigt die Webseite die Seite „SiCE live“ an.
+
 ## Ohne neue Version – 2026-12-27 – BenchLab-Webseite auf Bluesky und Discord (ME-599)
 
 - **Neu:** Ein Bluesky-Beitrag kann Links auf Wörtern und ein eigenes Bild tragen (`[Wörter](https://…)`, `--picture`). Für die Kopie nach `#announcements` lässt sich in `tools/announce/discord.json` ein eigener Text vorgeben.
