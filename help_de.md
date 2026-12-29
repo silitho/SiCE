@@ -11,6 +11,17 @@ Dort nutzt SiCE einen Thread und keine Bitbases, und die Elo-Stufen sind nur ein
 
 ## SiCE starten
 
+**Erster Start nach dem Download.** Die Download-Pakete sind nicht signiert, deshalb kann dein Rechner einmal warnen:
+
+- **macOS** sperrt das heruntergeladene Programm („sice“ nicht geöffnet, oder der Start bleibt einfach
+  hängen). Öffne das Terminal, tippe `cd ` (mit Leerzeichen), ziehe den entpackten Ordner in das Fenster
+  und drücke die Eingabetaste. Führe dann einmal `xattr -d com.apple.quarantine sice` aus.
+- **Windows** zeigt beim Doppelklick auf `sice.exe` möglicherweise „Der Computer wurde durch Windows
+  geschützt“. Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+
+Ein Fenster von `sice`, in dem nichts steht, ist normal: SiCE wartet auf eine Schach-Oberfläche oder auf
+einen Befehl wie `new`.
+
 ```
 sice [options] [command [arguments]]
 ```
@@ -1051,12 +1062,16 @@ Partiephase gemischten Wert aus, dann die Summe, die Phase (24 = alle Figuren au
 0 = Bauernendspiel), die benutzten Figurenwerte und die Bewertung aus Sicht von Weiß und aus Sicht
 der Seite am Zug. Alle Termwerte sind aus Sicht von Weiß. Mit `EvalBlur` (oder begrenzter Stärke)
 zeigt eine zusätzliche Zeile `EvalBlur offset: <n>` das in den beiden Bewertungen enthaltene
-Rauschen. In remisträchtigen Endspielen (ungleichfarbige Läufer, Turmendspiele ohne Bauern, falscher
-Läufer und Ähnliches) wird die Summe der Terme verkleinert; eine Zeile `Draw scale: <n>/64` vor der
-Summe zeigt den Faktor. Die Zeile `Complexity` korrigiert den Endspielwert danach, wie gut die
-Stellung zu gewinnen ist: viele Bauern, Freibauern, Bauern auf beiden Flügeln, vorgerückte oder
-entfernte Könige erhöhen den Endspielwert der stärkeren Seite; eine bauernlose oder blockierte
-Stellung senkt ihn. Die Korrektur ändert nie das Vorzeichen des Endspielwerts.
+Rauschen. In remisträchtigen Endspielen (ungleichfarbige Läufer, Turmendspiele ohne Bauern oder mit
+einem Doppelbauern gegen keinen Bauern, falscher Läufer und Ähnliches) wird die Summe der Terme
+verkleinert; eine Zeile `Draw scale: <n>/64` vor der Summe zeigt den Faktor. Die Zeile `Complexity`
+korrigiert den Endspielwert danach, wie gut die Stellung zu gewinnen ist: viele Bauern, Freibauern,
+Bauern auf beiden Flügeln, vorgerückte oder entfernte Könige erhöhen den Endspielwert der stärkeren
+Seite; eine bauernlose oder blockierte Stellung senkt ihn. Die Korrektur ändert nie das Vorzeichen
+des Endspielwerts.
+
+Dame gegen einen Rand- oder Läuferbauern auf der 7. Reihe zählt als remis (`Draw scale: 0/64`), wenn der
+König den Bauern unterstützt und der andere König zu weit weg ist.
 
 In Turmendspielen (nur Könige, Bauern und ein oder zwei Türme je Seite) bewertet die Zeile
 `Passed pawns` auch, wie nah beide Könige am Umwandlungsfeld eines Freibauern stehen, ob der
@@ -1143,6 +1158,32 @@ Tipp: Ra8# (a1a8), Wert #1
 - Aussagen, Zahlen und Züge sind in beiden Sprachen gleich. Züge behalten die englischen
   Figurenbuchstaben (`Nf3`), weil SiCE sie auch so liest.
 - Alle anderen Ausgaben bleiben englisch, zum Beispiel `eval`, `threat`, `train` und `annotate`.
+
+## Tests und Tuning im Überblick
+
+Diese Prüfungen und Tuning-Werkzeuge gibt es zu SiCE. Die Skripte gehören zum Quellcode, nicht zu
+den Downloads; sie brauchen ein gebautes `build/sice` und laufen im Projektordner.
+
+Getestet wird SiCE mit [BenchLab](https://silitho.github.io/BenchLab/de/index.html), freien Testwerkzeugen für UCI-Engines: SPRT-Matches,
+Tuning und Tempomessungen.
+
+- **Perft** zählt alle legalen Zugfolgen bis zu einer festen Tiefe und prüft so den Zuggenerator:
+  `sice perft 5` ergibt ab der Grundstellung 4.865.609 Knoten.
+  `tests/core/perft/run_perft_tests.sh` vergleicht Referenzstellungen, auch Kiwipete.
+- **`bench`** gibt eine Knotenzahl aus, die sich nur ändert, wenn sich Suche oder Bewertung ändern,
+  und das Tempo, siehe [Benchmark](#benchmark).
+- **Fuzzing:** `tests/tools/fuzz/fuzz_test.sh` schickt 10 000 zufällige, teils ungültige Zeilen;
+  SiCE darf nicht abstürzen und muss danach auf `isready` antworten.
+- **Zeit-Tests:** `tests/core/timing/run_all_timing_tests.sh` prüft die `go`-Parameter, Zeitgrenzen,
+  Move Overhead und sehr knappe Uhren.
+- **Matt-Tests:** `tests/core/search/test_src_05_mate_values.sh` prüft die Mattbewertungen,
+  `test_ext_83_mate_solver.sh` den [Mattlöser](#mattlöser).
+- **SPRT** entscheidet, ob eine Änderung SiCE stärker macht, siehe
+  [Eine Änderung testen](#eine-änderung-testen-sprt).
+- **SPSA** stimmt die Suchkonstanten ab, siehe [Die Suche tunen](#die-suche-tunen-spsa).
+- **Texel-Tuning** stimmt die Bewertungsparameter ab, siehe [Tuner](#tuner).
+- **Win at Chess** (300 Taktikstellungen): `sice epd tests/data/wac.epd 1000`, siehe
+  [EPD-Testsuiten](#epd-testsuiten).
 
 ## Benchmark
 

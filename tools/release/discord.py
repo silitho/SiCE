@@ -9,6 +9,9 @@ environment variable BLUESKY_HANDLE names the account, DISCORD_WEBHOOK_URL is th
 the channel; needs only the Python standard library. Replies and reposts are not copied. --expect
 names a post made just now: Bluesky lists it after some seconds, and without it the program fails.
 --dry-run checks the access to Discord, shows the messages and sends nothing.
+
+tools/announce/discord.json can give a post its own wording for Discord: a message whose "post" is the
+beginning of the Bluesky text is sent with "text" instead, and with the pictures of the post.
 """
 import argparse
 import json
@@ -25,6 +28,7 @@ WEBHOOK = r"https://(\w+\.)?discord(app)?\.com/api/(v\d+/)?webhooks/\d+/[\w-]+"
 AGENT = "DiscordBot (https://github.com/silitho/SiCE, 1.0)"  # Discord wants this form
 MAX_LENGTH = 2000  # characters in a Discord message
 WAIT = 5  # seconds between two looks for an expected post
+OWN_TEXTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "announce", "discord.json")
 
 
 def fetch(name, url, body=None):
@@ -48,6 +52,15 @@ def own_posts(handle):
     return sorted(posts, key=lambda post: post["record"]["createdAt"])
 
 
+def own_text(post):
+    """The prepared Discord wording for this post, or None."""
+    if not os.path.exists(OWN_TEXTS):
+        return None
+    with open(OWN_TEXTS, encoding="utf-8") as file:
+        texts = json.load(file)
+    return next((t["text"] for t in texts if post["record"]["text"].startswith(t["post"])), None)
+
+
 def message(post, handle):
     """The Discord message for a post: the same text, links written out, pictures attached."""
     text = post["record"]["text"].encode()  # Bluesky counts bytes
@@ -61,7 +74,10 @@ def message(post, handle):
     images = [{"image": {"url": image["fullsize"]}} for image in embed.get("images", [])]
     if embed and not link and not images:  # a video or a quoted post: only Bluesky can show it
         link = f"https://bsky.app/profile/{handle}/post/{post['uri'].rsplit('/', 1)[-1]}"
-    if link and link not in text:
+    own = own_text(post)
+    if own:
+        text = own
+    elif link and link not in text:
         text += "\n\n" + link  # Discord makes the preview card itself
     return {"content": text.strip()[:MAX_LENGTH], "embeds": images, "allowed_mentions": {"parse": []}}
 

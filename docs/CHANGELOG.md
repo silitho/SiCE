@@ -14,7 +14,62 @@ the [README](../README.md) and the [help](../help.md).*
 - **Neu:** Beim Königsangriff zählen jetzt auch mehrere sichere Schachs, die Zahl der angreifenden Figuren, Angriff und Verteidigung auf dem Flügel des Königs, offene Linien zum König, ein vorgelaufener König und ein fehlender Springer in der Verteidigung. Ein Angriff ohne Dame zählt nun ebenfalls. Alle Bewertungsparameter außer den Gewichten sind neu angepasst.
 - **Wirkung:** +49 ± 16 Elo (1.200 Partien) gegen 0.3.77 mit 20 ms je Zug. Der SPRT mit Bedenkzeit steht noch aus. Das Rechentempo bleibt fast gleich (etwa 1 bis 2 % weniger Knoten je Sekunde).
 - Persönlichkeitsprofile setzen ihre Werte weiter selbst. Für nicht genannte Parameter gelten die neuen Standardwerte.
-- `bench` jetzt **3887036**.
+- `bench` jetzt **3881807**.
+
+## 0.3.78 – 2026-12-29 – Remisliche Turmendspiele richtiger bewertet (ME-455)
+
+- **Geändert (EXT-101):** Turm und zwei Bauern gegen Turm zählt weniger, wenn die Bauern auf einer Linie stehen oder der verteidigende König vor weit gestellten Bauern steht. Solche Stellungen sind meist remis, SiCE zeigte aber oft drei bis vier Bauern Vorteil. Beispiel: [Partie des Lichess-Bots](https://lichess.org/QYuTSLoJ) ab Zug 73.
+- **Gemessen** an den 220 Remisstellungen dieser Partie: Bewertung ohne Suche im Mittel (Median) 1,04 statt 4,16 Bauern.
+- **Spielstärke** aus 5.636 Partien ab Turmendspielen, 10 s + 0,1 s: **+0,2 ± 1,3 Elo**, also kein messbarer Unterschied. Der SPRT-Test gegen eine Verschlechterung ist bestanden. Stärkere Abwertungen verloren in Kurzpartien bis zu 12 Elo und sind verworfen.
+- `bench` jetzt **4015116**, vorher 4021778. SPEC, help.md, help_de.md und Tests (ME-456).
+
+## Release 0.3.77 – 2026-12-28 – Veröffentlichung
+
+- **Release:** 0.3.77 ist veröffentlicht, mit allem seit 0.3.76 (die Einträge zu „0.3.77“ weiter unten). Vorgezogen wegen des Absturzes unter Windows (ME-686).
+- **Neu:** Die Release-Notizen stehen in `docs/releases/`, der Release-Job übernimmt sie von dort.
+
+## Für 0.3.77 – 2026-12-28 – Windows: Ordner mit Umlauten, erster Start (ME-686, ME-677)
+
+- **Behoben (EXT-102):** Unter Windows stürzte SiCE beim Start ab, wenn der Ordnerpfad Umlaute oder Akzente enthielt, zum Beispiel unter `C:\Users\Jörg`. In Ordnern mit anderen Schriften startete es, fand aber vermutlich seine Profile nicht. Betroffen ist auch der Release 0.3.76.
+- **Neu:** READMEs, Hilfe und Download-Seite erklären die Warnungen von macOS und Windows beim ersten Start. Die Links der READMEs auf Changelog und Spezifikation funktionieren auch im Download-Paket.
+- `bench` unverändert **4021778**.
+
+## Ohne neue Version – 2026-12-28 – Webseite: News zu SiCE live (ME-656)
+
+- **Neu:** Unter Neuigkeiten kündigt die Webseite die Seite „SiCE live“ an.
+
+## Ohne neue Version – 2026-12-27 – BenchLab-Webseite auf Bluesky und Discord (ME-599)
+
+- **Neu:** Ein Bluesky-Beitrag kann Links auf Wörtern und ein eigenes Bild tragen (`[Wörter](https://…)`, `--picture`). Für die Kopie nach `#announcements` lässt sich in `tools/announce/discord.json` ein eigener Text vorgeben.
+
+## Ohne neue Version – 2026-12-27 – Verweis auf BenchLab
+
+- Webseite (bei „Wie stark ist SiCE?“), Hilfe und READMEs nennen [BenchLab](https://silitho.github.io/BenchLab/de/index.html) als Testwerkzeug.
+
+## Für 0.3.77 – 2026-12-27 – Dame gegen Rand- oder Läuferbauer auf der 7. Reihe (ME-571)
+
+- **Geändert (EXT-36):** SiCE erkennt ohne Tablebases, dass Dame gegen einen Rand- oder Läuferbauern auf der 7. Reihe remis ist, wenn der König den Bauern stützt und der andere König zu weit weg ist. Bisher zeigte die Bewertung dort 7 bis 8 Bauern Vorteil.
+- **Geprüft** an allen Stellungen mit diesem Material: Von 14.737 so bewerteten Stellungen mit der Dame am Zug sind 99,3 % wirklich remis.
+- **Mit Suche** (100.000 Knoten, ohne Bitbases, 200 zufällige Remisstellungen): im Mittel (Median) 1,7 statt 8,4 Bauern. 84 der 200 Stellungen stehen weiter bei mindestens 3 Bauern, vorher 195. 200 gewonnene Stellungen bleiben klar gewonnen.
+- In Partien wirkt das nur, bis die eingebauten Bitbases fertig gerechnet sind; danach kennt SiCE das genaue Ergebnis. `bench` unverändert **4021778**. SPEC, Hilfe und Tests (ME-572).
+
+## Ohne neue Version – 2026-12-27 – Zuschauerseite auf Deutsch und Englisch (ME-513)
+
+- **Neu (WATCH-16):** Die Zuschauerseite gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Browsers, ein Knopf oben wechselt, `?lang=de` oder `?lang=en` legt die Sprache fest.
+
+## Ohne neue Version – 2026-12-27 – Zuschauerseite: flache Knöpfe, kleinere Bretter
+
+- **Behoben:** „Großbild“, „Archiv laden“ und die Knöpfe im Großbild haben nicht mehr den erhabenen Rahmen des Browsers.
+- Die Bretter der Eröffnungsbilanz sind kleiner, damit man mehr Stellungen auf einmal sieht.
+
+## Ohne neue Version – 2026-12-27 – Zuschauerseite: Seitenstart unter macOS, Ordo-Hänger
+
+- **Behoben:** Die Seite startet unter macOS ohne rund 35 Sekunden Wartezeit.
+- **Behoben:** Ordo konnte endlos rechnen, wenn nur eine Seite gewonnen hatte. Programme ohne Wertung fehlen jetzt in der Rangliste, und ein laufendes Ordo endet mit dem Server.
+
+## Ohne neue Version – 2026-12-27 – README und Hilfe: Tests und Tuning im Überblick (ME-486)
+
+- **Dokumentation:** README und Hilfe (Englisch und Deutsch) nennen an einer Stelle, was es zum Prüfen und Abstimmen schon gibt: Perft, `bench`, Fuzzing, Zeit- und Matt-Tests, SPRT, SPSA, Texel-Tuning und Win at Chess.
 
 ## Ohne neue Version – 2026-12-26 – Zuschauerseite: Meldungen, Autostart, Eröffnungen, Zugzeiten (ME-474 bis ME-478)
 

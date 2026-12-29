@@ -23,7 +23,7 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 
 **Mehr:** [Hilfe mit allen Befehlen und Optionen](help_de.md), auch als
 [Wiki](https://github.com/silitho/SiCE/wiki/Startseite) ·
-[Changelog](docs/CHANGELOG.md) · [Spezifikation](docs/SPEC.md) ·
+[Changelog](https://github.com/silitho/SiCE/blob/main/docs/CHANGELOG.md) · [Spezifikation](https://github.com/silitho/SiCE/blob/main/docs/SPEC.md) ·
 [Problem melden oder Funktion vorschlagen](https://github.com/silitho/SiCE/issues/new/choose)
 
 *English version: [README.md](README.md)*
@@ -242,6 +242,21 @@ SiCE/
 - **Endspieltabellen:** Die Syzygy-Dateien (`*.rtbw`, `*.rtbz`) in einen beliebigen Ordner legen und
   `SyzygyPath` darauf setzen (mehrere Ordner mit `:` trennen, unter Windows mit `;`).
 
+### Erster Start nach dem Download
+
+Die Download-Pakete sind nicht signiert, deshalb kann dein Rechner einmal warnen:
+
+- **macOS** sperrt das heruntergeladene Programm („sice“ nicht geöffnet, oder der Start bleibt einfach
+  hängen). Öffne das Terminal, tippe `cd ` (mit Leerzeichen), ziehe den entpackten Ordner in das Fenster
+  und drücke die Eingabetaste. Führe dann einmal `xattr -d com.apple.quarantine sice` aus.
+- **Windows** zeigt beim Doppelklick auf `sice.exe` möglicherweise „Der Computer wurde durch Windows
+  geschützt“. Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+
+Ein Fenster von `sice`, in dem nichts steht, ist normal: SiCE wartet auf eine Schach-Oberfläche oder auf
+einen Befehl wie `new`.
+
+### SiCE in einer Schach-Oberfläche eintragen
+
 SiCE als UCI-Engine in der Schach-Oberfläche eintragen:
 
 - **Arena:** Engines → Neue Engine installieren → `sice` wählen, Typ UCI.
@@ -359,6 +374,25 @@ Die Vorlage ist in diese Abschnitte gegliedert:
 - **Mehrere Einstellungen:** `sice --config analyse.ini` liest stattdessen die angegebene Datei.
 - **Matches und Tests:** `sice --no-ini` ignoriert jede Startdatei, damit eine persönliche
   `sice.ini` das Ergebnis nicht beeinflussen kann.
+
+## Tests und Tuning
+
+Was es schon gibt, um SiCE zu prüfen und abzustimmen. Alle Befehle laufen nach dem Bauen im
+Projektordner; Einzelheiten stehen in der [Hilfe](help_de.md#tests-und-tuning-im-überblick) und in
+[`tests/README.md`](tests/README.md). Getestet wird SiCE mit [BenchLab](https://silitho.github.io/BenchLab/de/index.html), freien
+Testwerkzeugen für UCI-Engines.
+
+| Was | Was es prüft oder tut | Aufruf |
+| :-- | :-- | :-- |
+| Perft | Zuggenerator: Knotenzahlen gegen Referenzwerte, auch die Kiwipete-Stellung | `build/sice perft 5`, `tests/core/perft/run_perft_tests.sh` |
+| `bench` | Fingerabdruck der Suche (`Nodes`) und Tempo (`NPS`) | `build/sice bench` |
+| Fuzzing | 10 000 zufällige, teils ungültige Eingabezeilen dürfen SiCE nicht abstürzen lassen | `tests/tools/fuzz/fuzz_test.sh` |
+| Zeit-Tests | `go`-Parameter, Zeitgrenzen, Move Overhead, sehr knappe Uhr | `tests/core/timing/run_all_timing_tests.sh` |
+| Matt-Tests | Mattbewertungen und Mattlöser (`go mate <n>`) | `tests/core/search/test_src_05_mate_values.sh`, `test_ext_83_mate_solver.sh` |
+| SPRT | Ist ein geändertes SiCE stärker als das alte? | `python3 tools/sprt/sprt.py start …` |
+| SPSA | Stimmt die Suchkonstanten ab (Build mit `-DSICE_TUNE=ON`) | `python3 tools/spsa/spsa.py …` |
+| Texel-Tuning | Stimmt die Bewertungsparameter an Stellungen mit bekanntem Ausgang ab | `tuner`, Trainingsdaten aus `build/sice datagen …` |
+| Win at Chess | 300 Taktikstellungen; zuletzt 289 gelöst bei 1 s je Stellung ([Teststatus](tests/TEST_STATUS.md)) | `build/sice epd tests/data/wac.epd 1000` |
 
 ## Automatische Builds
 

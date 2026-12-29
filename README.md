@@ -26,7 +26,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 ([in German](help_de.md)), also as a
 [wiki](https://github.com/silitho/SiCE/wiki)
 ([in German](https://github.com/silitho/SiCE/wiki/Startseite)) ·
-[changelog](docs/CHANGELOG.md) (German) · [specification](docs/SPEC.md) (German) ·
+[changelog](https://github.com/silitho/SiCE/blob/main/docs/CHANGELOG.md) (German) · [specification](https://github.com/silitho/SiCE/blob/main/docs/SPEC.md) (German) ·
 [report a problem or suggest a feature](https://github.com/silitho/SiCE/issues/new/choose)
 
 *Deutsche Fassung: [README_de.md](README_de.md)*
@@ -241,6 +241,20 @@ SiCE/
 - **Endgame tablebases:** keep the Syzygy files (`*.rtbw`, `*.rtbz`) in any folder and set
   `SyzygyPath` to it (several folders separated by `:`, on Windows by `;`).
 
+### First start after downloading
+
+The download packages are not signed, so your computer may warn you once:
+
+- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Open
+  Terminal, type `cd ` (with the space), drag the unpacked folder into the window and press Return.
+  Then run `xattr -d com.apple.quarantine sice` once.
+- **Windows** may show "Windows protected your PC" when you start `sice.exe` by double-click.
+  Choose **More info**, then **Run anyway**.
+
+A window of `sice` that shows nothing is normal: SiCE waits for a chess GUI, or for a command such as `new`.
+
+### Add SiCE to a chess GUI
+
 Add SiCE to a chess GUI as a UCI engine:
 
 - **Arena:** Engines → Install New Engine → choose `sice`, type UCI.
@@ -354,6 +368,25 @@ The template is divided into these sections:
 - **Several setups:** `sice --config analysis.ini` reads the given file instead.
 - **Matches and tests:** `sice --no-ini` ignores every startup file, so that a personal `sice.ini`
   cannot influence the result.
+
+## Tests and tuning
+
+What is already there to check SiCE and to tune it. All commands run from the project folder
+after building; details are in the [help](help.md#tests-and-tuning-at-a-glance) and in
+[`tests/README.md`](tests/README.md) (in German). SiCE is tested with [BenchLab](https://silitho.github.io/BenchLab/), free test
+tools for UCI engines.
+
+| What | What it checks or does | How to run |
+| :-- | :-- | :-- |
+| Perft | Move generator: node counts against reference values, including the Kiwipete position | `build/sice perft 5`, `tests/core/perft/run_perft_tests.sh` |
+| `bench` | Fingerprint of the search (`Nodes`) and speed (`NPS`) | `build/sice bench` |
+| Fuzzing | 10,000 random, partly invalid input lines must not crash SiCE | `tests/tools/fuzz/fuzz_test.sh` |
+| Time tests | `go` parameters, time limits, move overhead, very short clocks | `tests/core/timing/run_all_timing_tests.sh` |
+| Mate tests | Mate scores and the mate solver (`go mate <n>`) | `tests/core/search/test_src_05_mate_values.sh`, `test_ext_83_mate_solver.sh` |
+| SPRT | Is a changed SiCE stronger than the old one? | `python3 tools/sprt/sprt.py start …` |
+| SPSA | Tunes the search constants (build with `-DSICE_TUNE=ON`) | `python3 tools/spsa/spsa.py …` |
+| Texel tuning | Tunes the evaluation parameters on positions with known results | `tuner`, training data from `build/sice datagen …` |
+| Win at Chess | 300 tactical positions; last run 289 solved at 1 s each ([test status](tests/TEST_STATUS.md)) | `build/sice epd tests/data/wac.epd 1000` |
 
 ## Automatic builds
 

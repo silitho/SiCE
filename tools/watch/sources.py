@@ -11,6 +11,7 @@ import time
 
 import analysis
 import chessmini
+from i18n import Msg
 
 STARTED = re.compile(r"^Started game (\d+) of (\d+) \((.+?) vs (.+?)\)")
 FINISHED = re.compile(r"^Finished game (\d+) \((.+?) vs (.+?)\): (\S+) \{(.*)\}")
@@ -110,7 +111,7 @@ def replay(game):
         try:
             move = board.from_san(san)
         except (ValueError, IndexError):
-            error = "Zug %s nicht lesbar" % san
+            error = Msg("Zug %s nicht lesbar", san)
             break
         board = board.after(move)
         ply = {"san": san, "fen": board.fen(), "lm": chessmini.name(move[0]) + chessmini.name(move[1])}
@@ -215,21 +216,21 @@ class Run:
         t, games = self.tally, sum(self.tally.wdl)
         rate = basis = None
         if len(t.ends) > 1 and t.ends[-1] > t.ends[0]:
-            rate, basis = 60 * (len(t.ends) - 1) / (t.ends[-1] - t.ends[0]), "Endzeiten der letzten Partien"
+            rate, basis = 60 * (len(t.ends) - 1) / (t.ends[-1] - t.ends[0]), Msg("Endzeiten der letzten Partien")
         elif age is not None:
             now = time.time()
             self.samples = [x for x in self.samples if now - x[0] < 1800 and x[1] <= games] + [(now, games)]
             if now - self.samples[0][0] >= 180 and games > self.samples[0][1]:
                 rate = 60 * (games - self.samples[0][1]) / (now - self.samples[0][0])
-                basis = "von dieser Seite beobachtet"
+                basis = Msg("von dieser Seite beobachtet")
             elif self.starts == 1 and age > 60 and games:
-                rate, basis = 60 * games / age, "seit dem Start von fastchess"
+                rate, basis = 60 * games / age, Msg("seit dem Start von fastchess")
         elif games and self.starts == 1:
             try:  # sprt.py writes run.json when the run is created
                 seconds_run = os.path.getmtime(self.pgn.tail.path) - os.path.getmtime(
                     os.path.join(self.folder, "run.json"))
                 if seconds_run > 60:
-                    rate, basis = 60 * games / seconds_run, "Start bis letzte Partie"
+                    rate, basis = 60 * games / seconds_run, Msg("Start bis letzte Partie")
             except OSError:
                 pass
         out = {"per_minute": round(rate, 1) if rate else None, "basis": basis}
@@ -272,12 +273,12 @@ class Run:
         rows = []
         engines = (cfg or {}).get("engines") or []
         if info:
-            rows += [["Neu", "%s (Programm %s)" % (info.get("new"), str(info.get("new_sha256"))[:12])],
-                     ["Vergleich", "%s (Programm %s)" % (info.get("base"), str(info.get("base_sha256"))[:12])]]
+            rows += [[Msg("Neu"), Msg("%s (Programm %s)", info.get("new"), str(info.get("new_sha256"))[:12])],
+                     [Msg("Vergleich"), Msg("%s (Programm %s)", info.get("base"), str(info.get("base_sha256"))[:12])]]
         if engines:
             tc = engines[0].get("limit", {}).get("tc", {})
             if tc.get("time"):
-                rows.append(["Bedenkzeit", "%g s + %g s" % (tc["time"] / 1000, tc.get("increment", 0) / 1000)])
+                rows.append([Msg("Bedenkzeit"), "%g s + %g s" % (tc["time"] / 1000, tc.get("increment", 0) / 1000)])
             options = [{k: os.path.basename(v) for k, v in e.get("options", [])} for e in engines]
             for name in sorted(set().union(*options)):
                 values = [o.get(name, "–") for o in options]
@@ -285,16 +286,16 @@ class Run:
                     "%s: %s" % (e.get("name"), v) for e, v in zip(engines, values))])
         if cfg:
             opening = (cfg.get("opening") or {}).get("file")
-            rows.append(["Eröffnungen", os.path.basename(opening) if opening else "keine Datei (Buch der Engines)"])
+            rows.append([Msg("Eröffnungen"), os.path.basename(opening) if opening else Msg("keine Datei (Buch der Engines)")])
             if cfg.get("concurrency"):
-                rows.append(["Gleichzeitige Partien", str(cfg["concurrency"])])
+                rows.append([Msg("Gleichzeitige Partien"), str(cfg["concurrency"])])
             if "draw" in cfg:
-                rows.append(["Vorzeitige Wertung", "Remis und Aufgabe durch fastchess"
-                             if cfg["draw"].get("enabled") or cfg.get("resign", {}).get("enabled") else "aus"])
+                rows.append([Msg("Vorzeitige Wertung"), Msg("Remis und Aufgabe durch fastchess")
+                             if cfg["draw"].get("enabled") or cfg.get("resign", {}).get("enabled") else Msg("aus")])
             sprt = cfg.get("sprt") or {}
             if sprt.get("enabled"):
-                rows.append(["SPRT", "[%g, %g] normalisierte Elo, alpha %g, beta %g"
-                             % (sprt["elo0"], sprt["elo1"], sprt["alpha"], sprt["beta"])])
+                rows.append(["SPRT", Msg("[%g, %g] normalisierte Elo, alpha %g, beta %g",
+                                 sprt["elo0"], sprt["elo1"], sprt["alpha"], sprt["beta"])])
         return rows
 
     def summary(self, age):

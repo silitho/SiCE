@@ -23,6 +23,14 @@ on:
         required: false
         default: 'https://silitho.github.io/SiCE/'
         type: string
+      picture:
+        description: 'With text: show this picture file of the repository instead of the card'
+        required: false
+        type: string
+      alt:
+        description: 'Description of that picture'
+        required: false
+        type: string
       dry_run:
         description: 'Dry run, publish nothing'
         required: false
@@ -63,8 +71,11 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           TEXT: ${{ inputs.text }}
           LINK: ${{ inputs.link }}
+          PICTURE: ${{ inputs.picture }}
+          ALT: ${{ inputs.alt }}
         run: |
-          if [ -n "$TEXT" ]; then set -- --text "$TEXT" "$LINK"; else set -- "$RUNNER_TEMP/release.json"; fi
+          if [ -n "$TEXT" ] && [ -n "$PICTURE" ]; then set -- --text "$TEXT" --picture "$PICTURE" "$ALT"
+          elif [ -n "$TEXT" ]; then set -- --text "$TEXT" "$LINK"; else set -- "$RUNNER_TEMP/release.json"; fi
           python3 tools/release/bluesky.py "$@" $DRY_RUN
 
   # Called directly: GitHub starts no workflow after this one when a release has started it.

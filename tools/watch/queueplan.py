@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from i18n import Dec, Msg
 
 MOVES = 70  # a typical game, for comparing time controls
 
@@ -59,11 +60,11 @@ def estimate(spec, references):
     games, conc = spec.get("games"), spec.get("concurrency")
     base, inc = parse_tc(spec.get("tc"))
     if not games or not conc or base is None:
-        return None, True, "Partienzahl, Bedenkzeit oder gleichzeitige Partien nicht bekannt"
+        return None, True, Msg("Partienzahl, Bedenkzeit oder gleichzeitige Partien nicht bekannt")
     want = per_side(base, inc)
     usable = [r for r in references if r["timing"].get("seconds_per_game") and r["timing"].get("base")]
     if not usable:
-        return None, True, "kein früherer Lauf mit gemessenem Tempo"
+        return None, True, Msg("kein früherer Lauf mit gemessenem Tempo")
 
     def distance(r):
         t = r["timing"]
@@ -73,10 +74,11 @@ def estimate(spec, references):
     t = ref["timing"]
     seconds = t["seconds_per_game"] * want / per_side(t["base"], t["inc"])
     same = abs(per_side(t["base"], t["inc"]) - want) < 0.01
-    basis = "%d Partien, %g s + %g s, %d gleichzeitig; %.1f s je Partie %s „%s“ (%g s + %g s)" % (
-        games, base, inc, conc, seconds, "gemessen in" if same else "hochgerechnet aus",
-        ref["id"].split("/")[-1], t["base"], t["inc"])
-    return games * seconds / conc / 60, True, basis.replace(".", ",")
+    text = ("%d Partien, %s s + %s s, %d gleichzeitig; %s s je Partie gemessen in „%s“ (%s s + %s s)" if same else
+            "%d Partien, %s s + %s s, %d gleichzeitig; %s s je Partie hochgerechnet aus „%s“ (%s s + %s s)")
+    basis = Msg(text, games, Dec("%g", base), Dec("%g", inc), conc, Dec("%.1f", seconds), ref["id"].split("/")[-1],
+                Dec("%g", t["base"]), Dec("%g", t["inc"]))
+    return games * seconds / conc / 60, True, basis
 
 
 def belongs(run_id, folder):
@@ -114,7 +116,7 @@ def automatic(entries, runs, waiting):
 
     def entry(run):
         return {"folder": run["id"], "title": run.get("title") or run["id"].split("/")[-1],
-                "text": run.get("text") or "Automatisch aus dem Testordner erkannt."}
+                "text": run.get("text") or Msg("Automatisch aus dem Testordner erkannt.")}
     now = time.time()
     done = sorted((r for r in free if not r.get("running") and r.get("stats", {}).get("games")
                    and now - r.get("changed", 0) < 86400), key=lambda r: r["changed"])
@@ -156,40 +158,40 @@ def plan(queue, root, live, history, measuring, waiting=(), tunings=()):
                     minutes, _, basis = estimate(dict(spec, games=run["total"] - run["stats"]["games"]), references)
                     left, item["estimate"], item["basis"] = minutes, True, basis
                 else:
-                    item["basis"] = "gemessenes Tempo: %s Partien je Minute (%s)" % (
-                        str(pace.get("per_minute")).replace(".", ","), pace.get("basis"))
+                    item["basis"] = Msg("gemessenes Tempo: %s Partien je Minute (%s)",
+                                        Dec("%s", pace.get("per_minute")), pace.get("basis"))
                 item["remaining_minutes"] = left
             else:
                 item.update(state="erledigt", remaining_minutes=0, at_latest=False, end=t.get("ended"))
                 if t.get("started") and t.get("ended") and not t.get("resumed"):
                     item["total_minutes"] = (t["ended"] - t["started"]) / 60
-                    item["basis"] = "tatsächlich, aus dem Testordner"
+                    item["basis"] = Msg("tatsächlich, aus dem Testordner")
                 else:
-                    item["basis"] = "Dauer nicht erkennbar (unterbrochen oder ohne Zeitstempel)"
+                    item["basis"] = Msg("Dauer nicht erkennbar (unterbrochen oder ohne Zeitstempel)")
         elif entry.get("done"):
             item.update(state="erledigt", remaining_minutes=0, total_minutes=entry.get("actual_minutes"),
-                        basis="von Hand als erledigt eingetragen")
+                        basis=Msg("von Hand als erledigt eingetragen"))
         elif later and not spec.get("games"):  # matches may change places; they leave a folder anyway
             item.update(state="vermutlich erledigt", remaining_minutes=0,
-                        basis="ein späterer Test läuft schon; hier liegt kein Testordner vor")
+                        basis=Msg("ein späterer Test läuft schon; hier liegt kein Testordner vor"))
         else:
             item["state"] = "läuft" if measuring and spec.get("kind") == "bench" else "geplant"
             item["at_latest"] = bool(spec.get("sprt"))
             item["earliest"] = bool(entry.get("not_before"))
             item["total_games"] = spec.get("games")
             if spec.get("minutes"):
-                minutes, guess, basis = spec["minutes"], True, "Dauer nicht festgelegt, von Hand angesetzt"
+                minutes, guess, basis = spec["minutes"], True, Msg("Dauer nicht festgelegt, von Hand angesetzt")
             else:
                 minutes, guess, basis = estimate(spec, references)
             item.update(total_minutes=minutes, remaining_minutes=minutes, estimate=guess,
-                        basis=basis + ("; " + entry["assumption"] if entry.get("assumption") else ""))
+                        basis=Msg("%s; %s", basis, entry["assumption"]) if entry.get("assumption") else basis)
         items.append(item)
     for t in tunings:
         if t["running"]:
-            items.insert(0, {"title": "Parameter-Abstimmung (SPSA) " + t["id"].split("/")[-1], "state": "läuft",
-                             "text": "Iteration %d von %d." % (t["iteration"], t["total"]),
+            items.insert(0, {"title": Msg("Parameter-Abstimmung (SPSA) %s", t["id"].split("/")[-1]), "state": "läuft",
+                             "text": Msg("Iteration %d von %d.", t["iteration"], t["total"]),
                              "remaining_minutes": t["remaining_minutes"], "estimate": True,
-                             "basis": "bisheriges Tempo der Abstimmung"})
+                             "basis": Msg("bisheriges Tempo der Abstimmung")})
     if not items:
         return None
 
