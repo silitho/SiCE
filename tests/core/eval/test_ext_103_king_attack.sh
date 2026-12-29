@@ -1,8 +1,8 @@
 #!/bin/bash
-# EXT-101 king attack: further units, own weights for middlegame, endgame and attacks without a queen (ME-342)
+# EXT-103 king attack: further units, own weights for middlegame, endgame and attacks without a queen (ME-342)
 . "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
-section "EXT-101  parameters"
+section "EXT-103  parameters"
 hasnt "uci does not list them" "$(uci uci)" "name KA_"
 ALL=""
 while read -r n lo hi; do
@@ -36,7 +36,7 @@ if [ -x "$TUNER" ]; then
     eq "tuner --params: the profile has all sixteen" "$(grep -c ' KA_' "$TMP/r.txt")" 16
 else skip "tuner --params: no tuner next to the program"; fi
 
-section "EXT-101  evaluation"
+section "EXT-103  evaluation"
 py <<'P'
 from uciclient import *
 STD = dict(KA_CHK_N=27, KA_CHK_B=10, KA_CHK_R=24, KA_CHK_Q=20, KA_CHK2=17, KA_CHKW=22, KA_UNSAFE=-3, KA_MANY=6, KA_FLANK=4,

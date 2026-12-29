@@ -8,7 +8,7 @@ eq "bench" "$(nodes "$(sice bench)")" "$BENCH_NODES"
 eq "perft 5" "$(nodes "$(sice perft 5)")" 4865609
 
 section "EXT-66  eval as in 0.3.25"
-# 0.3.68 has other default values and more threats (EXT-96, EXT-101). With the parameters of 0.3.67 the evaluation is the old one.
+# 0.3.68 has other default values and more threats (EXT-96, EXT-103). With the parameters of 0.3.67 the evaluation is the old one.
 OLD="$DATA/params_0_3_67.txt"
 # bench with these parameters: core/build/full/test_ext_switches.sh
 # a profile sets everything else to the default, so the old defaults come first and the profile after them

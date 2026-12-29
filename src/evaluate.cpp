@@ -205,7 +205,7 @@ struct EData {
     U64 minorAttacks[2] = {0, 0}, bishopAttacks[2] = {0, 0}, rookAttacks[2] = {0, 0}, twiceAttacks[2] = {0, 0};  // ME-309
     U64 pawnCanTake[2] = {0, 0};  // squares the pawns can attack after advancing
     int att[2] = {0, 0};
-    U64 knightAttacks[2] = {0, 0}, queenAttacks[2] = {0, 0};  // EXT-101
+    U64 knightAttacks[2] = {0, 0}, queenAttacks[2] = {0, 0};  // EXT-103
     int attackers[2] = {0, 0}, attackerWeight[2] = {0, 0};    // pieces that attack the king zone
     U64 kingLines[2] = {0, 0};                                 // rook and bishop lines from the enemy king
     U64 checks[2][4] = {};  // FR-25: squares from which knights, bishops, rooks, queens give check
@@ -796,7 +796,7 @@ constexpr U64 kingFlank(int file) {
     return CENTRAL_FILES;
 }
 
-// King attack: Rodent's units plus further units after Stockfish 11 (SPEC EXT-47, EXT-101). The sum goes
+// King attack: Rodent's units plus further units after Stockfish 11 (SPEC EXT-47, EXT-103). The sum goes
 // through the non-linear danger table; middlegame and endgame have their own weight.
 void evalKingAttack(const Board& b, EData& e, int sd, const int sideAtt[2]) {
     const EvalParams& P = evalParams;

@@ -8,7 +8,7 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
-## Noch nicht veröffentlicht – Neue Königssicherheit (ME-342, EXT-101)
+## Noch nicht veröffentlicht – Neue Königssicherheit (ME-342, EXT-103)
 
 - **Anlass:** Im Vergleich mit Stockfish an 565.000 Stellungen war die Königssicherheit die größte Lücke der Bewertung.
 - **Neu:** Beim Königsangriff zählen jetzt auch mehrere sichere Schachs, die Zahl der angreifenden Figuren, Angriff und Verteidigung auf dem Flügel des Königs, offene Linien zum König, ein vorgelaufener König und ein fehlender Springer in der Verteidigung. Ein Angriff ohne Dame zählt nun ebenfalls. Alle Bewertungsparameter außer den Gewichten sind neu angepasst.

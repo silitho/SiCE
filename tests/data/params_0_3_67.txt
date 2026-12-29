@@ -139,7 +139,7 @@ setoption name B_OPP_P value -1
 setoption name IsolatedPawnMg value -9
 setoption name RBH_EG value 0
 setoption name RSR_MG value 10
-; king attack as before EXT-101
+; king attack as before EXT-103
 setoption name KA_CHK_N value 12
 setoption name KA_CHK_B value 10
 setoption name KA_CHK_R value 14
