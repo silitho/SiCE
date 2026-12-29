@@ -1,0 +1,2 @@
+// Embeds the application manifest (MinGW-w64; MSVC takes sice.manifest directly). 1 24 = RT_MANIFEST.
+1 24 "sice.manifest"

@@ -39,11 +39,11 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 101 | 101 |  |  |  |  |  |  | 100 % |
+| EXT | §21 | 102 | 102 |  |  |  |  |  |  | 100 % |
 | Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
-| Zuschauerseite | §24 | 15 | 15 |  |  |  |  |  |  | 100 % |
+| Zuschauerseite | §24 | 16 | 16 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **274** | **272** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **276** | **274** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
@@ -308,7 +308,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-33 | Correction History | ✅ | [tools/test_tool_01_bench.sh](tools/test_tool_01_bench.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +8,1 Elo (−20,1 bis +36,4) |
 | EXT-34 | Drohungen und Raum | ✅ | [core/eval/test_ext_34_threats.sh](core/eval/test_ext_34_threats.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | mit und ohne die Terme aus EXT-96; Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +23,2 Elo (−3,5 bis +50,2) |
 | EXT-35 | Figurenterme und Muster | ✅ | [core/eval/test_ext_35_pieces.sh](core/eval/test_ext_35_pieces.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +30,2 Elo (+5,8 bis +54,8) |
-| EXT-36 | Remis-Skalierung, Matthilfe | ✅ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, −6,9 Elo (−31,3 bis +17,4) |
+| EXT-36 | Remis-Skalierung, Matthilfe | ✅ | [core/eval/test_ext_36_draw.sh](core/eval/test_ext_36_draw.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, −6,9 Elo (−31,3 bis +17,4); Dame gegen Bauer auf der 7. Reihe mit 18 Stellungen, je vierfach gespiegelt |
 | EXT-37 | Kommende Wiederholungen | ✅ | [core/search/test_ext_37_repetition.sh](core/search/test_ext_37_repetition.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +3,5 Elo (−24,2 bis +31,2) |
 | EXT-38 | Komplexität im Endspiel | ✅ | [core/eval/test_ext_38_complexity.sh](core/eval/test_ext_38_complexity.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +18,5 Elo (−7,1 bis +44,4) |
 | EXT-39 | Bullet-Korrektur | ✅ | [core/timing/test_ext_39_bullet.sh](core/timing/test_ext_39_bullet.sh)<br>[validation/selfplay/selfplay.py](validation/selfplay/selfplay.py) | Selbstspiel gegen den Stand ohne das Merkmal: 300 Partien, +19,7 Elo (−8,7 bis +48,4); auf beiden Seiten keine Zeitüberschreitung; Zeitgrenze geprüft |
@@ -374,6 +374,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-99 | Erklärungen auf Deutsch (`Language`) | ✅ | [core/cli/test_ext_99_german.sh](core/cli/test_ext_99_german.sh) | `explain` in 315 und `hint` in 150 Stellungen mit der englischen Ausgabe verglichen; die Umstellung der Windows-Konsole auf UTF-8 ist nicht geprüft |
 | EXT-100 | Release-Pakete macOS universal und Linux ARM64 | ✅ | [core/build/test_ext_68_ci_workflow.sh](core/build/test_ext_68_ci_workflow.sh) | Architekturen, statisches Linken und Signatur prüft die CI beim Bauen |
 | EXT-101 | Remis-Skalierung für Turm und zwei Bauern gegen Turm (`RookDraws`, an) | ✅ | [core/eval/test_ext_101_rook_draws.sh](core/eval/test_ext_101_rook_draws.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | Faktoren in rund 770 zufälligen Stellungen aus der SPEC nachgerechnet, Farbspiegelung, Stellung aus der Bot-Partie; die Elo-Messungen der SPEC sind nicht wiederholt |
+| EXT-102 | Pfade außerhalb von ASCII unter Windows | ✅ | [core/windows/test_ext_102_paths.ps1](core/windows/test_ext_102_paths.ps1) | CI-Job Windows Tests |
 
 ### Webseite (§22, §23)
 
@@ -424,6 +425,7 @@ Pfade sind relativ zu `tests/`.
 | WATCH-13 | Eröffnungsbilanz | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) |  |
 | WATCH-14 | Meldungen | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | die Mitteilung unter macOS ist nicht geprüft |
 | WATCH-15 | Autostart | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | nur die erzeugte Datei, nicht launchd selbst |
+| WATCH-16 | Deutsch und Englisch | ✅ | [tools/test_watch_page.sh](tools/test_watch_page.sh) | Umschalten im Browser braucht Playwright; nicht jeder Text der Oberfläche wird einzeln angesehen |
 
 ## Offene Punkte
 

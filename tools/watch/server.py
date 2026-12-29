@@ -11,7 +11,10 @@ import ipaddress
 import json
 import os
 import re
+import signal
+import socketserver
 import subprocess
+import sys
 import textwrap
 import threading
 import time
@@ -26,6 +29,7 @@ import queueplan
 import ratings
 import tuning
 import sources
+from i18n import LANGUAGES, translate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, os.pardir, os.pardir, "website", "src")
@@ -45,7 +49,7 @@ class Watch:
         self.lichess = sources.PgnFile(a.bot_pgn or os.path.join(a.root, "lichess", "partien", "Silitho games.pgn"))
         self.queue = a.queue
         self.lock = threading.Lock()
-        self.at, self.body = 0, b""
+        self.at, self.data, self.bodies = 0, None, {}
         self.games = {}
         pieces = {}
         with open(os.path.join(SITE, "pieces.py"), encoding="utf-8") as f:
@@ -63,7 +67,7 @@ class Watch:
         except (OSError, ValueError):
             return None
 
-    def state(self):
+    def state(self, lang="de"):
         """The whole page as JSON, rebuilt at most every 2 seconds and only when somebody asks."""
         with self.lock:
             if time.time() - self.at >= 2:
@@ -88,14 +92,16 @@ class Watch:
                 balanced = self.balance.state(folders, host["measuring"])
                 queue = queueplan.plan(self.read_queue(), self.matches.root, runs, history, host["measuring"],
                                        self.matches.waiting, tunings)
-                self.body = json.dumps({"time": time.time(), "bot": self.bot.state_json(), "machine": host,
+                self.data = {"time": time.time(), "bot": self.bot.state_json(), "machine": host,
                                         "runs": runs,
                                         "lichess": finished,
                                         "queue": queue, "tuning": tunings,
                                         "progress": progress, "ratings": rated, "balance": balanced,
-                                        "events": self.events.messages()}, ensure_ascii=False).encode()
-                self.at = time.time()
-            return self.body
+                                        "events": self.events.messages()}
+                self.at, self.bodies = time.time(), {}
+            if lang not in self.bodies:
+                self.bodies[lang] = encode(self.data, lang)
+            return self.bodies[lang]
 
     def titles(self, rows):
         names = {q.get("folder"): q.get("title") for q in (self.read_queue() or {}).get("items", [])}
@@ -151,16 +157,16 @@ class Watch:
             return "%s_%d.pgn" % (name, n + 1), (head + "\n" + textwrap.fill(
                 game["text"], 100, break_long_words=False, break_on_hyphens=False) + "\n").encode()
 
-    def run(self, key):
+    def run(self, key, lang="de"):
         with self.lock:
             run = self.matches.get(key)
             if not run:
                 return None
             data = run.summary(None)
             data["changed"] = os.path.getmtime(run.pgn.tail.path)
-            return json.dumps(data, ensure_ascii=False).encode()
+            return encode(data, lang)
 
-    def game(self, run, n):
+    def game(self, run, n, lang="de"):
         with self.lock:
             if run == "lichess":
                 games = self.lichess.games
@@ -178,8 +184,12 @@ class Watch:
                 data = sources.replay(games[n])
                 if not data["tags"].get("Opening") and games[n]["tags"].get("FEN"):
                     data["near"] = openings.label(games[n]["tags"]["FEN"])
-                self.games[key] = json.dumps(data, ensure_ascii=False).encode()
-            return self.games[key]
+                self.games[key] = data
+            return encode(self.games[key], lang)
+
+
+def encode(data, lang):
+    return json.dumps(translate(data, lang), ensure_ascii=False).encode()
 
 
 def local(address):
@@ -200,12 +210,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         url = urlsplit(self.path)
         watch = self.server.watch
+        lang = parse_qs(url.query).get("lang", ["de"])[0]
+        lang = lang if lang in LANGUAGES else "de"
         if url.path == "/api/state":
-            return self.reply(watch.state(), "application/json")
+            return self.reply(watch.state(lang), "application/json")
         if url.path == "/api/archive":
             return self.reply(watch.archive(), "application/json")
         if url.path == "/api/run":
-            body = watch.run(parse_qs(url.query).get("id", [""])[0])
+            body = watch.run(parse_qs(url.query).get("id", [""])[0], lang)
             return self.reply(body, "application/json") if body else self.send_error(404)
         if url.path == "/api/pgn":
             q = parse_qs(url.query)
@@ -217,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/game":
             q = parse_qs(url.query)
             try:
-                body = watch.game(q["run"][0], int(q["n"][0]))
+                body = watch.game(q["run"][0], int(q["n"][0]), lang)
             except (KeyError, ValueError):
                 body = None
             return self.reply(body, "application/json") if body else self.send_error(404)
@@ -245,6 +257,14 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer looks up the computer's name here: on macOS that takes about 35 seconds and asks
+        # for access to the local network. The name is not used.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def main():
     p = argparse.ArgumentParser(description="Spectator page for the SiCE tests (home network only).")
     p.add_argument("--root", required=True, help="test folder with the match folders and lichess/")
@@ -256,11 +276,19 @@ def main():
     p.add_argument("--ordo", help="Ordo program for the rating list; default: PATH, then tools/Ordo below --root")
     p.add_argument("--events", help="file that keeps the messages; default: beside --cache")
     a = p.parse_args()
-    server = ThreadingHTTPServer(("0.0.0.0", a.port), Handler)
+    server = Server(("0.0.0.0", a.port), Handler)
     server.watch = Watch(a)
     server.watch.events.start()
     print("http://localhost:%d/" % a.port, flush=True)
-    server.serve_forever()
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name) and signal.getsignal(getattr(signal, name)) != signal.SIG_IGN:
+            signal.signal(getattr(signal, name), lambda *_: sys.exit(0))
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.watch.ratings.stop()
 
 
 if __name__ == "__main__":

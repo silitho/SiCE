@@ -11,6 +11,16 @@ There it uses one thread and no bitbases, and the Elo levels are only a guide.
 
 ## Starting SiCE
 
+**First start after downloading.** The download packages are not signed, so your computer may warn you once:
+
+- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Open
+  Terminal, type `cd ` (with the space), drag the unpacked folder into the window and press Return.
+  Then run `xattr -d com.apple.quarantine sice` once.
+- **Windows** may show "Windows protected your PC" when you start `sice.exe` by double-click.
+  Choose **More info**, then **Run anyway**.
+
+A window of `sice` that shows nothing is normal: SiCE waits for a chess GUI, or for a command such as `new`.
+
 ```
 sice [options] [command [arguments]]
 ```
@@ -1021,6 +1031,9 @@ corrects the endgame value by how winnable the position is: many pawns, passed p
 wings, advanced or distant kings add to the winning side's endgame value; a pawnless or blocked
 position reduces it. The correction never changes the sign of the endgame value.
 
+A queen against a rook or bishop pawn on the 7th rank counts as a draw (`Draw scale: 0/64`) if the
+pawn's king supports it and the other king is too far away.
+
 In rook endgames (only kings, pawns and one or two rooks on each side) the line `Passed pawns`
 also scores how close both kings are to the promotion square of a passed pawn, whether the passed
 pawn has a pawn on an adjacent file, that rook pawns are worth less, and enemy pawns attacked by the king.
@@ -1102,6 +1115,32 @@ Tipp: Ra8# (a1a8), Wert #1
 - The statements, numbers and moves are the same in both languages. Moves keep the English piece
   letters (`Nf3`), because SiCE also reads them that way.
 - All other output stays English, for example `eval`, `threat`, `train` and `annotate`.
+
+## Tests and tuning at a glance
+
+SiCE comes with these checks and tuning tools. The scripts below are part of the source code, not
+of the downloads; they need a built `build/sice` and run from the project folder.
+
+SiCE is tested with [BenchLab](https://silitho.github.io/BenchLab/), free test tools for UCI engines: SPRT matches, tuning and
+speed measurements.
+
+- **Perft** counts all legal move sequences to a fixed depth and so checks the move generator:
+  `sice perft 5` gives 4,865,609 nodes from the start position. `tests/core/perft/run_perft_tests.sh`
+  compares reference positions, including Kiwipete.
+- **`bench`** prints a node count that only changes when search or evaluation change, and the speed,
+  see [Benchmark](#benchmark).
+- **Fuzzing:** `tests/tools/fuzz/fuzz_test.sh` sends 10,000 random, partly invalid lines; SiCE must
+  not crash and must still answer `isready`.
+- **Time tests:** `tests/core/timing/run_all_timing_tests.sh` checks the `go` parameters, time
+  limits, move overhead and very short clocks.
+- **Mate tests:** `tests/core/search/test_src_05_mate_values.sh` checks mate scores,
+  `test_ext_83_mate_solver.sh` the [mate solver](#mate-solver).
+- **SPRT** decides whether a change makes SiCE stronger, see
+  [Testing a change](#testing-a-change-sprt).
+- **SPSA** tunes the search constants, see [Tuning the search](#tuning-the-search-spsa).
+- **Texel tuning** tunes the evaluation parameters, see [Tuner](#tuner).
+- **Win at Chess** (300 tactical positions): `sice epd tests/data/wac.epd 1000`, see
+  [EPD test suites](#epd-test-suites).
 
 ## Benchmark
 

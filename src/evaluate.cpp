@@ -949,6 +949,35 @@ bool differentBishops(const Board& b) {
     return false;
 }
 
+// Queen against a rook or bishop pawn on the 7th (ME-571, EXT-36): a draw if the stronger king is too far
+// away and the defending king supports the pawn. Squares below are for a pawn on a2 or c2; the rules come
+// from all positions with this material and hold in more than 99% of the positions they cover.
+int scaleKQKP(const Board& b, int sd, int op) {
+    int pawn = relSq(lsb(b.pcs[op][0]), sd), king = relSq(b.kingSq[op], sd), strong = relSq(b.kingSq[sd], sd);
+    if (rankOf(pawn) != 1) return 64;
+    if (fileOf(pawn) > 3) pawn ^= 7, king ^= 7, strong ^= 7;
+    const bool rookPawn = fileOf(pawn) == 0;
+    if (!rookPawn && fileOf(pawn) != 2) return 64;
+    const Distances& D = dist();
+    const int kingFile = fileOf(king), distance = D.metric[strong][pawn];
+    const bool tooFar = rookPawn        ? rankOf(strong) >= 5 || fileOf(strong) >= 5
+                        : kingFile <= 1 ? distance >= 4
+                                        : distance >= 5 || (rankOf(strong) >= 5 && kingFile != 2);
+    if (!tooFar) return 64;
+    const bool homeRanks = rankOf(king) <= 1;
+    if (homeRanks && (rookPawn ? kingFile == 1 : kingFile >= 1 && kingFile <= 3)) return 0;  // b1, b2; b1 to d2
+    // Elsewhere the queen must not control the promotion square or win the pawn.
+    const int pawnSq = lsb(b.pcs[op][0]), queen = lsb(b.pcs[sd][4]);
+    const U64 attacks = bishopAtt(queen, b.occ) | rookAtt(queen, b.occ);
+    const U64 promotion = bit(sd == 0 ? pawnSq - 8 : pawnSq + 8);
+    if ((attacks | bit(queen)) & promotion) return 64;
+    const bool adjacent = D.metric[king][pawn] == 1;
+    if (b.stm == op && adjacent) return 0;  // the pawn promotes
+    if ((attacks & bit(pawnSq)) && !adjacent) return 64;
+    if (rookPawn) return homeRanks && kingFile == 2 ? 0 : 64;                    // c1, c2
+    return king == C3 || (homeRanks && (kingFile == 0 || kingFile == 4)) ? 0 : 64;  // c3, a1, a2, e1, e2
+}
+
 int scaleKRPKR(const Board& b, int sd, int op) {
     const U64 pawns = b.pcs[sd][0], rooks = b.pcs[sd][3], oppRooks = b.pcs[op][3], oppKing = b.pcs[op][5];
     if ((relBit(A7, sd) & pawns) && (relBit(A8, sd) & rooks) && (FILE_A_BB & oppRooks) &&
@@ -1097,6 +1126,7 @@ int drawFactor(const Board& b, int sd, int phase) {
         if (c[sd][2] + c[sd][1] == 2 && c[op][2] == 1) return 8;                       // KmmKB(p)
         if (c[sd][2] == 1 && c[sd][1] == 1 && c[op][2] + c[op][1] == 1) return 8;      // KBNKm(p)
     }
+    if (phase == 4 && c[sd][4] == 1 && c[sd][0] == 0 && c[op][0] == 1) return scaleKQKP(b, sd, op);  // KQKP
     if (phase == 4 && c[sd][3] == 1 && c[op][3] == 1) {
         if (c[sd][0] == 0 && c[op][0] == 0) return 8;                  // KRKR
         if (c[sd][0] == 1 && c[op][0] == 0) return scaleKRPKR(b, sd, op);  // KRPKR

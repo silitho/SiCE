@@ -104,9 +104,15 @@ part avx2 x86-64-avx2 -march=x86-64-v3 "$@"
 part generic generic "" "$@"
 
 echo "== SiCE universal build: linking both engines"
+# Windows: the application manifest (EXT-102) belongs to the finished program.
+RES=
+if has _WIN32; then
+    RES="$BUILD/parts/manifest.o"
+    "$("$CXX" -print-prog-name=windres)" -I "$SRC/src/windows" "$SRC/src/windows/sice.rc" -o "$RES"
+fi
 # shellcheck disable=SC2086
 "$CXX" -O2 -std=c++17 $PLATFORM -o "$BUILD/$EXE" "$SRC/tools/universal/launcher.cpp" \
-    "$BUILD/parts/avx2.o" "$BUILD/parts/generic.o" ${LDFLAGS:-}
+    "$BUILD/parts/avx2.o" "$BUILD/parts/generic.o" $RES ${LDFLAGS:-}
 [ "$BUILD" = "$SRC" ] || cp -R "$SRC/profiles" "$BUILD/"
 
 if [ "${CHECK:-1}" != 0 ]; then

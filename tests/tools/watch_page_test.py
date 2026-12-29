@@ -12,6 +12,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -198,6 +199,10 @@ def more(project, work):
     check("WATCH-14 the end is told once, with the title",
           len(gone) == 1 and "Watched change" in gone[0] and later == [], [gone, later])
     check("WATCH-14 kept for the page", len(watcher().messages()) == 2, watcher().messages())
+    import i18n
+    said = [m["text"] for m in i18n.translate(watcher().messages(), "en")]
+    check("WATCH-16 messages in English, also after a restart", len(said) == 2 and "no longer running" in said[0]
+          and "Watched change" in said[0] and "crashes" in said[1], said)
 
     script = os.path.join(project, os.path.dirname(SERVER), "autostart.py")
     shown = subprocess.run([sys.executable, "-B", script, "show", "--root", root], capture_output=True)
@@ -225,6 +230,16 @@ def tests(project, work):
                   "http://www.w3.org", "") and "https://" not in page)
         check("WATCH-01 unknown address", get(base, "nothing")[0] == 404)
         check("WATCH-01 no other files", get(base, "../server.py")[0] == 404)
+        english = json.loads(get(base, "api/state?lang=en")[2])
+        labels = {row[0] for r in english["runs"] for row in r["conditions"]}
+        check("WATCH-16 conditions in English", "Time control" in labels and "Bedenkzeit" not in labels, labels)
+        bases = [i.get("basis") for i in english["queue"]["items"]]
+        check("WATCH-16 queue in English", "duration not fixed, set by hand" in bases, bases)
+        for path in ("api/state", "api/state?lang=fr"):
+            rows = {row[0] for r in json.loads(get(base, path)[2])["runs"] for row in r["conditions"]}
+            check("WATCH-16 German otherwise: " + path, "Bedenkzeit" in rows and "Time control" not in rows, rows)
+        kept = json.loads(get(base, "api/run?id=sprt/bad_1&lang=en")[2])["breakdown"]["how"]
+        check("WATCH-16 endings in English", "Time forfeit" in [k for k, _ in kept], kept)
         sys.path.insert(0, os.path.join(project, os.path.dirname(SERVER)))
         import server
         check("WATCH-01 private addresses", all(server.local(a) for a in
@@ -314,6 +329,35 @@ def tests(project, work):
               and (bot.get("clock") or {}).get("b") == 240 and bot.get("over") is False, bot.get("clock"))
         check("WATCH-10 score from White's view", bot.get("curve") == [{"score": -1.0, "ply": 2}], bot.get("curve"))
         check("WATCH-01 test folder unchanged", snapshot(root) == before)
+
+        import socket
+        real, socket.getfqdn = socket.getfqdn, lambda *a: sys.exit("FAIL WATCH-01 name of the computer looked up")
+        try:
+            server.Server(("127.0.0.1", 0), server.BaseHTTPRequestHandler).server_close()
+            check("WATCH-01 starts without looking up the computer's name", True)
+        finally:
+            socket.getfqdn = real
+        import ratings
+        one_sided = {("new", "old", "1-0"): 3, ("old", "new", "0-1"): 3}
+        both = {("a", "b", "1-0"): 2, ("b", "a", "1-0"): 2}
+        check("WATCH-09 only wins of one side give no list", len(ratings.largest_group(one_sided)) < 2)
+        check("WATCH-09 a program without a finite rating is left out",
+              ratings.largest_group({**both, ("a", "weak", "1-0"): 9}) == {"a", "b"})
+        check("WATCH-09 draws count for both", ratings.largest_group({("a", "b", "1/2-1/2"): 1}) == {"a", "b"})
+
+        hang = os.path.join(work, "hang")
+        write(hang, "#!/bin/sh\nexec sleep 60\n")
+        os.chmod(hang, 0o755)
+        runner = ratings.Ratings(hang)
+        worker = threading.Thread(target=lambda: runner.compute([os.path.join(root, "sprt", "good_1")]))
+        worker.start()
+        for _ in range(50):
+            if runner.child:
+                break
+            time.sleep(0.1)
+        runner.stop()
+        worker.join(5)
+        check("WATCH-09 Ordo ends with the server", runner.child is not None and runner.child.poll() is not None)
 
         # WATCH-05: a match that is being played. A stand-in process looks like fastchess to ps.
         live = match(root, "live_1", 0.5, "Running change", games=GAMES[:2])

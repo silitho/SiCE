@@ -3,16 +3,17 @@
 import math
 import re
 import time
+from i18n import Msg
 
 POINTS = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}
 LENGTHS = ((0, 30), (31, 50), (51, 70), (71, 90), (91, 120), (121, None))
 
 
 # Last comment of a game as fastchess writes it -> how the game ended
-ENDS = (("Matt", ("mates",)), ("Stellungswiederholung", ("repetition",)), ("50-Züge-Regel", ("fifty",)),
-        ("zu wenig Material", ("insufficient",)), ("Patt", ("stalemate",)), ("Zeit abgelaufen", ("on time",)),
-        ("vorzeitig gewertet", ("adjudicat",)), ("Absturz oder Hänger", ("disconnect", "crash", "stall")),
-        ("illegaler Zug", ("illegal",)))
+ENDS = ((Msg("Matt"), ("mates",)), (Msg("Stellungswiederholung"), ("repetition",)), (Msg("50-Züge-Regel"), ("fifty",)),
+        (Msg("zu wenig Material"), ("insufficient",)), (Msg("Patt"), ("stalemate",)), (Msg("Zeit abgelaufen"), ("on time",)),
+        (Msg("vorzeitig gewertet"), ("adjudicat",)), (Msg("Absturz oder Hänger"), ("disconnect", "crash", "stall")),
+        (Msg("illegaler Zug"), ("illegal",)))
 EVAL = re.compile(r"\s*(?:[^{}]*, )?([+-]?)(M?)(\d+(?:\.\d+)?)/(\d+) ")
 
 
@@ -27,14 +28,14 @@ def pair_kind(first, second):
     """What the two games of an opening with swapped colours say about the opening and the programs."""
     both = sorted((first, second))
     if both == ["1/2-1/2", "1/2-1/2"]:
-        return "beide Remis"
+        return Msg("beide Remis")
     if both == ["1-0", "1-0"]:
-        return "Weiß gewann beide (Stellung einseitig)"
+        return Msg("Weiß gewann beide (Stellung einseitig)")
     if both == ["0-1", "0-1"]:
-        return "Schwarz gewann beide (Stellung einseitig)"
+        return Msg("Schwarz gewann beide (Stellung einseitig)")
     if both == ["0-1", "1-0"]:
-        return "ein Programm gewann beide"
-    return "ein Sieg, ein Remis"
+        return Msg("ein Programm gewann beide")
+    return Msg("ein Sieg, ein Remis")
 
 
 def ending(comments, termination):
@@ -42,7 +43,7 @@ def ending(comments, termination):
     for label, words in ENDS:
         if any(w in text for w in words):
             return label
-    return "unbekannt"
+    return Msg("unbekannt")
 
 
 def own_scores(comments):
@@ -61,7 +62,7 @@ def own_scores(comments):
 def striking(scores, white_points, white_starts):
     """(weight, ply, reason) of what makes a game worth a look, or None. ply counts from 1."""
     found = []
-    sides = [("Weiß" if (i % 2 == 0) == white_starts else "Schwarz") for i in range(len(scores))]
+    sides = [(Msg("Weiß") if (i % 2 == 0) == white_starts else Msg("Schwarz")) for i in range(len(scores))]
     for i in range(2, len(scores)):
         now, before = scores[i], scores[i - 2]
         if now is None or before is None:
@@ -69,10 +70,10 @@ def striking(scores, white_points, white_starts):
         points = white_points if sides[i] == "Weiß" else 1 - white_points
         if now >= 3 and before >= 3 and points < 1:
             found.append((8 + min(now, 10) + (4 if points == 0 else 0), i + 1,
-                          "%s sah sich klar im Vorteil (%+.1f) und gewann nicht" % (sides[i], now)))
+                          Msg("%s sah sich klar im Vorteil (%+.1f) und gewann nicht", sides[i], now)))
         if abs(before) < 6 and abs(now - before) >= 3:
-            found.append((min(abs(now - before), 15), i + 1, "Bewertung von %s springt von %+.1f auf %s"
-                          % (sides[i], before, "Matt" if abs(now) == 30 else "%+.1f" % now)))
+            found.append((min(abs(now - before), 15), i + 1, Msg("Bewertung von %s springt von %+.1f auf %s",
+                          sides[i], before, Msg("Matt") if abs(now) == 30 else "%+.1f" % now)))
     return max(found) if found else None
 
 
@@ -218,7 +219,7 @@ class Tally:
 
     def clock_use(self):
         """Average seconds per move by move number, per engine."""
-        return {"phases": ["%d–%d" % p if p[1] else "ab %d" % p[0] for p in PHASES],
+        return {"phases": ["%d–%d" % p if p[1] else Msg("ab %d", p[0]) for p in PHASES],
                 "engines": [{"engine": name, "seconds": [round(t / n, 3) if n else None for n, t in v]}
                             for name, v in self.times.items()]}
 
@@ -228,7 +229,7 @@ class Tally:
 
     def breakdown(self):
         openings = sorted(self.openings.items(), key=lambda kv: -kv[1][0])[:8]
-        bins = [["%d–%d" % (a, b) if b else "ab %d" % a,
+        bins = [["%d–%d" % (a, b) if b else Msg("ab %d", a),
                  sum(1 for x in self.lengths if x >= a and (b is None or x <= b))] for a, b in LENGTHS]
         n = len(self.lengths)
         return {"engine": self.first,

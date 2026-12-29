@@ -11,6 +11,7 @@ import time
 
 import analysis
 import sources
+from i18n import Both, Msg
 
 # AppleScript gets the text as an argument, so nothing in it is run as a script.
 NOTIFY = ('on run argv', 'display notification (item 1 of argv) with title "SiCE-Tests"', 'end run')
@@ -44,7 +45,8 @@ class Events:
 
     def messages(self):
         with self.lock:
-            return list(self.data["messages"])
+            return [{"time": m["time"], "text": Both(m["text"], m.get("en", m["text"]))}
+                    for m in self.data["messages"]]
 
     def title(self, key, folder):
         try:
@@ -57,19 +59,19 @@ class Events:
         """What became of a match that no longer runs."""
         run = self.matches.make(folder, True)
         if not run:
-            return "läuft nicht mehr, ohne eine gespielte Partie (Absturz oder angehalten)."
+            return Msg("läuft nicht mehr, ohne eine gespielte Partie (Absturz oder angehalten).")
         run.update()
         data = run.summary(None)
         s, p = data["stats"], data["sprt"] or {}
-        figures = " %d %s%s." % (s["games"], "Partie" if s["games"] == 1 else "Partien", "" if s.get("elo") is None else
-                                      ", %+.1f ± %.1f Elo" % (s["elo"], s["error"]))
+        figures = Msg(" %d %s%s.", s["games"], Msg("Partie") if s["games"] == 1 else Msg("Partien"),
+                      "" if s.get("elo") is None else Msg(", %+.1f ± %.1f Elo", s["elo"], s["error"]))
         if p.get("llr") is not None and p["llr"] >= p["upper"]:
-            return "ist beendet: angenommen." + figures
+            return Msg("%s%s", Msg("ist beendet: angenommen."), figures)
         if p.get("llr") is not None and p["llr"] <= p["lower"]:
-            return "ist beendet: abgelehnt." + figures
+            return Msg("%s%s", Msg("ist beendet: abgelehnt."), figures)
         if data["total"] and s["games"] >= data["total"]:
-            return "ist beendet: alle Partien gespielt." + figures
-        return "läuft nicht mehr, ohne Ergebnis (abgestürzt oder angehalten)." + figures
+            return Msg("%s%s", Msg("ist beendet: alle Partien gespielt."), figures)
+        return Msg("%s%s", Msg("läuft nicht mehr, ohne Ergebnis (abgestürzt oder angehalten)."), figures)
 
     def problems(self, folder):
         """Kinds of games that ended badly, from the console output of a running match."""
@@ -104,20 +106,21 @@ class Events:
                 now[key] = folder
                 missing.append(key)
             elif folder:
-                out.append("„%s“ %s" % (self.title(key, folder), self.outcome(folder)))
+                out.append(Msg("„%s“ %s", self.title(key, folder), self.outcome(folder)))
             else:
-                out.append("Die Parameter-Abstimmung (%s) läuft nicht mehr." % key[5:])
-        words = {"crash": "Abstürze", "stall": "Hänger", "illegal": "illegale Züge", "time": "Zeitüberschreitungen"}
+                out.append(Msg("Die Parameter-Abstimmung (%s) läuft nicht mehr.", key[5:]))
+        words = {"crash": Msg("Abstürze"), "stall": Msg("Hänger"), "illegal": Msg("illegale Züge"),
+                 "time": Msg("Zeitüberschreitungen")}
         for key, folder in now.items():
             if folder:
                 for kind in sorted(self.problems(folder)):
                     if [key, kind] not in self.data["told"]:
                         self.data["told"].append([key, kind])
-                        out.append("Achtung, „%s“ meldet %s." % (self.title(key, folder), words[kind]))
+                        out.append(Msg("Achtung, „%s“ meldet %s.", self.title(key, folder), words[kind]))
         with self.lock:
             self.data["running"], self.data["missing"] = now, missing
             self.data["told"] = self.data["told"][-100:]
-            self.data["messages"] = ([{"time": time.time(), "text": t} for t in out]
+            self.data["messages"] = ([{"time": time.time(), "text": t, "en": t.english()} for t in out]
                                      + self.data["messages"])[:10]
         if self.state_file:
             try:
