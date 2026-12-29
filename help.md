@@ -13,9 +13,10 @@ There it uses one thread and no bitbases, and the Elo levels are only a guide.
 
 **First start after downloading.** The download packages are not signed, so your computer may warn you once:
 
-- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Open
-  Terminal, type `cd ` (with the space), drag the unpacked folder into the window and press Return.
-  Then run `xattr -d com.apple.quarantine sice` once.
+- **macOS** blocks the downloaded program ("sice" Not Opened, or a start that just hangs). Start
+  `sice` once, close the message with **Done**, then open **System Settings → Privacy & Security** and
+  click **Open Anyway** further down. Or lift the block in Terminal: type `cd ` (with the space), drag
+  the unpacked folder into the window, press Return and run `xattr -d com.apple.quarantine sice` once.
 - **Windows** may show "Windows protected your PC" when you start `sice.exe` by double-click.
   Choose **More info**, then **Run anyway**.
 
