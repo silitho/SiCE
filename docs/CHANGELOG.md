@@ -8,6 +8,11 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2026-12-29 – Anleitung: erster Start am Mac (ME-754)
+
+- **Neu:** READMEs, Hilfe und Download-Seite nennen auch den Weg ohne Terminal: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**.
+- **Behoben:** Die deutsche Download-Seite nennt die Felder in En Croissant wie dessen Oberfläche („Lokal“, „Binärdatei“).
+
 ## 0.3.78 – 2026-12-29 – Remisliche Turmendspiele richtiger bewertet (ME-455)
 
 - **Geändert (EXT-101):** Turm und zwei Bauern gegen Turm zählt weniger, wenn die Bauern auf einer Linie stehen oder der verteidigende König vor weit gestellten Bauern steht. Solche Stellungen sind meist remis, SiCE zeigte aber oft drei bis vier Bauern Vorteil. Beispiel: [Partie des Lichess-Bots](https://lichess.org/QYuTSLoJ) ab Zug 73.
