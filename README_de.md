@@ -247,8 +247,10 @@ SiCE/
 Die Download-Pakete sind nicht signiert, deshalb kann dein Rechner einmal warnen:
 
 - **macOS** sperrt das heruntergeladene Programm („sice“ nicht geöffnet, oder der Start bleibt einfach
-  hängen). Öffne das Terminal, tippe `cd ` (mit Leerzeichen), ziehe den entpackten Ordner in das Fenster
-  und drücke die Eingabetaste. Führe dann einmal `xattr -d com.apple.quarantine sice` aus.
+  hängen). Starte `sice` einmal, schließe die Meldung mit **Fertig**, öffne dann
+  **Systemeinstellungen → Datenschutz & Sicherheit** und klicke weiter unten auf **Dennoch öffnen**.
+  Oder hebe die Sperre im Terminal auf: `cd ` tippen (mit Leerzeichen), den entpackten Ordner in das
+  Fenster ziehen, Eingabetaste drücken und einmal `xattr -d com.apple.quarantine sice` ausführen.
 - **Windows** zeigt beim Doppelklick auf `sice.exe` möglicherweise „Der Computer wurde durch Windows
   geschützt“. Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
 
