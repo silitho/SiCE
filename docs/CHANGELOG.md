@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.78 – 2026-12-29 – Remisliche Turmendspiele richtiger bewertet (ME-455)
+
+- **Geändert (EXT-101):** Turm und zwei Bauern gegen Turm zählt weniger, wenn die Bauern auf einer Linie stehen oder der verteidigende König vor weit gestellten Bauern steht. Solche Stellungen sind meist remis, SiCE zeigte aber oft drei bis vier Bauern Vorteil. Beispiel: [Partie des Lichess-Bots](https://lichess.org/QYuTSLoJ) ab Zug 73.
+- **Gemessen** an den 220 Remisstellungen dieser Partie: Bewertung ohne Suche im Mittel (Median) 1,04 statt 4,16 Bauern.
+- **Spielstärke** aus 5.636 Partien ab Turmendspielen, 10 s + 0,1 s: **+0,2 ± 1,3 Elo**, also kein messbarer Unterschied. Der SPRT-Test gegen eine Verschlechterung ist bestanden. Stärkere Abwertungen verloren in Kurzpartien bis zu 12 Elo und sind verworfen.
+- `bench` jetzt **4015116**, vorher 4021778. SPEC, help.md, help_de.md und Tests (ME-456).
+
 ## Release 0.3.77 – 2026-12-28 – Veröffentlichung
 
 - **Release:** 0.3.77 ist veröffentlicht, mit allem seit 0.3.76 (die Einträge zu „0.3.77“ weiter unten). Vorgezogen wegen des Absturzes unter Windows (ME-686).

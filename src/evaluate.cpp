@@ -46,6 +46,7 @@ constexpr bool LazyEval = false;     // ME-126: skip the expensive terms in clea
 constexpr int LazyMargin = 700;  // ME-185: base threshold of the lazy evaluation (centipawns)
 constexpr bool RookEndgames = true;  // ME-292: passed pawns and kings in rook endgames; +19 +- 7 Elo
                                      // from such positions, +1 +- 3 Elo from normal openings
+constexpr bool RookDraws = true;     // ME-455: draw factor of a rook and two pawns against a rook
 constexpr bool MoreThreats = true;  // ME-309: pawn threats, squares contested by both sides, attacks on the queen;
                                     // +46 +- 18 Elo at 2,500 nodes per move, parameters tuned with and without them
 constexpr bool SafeChecks = true;   // FR-25: extra king attack units for checks on undefended squares
@@ -1008,6 +1009,25 @@ int scaleKRPKR(const Board& b, int sd, int op) {
     return 64;
 }
 
+// True if the king of side op stands ahead of the pawn of side sd, on its file or an adjacent one.
+bool kingAhead(const Board& b, int pawn, int sd, int op) {
+    return std::abs(fileOf(b.kingSq[op]) - fileOf(pawn)) <= 1 &&
+           rankOf(relSq(b.kingSq[op], sd)) > rankOf(relSq(pawn, sd));
+}
+
+// Rook and two pawns against a rook (ME-455, SPEC EXT-101). Shares of draws in the tablebases, positions
+// from games: doubled pawns 97%; one file between the pawns and the defending king ahead of one of them
+// 83%; both rook pawns and the king ahead of one 84%. Connected pawns and pawns further apart mostly win
+// and keep the full value. Stronger factors lost up to 12 Elo in matches from rook endgames.
+int scaleKRPPKR(const Board& b, int sd, int op) {
+    U64 pawns = b.pcs[sd][0];
+    const int p1 = popFirst(pawns), p2 = popFirst(pawns);
+    const int gap = std::abs(fileOf(p1) - fileOf(p2));
+    if (gap == 0) return 16;
+    if ((gap == 2 || gap == 7) && (kingAhead(b, p1, sd, op) || kingAhead(b, p2, sd, op))) return 48;
+    return 64;
+}
+
 // Draw factor (0..64) for the stronger side sd (Rodent GetDrawFactor).
 // Complexity (FR-27, SPEC EXT-38), after Stockfish 11 "initiative", converted to centipawns:
 // pawns, passed pawns, pawns on both wings, the kings' distance and an advanced king make a won
@@ -1110,6 +1130,7 @@ int drawFactor(const Board& b, int sd, int phase) {
     if (phase == 4 && c[sd][3] == 1 && c[op][3] == 1) {
         if (c[sd][0] == 0 && c[op][0] == 0) return 8;                  // KRKR
         if (c[sd][0] == 1 && c[op][0] == 0) return scaleKRPKR(b, sd, op);  // KRPKR
+        if (feature::RookDraws && c[sd][0] == 2 && c[op][0] == 0) return scaleKRPPKR(b, sd, op);
     }
     if (phase == 5 && c[sd][0] == 0 && c[sd][3] == 1 && c[sd][2] + c[sd][1] == 1 && c[op][3] == 1) return 16;
     if (phase == 6 && c[sd][4] == 1 && c[op][3] == 1 && c[sd][0] == 0) {  // KQKRP fortress

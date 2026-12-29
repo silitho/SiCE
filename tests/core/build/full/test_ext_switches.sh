@@ -125,6 +125,11 @@ else fail "ClosednessTerm = true: build" "$CMAKE_OUT"; fi
 
 section "EXT-94"; toggle EXT-94 RookEndgames true
 
+section "EXT-101"; toggle EXT-101 RookDraws true
+if [ -n "$n" ]; then
+    eq "EXT-101 off: bench as before EXT-101" "$n" 4021778
+fi
+
 section "EXT-96"; toggle EXT-96 MoreThreats true
 [ -n "$n" ] && hasnt "MoreThreats = false: the parameters have no effect" \
     "$(for v in -100 200; do nodes "$("$PROG" --no-ini --option TH_HANG_MG=$v --option TH_RESTR_EG=$v bench 2>&1)"; done | grep -v "^$n\$")" "."
@@ -135,11 +140,11 @@ for s in $corr; do toggle EXT-70 $s true; done
 # before ME-442 castling, passed pawns and the last capture lowered a double extension (EXT-60) to 1
 lowered='s/^( *)if \(extension == 0\) \{$/\1if (true) {/
 s/if \(feature::CheckExtension && givesCheck/if (extension == 0 \&\& feature::CheckExtension \&\& givesCheck/'
-if PATCH="$lowered" variant EXT-66 true DoubleExtension; then eq "EXT-66 old parameters: bench as in 0.3.65 to 0.3.67" "$(old_bench "$PROG")" 4271467; else fail "EXT-66: build" "$CMAKE_OUT"; fi
+if PATCH="$lowered" variant EXT-66 false RookDraws; then eq "EXT-66 old parameters: bench as in 0.3.65 to 0.3.67" "$(old_bench "$PROG")" 4271467; else fail "EXT-66: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if PATCH="$lowered" variant EXT-70 false $corr; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
+if PATCH="$lowered" variant EXT-70 false $corr RookDraws; then eq "EXT-70 all three off, old parameters: bench as in 0.3.64" "$(old_bench "$PROG")" 4483101; else fail "EXT-70: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086
-if PATCH="$lowered" variant EXT-70-94 false $corr RookEndgames; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
+if PATCH="$lowered" variant EXT-70-94 false $corr RookEndgames RookDraws; then eq "EXT-94 also off, old parameters: bench as in 0.3.63" "$(old_bench "$PROG")" 4491014; else fail "EXT-70, EXT-94: build" "$CMAKE_OUT"; fi
 
 section "EXT-93  Lazy SMP"
 smp="Breadcrumbs HelpersAllDepths SharedInstability"
