@@ -122,7 +122,7 @@ int nonPawnMaterial(const Position& pos) {
 }
 
 // FR-158: history bonus for a move that causes a cutoff at this depth.
-int historyBonus(int depth) { return std::min(depth * depth * 16, 1600); }
+int historyBonus(int depth) { return std::min(depth * depth * 52, 3188); }
 
 // FR-158: how far a score lies above beta is less certain than the cutoff itself, so the score is
 // averaged with beta (weight : 1). Mate and tablebase scores stay. Only in the main search: blending in
