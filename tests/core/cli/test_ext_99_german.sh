@@ -36,7 +36,9 @@ has "other output stays English" "$(con "$DE" "level depth 4" new threat)" '^Thr
 section "EXT-99  why"
 G=("level depth 8" new force e4 e5 Qh5)
 en="$(con "${G[@]}" why)"; out="$(con "$DE" "${G[@]}" why)"
-has "best move" "$out" '^Bester Zug: Nf3 [+-][0-9]+\.[0-9]{2}, Qh5: [+-][0-9]+\.[0-9]{2} \(aus Sicht der Seite am Zug\)$'
+best="$(printf '%s\n' "$en" | sed -nE 's/^Best: ([A-Za-z0-9+#=-]+) .*/\1/p')"    # which move is best depends on the version
+ok "English names a best move ($best)" test -n "$best"
+has "best move as in English" "$out" "^Bester Zug: $best "'[+-][0-9]+\.[0-9]{2}, Qh5: [+-][0-9]+\.[0-9]{2} \(aus Sicht der Seite am Zug\)$'
 NAME="(Material|Feldtabellen|Beweglichkeit|Königssicherheit|Bauernstruktur|Freibauern|Tempo|Drohungen|Raum|Figuren|Hilfe zum Mattsetzen|Komplexität)"
 has "terms" "$out" "^Unterschied am Ende beider Varianten: $NAME [+-][0-9.]+(, $NAME [+-][0-9.]+){0,5}\$"
 nums() { grep -E "$1" | grep -oE '[+-][0-9]+\.[0-9]{2}'; }
