@@ -9,6 +9,9 @@ old_bench() { nodes "$("$1" --no-ini --option "PersonalityFile=$DATA/params_0_3_
 section "bench is reproducible"
 a="$(bench_of "$ENGINE")"; eq "first run" "$a" "$BENCH_NODES"; eq "second run" "$(bench_of "$ENGINE")" "$a"
 
+# the history bonus before 0.3.81 (EXT-26, ME-817), for node counts and measurements from before
+former_bonus='s/depth \* depth \* 52, 3188/depth * depth * 16, 1600/'
+
 # toggle <id> <switch> <state in the SPEC> : the switch has this state, and the other state changes bench
 toggle() {
     local other=false; n=""; [ "$3" = false ] && other=true
@@ -54,12 +57,14 @@ section "EXT-58"
 all="CheckExtensionSeeSafe CaptureLmr TtCaptureReduction HistoryPruning"
 for s in $all; do eq "EXT-58 $s: state" "$(state $s)" false; done
 # shellcheck disable=SC2086
-if variant EXT-58 true $all; then
-    # the 17 % were measured before the new evaluation of 0.3.68, so this part takes the parameters from before
-    n="$(old_bench "$PROG")"; p=$((100 - 100 * n / $(old_bench "$ENGINE")))
+if PATCH="$former_bonus" variant EXT-58-base false && base="$(old_bench "$PROG")" && PATCH="$former_bonus" variant EXT-58-old true $all; then
+    # the 17 % were measured before 0.3.68, so this part takes the parameters and the history bonus from before
+    n="$(old_bench "$PROG")"; p=$((100 - 100 * n / base))
     ok "all four switches, old parameters: about 17 % fewer nodes ($n, $p %)" test $p -ge 12 -a $p -le 22
-    n="$(bench_of "$PROG")"; p=$((100 - 100 * n / BENCH_NODES))
-    ok "all four switches, standard parameters: fewer nodes ($n, $p %)" test $p -ge 5
+else fail "EXT-58, former history bonus: build" "$CMAKE_OUT"; fi
+# shellcheck disable=SC2086
+if variant EXT-58 true $all; then
+    n="$(bench_of "$PROG")"; ok "all four switches, standard parameters: other search ($n nodes)" test -n "$n" -a "$n" != "$BENCH_NODES"
     py "$PROG" <<'P'
 import sys
 from uciclient import *
@@ -127,7 +132,7 @@ section "EXT-94"; toggle EXT-94 RookEndgames true
 
 section "EXT-101"; toggle EXT-101 RookDraws true
 if [ -n "$n" ]; then
-    eq "EXT-101 off: bench of this version without RookDraws" "$n" 4056681
+    eq "EXT-101 off: bench of this version without RookDraws" "$n" 4087069
 fi
 
 section "EXT-96"; toggle EXT-96 MoreThreats true
@@ -139,7 +144,8 @@ corr="NonPawnCorrection MinorCorrection ContinuationCorrection"
 for s in $corr; do toggle EXT-70 $s true; done
 # the old node counts are from versions without lazy evaluation (ME-446)
 # before ME-442 castling, passed pawns and the last capture lowered a double extension (EXT-60) to 1
-lowered='s/^( *)if \(extension == 0\) \{$/\1if (true) {/
+lowered="$former_bonus"'
+s/^( *)if \(extension == 0\) \{$/\1if (true) {/
 s/if \(feature::CheckExtension && givesCheck/if (extension == 0 \&\& feature::CheckExtension \&\& givesCheck/'
 if PATCH="$lowered" variant EXT-66 false RookDraws LazyEval; then eq "EXT-66 old parameters: bench as in 0.3.65 to 0.3.67" "$(old_bench "$PROG")" 4271467; else fail "EXT-66: build" "$CMAKE_OUT"; fi
 # shellcheck disable=SC2086

@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.81 – 2026-12-30 – Zuggedächtnis der Suche neu abgestimmt (ME-817, EXT-26)
+
+- **Geändert:** SiCE merkt sich stärker, welche ruhigen Züge gut oder schlecht waren. Der Bonus ist min(52 · Tiefe², 3188) statt min(16 · Tiefe², 1600). Die Werte stammen aus einer Bayes-Optimierung mit 8.320 Partien (ME-579).
+- **Wirkung:** SPRT [0, 10], 10 s + 0,1 s, bestanden: **+19 ± 11 Elo** nach 1.142 Partien. Gemessen auf dem Stand 0.3.77, nicht zusammen mit der neuen Königssicherheit und `LazyEval`.
+- `bench` jetzt **4039486**, vorher 4056713. SPEC und Tests (ME-876).
+- Der dritte Wert des Laufs, die Schwelle des `HistoryPruning`, bleibt bei 4000: Dieser Schalter ist aus, der Wert hatte also weder im Lauf noch im SPRT eine Wirkung.
+
 ## 0.3.80 – 2026-12-30 – Bewertung in klar entschiedenen Stellungen abkürzen (ME-446)
 
 - **Neu:** `LazyEval` ist eingeschaltet, mit Schwelle 400 statt 700 Centipawns: Liegt Material, Stellungstabellen,
