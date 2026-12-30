@@ -3,12 +3,12 @@
 . "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 
 section "EXT-64"
-has "PawnValueMg" "$(uci)" '^option name PawnValueMg type spin default 71 min 0 max 1200$'
+has "PawnValueMg" "$(uci)" '^option name PawnValueMg type spin default 67 min 0 max 1200$'
 eq "bench" "$(nodes "$(sice bench)")" "$BENCH_NODES"
 eq "perft 5" "$(nodes "$(sice perft 5)")" 4865609
 
 section "EXT-66  eval as in 0.3.25"
-# 0.3.68 has other default values and more threats (EXT-96). With the parameters of 0.3.67 the evaluation is the old one.
+# 0.3.68 has other default values and more threats (EXT-96, EXT-103). With the parameters of 0.3.67 the evaluation is the old one.
 OLD="$DATA/params_0_3_67.txt"
 # bench with these parameters: core/build/full/test_ext_switches.sh
 # a profile sets everything else to the default, so the old defaults come first and the profile after them

@@ -1032,7 +1032,7 @@ Namen ist Groß- und Kleinschreibung egal.
 
 | Gruppe | Optionen |
 | :-- | :-- |
-| Figurenwerte | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (Standard 71/120, 501/383, 503/410, 456/705, 1058/1130) |
+| Figurenwerte | `PawnValueMg`, `PawnValueEg`, `KnightValueMg`, `KnightValueEg`, `BishopValueMg`, `BishopValueEg`, `RookValueMg`, `RookValueEg`, `QueenValueMg`, `QueenValueEg` (Standard 67/126, 500/378, 528/410, 487/716, 1114/1103) |
 | Materialkorrekturen | `BishopPairMg`, `BishopPairEg`, `KnightPair`, `RookPair`, `MinorVsQueen`, `ExchangeImbalance`, `KnightLikesClosed`, `RookLikesOpen`, `Material` (Gewicht in %) |
 | Figuren behalten (nur eigene Seite) | `KeepPawn`, `KeepKnight`, `KeepBishop`, `KeepRook`, `KeepQueen` |
 | Figuren-Feld-Tabellen | `PrimaryPstStyle`, `SecondaryPstStyle` (0–4), `PrimaryPstWeight`, `SecondaryPstWeight` |
@@ -1096,7 +1096,7 @@ Mating help                  0       0         0
 Complexity                   0       6         0
 Total                                         14
 Phase: 24/24 (24 = opening, 0 = endgame)
-Piece values Mg/Eg: P 71/120  N 501/383  B 503/410  R 456/705  Q 1058/1130  (Material 100%)
+Piece values Mg/Eg: P 67/126  N 500/378  B 528/410  R 487/716  Q 1114/1103  (Material 100%)
 Eval (White): 14
 Eval (side to move): 14
 ```

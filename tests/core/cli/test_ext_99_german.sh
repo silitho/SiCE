@@ -20,7 +20,7 @@ out="$(sice --option Language=German explain "$M1" 2>&1)"
 has "a rook up: verdict" "$out" '^Weiß hat entscheidenden Vorteil \(\+[0-9]+\.[0-9]{2} ohne Suche\)\.$'; has "a rook up: material" "$out" '^Weiß hat einen Turm mehr \('
 has "short search: mate" "$out" '^Eine kurze Suche findet ein Matt: Weiß setzt in 1 Zug matt\.$'
 out="$(sice --option Language=German explain "r2qk2r/pb3pp1/1p1bp3/3pN2p/8/4P2P/PP2BPP1/R1BQ1RK1 b kq - 0 15" 2>&1)"
-has "short search: other verdict" "$out" '^Eine kurze Suche sieht es anders: (Die Stellung ist ungefähr ausgeglichen|Schwarz steht etwas besser) \([+-][0-9.]+\)\.$'
+has "short search: other verdict" "$out" '^Eine kurze Suche sieht es anders: (Die Stellung ist ungefähr ausgeglichen|Schwarz steht (etwas )?besser) \([+-][0-9.]+\)\.$'
 has "a sentence after the colon starts with a capital" "$out" '^Schwarz hat die stärkeren Drohungen: Der weiße Springer auf e5 ist angegriffen und ungedeckt \('
 eq "hint 1 to 3" "$(con "$DE" "fen $M1" "hint 1" "hint 2" "hint 3" | grep -E '^(Thema|Figur|Tipp): ')" "Thema: Matt in 1
 Figur: Turm auf a1

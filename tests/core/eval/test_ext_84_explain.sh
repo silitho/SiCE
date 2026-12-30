@@ -28,8 +28,8 @@ section "EXT-84  short search (ME-428)"
 HANG="r2qk2r/pb3pp1/1p1bp3/3pN2p/8/4P2P/PP2BPP1/R1BQ1RK1 b kq - 0 15"
 out="$(sice explain "$HANG" 2>&1)"
 has "a hanging knight: evaluation" "$out" '^White has a decisive advantage \('
-has "a hanging knight: the search corrects it" "$(printf '%s\n' "$out" | sed -n 2p)" '^A short search sees it differently: (The position is about equal|Black is slightly better) \([+-][0-9]+\.[0-9]{2}\)\.$'
-has "in the middle of an exchange" "$(sice explain "4r1k1/pp1n1pp1/2p4p/3p4/3P4/2P1r1P1/PP3P1P/1B2R1K1 w - - 0 25" 2>&1)" '^A short search sees it differently: The position is about equal \('
+has "a hanging knight: the search corrects it" "$(printf '%s\n' "$out" | sed -n 2p)" '^A short search sees it differently: (The position is about equal|Black is (slightly )?better) \([+-][0-9]+\.[0-9]{2}\)\.$'
+has "in the middle of an exchange" "$(sice explain "4r1k1/pp1n1pp1/2p4p/3p4/3P4/2P1r1P1/PP3P1P/1B2R1K1 w - - 0 25" 2>&1)" '^A short search sees it differently: (The position is about equal|Black is slightly better) \('
 has "mate" "$(sice explain "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1" 2>&1)" '^A short search finds a mate: White mates in 1\.$'
 has "mate for Black" "$(sice explain "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1" 2>&1)" '^A short search finds a mate: Black mates in 1\.$'
 hasnt "start position: nothing to correct" "$(sice explain 2>&1)" 'short search'

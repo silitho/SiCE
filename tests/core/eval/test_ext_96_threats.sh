@@ -23,7 +23,7 @@ section "EXT-96  evaluation"
 py <<'P'
 from uciclient import *
 TERMS = ("HANG", "SAFEP", "PUSH", "QATT", "MINOR", "RESTR")
-STD = ((5, 24), (56, -17), (28, 10), (20, 22), (10, 18), (7, -5))
+STD = ((6, 24), (59, -17), (28, 13), (22, 15), (16, 12), (9, -6))
 ZERO = ((0, 0),) * 6
 DIAG, LINE = ((1, 1), (1, -1), (-1, 1), (-1, -1)), ((1, 0), (-1, 0), (0, 1), (0, -1))
 KNIGHT = ((1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1))
@@ -128,7 +128,7 @@ e.option("Dynamism", 100); e.option("PiecePressure", 100)
 e2 = Engine()                                                # nothing set: the standard values
 default = [evaluate(e2, f) for f in fens]; e2.quit()
 e.quit(); e = Engine(); now.clear()
-check("standard values are 5/24, 56/-17, 28/10, 20/22, 10/18, 7/-5", table(STD, fens) == default)
+check("standard values are 6/24, 59/-17, 28/13, 22/15, 16/12, 9/-6", table(STD, fens) == default)
 bad = [f for f, t in zip(fens, default) if evaluate(e, mirror(f))["stm"] != t["stm"]]
 check("symmetric in mirrored positions (EVL-04)", not bad, str(bad[:3]))
 e.quit()
