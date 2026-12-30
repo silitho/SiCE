@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## In Arbeit – Korrekturtabellen der Suche begrenzt (ME-843)
+
+- **Geändert (EXT-70):** Die fünf Einträge der Korrekturtabellen zählen zusammen höchstens einfach statt 1,86-fach (Gewichte 19, 15, 15, 7 und 8 statt 36, 28, 28, 13 und 14). Vorher konnte sich die Korrektur im Lauf einer Partie selbst verstärken, SiCE zeigte dann in remislichen Endspielen zu viel Vorteil.
+- **Spielstärke:** noch nicht gemessen. Übernahme nur, wenn der SPRT-Test gegen eine Verschlechterung besteht (20 s + 0,2 s).
+- `bench` jetzt **4092964**, vorher 4015116.
+
 ## Ohne neue Version – 2026-12-29 – Anleitung: erster Start am Mac (ME-754)
 
 - **Neu:** READMEs, Hilfe und Download-Seite nennen auch den Weg ohne Terminal: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**.

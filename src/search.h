@@ -218,10 +218,14 @@ class Worker {
     // FR-156: further correction tables, empty unless their compile switch is on: by the pieces
     // of each colour, by the minor pieces and kings, by the last two moves (piece and target).
     static constexpr int CONT_CORR_SLOTS = 13 * 64;
-    // Weights in 1/64, from a least-squares fit of the entries to search results. The pawn table
-    // counts fully when it is alone.
-    static constexpr int CORR_WEIGHT_PAWN_ALONE = 64, CORR_WEIGHT_PAWN = 36, CORR_WEIGHT_NONPAWN = 28;
-    static constexpr int CORR_WEIGHT_MINOR = 13, CORR_WEIGHT_CONT = 14;
+    // Weights in 1/64: the proportions come from a least-squares fit of the entries to search results,
+    // the sum of the five (NONPAWN counts twice) is 64. Every entry learns the whole difference between
+    // search and evaluation, and the search results already contain the correction: with a sum above 1
+    // the correction can feed on itself in the course of a game (ME-843; before: 36, 28, 13, 14).
+    // The pawn table counts fully when it is alone.
+    static constexpr int CORR_WEIGHT_PAWN_ALONE = 64, CORR_WEIGHT_PAWN = 19, CORR_WEIGHT_NONPAWN = 15;
+    static constexpr int CORR_WEIGHT_MINOR = 7, CORR_WEIGHT_CONT = 8;
+    static_assert(CORR_WEIGHT_PAWN + 2 * CORR_WEIGHT_NONPAWN + CORR_WEIGHT_MINOR + CORR_WEIGHT_CONT <= 64);
     std::vector<int> nonPawnCorr_, minorCorr_, contCorr_;
     int& nonPawnCorrEntry(Color c);
     int& minorCorrEntry();
