@@ -8,6 +8,15 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.80 – 2026-12-30 – Bewertung in klar entschiedenen Stellungen abkürzen (ME-446)
+
+- **Neu:** `LazyEval` ist eingeschaltet, mit Schwelle 400 statt 700 Centipawns: Liegt Material, Stellungstabellen,
+  Bauernstruktur und Königsschild schon klar vorn, lässt SiCE die teuren Terme weg. `eval` und `explain` rechnen
+  weiter vollständig.
+- **Wirkung:** SPRT [−5, 0], 10+0,1, bestanden (10952 Partien, +2 ± 4 Elo, LLR 2,95): nicht schwächer, ein Gewinn
+  ist nicht belegt. Gemessen auf dem Stand 0.3.77 (ME-442), nicht gegen die neue Königssicherheit aus 0.3.79.
+- `bench` jetzt **4056713**, vorher 3881807. SPEC und Tests (ME-870).
+
 ## 0.3.79 – 2026-12-30 – Neue Königssicherheit (ME-342, EXT-103)
 
 - **Anlass:** Im Vergleich mit Stockfish an 565.000 Stellungen war die Königssicherheit die größte Lücke der Bewertung.
