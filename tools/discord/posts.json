@@ -23,5 +23,10 @@
     "channel": "games",
     "image": "tools/discord/position-1.png",
     "text": "Position of the week: White to move after 17...Ne5. What would you play, and why?\nFEN: `r4r1k/2qb1pb1/p2pp1pN/1p2n2p/4P3/P4N1P/1PP2PP1/1RBQR1K1 w - - 4 18`\nShare your games against SiCE here, or play it on Lichess: <https://lichess.org/@/Silitho>"
+  },
+  "position-2": {
+    "channel": "games",
+    "image": "tools/discord/position-2.png",
+    "text": "Position of the week: Black to move after 31.Qc7. White attacks both the bishop on e7 and the rook on d8. What would you play, and why?\nFEN: `3r2k1/2Q1bp2/5n2/6pp/1P2pNq1/4P1P1/5P1P/2R1B1K1 b - - 1 31`\nFrom a blitz game of our Lichess bot, the full game is here (spoiler!): <https://lichess.org/PYtByGiy>"
   }
 }
