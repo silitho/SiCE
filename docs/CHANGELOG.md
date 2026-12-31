@@ -8,6 +8,13 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.82 – 2026-12-31 – `UCI_Elo` ab 2200 nachgestellt (ME-896, STR-02)
+
+- **Geändert:** Durch die neue Königssicherheit spielten die Stufen ab 2200 rund 70 bis 100 Elo zu stark (ME-739). `NpsLimit` ist jetzt 15000 statt 19500 (2200), 27000 statt 40500 (2400) und 57000 statt 86000 (2600). Die Werte dazwischen folgen mit, auch zwischen 2000 und 2200 und zwischen 2600 und 2800.
+- **Gemessen** mit 0.3.81, 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit gleicher `UCI_Elo`: 2200 → 2172, 2400 → 2369, 2600 → 2617, je ± 48 Elo.
+- Bis 2000 bleiben die Stufen unverändert. 2800 ist weiter nicht gemessen und nicht angepasst.
+- `bench` bleibt 4039486. SPEC, help.md, help_de.md und Tests (ME-902).
+
 ## 0.3.81 – 2026-12-30 – Zuggedächtnis der Suche neu abgestimmt (ME-817, EXT-26)
 
 - **Geändert:** SiCE merkt sich stärker, welche ruhigen Züge gut oder schlecht waren. Der Bonus ist min(52 · Tiefe², 3188) statt min(16 · Tiefe², 1600). Die Werte stammen aus einer Bayes-Optimierung mit 8.320 Partien (ME-579).

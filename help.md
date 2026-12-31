@@ -584,21 +584,22 @@ Calibration (without the random scatter):
 | 1800 | 6 400 | 0 | 16 |
 | 1900 | 8 466 | 0 | 21 |
 | 2000 | 11 200 | 0 | 28 |
-| 2100 | 14 778 | 0 | 37 |
-| 2200 | 19 500 | 0 | 49 |
-| 2300 | 28 102 | 0 | 71 |
-| 2400 | 40 500 | 0 | 103 |
-| 2500 | 59 017 | 0 | 151 |
-| 2600 | 86 000 | 0 | 220 |
-| 2700 | 136 294 | 0 | unlimited |
+| 2100 | 12 961 | 0 | 33 |
+| 2200 | 15 000 | 0 | 38 |
+| 2300 | 20 125 | 0 | 51 |
+| 2400 | 27 000 | 0 | 69 |
+| 2500 | 39 230 | 0 | 100 |
+| 2600 | 57 000 | 0 | 145 |
+| 2700 | 110 959 | 0 | unlimited |
 | 2800 | 216 000 | 0 | unlimited |
 
-Measured with version 0.3.68 and this table at 10 s + 0.1 s, 200 games per level against Stockfish 19
-with `UCI_Elo` (level 1200 against its lowest level, 1320); the 95 % error is about ±50 Elo:
+Measured with this table at 10 s + 0.1 s, 200 games per level against Stockfish 19 with `UCI_Elo`
+(level 1200 against its lowest level, 1320), up to 2000 with version 0.3.79, from 2200 with 0.3.81;
+the 95 % error is about ±50 Elo:
 
 | Level | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 |
 | -- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Measured | 1181 | 1416 | 1539 | 1776 | 2021 | 2193 | 2456 | 2653 |
+| Measured | 1242 | 1470 | 1593 | 1812 | 2024 | 2172 | 2369 | 2617 |
 
 The levels below 1200 and above 2600 were not measured themselves. With more time per move the levels
 play stronger than their number, because the speed is limited, not the number of nodes per move.

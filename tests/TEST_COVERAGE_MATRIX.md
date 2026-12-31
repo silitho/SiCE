@@ -169,7 +169,7 @@ Pfade sind relativ zu `tests/`.
 | STR-04 | Monotonie | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-05 | Meldung der wirksamen Werte | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh) |  |
 | STR-06 | `NpsLimit`, `EvalBlur`, `SearchSkill`, `Selectivity` | ✅ | [features/strength/test_str_01_07.sh](features/strength/test_str_01_07.sh)<br>[core/profile/test_prf_05_effects.sh](core/profile/test_prf_05_effects.sh) |  |
-| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | mit der Tabelle aus 0.3.70 je 200 Partien gegen Stockfish: 1200 → 1181 ± 51, 1600 → 1539 ± 48, 2000 → 2021 ± 47, dazu fünf weitere Stufen; gemessen bei der Abstimmung (ME-330) mit einem eigenen Skript statt mit diesem Test; siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
+| STR-07 | Elo-Treffsicherheit | ✅ | [features/strength/test_str07_elo_calibration.sh](features/strength/test_str07_elo_calibration.sh) | je 200 Partien gegen Stockfish: 1200 → 1242 ± 49, 1600 → 1593 ± 48, 2000 → 2024 ± 48 (ME-739), dazu fünf weitere Stufen, ab 2200 mit der Tabelle aus 0.3.82 (ME-896); gemessen in eigenen Läufen statt mit diesem Test; ältere Messung (ME-330) siehe [RESULTS.md](validation/tournaments/RESULTS.md) |
 
 ### Buch (§12)
 

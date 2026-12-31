@@ -27,6 +27,21 @@ SiCE 0.3.64, Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 1 Thread, 64 MB Hash,
 
 Der Test verlangt, dass auch die untere Grenze mindestens 3000 erreicht. Das Ziel ist damit weder belegt noch widerlegt. Keine Partie endete durch Zeitverlust oder Abbruch. Ab etwa der 31. Partie lief auf demselben Rechner der Lichess-Bot mit einem Thread; die mittlere Suchtiefe von SiCE blieb gleich (16,9 bis 17,0). Die Skala ist die von `UCI_Elo`, nicht die der CCRL.
 
+## STR-07: Elo-Stufen mit der neuen Königssicherheit, 31.12.2026 (ME-739, ME-896)
+
+Mac mini (M4), 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit gleicher `UCI_Elo` (Stufe 1200 gegen 1320). Die Stufen bis 2000 sind mit dem Stand von 0.3.79 gemessen, ab 2200 mit 0.3.81 und den Werten aus 0.3.82. Fehlerbereich je 95 %, keine Abbrüche oder Zeitverluste.
+
+| Stufe | Ergebnis | Performance | mit den alten Werten |
+| --: | :-- | --: | --: |
+| 1200 | +72 =12 −116 | 1242 ± 49 | |
+| 1400 | +114 =12 −74 | 1470 ± 49 | |
+| 1600 | +96 =4 −100 | 1593 ± 48 | |
+| 1800 | +99 =9 −92 | 1812 ± 48 | |
+| 2000 | +101 =12 −87 | 2024 ± 48 | |
+| 2200 | +85 =14 −101 | 2172 ± 48 | 2289 ± 50 |
+| 2400 | +80 =22 −98 | 2369 ± 48 | 2469 ± 49 |
+| 2600 | +90 =30 −80 | 2617 ± 48 | 2702 ± 50 |
+
 ## STR-07: neue Elo-Stufen aus 0.3.70, 24.12.2026 (ME-330)
 
 SiCE 0.3.68 mit der Tabelle aus 0.3.70 (`bench` gleich), Mac mini (Apple M4), 10 s + 0,1 s, 16 MB Hash, je 200 Partien gegen Stockfish 19 auf gleicher Stufe (bei 1200 gegen 1320, die niedrigste), keine Zeitverluste:
