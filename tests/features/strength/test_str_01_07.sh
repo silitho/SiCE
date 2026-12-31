@@ -13,7 +13,7 @@ done
 py <<'P'
 from uciclient import *
 TABLE = {800: (14, 940), 1000: (20, 650), 1200: (38, 360), 1400: (96, 100), 1500: (171, 0), 1600: (2800, 0), 1800: (6400, 0),
-         2000: (11200, 0), 2200: (19500, 0), 2400: (40500, 0), 2600: (86000, 0), 2800: (216000, 0)}
+         2000: (11200, 0), 2200: (15000, 0), 2400: (27000, 0), 2600: (57000, 0), 2800: (216000, 0)}
 def between(elo):                                            # row below, row above, part of the way
     a = max([x for x in TABLE if x <= elo]); b = min([x for x in TABLE if x > elo], default=a)
     return TABLE[a], TABLE[b], (elo - a) / (b - a) if b > a else 0
