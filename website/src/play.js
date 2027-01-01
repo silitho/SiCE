@@ -6,9 +6,12 @@ const en = document.documentElement.lang === 'en', t = (de, english) => en ? eng
 const engineUrl = document.currentScript.dataset.engine;
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const NAMES = { p: t('Bauer', 'pawn'), n: t('Springer', 'knight'), b: t('Läufer', 'bishop'), r: t('Turm', 'rook'), q: t('Dame', 'queen'), k: t('König', 'king') };
-const KEY = 'sice-play-1';
+const KEY = 'sice-play-1', SCORE = 'sice-play-score-1';
 let moves = [], sans = [], me = 'w', state = null, sel = '', busy = true, drag = '';
 let lines = [], calls = new Map(), nextId = 1, lastInfo = '', applied = '', hints = [];
+// Giving up (ME-420): `foe` is who played SiCE's moves (false: more than one), `counted` that the
+// game is in the record, `sure` that "Resign" was pressed once.
+let resigned = false, counted = false, foe = null, sure = false;
 // Analysis (ME-412): the position looked at, null while playing. The game itself stays as it is.
 let an = null, running = null;
 
@@ -47,7 +50,35 @@ async function sync() {
   save();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ moves, sans, me, colour: $('colour').value, opponent: $('opponent').value, level: $('level').value, time: $('time').value })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ moves, sans, me, colour: $('colour').value, opponent: $('opponent').value, level: $('level').value, time: $('time').value, resigned, counted, foe })); } catch {}
+}
+
+// --- record ------------------------------------------------------------------------------------
+// Wins, draws and losses per opponent. Read again before every change, for a second tab.
+let score = {};
+function readScore() { try { score = JSON.parse(localStorage.getItem(SCORE)) || {}; } catch {} }
+// Every game counts once, with its first result, also if moves are taken back afterwards.
+function count() {
+  if (counted || !over()) return;
+  counted = true;
+  if (foe !== false) {
+    readScore();
+    const who = foe ?? $('opponent').value, won = state.result === '1-0' ? 'w' : state.result === '0-1' ? 'b' : '';
+    (score[who] ||= [0, 0, 0])[resigned ? 2 : !won ? 1 : won === me ? 0 : 2]++;
+    try { localStorage.setItem(SCORE, JSON.stringify(score)); } catch {}
+    drawScore();
+  }
+  save();
+}
+function drawScore() {
+  const games = ([, r]) => r[0] + r[1] + r[2], rows = Object.entries(score).sort((a, b) => games(b) - games(a) || a[0].localeCompare(b[0]));
+  $('score').hidden = !rows.length; $('noscore').hidden = !!rows.length;
+  $('score').tBodies[0].replaceChildren(...rows.map(([who, r]) => {
+    const tr = document.createElement('tr');
+    tr.append(Object.assign(document.createElement('th'), { scope: 'row', textContent: who || 'SiCE' }),
+      ...r.map(n => Object.assign(document.createElement('td'), { textContent: n })));
+    return tr;
+  }));
 }
 async function applyLevel() {
   const want = $('opponent').value + '|' + $('level').value;
@@ -59,22 +90,26 @@ async function applyLevel() {
   await call('cmd', 'setoption name UCI_LimitStrength value ' + !!elo);
   applied = want;
 }
-const mine = () => state && state.result === '*' && state.white === (me === 'w');
+const over = () => resigned || (!!state && state.result !== '*');
+const mine = () => state && !over() && state.white === (me === 'w');
 async function turn() {
   await sync();
-  while (state.result === '*' && !mine()) {
+  while (!over() && !mine()) {
     busy = true; status(); draw();
+    const who = $('opponent').value;
     await applyLevel();
     const out = await ask('cmd', 'go movetime ' + $('time').value);
     const best = (out.find(l => l.startsWith('bestmove')) || '').split(' ')[1];
     if (!state.moves[best]) return fail(String(best));
     sans.push(state.moves[best]); moves.push(best);
+    foe = foe === null || foe === who ? who : false;
     await sync();
   }
+  count();
   busy = false; status(); draw();
 }
 async function play(uci) {
-  if (busy || !state.moves[uci]) return;
+  if (busy || over() || !state.moves[uci]) return;
   busy = true; sel = ''; $('promo').hidden = true; $('words').textContent = ''; draw();
   sans.push(state.moves[uci]); moves.push(uci);
   await turn();
@@ -89,13 +124,14 @@ async function start() {
   await call('cmd', 'setoption name Language value ' + t('German', 'English'));
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s) { moves = s.moves; sans = s.sans; me = s.me; $('colour').value = s.colour || me; $('opponent').value = s.opponent; $('level').value = s.level; $('time').value = s.time; }
+    if (s) { moves = s.moves; sans = s.sans; me = s.me; resigned = !!s.resigned; counted = !!s.counted; foe = s.foe ?? null; $('colour').value = s.colour || me; $('opponent').value = s.opponent; $('level').value = s.level; $('time').value = s.time; }
   } catch {}
+  readScore(); drawScore();
   await turn();
 }
 async function newGame() {
   if (an) await endAnalysis();
-  busy = true; moves = []; sans = []; hints = []; sel = ''; me = $('colour').value; lastInfo = '';
+  busy = true; moves = []; sans = []; hints = []; sel = ''; resigned = counted = sure = false; foe = null; me = $('colour').value; lastInfo = '';
   $('info').textContent = ''; $('words').textContent = ''; $('promo').hidden = true;
   draw();
   await call('cmd', 'ucinewgame');
@@ -104,7 +140,7 @@ async function newGame() {
 async function undo() {
   // Back to the player's own last decision.
   const n = (moves.length % 2 === 0) === (me === 'w') ? 2 : 1;
-  moves.splice(-n); sans.splice(-n); sel = ''; $('words').textContent = ''; $('promo').hidden = true;
+  moves.splice(-n); sans.splice(-n); if (!moves.length) foe = null; sel = ''; $('words').textContent = ''; $('promo').hidden = true;
   busy = true; draw(); await turn();
 }
 async function say(op, arg, after) {
@@ -127,6 +163,14 @@ async function why() {
   const i = ownPly();
   await call('cmd', 'position startpos' + (i ? ' moves ' + moves.slice(0, i).join(' ') : ''));
   await say('why', moves[i], sync);
+}
+
+// Two presses, so that a game is not lost by accident.
+function resign(e) {
+  if (e.detail > 1) return;
+  if (!sure) { sure = true; return draw(); }
+  sure = false; resigned = true; sel = ''; $('promo').hidden = true; $('words').textContent = '';
+  count(); status(); draw();
 }
 
 // --- analysis ---------------------------------------------------------------------------------
@@ -218,7 +262,8 @@ async function endAnalysis() {
 function status(text) {
   if (an) return;
   const r = state?.result, won = r === '1-0' ? 'w' : r === '0-1' ? 'b' : '';
-  $('status').textContent = text || (r === '1/2-1/2' ? (Object.keys(state.moves).length ? '' : t('Patt. ', 'Stalemate. ')) + t('Remis.', 'Draw.')
+  $('status').textContent = text || (resigned ? t('Du hast aufgegeben. SiCE hat gewonnen.', 'You resigned. SiCE wins.')
+    : r === '1/2-1/2' ? (Object.keys(state.moves).length ? '' : t('Patt. ', 'Stalemate. ')) + t('Remis.', 'Draw.')
     : won ? (won === me ? t('Matt. Du hast gewonnen.', 'Checkmate. You win.') : t('Matt. SiCE hat gewonnen.', 'Checkmate. SiCE wins.'))
     : busy ? t('SiCE denkt nach …', 'SiCE is thinking …')
     : (state.check ? t('Schach. ', 'Check. ') : '') + t('Du bist am Zug.', 'Your move.'));
@@ -247,7 +292,12 @@ function draw() {
   $('analyse').disabled = busy;
   $('analyse').textContent = an ? t('Zurück zur Partie', 'Back to the game') : t('Analyse', 'Analyse');
   $('hint').textContent = [t('Tipp', 'Hint'), t('Tipp: Welche Figur?', 'Hint: Which piece?'), t('Tipp: Welcher Zug?', 'Hint: Which move?')][hints.length] || t('Tipp', 'Hint');
-  $('undo').disabled = $('check').disabled = busy || !!an || ownPly() < 0;
+  $('check').disabled = busy || !!an || ownPly() < 0;
+  $('undo').disabled = $('check').disabled || resigned;
+  // Not before the first own move: such a game has not really begun.
+  $('resign').disabled = busy || !!an || !mine() || ownPly() < 0;
+  if ($('resign').disabled) sure = false;
+  $('resign').textContent = sure ? t('Wirklich aufgeben?', 'Really resign?') : t('Aufgeben', 'Resign');
   if (an) drawAnalysis();
 }
 function choose(sq) {
@@ -279,13 +329,15 @@ addEventListener('pointerup', e => {
   if (sq && sq !== drag) choose(sq);
   setTimeout(() => drag = '');
 });
-$('new').onclick = newGame; $('undo').onclick = undo; $('check').onclick = why; $('hint').onclick = hint;
+$('new').onclick = newGame; $('resign').onclick = resign; $('undo').onclick = undo; $('check').onclick = why; $('hint').onclick = hint;
 $('explain').onclick = () => say('cmd', 'explain');
 $('analyse').onclick = toggleAnalysis;
 // From a position of its own the buttons lead back into the game.
 $('first').onclick = () => look(0); $('last').onclick = () => look(moves.length);
 $('prev').onclick = () => look(an.fen ? moves.length : an.ply - 1); $('next').onclick = () => look(an.fen ? moves.length : an.ply + 1);
 $('load').onsubmit = e => { e.preventDefault(); const fen = $('fen').value.trim(); if (an && fen) look(an.ply, fen); };
+// Anything else pressed takes the question back.
+addEventListener('click', e => { if (sure && e.target.closest('#resign') === null) { sure = false; draw(); } }, true);
 addEventListener('keydown', e => {
   const b = an && !e.target.closest('input, select') && { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
   if (b && !$(b).disabled) { e.preventDefault(); $(b).click(); }
