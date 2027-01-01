@@ -376,6 +376,7 @@ Pfade sind relativ zu `tests/`.
 | EXT-101 | Remis-Skalierung für Turm und zwei Bauern gegen Turm (`RookDraws`, an) | ✅ | [core/eval/test_ext_101_rook_draws.sh](core/eval/test_ext_101_rook_draws.sh)<br>[core/build/full/test_ext_switches.sh](core/build/full/test_ext_switches.sh) | Faktoren in rund 770 zufälligen Stellungen aus der SPEC nachgerechnet, Farbspiegelung, Stellung aus der Bot-Partie; die Elo-Messungen der SPEC sind nicht wiederholt |
 | EXT-102 | Pfade außerhalb von ASCII unter Windows | ✅ | [core/windows/test_ext_102_paths.ps1](core/windows/test_ext_102_paths.ps1) | CI-Job Windows Tests |
 | EXT-103 | Königsangriff: weitere Einheiten und eigene Gewichte | ✅ | [core/eval/test_ext_103_king_attack.sh](core/eval/test_ext_103_king_attack.sh)<br>[core/eval/test_ext_66_incremental_pst.sh](core/eval/test_ext_66_incremental_pst.sh) | Wirkung von neun der dreizehn Einheiten je an einer Stellung mit Gegenbeispiel; mit den alten Werten entspricht die Bewertung genau der bis 0.3.77; die Elo-Messungen der SPEC sind nicht wiederholt |
+| EXT-104 | Chess960-Stellungen auslosen (`new 960`) | ✅ | [core/cli/test_ext_104_new_960.sh](core/cli/test_ext_104_new_960.sh) | |
 
 ### Webseite (§22, §23)
 

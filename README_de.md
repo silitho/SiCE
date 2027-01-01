@@ -42,7 +42,7 @@ die aktuelle Version bekommst du, wenn du [SiCE selbst kompilierst](#sice-kompil
 ## Funktionen
 
 - UCI-Engine für Oberflächen wie Arena oder Cute Chess
-- Chess960 (UCI-Option `UCI_Chess960`)
+- Chess960 (UCI-Option `UCI_Chess960`; im Konsolenmodus lost `new 960` eine Grundstellung aus)
 - Polyglot-Eröffnungsbücher (`.bin`): erst Leitbuch, dann Hauptbuch, Auswahl zufällig nach Gewicht;
   `makebook` erzeugt eigene Bücher aus PGN-Partien, auf Wunsch nur aus den Zügen eines Spielers
 - Spielerstil aus PGN-Partien (`playerstyle`): Stilkennzahlen und die ähnlichsten Persönlichkeitsprofile
@@ -277,7 +277,7 @@ gestartet wartet SiCE still auf eine Eingabe: `uci` startet das UCI-Protokoll, `
 XBoard-Protokoll (WinBoard, XBoard), jeder
 andere Befehl (z. B. `new`) den Kommandozeilenmodus zum Spielen ohne GUI, mit Zügen in SAN
 oder UCI, Zugvorschlag (`hint`, gestuft mit `hint 1` bis `hint 3`), Drohung des Gegners (`threat`), Buchzüge der Stellung (`book`), Name der Eröffnung (`opening`), Stellung in Worten (`explain`),
-Daueranalyse (`analyze`), Vorgabepartien (`new odds queen`), Endspieltraining (`new endgame KRK`), einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
+Daueranalyse (`analyze`), Chess960-Partien (`new 960`), Vorgabepartien (`new odds queen`), Endspieltraining (`new endgame KRK`), einem Trainingsmodus, der schwache Züge meldet (`train on`), und `why`, das erklärt, welche
 Bewertungsterme den besten Zug besser machen als einen anderen. Partien lassen sich als PGN
 speichern und laden (`savegame`, `loadgame`, `autosave`); SiCE bietet Remis an, nimmt es an
 oder lehnt ab und gibt mit `Can resign` verlorene Partien auf (auch im XBoard-Modus, der nach

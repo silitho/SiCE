@@ -45,7 +45,7 @@ to get the current version, [compile SiCE](#compiling-sice) yourself.
 ## Features
 
 - UCI engine for GUIs such as Arena or Cute Chess
-- Chess960 (UCI option `UCI_Chess960`)
+- Chess960 (UCI option `UCI_Chess960`; in console mode `new 960` draws a start position)
 - Polyglot opening books (`.bin`): guide book, then main book, weighted random choice;
   `makebook` builds your own book from PGN games, on request only from the moves of one player
 - Playing style of a player from PGN games (`playerstyle`): style numbers and the most similar personality profiles
@@ -274,7 +274,7 @@ SiCE waits silently for input: `uci` starts the UCI protocol, `xboard` the XBoar
 (WinBoard, XBoard), any other command
 (e.g. `new`) starts the console mode for playing without a GUI, with moves in SAN or UCI,
 move hints (`hint`, or in stages `hint 1` to `hint 3`), the opponent's threat (`threat`), the book moves of the position (`book`), the name of the opening (`opening`), the position in words (`explain`), an endless analysis (`analyze`),
-odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
+Chess960 games (`new 960`), odds games (`new odds queen`), endgame training (`new endgame KRK`), a training mode that reports weak moves (`train on`) and `why`, which explains which evaluation
 terms make the best move better than another one. Games can be saved to and loaded from PGN
 (`savegame`, `loadgame`, `autosave`); SiCE can offer, accept and decline draws and, with
 `Can resign`, resign lost games (also in XBoard mode, which ponders after `hard`).

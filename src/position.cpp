@@ -42,6 +42,43 @@ void Position::setStartpos(bool chess960) {
     setFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", chess960);
 }
 
+std::string Position::chess960BackRank(int n) {
+    std::string rank(8, ' ');
+    // Places a piece on the i-th still empty square.
+    auto place = [&rank](int i, char piece) {
+        for (char& sq : rank)
+            if (sq == ' ' && i-- == 0) {
+                sq = piece;
+                return;
+            }
+    };
+    rank[static_cast<std::size_t>(2 * (n % 4) + 1)] = 'B';  // light square: b, d, f, h
+    n /= 4;
+    rank[static_cast<std::size_t>(2 * (n % 4))] = 'B';      // dark square: a, c, e, g
+    n /= 4;
+    place(n % 6, 'Q');
+    n /= 6;
+    // The ten ways to put two knights on five empty squares.
+    static constexpr int KNIGHTS[10][2] = {{0, 1}, {0, 2}, {0, 3}, {0, 4}, {1, 2},
+                                           {1, 3}, {1, 4}, {2, 3}, {2, 4}, {3, 4}};
+    place(KNIGHTS[n][1], 'N');  // the higher index first, so the lower one still counts right
+    place(KNIGHTS[n][0], 'N');
+    for (char piece : {'R', 'K', 'R'}) place(0, piece);
+    return rank;
+}
+
+std::string Position::chess960StartFen(int n) {
+    const std::string white = chess960BackRank(n);
+    std::string black, rooks, blackRooks;
+    for (char c : white) black += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (int file = 7; file >= 0; --file)  // king side first, as in KQkq
+        if (white[static_cast<std::size_t>(file)] == 'R') {
+            rooks += static_cast<char>('A' + file);
+            blackRooks += static_cast<char>('a' + file);
+        }
+    return black + "/pppppppp/8/8/8/8/PPPPPPPP/" + white + " w " + rooks + blackRooks + " - 0 1";
+}
+
 bool Position::fenLooksLike960(const std::string& fen) {
     auto parts = splitWs(fen);
     if (parts.size() < 3) return false;

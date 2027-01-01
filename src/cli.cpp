@@ -122,6 +122,7 @@ static void showHelp() {
         "Console commands:",
         "  new                  new game, SiCE plays Black",
         "  new odds <piece>     new game, SiCE plays Black without queen, rook, knight or pawn (f7)",
+        "  new 960 [number]     new Chess960 game from a drawn or the given start position (0-959)",
         "  new endgame <pieces> endgame training from a random position: you play White, SiCE defends",
         "                       (KQK, KRK, KBNK, KPK, KRPKR ...: White's pieces, then Black's)",
         "  train on|off [ms n] [margin cp]   training: weaker moves of yours are reported",
@@ -767,7 +768,21 @@ bool Engine::consoleCommand(const std::string& rawLine) {
         // FR-123: "new odds <piece>": SiCE plays Black without the named piece.
         int contempt = 0;
         std::string fen, name;
-        if (tok.size() >= 3 && toLower(tok[1]) == "odds") {
+        int c960 = -1;  // Chess960 start position, -1: none
+        if (tok.size() >= 2 && tok[1] == "960") {
+            if (tok.size() == 2) {
+                // As for "new endgame": RandomSeed fixes the draw.
+                const std::int64_t fixed = options.getInt("RandomSeed");
+                std::mt19937_64 rng(fixed ? static_cast<std::uint64_t>(fixed) : std::random_device{}());
+                c960 = static_cast<int>(rng() % 960);
+            } else if (tok.size() == 3 && tok[2].size() <= 3 &&
+                       tok[2].find_first_not_of("0123456789") == std::string::npos && std::stoi(tok[2]) < 960) {
+                c960 = std::stoi(tok[2]);
+            } else {
+                out::line("Usage: new 960 [number], the position number is 0 to 959");
+                return true;
+            }
+        } else if (tok.size() >= 3 && toLower(tok[1]) == "odds") {
             const std::string piece = toLower(tok[2]);
             if (piece == "queen" || piece == "q") {
                 fen = "rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", contempt = 150, name = "queen";
@@ -785,16 +800,22 @@ bool Engine::consoleCommand(const std::string& rawLine) {
             newEndgame(tok[2]);
             return true;
         } else if (tok.size() >= 2) {
-            out::line("Usage: new | new odds queen|rook|knight|pawn | new endgame <pieces>, e.g. new endgame KRK");
+            out::line("Usage: new | new 960 [number] | new odds queen|rook|knight|pawn | new endgame <pieces>, "
+                      "e.g. new endgame KRK");
             return true;
         }
         console::endgame = false;
-        if (contempt) pos_.setFen(fen, false);
+        // Only this game is Chess960: the option UCI_Chess960 keeps its value.
+        if (c960 >= 0) pos_.setFen(Position::chess960StartFen(c960), true);
+        else if (contempt) pos_.setFen(fen, false);
         else pos_.setStartpos(options.getBool("UCI_Chess960"));
         console::oddsContempt = contempt;
         console::engineColor = Color::BLACK;
         console::force = false;
         newGame();
+        if (c960 >= 0)
+            out::line("Chess960 position " + std::to_string(c960) + ": " + Position::chess960BackRank(c960) +
+                      ", SiCE plays Black");
         if (contempt) out::line("Odds game: SiCE plays Black without the " + name + ", contempt +" + std::to_string(contempt));
         show();
     } else if (cmd == "train") {

@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.83 – 2027-01-01 – Chess960-Stellungen auslosen (ME-359, EXT-104)
+
+- **Neu:** Im Konsolenmodus startet `new 960` eine Chess960-Partie mit ausgeloster Grundstellung, `new 960 <Nummer>` mit einer der 960 Stellungen (0 bis 959, 518 ist die normale). `RandomSeed` legt die Auslosung fest. `UCI_Chess960` bleibt unverändert.
+- **Behoben:** `savegame` kennzeichnet eine Chess960-Partie, die über `fen` begonnen wurde, jetzt auch bei ausgeschaltetem `UCI_Chess960` mit `Variant "Chess960"`.
+- `bench` bleibt 4039486.
+
 ## 0.3.82 – 2026-12-31 – `UCI_Elo` ab 2200 nachgestellt (ME-896, STR-02)
 
 - **Geändert:** Durch die neue Königssicherheit spielten die Stufen ab 2200 rund 70 bis 100 Elo zu stark (ME-739). `NpsLimit` ist jetzt 15000 statt 19500 (2200), 27000 statt 40500 (2400) und 57000 statt 86000 (2600). Die Werte dazwischen folgen mit, auch zwischen 2000 und 2200 und zwischen 2600 und 2800.
