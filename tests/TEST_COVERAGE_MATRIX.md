@@ -39,11 +39,11 @@ Grundlage ist ein vollständiger Lauf auf dem Mac mini (Apple M4) am 26.12.2026 
 | Werkzeuge | §16 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | Fehlerbehandlung | §17 | 7 | 7 |  |  |  |  |  |  | 100 % |
 | NFR | §18 | 10 | 8 |  |  | 2 |  |  |  | 80 % |
-| EXT | §21 | 103 | 103 |  |  |  |  |  |  | 100 % |
+| EXT | §21 | 104 | 104 |  |  |  |  |  |  | 100 % |
 | Webseite | §22, §23 | 11 | 11 |  |  |  |  |  |  | 100 % |
 | Zuschauerseite | §24 | 16 | 16 |  |  |  |  |  |  | 100 % |
 | Sonstige | §1, §5, §19 | 9 | 9 |  |  |  |  |  |  | 100 % |
-| **Gesamt** | | **277** | **275** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
+| **Gesamt** | | **278** | **276** | **0** | **0** | **2** | **0** | **0** | **0** | **99 %** |
 
 Eine Zeile zählt nur als belegt, wenn ein Test das Akzeptanzkriterium der SPEC wirklich prüft. Deshalb liegt der Wert unter den früher genannten 96 bis 98 %: Diese zählten auch Tests, die nicht existierten oder in jedem Fall bestanden.
 
