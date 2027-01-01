@@ -21,9 +21,14 @@
 <div class="acts"><button class="main" id="new" type="button" disabled>[[Neue Partie||New game]]</button><button id="undo" type="button" disabled>[[Zug zurück||Take back]]</button>
 <button id="hint" type="button" disabled>[[Tipp||Hint]]</button>
 <button id="analyse" type="button" disabled>[[Analyse||Analyse]]</button>
-<button id="explain" type="button" disabled>[[Stellung erklären||Explain position]]</button><button id="check" type="button" disabled>[[Meinen Zug prüfen||Check my move]]</button></div>
+<button id="explain" type="button" disabled>[[Stellung erklären||Explain position]]</button><button id="check" type="button" disabled>[[Meinen Zug prüfen||Check my move]]</button>
+<button id="resign" type="button" disabled>[[Aufgeben||Resign]]</button></div>
 <h2>[[Erklärung||Explanation]]</h2><div id="words" aria-live="polite"></div>
 <h2>[[Züge||Moves]]</h2><p id="moves"></p>
+<h2>[[Deine Bilanz||Your record]]</h2>
+<p id="noscore">[[Noch keine beendete Partie.||No finished game yet.]]</p>
+<table id="score" hidden><thead><tr><th scope="col">[[Gegner||Opponent]]</th><th scope="col">[[Siege||Wins]]</th><th scope="col">[[Remis||Draws]]</th><th scope="col">[[Niederlagen||Losses]]</th></tr></thead><tbody></tbody></table>
+<p class="tiny">[[Beendete und aufgegebene Partien zählen je einmal, auch mit Zurücknehmen und Tipps. Partien, in denen du den Gegner wechselst, zählen nicht. Die Bilanz bleibt nur in diesem Browser.||Finished and resigned games count once each, also with take-backs and hints. Games in which you change the opponent do not count. The record stays in this browser only.]]</p>
 <p class="tiny">[[Gegner, Stärke und Bedenkzeit gelten ab dem nächsten Zug, die Farbe ab der nächsten Partie. Die Stufen wurden mit dem installierten SiCE abgestimmt und sind hier ein Richtwert. <a href="{{u:docs}}#opponent-profiles">Die Gegner im Steckbrief</a>||Opponent, level and time apply from the next move, the colour from the next game. The levels were tuned with the installed SiCE and are a guide here. <a href="{{u:docs}}#opponent-profiles">About the opponents</a>]]</p>
 <p class="tiny">SiCE {{ver}}, <a href="https://github.com/silitho/SiCE/blob/main/LICENSE">GPL-3</a> · <a href="https://github.com/silitho/SiCE">[[Quellcode||Source code]]</a> · <a href="{{up}}engine/licenses.txt">[[Lizenzen der Bausteine||Third-party licences]]</a></p>
 </div></div></section>

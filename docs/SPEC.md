@@ -516,6 +516,17 @@ Geprüft mit `web/test-live.js` auf der gebauten Webseite. Die Antworten von `li
 
 ---
 
+## 25. Webseite „Gegen SiCE spielen“: Aufgeben und Bilanz (ME-420)
+
+Geprüft mit `web/test.js` auf der gebauten Webseite.
+
+| ID | Anforderung | Akzeptanzkriterium |
+|---|---|---|
+| WEB-12 | **Aufgeben:** Nach dem ersten eigenen Zug kann man, wenn man am Zug ist, die Partie aufgeben. Der erste Druck auf „Aufgeben“ fragt nach (`Wirklich aufgeben?`), erst der zweite gibt auf; jede andere Bedienung nimmt die Frage zurück, ein Doppelklick gibt nicht auf. Danach ist die Partie verloren und zu Ende, auch nach dem Neuladen: keine Züge, kein „Zug zurück“, kein „Tipp“. Analyse, „Stellung erklären“ und „Meinen Zug prüfen“ gehen weiter. | Vor dem ersten eigenen Zug und in der Analyse gesperrt. Einmal drücken → Nachfrage, Partie läuft; zweimal → `Du hast aufgegeben. SiCE hat gewonnen.` |
+| WEB-13 | **Bilanz:** Die Seite zeigt je Gegner Siege, Remis und Niederlagen. Jede zu Ende gespielte oder aufgegebene Partie zählt genau einmal mit ihrem ersten Ergebnis, auch nach Neuladen oder „Zug zurück“; abgebrochene Partien (neue Partie vor dem Ende) zählen nicht, ebenso Partien, in denen SiCE als mehr als ein Gegner gezogen hat. Die Bilanz bleibt nur im Browser. | Ohne beendete Partie: `Noch keine beendete Partie.` Nach Aufgeben gegen Tal: Tal 0/0/1. Nach `1. f3 e5 2. g4 Qh4#` gegen SiCE: SiCE 0/0/1, auch nach dem Neuladen; nach „Zug zurück“ und erneutem Matt unverändert. Gegner mitten in der Partie gewechselt → nicht gezählt. |
+
+---
+
 ## Anhang A – Perft-Referenzwerte
 
 Geprüft am 19.12.2026 mit chess-library (Commit `e6ef6b7`).
