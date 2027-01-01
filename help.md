@@ -599,11 +599,11 @@ Measured with this table at 10 s + 0.1 s, 200 games per level against Stockfish 
 (level 1200 against its lowest level, 1320), up to 2000 with version 0.3.79, from 2200 with 0.3.81;
 the 95 % error is about ±50 Elo:
 
-| Level | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 |
-| -- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Measured | 1242 | 1470 | 1593 | 1812 | 2024 | 2172 | 2369 | 2617 |
+| Level | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 | 2800 |
+| -- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Measured | 1242 | 1470 | 1593 | 1812 | 2024 | 2172 | 2369 | 2617 | 2784 |
 
-The levels below 1200 and above 2600 were not measured themselves. With more time per move the levels
+The levels below 1200 were not measured themselves. With more time per move the levels
 play stronger than their number, because the speed is limited, not the number of nodes per move.
 
 ### Calibrating the Elo levels
