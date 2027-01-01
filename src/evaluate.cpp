@@ -813,7 +813,20 @@ void evalPinsAndThreats(const Board& b, EData& e, int sd) {
         score(TH_KNQ_MG, TH_KNQ_EG, hits & ~own & ~strong);
     }
 
-    const U64 pieces = opp & ~b.pcs[op][0] & ~b.pcs[op][5], movers = own & ~b.pcs[sd][0];
+    const U64 pieces = opp & ~b.pcs[op][0] & ~b.pcs[op][5];
+    const U64 hanging = weak & pieces & (~e.allAttacks[op] | e.twiceAttacks[sd]);
+    if (moreThanOne(hanging)) score(TH_HANG2_MG, TH_HANG2_EG, bit(0));
+    if (hanging && b.stm == sd) score(TH_MOVE_MG, TH_MOVE_EG, bit(0));
+    // Knight forks: a safe square that attacks at least two of rooks, queen and king.
+    U64 jumps = e.knightAttacks[sd] & ~own & ~e.pawnTakes[op] &
+                (~e.allAttacks[op] | (e.twiceAttacks[sd] & ~e.twiceAttacks[op]));
+    while (jumps)
+        if (moreThanOne(knightAtt(popFirst(jumps)) & (majors | b.pcs[op][5]))) {
+            score(TH_FORK_MG, TH_FORK_EG, bit(0));
+            break;
+        }
+
+    const U64 movers = own & ~b.pcs[sd][0];
     auto lines = [&](int target, U64 diagonal, U64 straight, bool king) {
         auto ray = [&](U64 snipers, auto attacks) {
             if (!(snipers & attacks(target, 0))) return;
