@@ -12,7 +12,7 @@ own search and evaluation.
 **Website:** [silitho.github.io/SiCE](https://silitho.github.io/SiCE/)
 
 **Play now:** [against SiCE in your browser](https://silitho.github.io/SiCE/play.html), with nothing to install,
-with hints and an analysis of your game
+with hints, an analysis of your game and your record against each opponent
 
 **Watch:** [the current game of the SiCE bot](https://silitho.github.io/SiCE/live.html), live from Lichess
 

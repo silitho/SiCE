@@ -14,6 +14,10 @@ the [README](../README.md) and the [help](../help.md).*
 - **Behoben:** `savegame` kennzeichnet eine Chess960-Partie, die über `fen` begonnen wurde, jetzt auch bei ausgeschaltetem `UCI_Chess960` mit `Variant "Chess960"`.
 - `bench` bleibt 4039486.
 
+## Ohne neue Version – 2027-01-01 – Webseite: Aufgeben und eigene Bilanz (ME-420)
+
+- **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) kannst du eine Partie aufgeben, mit Nachfrage. Unter den Zügen steht deine Bilanz je Gegner mit Siegen, Remis und Niederlagen. Sie bleibt nur in deinem Browser (SPEC WEB-12 und WEB-13).
+
 ## 0.3.82 – 2026-12-31 – `UCI_Elo` ab 2200 nachgestellt (ME-896, STR-02)
 
 - **Geändert:** Durch die neue Königssicherheit spielten die Stufen ab 2200 rund 70 bis 100 Elo zu stark (ME-739). `NpsLimit` ist jetzt 15000 statt 19500 (2200), 27000 statt 40500 (2400) und 57000 statt 86000 (2600). Die Werte dazwischen folgen mit, auch zwischen 2000 und 2200 und zwischen 2600 und 2800.

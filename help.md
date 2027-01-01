@@ -6,6 +6,7 @@ options, the extra commands and the command line tools. This help is also availa
 [in German](help_de.md).
 
 To try SiCE without installing it, [play in your browser](https://silitho.github.io/SiCE/play.html). The page also explains positions, checks your moves and gives hints in stages.
+You can resign a game there, and it keeps your record of wins, draws and losses against each opponent in your browser.
 Its button "Analyse" shows the evaluation and the three best lines, steps through the game and takes a position as FEN.
 There it uses one thread and no bitbases, and the Elo levels are only a guide.
 

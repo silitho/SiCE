@@ -162,7 +162,64 @@ async function check(name, base) {
   await page.click('[data-sq=b8]');
   await act(page, '#promo button:last-child');
   assert.match(await text(page, 'moves'), /axb8=N/);
+  // Resigning and the record (WEB-12, WEB-13), in a browser of its own
+  const fresh = await open('play.html', { viewport: { width: 360, height: 740 } });
+  const record = () => fresh.locator('#score tbody tr').evaluateAll(rows => rows.map(r => [...r.cells].map(c => c.textContent).join(' ')));
+  const resign = () => fresh.click('#resign');
+  const asking = async () => await fresh.textContent('#resign') === 'Really resign?';
+  assert.equal(await text(fresh, 'noscore'), 'No finished game yet.');
+  assert(await fresh.isHidden('#score'));
+  assert(await fresh.isDisabled('#resign'), 'nothing to resign before the first move');
+  await fresh.selectOption('#opponent', 'Tal');
+  await move(fresh, 'e2', 'e4');
+  await fresh.dblclick('#resign');
+  assert(await asking(), 'a double click only asks');
+  await fresh.click('h1');
+  assert(!await asking(), 'anything else takes the question back');
+  await resign();
+  assert(await asking());
+  assert.equal(await text(fresh, 'status'), 'Your move.');
+  await resign();
+  assert.equal(await text(fresh, 'status'), 'You resigned. SiCE wins.');
+  assert.deepEqual(await record(), ['Tal 0 0 1']);
+  assert(await fresh.isHidden('#noscore'));
+  await fresh.reload();
+  await idle(fresh);
+  assert.equal(await text(fresh, 'status'), 'You resigned. SiCE wins.', 'resigned after a reload');
+  assert.deepEqual(await record(), ['Tal 0 0 1'], 'counted once');
+  for (const id of ['#resign', '#undo', '#hint']) assert(await fresh.isDisabled(id), id + ' rests after resigning');
+  for (const id of ['#explain', '#check', '#analyse']) assert(!await fresh.isDisabled(id), id + ' still works');
+  await fresh.click('[data-sq=d2]');
+  assert.equal(await fresh.locator('#squares .sel').count(), 0, 'no more moves');
+  assert.equal(await fresh.evaluate(() => document.documentElement.scrollWidth), 360, 'record too wide');
+  // A game given up with "New game" does not count, nor does one with two opponents
+  await act(fresh, '#new');
+  await move(fresh, 'e2', 'e4');
+  await act(fresh, '#new');
+  await move(fresh, 'e2', 'e4');
+  await fresh.selectOption('#opponent', 'Karpov');
+  await move(fresh, 'd2', 'd4');
+  await resign();
+  await resign();
+  assert.equal(await text(fresh, 'status'), 'You resigned. SiCE wins.');
+  assert.deepEqual(await record(), ['Tal 0 0 1']);
+  // A game that ends by itself counts once, also after take back and another end
+  await fresh.evaluate(() => localStorage.setItem('sice-play-1', JSON.stringify(
+    { moves: ['f2f3', 'e7e5'], sans: ['f3', 'e5'], me: 'w', opponent: '', level: '', time: '1000' })));
+  await fresh.reload();
+  await idle(fresh);
+  await move(fresh, 'g2', 'g4');
+  assert.equal(await text(fresh, 'status'), 'Checkmate. SiCE wins.');
+  assert.deepEqual(await record(), ['SiCE 0 0 1', 'Tal 0 0 1']);
+  await fresh.reload();
+  await idle(fresh);
+  await act(fresh, '#undo');
+  await move(fresh, 'g2', 'g4');
+  assert.equal(await text(fresh, 'status'), 'Checkmate. SiCE wins.');
+  assert.deepEqual(await record(), ['SiCE 0 0 1', 'Tal 0 0 1']);
+
   assert.deepEqual(errors, []);
+  if (process.env.SHOTS) await fresh.screenshot({ path: path.join(process.env.SHOTS, name + '-record.png'), fullPage: true });
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true });
   await browser.close();
   console.log(`${name}: ok (${speed})`);

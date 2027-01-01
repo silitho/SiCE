@@ -11,7 +11,7 @@ mit 10 s + 0,1 s). Das ist eine eigene Messung, keine Wertung aus einer Liste wi
 **Webseite:** [silitho.github.io/SiCE/de](https://silitho.github.io/SiCE/de/)
 
 **Gleich spielen:** [gegen SiCE im Browser](https://silitho.github.io/SiCE/de/play.html), ohne Installation,
-mit Tipps und Analyse deiner Partie
+mit Tipps, Analyse deiner Partie und deiner Bilanz je Gegner
 
 **Zuschauen:** [die laufende Partie des SiCE-Bots](https://silitho.github.io/SiCE/de/live.html), live von Lichess
 

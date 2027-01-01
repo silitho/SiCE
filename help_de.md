@@ -6,6 +6,7 @@ UCI-Optionen, die zusätzlichen Befehle und die Werkzeuge für die Kommandozeile
 es auch [auf Englisch](help.md).
 
 Zum Ausprobieren ohne Installation kannst du [im Browser spielen](https://silitho.github.io/SiCE/de/play.html). Die Seite erklärt auch Stellungen, prüft deine Züge und gibt Tipps in Stufen.
+Du kannst dort eine Partie aufgeben, und sie führt in deinem Browser deine Bilanz je Gegner: Siege, Remis und Niederlagen.
 Ihr Knopf „Analyse“ zeigt die Bewertung und die drei besten Varianten, blättert durch die Partie und nimmt eine Stellung als FEN an.
 Dort nutzt SiCE einen Thread und keine Bitbases, und die Elo-Stufen sind nur ein Anhaltspunkt.
 
