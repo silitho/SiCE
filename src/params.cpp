@@ -209,6 +209,22 @@ const ParamInfo paramInfo[N_OF_VAL] = {
     {"KA_NOQ", nullptr, 78, 0, 100},
     {"KA_MG", nullptr, 126, 0, 300},
     {"KA_EG", nullptr, 0, 0, 300},
+    {"TH_MMAJ_MG", nullptr, 0, -100, 200},
+    {"TH_MMAJ_EG", nullptr, 0, -100, 200},
+    {"TH_ROOK_MG", nullptr, 0, -100, 200},
+    {"TH_ROOK_EG", nullptr, 0, -100, 200},
+    {"TH_KING_MG", nullptr, 0, -100, 200},
+    {"TH_KING_EG", nullptr, 0, -100, 200},
+    {"TH_KNQ_MG", nullptr, 0, -100, 200},
+    {"TH_KNQ_EG", nullptr, 0, -100, 200},
+    {"PIN_KING_MG", nullptr, 0, -100, 200},
+    {"PIN_KING_EG", nullptr, 0, -100, 200},
+    {"PIN_HIT_MG", nullptr, 0, -100, 200},
+    {"PIN_HIT_EG", nullptr, 0, -100, 200},
+    {"PIN_QUEEN_MG", nullptr, 0, -100, 200},
+    {"PIN_QUEEN_EG", nullptr, 0, -100, 200},
+    {"TH_DISC_MG", nullptr, 0, -100, 200},
+    {"TH_DISC_EG", nullptr, 0, -100, 200},
 };
 
 EvalParams evalParams;

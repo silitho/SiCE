@@ -790,6 +790,50 @@ void evalMoreThreats(const Board& b, EData& e, int sd) {
     e.add(T_THREATS, sd, mg, eg);
 }
 
+// Threats by piece type and pins (ME-1050), after Stockfish 11. Pinned pieces stand alone between one of our
+// sliders and their king or queen; a discovered attack needs a piece (no pawn) of our own there instead.
+void evalPinsAndThreats(const Board& b, EData& e, int sd) {
+    const int op = sd ^ 1;
+    const U64 occ = b.occ, own = b.own[sd], opp = b.own[op];
+    const U64 strong = e.pawnTakes[op] | (e.twiceAttacks[op] & ~e.twiceAttacks[sd]);
+    const U64 weak = opp & ~b.pcs[op][5] & ~strong & e.allAttacks[sd];
+    const U64 minors = b.pcs[op][1] | b.pcs[op][2], majors = b.pcs[op][3] | b.pcs[op][4];
+    int mg = 0, eg = 0;
+    auto score = [&](EvalValue m, EvalValue g, U64 set) {
+        if (!set) return;
+        const int n = popcnt(set);
+        mg += n * evalParams[m];
+        eg += n * evalParams[g];
+    };
+    score(TH_MMAJ_MG, TH_MMAJ_EG, majors & e.minorAttacks[sd]);
+    score(TH_ROOK_MG, TH_ROOK_EG, e.rookAttacks[sd] & ((minors & weak) | b.pcs[op][4]));
+    score(TH_KING_MG, TH_KING_EG, weak & kingAtt(b.kingSq[sd]));
+    if (b.cnt[op][4] == 1) {  // safe squares from which a knight attacks the queen
+        const U64 hits = e.knightAttacks[sd] & knightAtt(lsb(b.pcs[op][4]));
+        score(TH_KNQ_MG, TH_KNQ_EG, hits & ~own & ~strong);
+    }
+
+    const U64 pieces = opp & ~b.pcs[op][0] & ~b.pcs[op][5], movers = own & ~b.pcs[sd][0];
+    auto lines = [&](int target, U64 diagonal, U64 straight, bool king) {
+        auto ray = [&](U64 snipers, auto attacks) {
+            if (!(snipers & attacks(target, 0))) return;
+            const U64 near = attacks(target, occ);
+            U64 pinners = (near & pieces) ? attacks(target, occ ^ (near & pieces)) & ~near & snipers : 0;
+            score(king ? PIN_KING_MG : PIN_QUEEN_MG, king ? PIN_KING_EG : PIN_QUEEN_EG, pinners);
+            while (king && pinners) {  // the pinned piece is attacked by a pawn as well
+                const U64 pinned = attacks(popFirst(pinners), occ) & near & pieces;
+                score(PIN_HIT_MG, PIN_HIT_EG, pinned & e.pawnTakes[sd]);
+            }
+            if (near & movers) score(TH_DISC_MG, TH_DISC_EG, attacks(target, occ ^ (near & movers)) & ~near & snipers);
+        };
+        ray(diagonal, [](int sq, U64 o) { return bishopAtt(sq, o); });
+        ray(straight, [](int sq, U64 o) { return rookAtt(sq, o); });
+    };
+    lines(b.kingSq[op], b.pcs[sd][2] | b.pcs[sd][4], b.pcs[sd][3] | b.pcs[sd][4], true);
+    if (b.cnt[op][4] == 1) lines(lsb(b.pcs[op][4]), b.pcs[sd][2], b.pcs[sd][3], false);
+    e.add(T_THREATS, sd, mg, eg);
+}
+
 // Squares around the king that count for flank attacks: its wing, the four central files for a central king.
 constexpr U64 kingFlank(int file) {
     if (file < 3) return QUEEN_SIDE | (FILE_A_BB << 3);
@@ -1449,6 +1493,8 @@ int evaluateFull(const Position& pos, EvalCache* cache, EvalTrace* trace) {
     if (feature::MoreThreats) {
         evalMoreThreats(b, e, 0);
         evalMoreThreats(b, e, 1);
+        evalPinsAndThreats(b, e, 0);
+        evalPinsAndThreats(b, e, 1);
     }
     if (feature::PieceTerms) evalPatterns(b, e);
     if (ClosednessTerm) evalClosedness(b, e);

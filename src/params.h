@@ -39,6 +39,10 @@ enum EvalValue : int {
     TH_MINOR_MG, TH_MINOR_EG, TH_RESTR_MG, TH_RESTR_EG,
     KA_CHK_N, KA_CHK_B, KA_CHK_R, KA_CHK_Q, KA_CHK2, KA_CHKW, KA_UNSAFE,  // not from Rodent IV: king attack (ME-342)
     KA_MANY, KA_FLANK, KA_FLDEF, KA_NDEF, KA_OPEN, KA_WALK, KA_NOQ, KA_MG, KA_EG,
+    TH_MMAJ_MG, TH_MMAJ_EG, TH_ROOK_MG, TH_ROOK_EG,      // not from Rodent IV: more threats and pins (ME-1050)
+    TH_KING_MG, TH_KING_EG, TH_KNQ_MG, TH_KNQ_EG,
+    PIN_KING_MG, PIN_KING_EG, PIN_HIT_MG, PIN_HIT_EG,
+    PIN_QUEEN_MG, PIN_QUEEN_EG, TH_DISC_MG, TH_DISC_EG,
     N_OF_VAL
 };
 
