@@ -175,6 +175,10 @@ class Position {
 
     // True if the castling field of a FEN can only be read as Chess960 (Shredder-FEN letters).
     static bool fenLooksLike960(const std::string& fen);
+    // Back rank of Chess960 start position n (0-959, Scharnagl numbering; 518 is RNBQKBNR).
+    static std::string chess960BackRank(int n);
+    // FEN of that start position, castling rights as rook files (Shredder-FEN).
+    static std::string chess960StartFen(int n);
 
    private:
     chess::Board board_;

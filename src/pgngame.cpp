@@ -83,7 +83,8 @@ bool Engine::saveGame(const std::string& file, Color engineColor, bool force, co
     const std::vector<Move> moves = pos_.history();
     for (auto it = moves.rbegin(); it != moves.rend(); ++it) start.unmakeMove(*it);
     const std::string startFen = start.fen();
-    const bool c960 = options.getBool("UCI_Chess960");
+    // "new 960" and "fen" start a Chess960 game without the option.
+    const bool c960 = options.getBool("UCI_Chess960") || start.chess960();
 
     const std::string sice = std::string("SiCE ") + SICE_VERSION;
     const std::string white = force ? "?" : (engineColor == Color::WHITE ? sice : "Player");

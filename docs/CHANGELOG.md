@@ -8,6 +8,12 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## 0.3.83 – 2027-01-01 – Chess960-Stellungen auslosen (ME-359, EXT-104)
+
+- **Neu:** Im Konsolenmodus startet `new 960` eine Chess960-Partie mit ausgeloster Grundstellung, `new 960 <Nummer>` mit einer der 960 Stellungen (0 bis 959, 518 ist die normale). `RandomSeed` legt die Auslosung fest. `UCI_Chess960` bleibt unverändert.
+- **Behoben:** `savegame` kennzeichnet eine Chess960-Partie, die über `fen` begonnen wurde, jetzt auch bei ausgeschaltetem `UCI_Chess960` mit `Variant "Chess960"`.
+- `bench` bleibt 4039486.
+
 ## Ohne neue Version – 2027-01-01 – Webseite: Aufgeben und eigene Bilanz (ME-420)
 
 - **Neu auf der Webseite:** Auf [Gegen SiCE spielen](https://silitho.github.io/SiCE/de/play.html) kannst du eine Partie aufgeben, mit Nachfrage. Unter den Zügen steht deine Bilanz je Gegner mit Siegen, Remis und Niederlagen. Sie bleibt nur in deinem Browser (SPEC WEB-12 und WEB-13).
