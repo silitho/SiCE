@@ -8,6 +8,10 @@ the [README](../README.md) and the [help](../help.md).*
 - `ME-…` und `FR-…` sind interne Nummern von Tickets und Feature-Wünschen. Kürzel wie `EXT-83` oder
   `UCI-04` verweisen auf die Anforderungen in der [Spezifikation](SPEC.md).
 
+## Ohne neue Version – 2027-01-01 – Stufe 2800 gemessen (ME-904)
+
+- **Gemessen:** `UCI_Elo` 2800 spielt mit 2784 ± 48 Elo und bleibt unverändert (200 Partien gegen Stockfish 19, 10 s + 0,1 s). Die Hilfe nennt das Ergebnis.
+
 ## 0.3.83 – 2027-01-01 – Chess960-Stellungen auslosen (ME-359, EXT-104)
 
 - **Neu:** Im Konsolenmodus startet `new 960` eine Chess960-Partie mit ausgeloster Grundstellung, `new 960 <Nummer>` mit einer der 960 Stellungen (0 bis 959, 518 ist die normale). `RandomSeed` legt die Auslosung fest. `UCI_Chess960` bleibt unverändert.

@@ -618,11 +618,11 @@ Gemessen mit dieser Tabelle bei 10 s + 0,1 s, 200 Partien je Stufe gegen Stockfi
 (Stufe 1200 gegen dessen niedrigste Stufe, 1320), bis 2000 mit Version 0.3.79, ab 2200 mit 0.3.81;
 der 95-%-Fehler ist etwa ±50 Elo:
 
-| Stufe | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 |
-| -- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Gemessen | 1242 | 1470 | 1593 | 1812 | 2024 | 2172 | 2369 | 2617 |
+| Stufe | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2400 | 2600 | 2800 |
+| -- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Gemessen | 1242 | 1470 | 1593 | 1812 | 2024 | 2172 | 2369 | 2617 | 2784 |
 
-Die Stufen unter 1200 und über 2600 wurden nicht selbst gemessen. Mit mehr Zeit je Zug spielen die
+Die Stufen unter 1200 wurden nicht selbst gemessen. Mit mehr Zeit je Zug spielen die
 Stufen stärker als ihre Zahl, weil die Geschwindigkeit begrenzt ist, nicht die Knotenzahl je Zug.
 
 ### Die Elo-Stufen eichen

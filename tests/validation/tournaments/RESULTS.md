@@ -27,9 +27,24 @@ SiCE 0.3.64, Mac mini (Apple M4), fastchess, 10 s + 0,1 s, 1 Thread, 64 MB Hash,
 
 Der Test verlangt, dass auch die untere Grenze mindestens 3000 erreicht. Das Ziel ist damit weder belegt noch widerlegt. Keine Partie endete durch Zeitverlust oder Abbruch. Ab etwa der 31. Partie lief auf demselben Rechner der Lichess-Bot mit einem Thread; die mittlere Suchtiefe von SiCE blieb gleich (16,9 bis 17,0). Die Skala ist die von `UCI_Elo`, nicht die der CCRL.
 
-## STR-07: Elo-Stufen mit der neuen Königssicherheit, 31.12.2026 (ME-739, ME-896)
+## CCRL-Skala: 1200 Partien gegen sechs Engines, 01.01.2027 (ME-347)
 
-Mac mini (M4), 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit gleicher `UCI_Elo` (Stufe 1200 gegen 1320). Die Stufen bis 2000 sind mit dem Stand von 0.3.79 gemessen, ab 2200 mit 0.3.81 und den Werten aus 0.3.82. Fehlerbereich je 95 %, keine Abbrüche oder Zeitverluste.
+SiCE 0.3.81, Mac mini (M4), 60 s + 0,6 s, je 200 Partien. Wertungen aus der Liste CCRL 40/15 (1 CPU). Alle Partien endeten regulär.
+
+| Gegner | Wertung | Ergebnis | Punkte | SiCE daraus |
+| :-- | --: | :-- | --: | --: |
+| Tucano 9.00 | 2967 | +147 =49 −4 | 85,8 % | 3279 |
+| Rodent IV 022 | 3018 | +161 =36 −3 | 89,5 % | 3390 |
+| Texel 1.07 | 3112 | +123 =71 −6 | 79,2 % | 3345 |
+| Demolito 2021-10-04 | 3152 | +170 =26 −4 | 91,5 % | 3565 |
+| Igel 2.6.0 | 3156 | +102 =81 −17 | 71,2 % | 3314 |
+| Laser 1.7 | 3254 | +52 =97 −51 | 50,2 % | 3256 |
+
+Zusammen 3343 ± 17, ohne Demolito 3309 ± 18. Die einzelnen Gegner streuen stärker als dieser Fehlerbereich (3256 bis 3565), deshalb gilt die Messung nur als grobe Einordnung: etwa 3250 bis 3350. Warum Demolito so schwach abschnitt, ist ungeklärt. Auf dem Mac mini liefen nebenher andere Programme, und Bedenkzeit und Rechner sind andere als bei der CCRL.
+
+## STR-07: Elo-Stufen mit der neuen Königssicherheit, 31.12.2026 (ME-739, ME-896, ME-904)
+
+Mac mini (M4), 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit gleicher `UCI_Elo` (Stufe 1200 gegen 1320). Die Stufen bis 2000 sind mit dem Stand von 0.3.79 gemessen, ab 2200 mit 0.3.81 und den Werten aus 0.3.82 (2800 unverändert). Fehlerbereich je 95 %, keine Abbrüche oder Zeitverluste.
 
 | Stufe | Ergebnis | Performance | mit den alten Werten |
 | --: | :-- | --: | --: |
@@ -41,6 +56,7 @@ Mac mini (M4), 10 s + 0,1 s, je 200 Partien gegen Stockfish 19 mit gleicher `UCI
 | 2200 | +85 =14 −101 | 2172 ± 48 | 2289 ± 50 |
 | 2400 | +80 =22 −98 | 2369 ± 48 | 2469 ± 49 |
 | 2600 | +90 =30 −80 | 2617 ± 48 | 2702 ± 50 |
+| 2800 | +65 =61 −74 | 2784 ± 48 | |
 
 ## STR-07: neue Elo-Stufen aus 0.3.70, 24.12.2026 (ME-330)
 
